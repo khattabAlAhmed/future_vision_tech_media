@@ -14,7 +14,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | # | Feature | Phase | Status |
 |---|---------|-------|--------|
 | 1 | Stack & architecture | Foundation | done |
-| 2 | Coding standards & tooling | Foundation | planned |
+| 2 | Coding standards & tooling | Foundation | in-progress |
 | 3 | Content model | Foundation | planned |
 | 4 | Languages, RTL and market routing | Foundation | planned |
 | 5 | Design system & UI foundation | Foundation | planned |
@@ -54,10 +54,12 @@ The stack is already chosen in `prd.md` and a bare app scaffold exists. Record t
 - [x] Scaffold from the decision: `/develop stack & architecture`
 spec [0001](../specs/0001-stack-architecture/index.md) · code in `src/`
 
-### 2. Coding standards & tooling
+### 2. Coding standards & tooling · in-progress
 Capture conventions and tooling from the real scaffold, then install lint, format, type strictness and pre commit checks.
 **Done when:** root `AGENTS.md` reflects the real stack and conventions, and lint, format and pre commit run clean.
-- [ ] Capture conventions + tooling choices: `/audit`
+- [x] Capture conventions + tooling choices: `/audit`
+- [x] Install lint, format, pre commit and CI: `/develop tooling`
+code in `eslint.config.mjs`, `prettier.config.mjs`, `lint-staged.config.mjs`, `.husky/`, `.github/workflows/ci.yml`
 
 ### 3. Content model · needs a decision
 The managed content shape every page reads: services, work, testimonials, bundles, sectors, team members, posts, site settings, each bilingual, with a market setting, visibility, ordering and a "show on home" flag. Shared numbers (projects, years, clients) live in one place.
