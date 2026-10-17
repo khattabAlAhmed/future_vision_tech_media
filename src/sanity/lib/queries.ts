@@ -1,11 +1,14 @@
 import { defineQuery } from "next-sanity";
 
 import {
+  clientProjection,
   imageProjection,
   marketFilter,
   marketOrder,
+  sectorsProjection,
   seoProjectionCoverImage,
   sideFilter,
+  sidesProjection,
   siteSettingsDoc,
   visibleFilter,
 } from "./fragments";
@@ -56,4 +59,38 @@ export const servicesListQuery = defineQuery(`*[
   "coverImage": coverImage{ ${imageProjection} },
   showOnHome,
   ${seoProjectionCoverImage}
+}`);
+
+// Params: $locale, $market, $includeHidden. No market filter: every visible
+// case study shows on both versions, Saudi work first on /sa.
+// Tags: work, service, sector, client.
+export const workListQuery = defineQuery(`*[
+  _type == "work" && ${visibleFilter}
+] ${marketOrder} {
+  _id,
+  "slug": slug.current,
+  "title": select($locale == "ar" => title.ar, title.en),
+  "summary": select($locale == "ar" => summary.ar, summary.en),
+  year,
+  "coverImage": coverImage{ ${imageProjection} },
+  ${sidesProjection},
+  ${sectorsProjection},
+  ${clientProjection}
+}`);
+
+// Params: $locale, $market, $includeHidden. The quote always shows in the
+// page language; `isTranslated` only drives a "translated" label.
+// Tags: testimonial, client.
+export const testimonialsListQuery = defineQuery(`*[
+  _type == "testimonial" && ${visibleFilter} && ${marketFilter}
+] ${marketOrder} {
+  _id,
+  "quote": select($locale == "ar" => quote.ar, quote.en),
+  "isTranslated": originalLanguage != $locale,
+  "personName": select($locale == "ar" => personName.ar, personName.en),
+  "personRole": select($locale == "ar" => personRole.ar, personRole.en),
+  "photo": photo{ ${imageProjection} },
+  "video": video{ url, "title": select($locale == "ar" => title.ar, title.en) },
+  showOnHome,
+  ${clientProjection}
 }`);

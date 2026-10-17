@@ -15,20 +15,44 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: schema.json
-export type Sector = {
+export type ClientReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "client";
+};
+
+export type WorkReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "work";
+};
+
+export type Testimonial = {
   _id: string;
-  _type: "sector";
+  _type: "testimonial";
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  title?: LocaleString;
-  slug?: Slug;
-  summary?: LocaleText;
-  image?: AccessibleImage;
-  seo?: Seo;
+  quote?: LocaleText;
+  originalLanguage?: "ar" | "en";
+  personName?: LocaleString;
+  personRole?: LocaleString;
+  photo?: AccessibleImage;
+  video?: YoutubeVideo;
+  client?: ClientReference;
+  work?: WorkReference;
+  showOnHome?: boolean;
   market?: "all" | "ye" | "sa";
   visible?: boolean;
   orderRank?: string;
+};
+
+export type YoutubeVideo = {
+  _type: "youtubeVideo";
+  url?: string;
+  title?: LocaleString;
 };
 
 export type SanityImageAssetReference = {
@@ -36,19 +60,6 @@ export type SanityImageAssetReference = {
   _type: "reference";
   _weak?: boolean;
   [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-};
-
-export type Seo = {
-  _type: "seo";
-  title?: LocaleString;
-  description?: LocaleText;
-  shareImage?: {
-    asset?: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    _type: "image";
-  };
 };
 
 export type AccessibleImage = {
@@ -64,10 +75,95 @@ export type AccessibleImage = {
   decorative?: boolean;
 };
 
+export type LocaleString = {
+  _type: "localeString";
+  ar?: string;
+  en?: string;
+};
+
 export type LocaleText = {
   _type: "localeText";
   ar?: string;
   en?: string;
+};
+
+export type ServiceReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "service";
+};
+
+export type SectorReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sector";
+};
+
+export type Work = {
+  _id: string;
+  _type: "work";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: LocaleString;
+  slug?: Slug;
+  year?: number;
+  summary?: LocaleText;
+  challenge?: LocaleBlockContent;
+  approach?: LocaleBlockContent;
+  result?: LocaleBlockContent;
+  metrics?: Array<
+    {
+      _key: string;
+    } & Metric
+  >;
+  coverImage?: AccessibleImage;
+  heroVideo?: YoutubeVideo;
+  gallery?: Array<
+    | ({
+        _key: string;
+      } & AccessibleImage)
+    | ({
+        _key: string;
+      } & YoutubeVideo)
+  >;
+  client?: ClientReference;
+  services?: Array<
+    {
+      _key: string;
+    } & ServiceReference
+  >;
+  sectors?: Array<
+    {
+      _key: string;
+    } & SectorReference
+  >;
+  seo?: Seo;
+  showOnHome?: boolean;
+  market?: "all" | "ye" | "sa";
+  visible?: boolean;
+  orderRank?: string;
+};
+
+export type Seo = {
+  _type: "seo";
+  title?: LocaleString;
+  description?: LocaleText;
+  shareImage?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+};
+
+export type LocaleBlockContent = {
+  _type: "localeBlockContent";
+  ar?: BlockContent;
+  en?: BlockContent;
 };
 
 export type Slug = {
@@ -76,10 +172,56 @@ export type Slug = {
   source?: string;
 };
 
-export type LocaleString = {
-  _type: "localeString";
-  ar?: string;
-  en?: string;
+export type Client = {
+  _id: string;
+  _type: "client";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: LocaleString;
+  country?: "YE" | "SA" | "AE" | "OM" | "KW" | "QA" | "BH";
+  logo?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+  logoApproved?: boolean;
+  website?: string;
+  sector?: SectorReference;
+};
+
+export type SanityImageCrop = {
+  _type: "sanity.imageCrop";
+  top?: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+};
+
+export type SanityImageHotspot = {
+  _type: "sanity.imageHotspot";
+  x?: number;
+  y?: number;
+  height?: number;
+  width?: number;
+};
+
+export type Sector = {
+  _id: string;
+  _type: "sector";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: LocaleString;
+  slug?: Slug;
+  summary?: LocaleText;
+  image?: AccessibleImage;
+  seo?: Seo;
+  market?: "all" | "ye" | "sa";
+  visible?: boolean;
+  orderRank?: string;
 };
 
 export type Service = {
@@ -99,12 +241,6 @@ export type Service = {
   market?: "all" | "ye" | "sa";
   visible?: boolean;
   orderRank?: string;
-};
-
-export type LocaleBlockContent = {
-  _type: "localeBlockContent";
-  ar?: BlockContent;
-  en?: BlockContent;
 };
 
 export type SiteSettings = {
@@ -150,22 +286,6 @@ export type SiteSettings = {
   };
 };
 
-export type SanityImageCrop = {
-  _type: "sanity.imageCrop";
-  top?: number;
-  bottom?: number;
-  left?: number;
-  right?: number;
-};
-
-export type SanityImageHotspot = {
-  _type: "sanity.imageHotspot";
-  x?: number;
-  y?: number;
-  height?: number;
-  width?: number;
-};
-
 export type SocialLink = {
   _type: "socialLink";
   platform?:
@@ -183,12 +303,6 @@ export type Metric = {
   _type: "metric";
   value?: string;
   label?: LocaleString;
-};
-
-export type YoutubeVideo = {
-  _type: "youtubeVideo";
-  url?: string;
-  title?: LocaleString;
 };
 
 export type BlockContent = Array<{
@@ -308,21 +422,28 @@ export type Geopoint = {
 };
 
 export type AllSanitySchemaTypes =
-  | Sector
+  | ClientReference
+  | WorkReference
+  | Testimonial
+  | YoutubeVideo
   | SanityImageAssetReference
-  | Seo
   | AccessibleImage
-  | LocaleText
-  | Slug
   | LocaleString
-  | Service
+  | LocaleText
+  | ServiceReference
+  | SectorReference
+  | Work
+  | Seo
   | LocaleBlockContent
-  | SiteSettings
+  | Slug
+  | Client
   | SanityImageCrop
   | SanityImageHotspot
+  | Sector
+  | Service
+  | SiteSettings
   | SocialLink
   | Metric
-  | YoutubeVideo
   | BlockContent
   | SanityImagePaletteSwatch
   | SanityImagePalette
@@ -395,11 +516,75 @@ export type ServicesListQueryResult = Array<{
   };
 }>;
 
+// Source: src/sanity/lib/queries.ts
+// Variable: workListQuery
+// Query: *[  _type == "work" && ($includeHidden == true || visible == true)] | order(select($market == "sa" && market == "sa" => 0, 1) asc, orderRank asc) {  _id,  "slug": slug.current,  "title": select($locale == "ar" => title.ar, title.en),  "summary": select($locale == "ar" => summary.ar, summary.en),  year,  "coverImage": coverImage{ "image": image{asset, hotspot, crop}, "alt": select($locale == "ar" => alt.ar, alt.en), decorative },  "sides": array::unique((services[]->)[($includeHidden == true || visible == true) && defined(side)].side),  "sectors": (sectors[]->)[($includeHidden == true || visible == true)]{  "slug": slug.current,  "title": select($locale == "ar" => title.ar, title.en)},  "client": client->{  "name": select($locale == "ar" => name.ar, name.en),  country,  "logo": select(logoApproved == true => logo.asset, null),  "logoAlt": select($locale == "ar" => name.ar, name.en)}}
+export type WorkListQueryResult = Array<{
+  _id: string;
+  slug: string | null;
+  title: string | null;
+  summary: string | null;
+  year: number | null;
+  coverImage: {
+    image: {
+      asset: SanityImageAssetReference | null;
+      hotspot: SanityImageHotspot | null;
+      crop: SanityImageCrop | null;
+    } | null;
+    alt: string | null;
+    decorative: boolean | null;
+  } | null;
+  sides: Array<"built" | "seen" | null> | null;
+  sectors: Array<{
+    slug: string | null;
+    title: string | null;
+  }> | null;
+  client: {
+    name: string | null;
+    country: "AE" | "BH" | "KW" | "OM" | "QA" | "SA" | "YE" | null;
+    logo: SanityImageAssetReference | null;
+    logoAlt: string | null;
+  } | null;
+}>;
+
+// Source: src/sanity/lib/queries.ts
+// Variable: testimonialsListQuery
+// Query: *[  _type == "testimonial" && ($includeHidden == true || visible == true) && market in ["all", $market]] | order(select($market == "sa" && market == "sa" => 0, 1) asc, orderRank asc) {  _id,  "quote": select($locale == "ar" => quote.ar, quote.en),  "isTranslated": originalLanguage != $locale,  "personName": select($locale == "ar" => personName.ar, personName.en),  "personRole": select($locale == "ar" => personRole.ar, personRole.en),  "photo": photo{ "image": image{asset, hotspot, crop}, "alt": select($locale == "ar" => alt.ar, alt.en), decorative },  "video": video{ url, "title": select($locale == "ar" => title.ar, title.en) },  showOnHome,  "client": client->{  "name": select($locale == "ar" => name.ar, name.en),  country,  "logo": select(logoApproved == true => logo.asset, null),  "logoAlt": select($locale == "ar" => name.ar, name.en)}}
+export type TestimonialsListQueryResult = Array<{
+  _id: string;
+  quote: string | null;
+  isTranslated: boolean;
+  personName: string | null;
+  personRole: string | null;
+  photo: {
+    image: {
+      asset: SanityImageAssetReference | null;
+      hotspot: SanityImageHotspot | null;
+      crop: SanityImageCrop | null;
+    } | null;
+    alt: string | null;
+    decorative: boolean | null;
+  } | null;
+  video: {
+    url: string | null;
+    title: string | null;
+  } | null;
+  showOnHome: boolean | null;
+  client: {
+    name: string | null;
+    country: "AE" | "BH" | "KW" | "OM" | "QA" | "SA" | "YE" | null;
+    logo: SanityImageAssetReference | null;
+    logoAlt: string | null;
+  } | null;
+}>;
+
 // Query TypeMap
 declare global {
   interface SanityQueries {
     '*[_type == "siteSettings" && _id == "siteSettings"][0]{\n  "brandFull": select($locale == "ar" => brandFull.ar, brandFull.en),\n  "brandShort": select($locale == "ar" => brandShort.ar, brandShort.en),\n  "headline": select(\n    $market == "sa" => coalesce(\n      select($locale == "ar" => sa.headline.ar, sa.headline.en),\n      select($locale == "ar" => headline.ar, headline.en)\n    ),\n    select($locale == "ar" => headline.ar, headline.en)\n  ),\n  "supportingLine": select(\n    $market == "sa" => coalesce(\n      select($locale == "ar" => sa.supportingLine.ar, sa.supportingLine.en),\n      select($locale == "ar" => supportingLine.ar, supportingLine.en)\n    ),\n    select($locale == "ar" => supportingLine.ar, supportingLine.en)\n  ),\n  email,\n  "phone": select($market == "sa" => coalesce(sa.phone, phone), phone),\n  "whatsapp": select($market == "sa" => coalesce(sa.whatsapp, whatsapp), whatsapp),\n  "socialLinks": socialLinks[]{ platform, url },\n  "stats": stats{ projects, yearsExperience, clients, markets, teamSize },\n  "defaultSeo": {\n    "description": select($locale == "ar" => defaultSeo.description.ar, defaultSeo.description.en),\n    "image": defaultSeo.shareImage.asset\n  }\n}': SiteSettingsQueryResult;
     '*[\n  _type == "service" && ($includeHidden == true || visible == true) && market in ["all", $market] && ($side == null || side == $side)\n] | order(select($market == "sa" && market == "sa" => 0, 1) asc, orderRank asc) {\n  _id,\n  "slug": slug.current,\n  side,\n  "title": select($locale == "ar" => title.ar, title.en),\n  "summary": select($locale == "ar" => summary.ar, summary.en),\n  "coverImage": coverImage{ "image": image{asset, hotspot, crop}, "alt": select($locale == "ar" => alt.ar, alt.en), decorative },\n  showOnHome,\n  "seo": {\n  "title": coalesce(\n  select($locale == "ar" => seo.title.ar, seo.title.en),\n  select($locale == "ar" => title.ar, title.en)\n),\n  "description": coalesce(\n  select($locale == "ar" => seo.description.ar, seo.description.en),\n  select($locale == "ar" => summary.ar, summary.en),\n  select($locale == "ar" => *[_type == "siteSettings" && _id == "siteSettings"][0].defaultSeo.description.ar, *[_type == "siteSettings" && _id == "siteSettings"][0].defaultSeo.description.en)\n),\n  "image": coalesce(seo.shareImage.asset, coverImage.image.asset, *[_type == "siteSettings" && _id == "siteSettings"][0].defaultSeo.shareImage.asset)\n}\n}': ServicesListQueryResult;
+    '*[\n  _type == "work" && ($includeHidden == true || visible == true)\n] | order(select($market == "sa" && market == "sa" => 0, 1) asc, orderRank asc) {\n  _id,\n  "slug": slug.current,\n  "title": select($locale == "ar" => title.ar, title.en),\n  "summary": select($locale == "ar" => summary.ar, summary.en),\n  year,\n  "coverImage": coverImage{ "image": image{asset, hotspot, crop}, "alt": select($locale == "ar" => alt.ar, alt.en), decorative },\n  "sides": array::unique((services[]->)[($includeHidden == true || visible == true) && defined(side)].side),\n  "sectors": (sectors[]->)[($includeHidden == true || visible == true)]{\n  "slug": slug.current,\n  "title": select($locale == "ar" => title.ar, title.en)\n},\n  "client": client->{\n  "name": select($locale == "ar" => name.ar, name.en),\n  country,\n  "logo": select(logoApproved == true => logo.asset, null),\n  "logoAlt": select($locale == "ar" => name.ar, name.en)\n}\n}': WorkListQueryResult;
+    '*[\n  _type == "testimonial" && ($includeHidden == true || visible == true) && market in ["all", $market]\n] | order(select($market == "sa" && market == "sa" => 0, 1) asc, orderRank asc) {\n  _id,\n  "quote": select($locale == "ar" => quote.ar, quote.en),\n  "isTranslated": originalLanguage != $locale,\n  "personName": select($locale == "ar" => personName.ar, personName.en),\n  "personRole": select($locale == "ar" => personRole.ar, personRole.en),\n  "photo": photo{ "image": image{asset, hotspot, crop}, "alt": select($locale == "ar" => alt.ar, alt.en), decorative },\n  "video": video{ url, "title": select($locale == "ar" => title.ar, title.en) },\n  showOnHome,\n  "client": client->{\n  "name": select($locale == "ar" => name.ar, name.en),\n  country,\n  "logo": select(logoApproved == true => logo.asset, null),\n  "logoAlt": select($locale == "ar" => name.ar, name.en)\n}\n}': TestimonialsListQueryResult;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

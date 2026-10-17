@@ -5,6 +5,8 @@ import type { StructureResolver } from "sanity/structure";
 const orderedTypes = [
   { type: "service", title: "Services" },
   { type: "sector", title: "Sectors" },
+  { type: "work", title: "Work" },
+  { type: "testimonial", title: "Testimonials" },
 ];
 
 // Studio desk structure: site settings first, then the content lists.
@@ -18,4 +20,12 @@ export const structure: StructureResolver = (S, context) =>
       ...orderedTypes.map(({ type, title }) =>
         orderableDocumentListDeskItem({ type, title, S, context }),
       ),
+      S.listItem()
+        .title("Clients")
+        .schemaType("client")
+        .child(
+          S.documentTypeList("client")
+            .title("Clients")
+            .defaultOrdering([{ field: "name.en", direction: "asc" }]),
+        ),
     ]);

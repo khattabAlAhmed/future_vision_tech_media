@@ -37,6 +37,23 @@ const seoDescription = `"description": coalesce(
   select($locale == "ar" => ${siteSettingsDoc}.defaultSeo.description.ar, ${siteSettingsDoc}.defaultSeo.description.en)
 )`;
 
+/** Tech or media for work, from its visible linked services. Empty means no badge. */
+export const sidesProjection = `"sides": array::unique((services[]->)[${visibleFilter} && defined(side)].side)`;
+
+/** Visible linked sectors only. */
+export const sectorsProjection = `"sectors": (sectors[]->)[${visibleFilter}]{
+  "slug": slug.current,
+  "title": select($locale == "ar" => title.ar, title.en)
+}`;
+
+/** Client name always; the logo only when approved, with the name as its alt. */
+export const clientProjection = `"client": client->{
+  "name": select($locale == "ar" => name.ar, name.en),
+  country,
+  "logo": select(logoApproved == true => logo.asset, null),
+  "logoAlt": select($locale == "ar" => name.ar, name.en)
+}`;
+
 // Never empty SEO values: the item's own SEO, then its content, then the site
 // defaults. One constant per image field, so TypeGen still sees plain strings.
 // Any query using these must also be tagged `siteSettings`.
