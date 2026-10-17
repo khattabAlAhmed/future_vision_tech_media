@@ -16,7 +16,9 @@ export const metadata: Metadata = {
 };
 
 // The site's root layout: the only place that can set <html lang dir>.
-export default async function LocaleLayout({ children }: LayoutProps<"/[locale]">) {
+export default async function LocaleLayout({
+  children,
+}: LayoutProps<"/[locale]">) {
   const locale = await getLocale();
   if (!isLocale(locale)) notFound();
 

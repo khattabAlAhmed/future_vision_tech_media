@@ -18,7 +18,9 @@ export function getDb() {
   if (!db) {
     const url = process.env.DATABASE_URL;
     if (!url) {
-      throw new Error("Missing environment variable: DATABASE_URL. See .env.example.");
+      throw new Error(
+        "Missing environment variable: DATABASE_URL. See .env.example.",
+      );
     }
     db = createDb(url);
   }

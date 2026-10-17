@@ -5,8 +5,9 @@ import type { QueryParams } from "next-sanity";
 
 import { sanityFetch, type DynamicFetchOptions } from "./live";
 
-interface FetchSanityOptions<QueryString extends string>
-  extends DynamicFetchOptions {
+interface FetchSanityOptions<
+  QueryString extends string,
+> extends DynamicFetchOptions {
   query: QueryString;
   params?: QueryParams;
   /** The document `_type`s this query reads. The publish webhook refreshes by these. */

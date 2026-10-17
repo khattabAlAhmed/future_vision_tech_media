@@ -1,0 +1,14 @@
+# Generated
+package-lock.json
+next-env.d.ts
+src/sanity/types.ts
+schema.json
+drizzle/
+
+# Installed agent skills (vendored)
+.agents/
+.claude/
+
+# Markdown is written by hand and by the workflow skills (next dev also rewrites
+# blocks in AGENTS.md), so Prettier leaves it alone.
+*.md
