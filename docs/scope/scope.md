@@ -71,7 +71,7 @@ The managed content shape every page reads: services, work, testimonials, bundle
   - [x] Work, clients and testimonials with derived tech or media and the logo rule (AC-11 to AC-15)
   - [x] Team, FAQ, full seed and final checks (AC-1, AC-3, AC-17, AC-18, AC-19)
 - [ ] Verify it: `/check verify content model`
-- [ ] Test it: `/test content model`
+- [x] Test it: `/test content model`
 spec [0002](../specs/0002-content-model/index.md) · code in `src/sanity/`, `seed/`
 
 ### 4. Languages, RTL and market routing · needs a decision

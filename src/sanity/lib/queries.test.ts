@@ -1,0 +1,377 @@
+import { evaluate, parse } from "groq-js";
+import { describe, expect, it } from "vitest";
+
+import {
+  loadSeed,
+  placeholderAssetRef,
+  type SeedDocument,
+} from "../../../seed/load-seed";
+import type {
+  ServicesListQueryResult,
+  SiteSettingsQueryResult,
+  TestimonialsListQueryResult,
+  WorkListQueryResult,
+} from "../types";
+import { listParams } from "./params";
+import {
+  servicesListQuery,
+  siteSettingsQuery,
+  testimonialsListQuery,
+  workListQuery,
+} from "./queries";
+
+// Spec 0002. Runs the real queries with groq-js against the seed documents
+// (see the verify.md "Commands" steps), the same data `npm run seed` imports.
+
+type Params = Record<string, unknown>;
+
+async function run<T>(
+  query: string,
+  params: Params,
+  dataset: SeedDocument[] = loadSeed(),
+): Promise<T> {
+  const tree = parse(query, { params });
+  const result = await evaluate(tree, { dataset, params });
+  return (await result.get()) as T;
+}
+
+const base = { locale: "en", market: "ye", includeHidden: false };
+const services = { ...base, side: null };
+
+function edit(
+  id: string,
+  change: Record<string, unknown>,
+  dataset = loadSeed(),
+): SeedDocument[] {
+  return dataset.map((doc) => (doc._id === id ? { ...doc, ...change } : doc));
+}
+
+describe("servicesListQuery", () => {
+  // covers: AC-4
+  it("on ye returns only items for all or ye (the sa video service is left out)", async () => {
+    const result = await run<ServicesListQueryResult>(
+      servicesListQuery,
+      services,
+    );
+    expect(result.map((service) => service.title)).toEqual([
+      "[Test] Web development",
+    ]);
+  });
+
+  // covers: AC-4
+  it("on sa puts Saudi items first, ahead of the drag order", async () => {
+    const result = await run<ServicesListQueryResult>(servicesListQuery, {
+      ...services,
+      locale: "ar",
+      market: "sa",
+    });
+    expect(result.map((service) => service.slug)).toEqual([
+      "test-video-production",
+      "test-web-development",
+    ]);
+  });
+
+  it("follows the drag order within the same market group", async () => {
+    const dataset = edit("seed.service.video", { market: "all" });
+    const result = await run<ServicesListQueryResult>(
+      servicesListQuery,
+      services,
+      edit("seed.service.web", { orderRank: "0|300000:" }, dataset),
+    );
+    expect(result.map((service) => service.slug)).toEqual([
+      "test-video-production",
+      "test-web-development",
+    ]);
+  });
+
+  // covers: AC-4
+  it("filters by side, and a null side returns both", async () => {
+    const built = await run<ServicesListQueryResult>(servicesListQuery, {
+      ...services,
+      market: "sa",
+      side: "built",
+    });
+    expect(built.map((service) => service.side)).toEqual(["built"]);
+
+    const both = await run<ServicesListQueryResult>(servicesListQuery, {
+      ...services,
+      market: "sa",
+    });
+    expect(both.map((service) => service.side).sort()).toEqual([
+      "built",
+      "seen",
+    ]);
+  });
+
+  // covers: AC-5
+  it("leaves out hidden items unless includeHidden is on", async () => {
+    const dataset = edit("seed.service.web", { visible: false });
+    const hidden = await run<ServicesListQueryResult>(
+      servicesListQuery,
+      services,
+      dataset,
+    );
+    expect(hidden).toEqual([]);
+
+    const draft = await run<ServicesListQueryResult>(
+      servicesListQuery,
+      { ...services, includeHidden: true },
+      dataset,
+    );
+    expect(draft).toHaveLength(1);
+  });
+
+  it("picks every text field in the page language", async () => {
+    const [service] = await run<ServicesListQueryResult>(servicesListQuery, {
+      ...services,
+      locale: "ar",
+    });
+    expect(service?.title).toBe("[تجربة] تطوير المواقع");
+    expect(service?.summary).toBe("[تجربة] مواقع سريعة ثنائية اللغة.");
+    expect(service?.coverImage?.alt).toBe("[تجربة] صورة الغلاف");
+  });
+
+  // covers: AC-6
+  it("falls back to the item title, summary and the site share image when it has no SEO or cover", async () => {
+    const result = await run<ServicesListQueryResult>(servicesListQuery, {
+      ...services,
+      market: "sa",
+    });
+    const video = result.find((service) => service.side === "seen");
+    expect(video?.seo).toEqual({
+      title: "[Test] Video production",
+      description: "[Test] Films for companies.",
+      image: { _type: "reference", _ref: placeholderAssetRef },
+    });
+  });
+
+  // covers: AC-6
+  it("prefers the item's own SEO when it is filled", async () => {
+    const dataset = edit("seed.service.web", {
+      seo: {
+        title: { ar: "عنوان", en: "SEO title" },
+        description: { ar: "وصف", en: "SEO description" },
+        shareImage: { asset: { _type: "reference", _ref: "image-share" } },
+      },
+    });
+    const [service] = await run<ServicesListQueryResult>(
+      servicesListQuery,
+      services,
+      dataset,
+    );
+    expect(service?.seo).toEqual({
+      title: "SEO title",
+      description: "SEO description",
+      image: { _type: "reference", _ref: "image-share" },
+    });
+  });
+
+  // covers: AC-6
+  it("uses the site default description when the item has no summary", async () => {
+    const dataset = edit("seed.service.web", { summary: undefined });
+    const [service] = await run<ServicesListQueryResult>(
+      servicesListQuery,
+      services,
+      dataset,
+    );
+    expect(service?.seo.description).toBe(
+      "[Test] Default description for testing.",
+    );
+  });
+});
+
+describe("workListQuery", () => {
+  // covers: AC-4
+  it("shows Saudi work on ye too (work has no market filter)", async () => {
+    const result = await run<WorkListQueryResult>(workListQuery, base);
+    expect(result.map((item) => item.slug)).toEqual([
+      "test-portal-and-launch-film",
+    ]);
+  });
+
+  // covers: AC-12
+  it("derives tech and media from its visible linked services", async () => {
+    const [item] = await run<WorkListQueryResult>(workListQuery, base);
+    expect(item?.sides).toEqual(["built", "seen"]);
+  });
+
+  // covers: AC-12
+  it("drops a side when its only service is hidden", async () => {
+    const dataset = edit("seed.service.video", { visible: false });
+    const [item] = await run<WorkListQueryResult>(workListQuery, base, dataset);
+    expect(item?.sides).toEqual(["built"]);
+  });
+
+  // covers: AC-4, AC-5
+  it("drops hidden sectors, and shows them with includeHidden", async () => {
+    const [publicItem] = await run<WorkListQueryResult>(workListQuery, base);
+    expect(publicItem?.sectors).toEqual([]);
+
+    const [draftItem] = await run<WorkListQueryResult>(workListQuery, {
+      ...base,
+      includeHidden: true,
+    });
+    expect(draftItem?.sectors).toEqual([
+      { slug: "test-health", title: "[Test] Health" },
+    ]);
+  });
+
+  // covers: AC-15, AC-16
+  it("shows the client name but no logo until the logo is approved", async () => {
+    const [item] = await run<WorkListQueryResult>(workListQuery, base);
+    expect(item?.client).toEqual({
+      name: "[Test] Sample Company",
+      country: "SA",
+      logo: null,
+      logoAlt: "[Test] Sample Company",
+    });
+  });
+
+  // covers: AC-15, AC-16
+  it("returns the logo once approved, with the client name as alt in the page language", async () => {
+    const dataset = edit("seed.client.acme", { logoApproved: true });
+    const [item] = await run<WorkListQueryResult>(
+      workListQuery,
+      { ...base, locale: "ar" },
+      dataset,
+    );
+    expect(item?.client?.logo).toEqual({
+      _type: "reference",
+      _ref: placeholderAssetRef,
+    });
+    expect(item?.client?.logoAlt).toBe("[تجربة] شركة النموذج");
+  });
+
+  // covers: AC-20
+  it("returns plain strings for text fields, never language pairs", async () => {
+    const [item] = await run<WorkListQueryResult>(workListQuery, base);
+    expect(typeof item?.title).toBe("string");
+    expect(typeof item?.summary).toBe("string");
+    expect(typeof item?.coverImage?.alt).toBe("string");
+  });
+});
+
+describe("testimonialsListQuery", () => {
+  // covers: AC-4
+  it("on ye leaves out the Saudi testimonial", async () => {
+    expect(await run(testimonialsListQuery, base)).toEqual([]);
+  });
+
+  // covers: AC-14
+  it("marks the quote as translated only when the page language differs", async () => {
+    const [english] = await run<TestimonialsListQueryResult>(
+      testimonialsListQuery,
+      { ...base, market: "sa" },
+    );
+    expect(english?.quote).toBe("[Test] Great and fast work.");
+    expect(english?.isTranslated).toBe(true);
+
+    const [arabic] = await run<TestimonialsListQueryResult>(
+      testimonialsListQuery,
+      { ...base, market: "sa", locale: "ar" },
+    );
+    expect(arabic?.quote).toBe("[تجربة] عمل رائع وسريع.");
+    expect(arabic?.isTranslated).toBe(false);
+  });
+
+  // covers: AC-15
+  it("never returns an unapproved client logo", async () => {
+    const [item] = await run<TestimonialsListQueryResult>(
+      testimonialsListQuery,
+      { ...base, market: "sa" },
+    );
+    expect(item?.client?.logo).toBeNull();
+  });
+});
+
+describe("siteSettingsQuery", () => {
+  // covers: AC-9
+  it("on sa uses the filled Saudi overrides and falls back for empty ones", async () => {
+    const result = await run<SiteSettingsQueryResult>(siteSettingsQuery, {
+      locale: "en",
+      market: "sa",
+    });
+    expect(result?.headline).toBe("[Test] Saudi version headline");
+    expect(result?.phone).toBe("+966500000000");
+    expect(result?.whatsapp).toBe("+967700000001");
+    expect(result?.supportingLine).toBe(
+      "[Test] Supporting line for testing only.",
+    );
+  });
+
+  // covers: AC-9
+  it("on ye ignores the Saudi overrides", async () => {
+    const result = await run<SiteSettingsQueryResult>(siteSettingsQuery, {
+      locale: "ar",
+      market: "ye",
+    });
+    expect(result?.headline).toBe("نصنع ما يُبنى… وما يُرى");
+    expect(result?.phone).toBe("+967700000000");
+  });
+
+  // covers: AC-9
+  it("on sa shows the default headline when the Saudi headline is empty", async () => {
+    const [settings, ...rest] = loadSeed();
+    const dataset = [{ ...settings!, sa: { phone: "+966500000000" } }, ...rest];
+    const result = await run<SiteSettingsQueryResult>(
+      siteSettingsQuery,
+      { locale: "en", market: "sa" },
+      dataset,
+    );
+    expect(result?.headline).toBe("Built to work. Made to be seen.");
+  });
+
+  // covers: AC-7, AC-8
+  it("returns the shared numbers, the same in both languages", async () => {
+    const ar = await run<SiteSettingsQueryResult>(siteSettingsQuery, {
+      locale: "ar",
+      market: "ye",
+    });
+    const en = await run<SiteSettingsQueryResult>(siteSettingsQuery, {
+      locale: "en",
+      market: "ye",
+    });
+    expect(en?.stats).toEqual({
+      projects: 12,
+      yearsExperience: 5,
+      clients: 9,
+      markets: 2,
+      teamSize: 6,
+    });
+    expect(ar?.stats).toEqual(en?.stats);
+  });
+
+  it("returns the short brand name in the page language", async () => {
+    const result = await run<SiteSettingsQueryResult>(siteSettingsQuery, {
+      locale: "en",
+      market: "ye",
+    });
+    expect(result?.brandShort).toBe("Future Vision | Tech & Media");
+  });
+
+  it("reads only the document with the fixed siteSettings id", async () => {
+    const [settings, ...rest] = loadSeed();
+    const dataset = [{ ...settings!, _id: "drafts.other" }, ...rest];
+    const result = await run(
+      siteSettingsQuery,
+      { locale: "en", market: "ye" },
+      dataset,
+    );
+    expect(result).toBeNull();
+  });
+});
+
+describe("listParams", () => {
+  it("hides hidden items on the published site", () => {
+    expect(listParams("ar", "ye", "published")).toEqual({
+      locale: "ar",
+      market: "ye",
+      includeHidden: false,
+    });
+  });
+
+  it("shows hidden items in draft mode", () => {
+    expect(listParams("en", "sa", "drafts").includeHidden).toBe(true);
+    expect(listParams("en", "sa", ["drafts"]).includeHidden).toBe(true);
+  });
+});
