@@ -15,6 +15,8 @@ export default defineConfig({
   projectId,
   dataset,
   schema: { types: schemaTypes },
+  // Fixed id documents: no create or duplicate action, opened in place.
+  document: { singletons: ["siteSettings"] },
   plugins: [
     structureTool({ structure }),
     presentationTool({

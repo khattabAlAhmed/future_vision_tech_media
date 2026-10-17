@@ -1,5 +1,8 @@
 import type { StructureResolver } from "sanity/structure";
 
-// Studio desk structure. Singletons and grouped lists arrive with the content model (feature 3).
+// Studio desk structure: site settings first, then the content lists.
 export const structure: StructureResolver = (S) =>
-  S.list().title("Content").items(S.documentTypeListItems());
+  S.list()
+    .id("__root__")
+    .title("Content")
+    .items([S.listItem().singleton("siteSettings")]);

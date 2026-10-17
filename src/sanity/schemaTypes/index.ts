@@ -1,4 +1,28 @@
 import type { SchemaTypeDefinition } from "sanity";
 
-// One file per type, all exported here. The types arrive with the content model (feature 3).
-export const schemaTypes: SchemaTypeDefinition[] = [];
+import { siteSettings } from "./documents/site-settings";
+import { accessibleImage } from "./objects/accessible-image";
+import { blockContent } from "./objects/block-content";
+import { localeBlockContent } from "./objects/locale-block-content";
+import { localeString } from "./objects/locale-string";
+import { localeText } from "./objects/locale-text";
+import { metric } from "./objects/metric";
+import { seo } from "./objects/seo";
+import { socialLink } from "./objects/social-link";
+import { youtubeVideo } from "./objects/youtube-video";
+
+// One file per type, all exported here.
+export const schemaTypes: SchemaTypeDefinition[] = [
+  // Shared objects
+  localeString,
+  localeText,
+  blockContent,
+  localeBlockContent,
+  accessibleImage,
+  youtubeVideo,
+  seo,
+  metric,
+  socialLink,
+  // Documents
+  siteSettings,
+];

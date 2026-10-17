@@ -14,7 +14,8 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "prepare": "husky",
-    "typegen": "sanity schema extract --path=schema.json && sanity typegen generate",
+    "typegen": "sanity schema extract --path=schema.json --force && sanity typegen generate",
+    "seed": "sanity dataset import seed/seed.ndjson --dataset development --replace",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate"
   },

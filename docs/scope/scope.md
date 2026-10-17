@@ -15,7 +15,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 |---|---------|-------|--------|
 | 1 | Stack & architecture | Foundation | done |
 | 2 | Coding standards & tooling | Foundation | done |
-| 3 | Content model | Foundation | planned |
+| 3 | Content model | Foundation | in-progress |
 | 4 | Languages, RTL and market routing | Foundation | planned |
 | 5 | Design system & UI foundation | Foundation | planned |
 | 6 | Motion and adaptive performance | Foundation | planned |
@@ -61,10 +61,18 @@ Capture conventions and tooling from the real scaffold, then install lint, forma
 - [x] Install lint, format, pre commit and CI: `/develop tooling`
 code in `eslint.config.mjs`, `prettier.config.mjs`, `lint-staged.config.mjs`, `.husky/`, `.github/workflows/ci.yml`
 
-### 3. Content model · needs a decision
+### 3. Content model · in-progress
 The managed content shape every page reads: services, work, testimonials, bundles, sectors, team members, posts, site settings, each bilingual, with a market setting, visibility, ordering and a "show on home" flag. Shared numbers (projects, years, clients) live in one place.
 **Done when:** every content type has Arabic and English fields, a market setting, show or hide, order, and per item SEO fields; the shared numbers are entered once and read everywhere; drafts by agents need human approval to publish.
-- [ ] Design it (spec): `/architect content model`
+- [x] Design it (spec): `/architect content model`
+- [ ] Build it: `/develop content model`
+  - [x] Thin thread: shared objects, site settings singleton, first query, proof line on the scaffold page, seed, typed language pick and its lint guard (AC-1, AC-2, AC-7, AC-8, AC-9, AC-11, AC-16, AC-18, AC-19, AC-20)
+  - [ ] Listable types and shared rules: service, sector, market, visibility, order, slugs, SEO fallback (AC-3, AC-4, AC-5, AC-6, AC-10)
+  - [ ] Work, clients and testimonials with derived tech or media and the logo rule (AC-11 to AC-15)
+  - [ ] Team, FAQ, full seed and final checks (AC-1, AC-3, AC-17, AC-18, AC-19)
+- [ ] Verify it: `/check verify content model`
+- [ ] Test it: `/test content model`
+spec [0002](../specs/0002-content-model/index.md) · code in `src/sanity/`, `seed/`
 
 ### 4. Languages, RTL and market routing · needs a decision
 Arabic and English at their own URLs with correct direction, plus a fixed market URL (`/sa`) that works without any automatic redirect.
