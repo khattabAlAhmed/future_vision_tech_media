@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+/* Scaffold colors only. Tokens, type for both scripts, and spacing are feature 5. */
+:root {
+  --background: #f5f3ef;
+  --foreground: #0e1f21;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0e1f21;
+    --foreground: #f5f3ef;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: system-ui, sans-serif;
+}

@@ -1,0 +1,258 @@
+# Scope: Future Vision | Tech & Media
+
+The new bilingual (Arabic and English) company site for Future Vision, a tech and media studio serving companies and organizations in Yemen and the Gulf, under the message "نصنع ما يُبنى… وما يُرى / Built to work. Made to be seen." Every element is managed from a content dashboard, and the site proves the work instead of just describing it. Product source: `prd.md`.
+
+**Build approach:** Tracer Bullet (each feature built end to end, from managed content through the page, both languages, SEO and speed, and working before the next one starts).
+**Workflow:** Beta (after `/develop`, run `/check verify`, then `/test`). The project default level of rigor. `/architect` is the recommended first stop for a feature with a real decision, but skippable when you already know the build. Any feature can carry its own tag (for example `· GA`) to do more or less.
+
+_These are recommendations to keep your build orderly, not requirements. Skip anything that does not fit: if you already know how to build a feature, use `/develop` and skip `/architect`. You decide when a feature is `done`._
+
+**Rules every page follows** (from `prd.md`, folded into each feature's Done when): Arabic RTL and English LTR at their own URLs (`/ar`, `/en`), switching language keeps you on the same page; no untranslated text; all content managed from the dashboard with a market setting (Yemen, Saudi Arabia, or all); main text present in the HTML without JavaScript; title, description and share image per page; Core Web Vitals "good" on mobile; a light version for weak connections and devices; WCAG 2.2 AA with reduced motion respected; no fake client logos, no numbers that differ between pages, no empty pages, no contact links pointing to `#`; no prices shown anywhere.
+
+## At a glance
+
+| # | Feature | Phase | Status |
+|---|---------|-------|--------|
+| 1 | Stack & architecture | Foundation | done |
+| 2 | Coding standards & tooling | Foundation | planned |
+| 3 | Content model | Foundation | planned |
+| 4 | Languages, RTL and market routing | Foundation | planned |
+| 5 | Design system & UI foundation | Foundation | planned |
+| 6 | Motion and adaptive performance | Foundation | planned |
+| 7 | SEO and AI readability foundation | Foundation | planned |
+| 8 | Media delivery | Foundation | planned |
+| 9 | Service page | Slice 1 | planned |
+| 10 | Site shell | Slice 2 | planned |
+| 11 | Built and Seen overview pages | Slice 3 | planned |
+| 12 | Work listing and filter | Slice 4 | planned |
+| 13 | Case study page | Slice 4 | planned |
+| 14 | About page | Slice 5 | planned |
+| 15 | Contact form and lead inbox | Slice 6 | planned |
+| 16 | Home page | Slice 7 | planned |
+| 17 | 3D V hero with light fallback | Slice 7 | planned |
+| 18 | Saudi market version (/sa) | Slice 8 | planned |
+| 19 | Working with Gulf clients page | Slice 8 | planned |
+| 20 | Legal and FAQ pages | Slice 9 | planned |
+| 21 | Analytics and cookie consent | Slice 9 | planned |
+| 22 | Launch readiness | Slice 10 | planned |
+| 23 | Smart vision tool | Phase 2 | planned |
+| 24 | Automatic geo personalization | Phase 2 | planned |
+| 25 | Sector pages | Phase 2 | planned |
+| 26 | Bundles page | Phase 2 | planned |
+| 27 | On site AI agent | Phase 2 | planned |
+| 28 | Before and after slider | Phase 2 | planned |
+| 29 | Blog | Phase 3 | planned |
+| 30 | Reports and guides | Phase 3 | planned |
+| 31 | Saudi search content | Phase 3 | planned |
+
+## Foundations
+
+### 1. Stack & architecture · done
+The stack is already chosen in `prd.md` and a bare app scaffold exists. Record the decision in a spec and settle the open stack points (where client requests are stored outside the public content store, caching and usage limits, hosting plan before launch), then shape the scaffold to match.
+**Done when:** the stack and its open points are recorded in a spec, and the scaffold boots, builds, and follows the decided layout.
+- [x] Decide the stack (spec): `/architect stack & architecture`
+- [x] Scaffold from the decision: `/develop stack & architecture`
+spec [0001](../specs/0001-stack-architecture/index.md) · code in `src/`
+
+### 2. Coding standards & tooling
+Capture conventions and tooling from the real scaffold, then install lint, format, type strictness and pre commit checks.
+**Done when:** root `AGENTS.md` reflects the real stack and conventions, and lint, format and pre commit run clean.
+- [ ] Capture conventions + tooling choices: `/audit`
+
+### 3. Content model · needs a decision
+The managed content shape every page reads: services, work, testimonials, bundles, sectors, team members, posts, site settings, each bilingual, with a market setting, visibility, ordering and a "show on home" flag. Shared numbers (projects, years, clients) live in one place.
+**Done when:** every content type has Arabic and English fields, a market setting, show or hide, order, and per item SEO fields; the shared numbers are entered once and read everywhere; drafts by agents need human approval to publish.
+- [ ] Design it (spec): `/architect content model`
+
+### 4. Languages, RTL and market routing · needs a decision
+Arabic and English at their own URLs with correct direction, plus a fixed market URL (`/sa`) that works without any automatic redirect.
+**Done when:** `/ar` renders RTL and `/en` LTR from the same code using logical start and end properties; switching language keeps the same page; `/sa` routes resolve; hreflang links every language and market version; no visitor is ever forced to redirect.
+- [ ] Design it (spec): `/architect languages, RTL and market routing`
+
+### 5. Design system & UI foundation · needs a decision
+The visual language from `prd.md`: deep teal, turquoise, one accent (amber or coral, to settle by trial), dark and light backgrounds, Arabic and Latin type, wide luxurious spacing, geometric details from the V facets.
+**Done when:** `design.md` covers type for both scripts, color tokens, spacing and base components; components work in RTL and LTR, handle focus and keyboard, and meet WCAG 2.2 AA contrast.
+- [ ] Design it (spec): `/architect design system & UI foundation`
+
+### 6. Motion and adaptive performance · needs a decision
+Smooth scrolling, page transitions and small motion details, plus the rule that the site detects connection speed and device strength and serves a lighter version automatically.
+**Done when:** motion runs only where the device can handle it; slow connections or weak devices get static images instead of 3D and heavy motion; reduced motion settings are honored; motion never pushes mobile Core Web Vitals out of "good".
+- [ ] Design it (spec): `/architect motion and adaptive performance`
+
+### 7. SEO and AI readability foundation · needs a decision
+Search and AI reader basics built once and reused by every page.
+**Done when:** each page gets a dashboard editable title, description and share image; `sitemap.xml` updates on its own when content is added or hidden; `robots.txt` is set, including the AI crawler decision; structured data covers the company, services, work, articles and FAQ; `llms.txt` is generated from managed content; pages are prebuilt and refresh when content changes.
+- [ ] Design it (spec): `/architect SEO and AI readability foundation`
+
+### 8. Media delivery · needs a decision
+How images and video reach visitors: compressed, sized per screen, light versions for slow connections, full videos on a custom styled player, and a short silent hero background clip hosted as a compressed file.
+**Done when:** uploaded images and video get light versions automatically; images load at the right size per screen; full videos play in the custom player and adapt quality to the connection; the hero clip stays small and silent.
+- [ ] Design it (spec): `/architect media delivery`
+
+## Slice 1: Service page
+
+### 9. Service page · needs a decision
+The thinnest real thread through the whole stack: one service, entered in the dashboard, shown as its own page in both languages with SEO, sitemap entry and refresh on publish. It sets the page pattern for every later page.
+**Done when:** a service published in the dashboard appears at its Arabic and English URLs, with metadata and structured data, in the sitemap, and updates after an edit without a redeploy; hiding it removes the page and the sitemap entry.
+- [ ] Design it (spec): `/architect service page`
+
+## Slice 2: Site shell
+
+### 10. Site shell
+Header, footer and navigation around every page, with the language switch, the market switch, and contact channels read from site settings.
+**Done when:** navigation shows Built and Seen as the two main doors; the language and market switches keep you on the same page; footer contact links are real (no `#`), and the shared numbers come from the one central source.
+- [ ] Build it: `/develop site shell`
+
+## Slice 3: Built and Seen
+
+### 11. Built and Seen overview pages
+The two halves of the message: Built (tech) and Seen (media), each an overview linking to its service pages.
+**Done when:** both overview pages list their visible services in dashboard order, in both languages, and only services marked ready appear.
+- [ ] Build it: `/develop Built and Seen overview pages`
+
+## Slice 4: Work
+
+### 12. Work listing and filter · needs a decision
+Big image and video led listing of projects (the Pentagram reference), filtered by tech, media, or sector.
+**Done when:** the filter works and the URL reflects it; the listing renders as plain HTML before any script runs; empty and filtered states render cleanly.
+- [ ] Design it (spec): `/architect work listing and filter`
+
+### 13. Case study page · needs a decision
+A case study per major project: the challenge, what was done, and the result in real numbers.
+**Done when:** each case study shows challenge, work and result, large media, and links to the related services; it carries work structured data.
+- [ ] Design it (spec): `/architect case study page`
+
+## Slice 5: About
+
+### 14. About page
+The story since 2018, the team with real photos, the way you work, and written commitments (reply time, delivery, client owns the files, support).
+**Done when:** the story, team members and commitments all come from the dashboard; team photos are real; commitments show concrete promises, not slogans.
+- [ ] Build it: `/develop about page`
+
+## Slice 6: Contact
+
+### 15. Contact form and lead inbox · needs a decision · GA
+The regular contact form plus WhatsApp and email, with every request landing in one private place and the team notified. This carries personal data, so it gets the full rigor.
+**Done when:** a visitor can send the form in either language and sees a confirmation; the request is stored privately (never in a public content store) and the team is notified; WhatsApp and email links are real; spam is held back.
+- [ ] Design it (spec): `/architect contact form and lead inbox`
+
+## Slice 7: Home
+
+### 16. Home page · needs a decision
+The front door: showreel, the message in its three layers, the two doors (Built and Seen), selected work, testimonials, and a slot for the vision tool invite later.
+**Done when:** every home block reads from the dashboard (including "show on home" and order); the proof line uses the shared numbers; the page stays "good" on mobile Core Web Vitals with the showreel present.
+- [ ] Design it (spec): `/architect home page`
+
+### 17. 3D V hero with light fallback · needs a decision
+The one strong first moment: the V facets form in 3D and open onto the video, only on capable devices, with a static image for everyone else.
+**Done when:** strong devices on good connections see the 3D moment; weak devices, slow connections and reduced motion users get the static version; the hero never blocks the main text from loading.
+- [ ] Design it (spec): `/architect 3D V hero with light fallback`
+
+## Slice 8: Saudi market
+
+### 18. Saudi market version (/sa)
+The fixed `/sa` version: Saudi toned message, the +966 number, Saudi and Gulf work first, Gulf testimonials, and the "Yemeni talent, Gulf standards" line. Same services and no different pricing.
+**Done when:** `/sa` pages show market specific content and ordering from the dashboard market setting; all work stays reachable; nothing hints at an office or registration that does not exist.
+- [ ] Build it: `/develop Saudi market version`
+
+### 19. Working with Gulf clients page
+Answers the Gulf client's worries before they ask: contracts, payment, meeting hours, reply time, remote work.
+**Done when:** the page covers contract, payment, meetings, reply time and remote work from the dashboard; it is prominent in `/sa` and reachable for everyone.
+- [ ] Build it: `/develop working with Gulf clients page`
+
+## Slice 9: Trust and compliance
+
+### 20. Legal and FAQ pages
+Privacy, terms, cookies, and a FAQ with real content.
+**Done when:** each page is managed and bilingual; the FAQ carries FAQ structured data; the privacy policy covers Saudi client data and AI processing (wording reviewed by a specialist before launch).
+- [ ] Build it: `/develop legal and FAQ pages`
+
+### 21. Analytics and cookie consent · needs a decision
+Behavior analytics, session recordings and the funnel, only after the visitor consents, with sensitive fields masked and no slowdown to the site.
+**Done when:** no tracking runs before consent; form fields are masked in recordings; analytics loads without hurting Core Web Vitals; key events (contact sent, market switch) are tracked.
+- [ ] Design it (spec): `/architect analytics and cookie consent`
+
+## Slice 10: Launch
+
+### 22. Launch readiness
+The checks before the first public launch.
+**Done when:** every page passes mobile Core Web Vitals, both languages and `/sa` render with no untranslated text, the sitemap and hreflang validate, the site is registered with search console and a business profile, and the hosting plan is upgraded for public traffic.
+- [ ] Build it: `/develop launch readiness`
+
+## Phase 2: Standing out
+
+### 23. Smart vision tool · needs a decision · GA
+An optional AI guided chat that turns a client's idea into a structured project request for the team, next to the regular contact form.
+**Done when:** a visitor answers 8 to 10 adaptive questions (with ready options, free text, skip, and a progress bar) in Arabic or English; the team receives a summary, suggested services, a classification and the full transcript; it never states a price or promise, stays on topic, saves partial answers, and says the chat is processed by AI.
+- [ ] Design it (spec): `/architect smart vision tool`
+
+### 24. Automatic geo personalization · needs a decision
+Visitors from Saudi Arabia see the Saudi priorities automatically, while the fixed `/sa` and the manual switch stay in place.
+**Done when:** detected Saudi visitors see Saudi content without a forced redirect; the visitor can always change the market; search crawlers still reach every version.
+- [ ] Design it (spec): `/architect automatic geo personalization`
+
+### 25. Sector pages · needs a decision
+A page per sector (health, charity, commerce, events) that gathers its services and work.
+**Done when:** each sector page pulls its related services and work from the dashboard and appears in the work filter.
+- [ ] Design it (spec): `/architect sector pages`
+
+### 26. Bundles page
+The combined bundles that set you apart: the Launch bundle and the Monthly Presence bundle, with "request a quote" and no prices.
+**Done when:** both bundles show what they include from the dashboard and lead to the contact or vision tool; no price appears.
+- [ ] Build it: `/develop bundles page`
+
+### 27. On site AI agent · needs a decision · GA
+An AI agent on the site that proves you sell something that really works.
+**Done when:** the agent answers about services and work in both languages, never states prices, and hands off to contact.
+- [ ] Design it (spec): `/architect on site AI agent`
+
+### 28. Before and after slider
+A drag slider on case studies showing the size of the improvement.
+**Done when:** a case study can show a before and after pair with a keyboard accessible slider.
+- [ ] Build it: `/develop before and after slider`
+
+## Phase 3: Growth
+
+### 29. Blog · needs a decision
+Articles and guides that build search presence and authority.
+**Done when:** posts are managed and bilingual, carry article structured data, appear in the sitemap and `llms.txt`, and are filterable by topic.
+- [ ] Design it (spec): `/architect blog`
+
+### 30. Reports and guides · needs a decision
+Deeper reports (for example the state of digital presence for Yemeni companies) that show expertise.
+**Done when:** a report has its own page with a summary in HTML and an optional download, managed from the dashboard.
+- [ ] Design it (spec): `/architect reports and guides`
+
+### 31. Saudi search content
+Pages and articles aimed at Saudi search intent, built on the blog and market setup.
+**Done when:** Saudi focused content lives under `/sa`, links into services and work, and is indexed in both languages.
+- [ ] Build it: `/develop Saudi search content`
+
+## Deferred
+Out of scope for the current build pass, kept so the plan stays honest.
+- **Careers page**: optional hiring page.
+- **Domain change**: only if decided, before Gulf marketing starts, with a permanent 301 redirect from the old domain · needs a decision
+- **Logo redraw**: the refined V and eye mark, small and single color versions (a design asset, outside the code build).
+
+## Legend
+
+**The decision box.** Every feature carries exactly one, the sub task whose label ends with `(spec)`. Its wording varies (`Design it (spec)` normally, `Decide the stack (spec)` on Stack & architecture), so skills locate it by that `(spec)` suffix, never by an exact label. Every other box is an execution box and `/architect` never ticks one.
+
+**Feature lifecycle**: the scope updates as a feature moves; each row is what it shows and who sets it:
+
+| State | Set by | The feature shows |
+|---|---|---|
+| `planned` · needs a decision | `/scope` | one box: `Design it (spec): /architect <feature>` |
+| `in-progress` (designed) | **`/architect` at spec capture** | `Design it` ticked; spec linked; `Build it: /develop <feature>` + **2 to 5 milestones**; the tier's closing boxes (`Verify it` Alpha+, `Test it` Beta+, `Review it` + `Document it` GA); any surfaced follow up enrolled |
+| `in-progress` (building) | `/develop` | milestone sub boxes tick one by one; code pointer filled |
+| `in-progress` (verified) | `/check verify` | `Build it` + milestones ticked; `Verify it` ticked |
+| `done` | **you, when you decide it is** (any skill sets it when you say so); `/sync` reconciles | boxes you ran ticked, skipped ones marked skipped; the tier's last stage (`Prototype` → after `/develop`; `Alpha` → after `/check verify`; `Beta`/`GA` → after `/test`) is the suggested point to call it done; `/sync` captures conventions |
+
+- **Next step** = the first unticked box (always a command or a tracked milestone).
+- **needs a decision** = run `/architect` first; otherwise straight to `/develop` (or `/audit` for standards & tooling). The tag drops once the spec is captured.
+- **Atomic build tasks live in the spec's `## Build plan`, not here**: the scope carries only the milestone rollup.
+- **Status** `planned` → `in-progress` → `done`, plus `existing` (pre workflow) and `dropped` (de scoped, kept for history).
+- **Approach tag** beside a heading (for example `· Facade`) overrides the project default for that feature; no tag means it inherits.
+- **Workflow tier tag** beside a heading (for example `· GA`) sets that one feature's rigor above or below the project default; no tag inherits the default. It decides the feature's check boxes and each skill's next suggestion.
+- **Workflow** (header line) is the project default, what runs after `/develop`: **Prototype** = nothing (trust develop's own build time self check); **Alpha** = `/check verify`; **Beta** = `/check verify` then `/test`; **GA** = adds a fresh model `/check review` then `/document`. A feature built on an unratified decision (an `Assumed` spec) stays flagged, but that never blocks `done`.
+- **Pointer line** (`spec <n> · code in <path>`): the spec link added by `/architect`, the code path by `/develop`.
