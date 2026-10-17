@@ -17,7 +17,7 @@ The new bilingual company site for Future Vision (فيوتشر فيجن), a tech
 - `prd.md`: the product plan (in Arabic). The source of truth for what the site is and why.
 - `docs/scope/scope.md`: the ordered feature plan and status of every feature. Owned by `/scope`.
 - `docs/specs/`: one spec per decided feature. Owned by `/architect`.
-- `app/`: the Next.js app (currently the bare create next app scaffold).
+- `src/`: the Next.js app, laid out as in spec 0001 (`src/sanity/AGENTS.md` covers content reads).
 
 ## Workflow
 
@@ -25,9 +25,15 @@ The new bilingual company site for Future Vision (فيوتشر فيجن), a tech
 - **Workflow tier:** Beta by default (after `/develop`, run `/check verify` then `/test`). Features tagged `· GA` in the scope (contact and leads, vision tool, AI agent) also get `/check review` and `/document`.
 - Walk the scope in order. A feature tagged `needs a decision` goes through `/architect` first.
 
-## Stack (from `prd.md`, to be recorded in the stack spec)
+## Stack (decided in [spec 0001](docs/specs/0001-stack-architecture/index.md))
 
 Next.js + TypeScript + Tailwind, Sanity for content, GSAP + Lenis + React Three Fiber for motion and 3D, YouTube with a custom player for full videos, Vercel hosting, Cloudflare for DNS only (no proxy in front of Vercel), PostHog for analytics, Sanity MCP server for agent drafted content (publishing needs human approval).
+
+- **Runtime:** Node 22, npm. Next.js 16.4 App Router with `cacheComponents`, one monolith: site, embedded Studio at `/studio`, and route handlers.
+- **Content refresh:** pages are cached by Sanity `_type` tags; a signed publish webhook (`/api/revalidate`) refreshes them. Live updates run only in draft mode for editors.
+- **Private data:** leads go to Neon Postgres (Frankfurt) through Drizzle ORM (`neon-http`), never to Sanity.
+- **Email:** Zoho Mail SMTP through `nodemailer`, Node runtime only.
+- **Hosting:** Vercel functions in `fra1`. Local and Preview use the Sanity `development` dataset and Neon `dev` branch; Production uses `production` and `main`.
 
 ## Commands
 
@@ -36,6 +42,7 @@ npm install            # Node 22 (.nvmrc); never --force or --legacy-peer-deps
 npm run dev            # local dev: Sanity `development` dataset, Neon `dev` branch
 npm run build
 npm run lint
+npm run format         # Prettier write (format:check only reports)
 npm run typecheck      # tsc --noEmit
 npm run typegen        # after any Sanity schema or query change
 npm run db:generate    # Drizzle migration from src/db/schema.ts
@@ -54,10 +61,10 @@ npm run db:migrate     # run by hand against Neon `main` before deploying code t
 
 ## Tooling
 
-Chosen in feature 2; `/develop tooling` installs what is not there yet.
+Chosen and installed in feature 2.
 
 - **Lint:** ESLint 9 flat config with `eslint-config-next` (core web vitals + typescript). Installed.
-- **Format:** Prettier with `prettier-plugin-tailwindcss`, plus `eslint-config-prettier` so the two never fight. Add a `format` and `format:check` script.
+- **Format:** Prettier with `prettier-plugin-tailwindcss`, plus `eslint-config-prettier` so the two never fight. Markdown is not formatted (`.prettierignore`). Line endings are LF everywhere (`.gitattributes`).
 - **Pre commit:** Husky + lint-staged: ESLint and Prettier on staged files, then `npm run typecheck`.
 - **Tests:** Vitest for unit and integration, Playwright for end to end on real pages in both languages (RTL and LTR) with axe accessibility checks. `/test` sets up the runners.
 - **CI:** GitHub Actions on push and PR: lint, format check, typecheck, test. Vercel still builds the preview.

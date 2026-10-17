@@ -14,7 +14,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | # | Feature | Phase | Status |
 |---|---------|-------|--------|
 | 1 | Stack & architecture | Foundation | done |
-| 2 | Coding standards & tooling | Foundation | in-progress |
+| 2 | Coding standards & tooling | Foundation | done |
 | 3 | Content model | Foundation | planned |
 | 4 | Languages, RTL and market routing | Foundation | planned |
 | 5 | Design system & UI foundation | Foundation | planned |
@@ -54,7 +54,7 @@ The stack is already chosen in `prd.md` and a bare app scaffold exists. Record t
 - [x] Scaffold from the decision: `/develop stack & architecture`
 spec [0001](../specs/0001-stack-architecture/index.md) · code in `src/`
 
-### 2. Coding standards & tooling · in-progress
+### 2. Coding standards & tooling · done
 Capture conventions and tooling from the real scaffold, then install lint, format, type strictness and pre commit checks.
 **Done when:** root `AGENTS.md` reflects the real stack and conventions, and lint, format and pre commit run clean.
 - [x] Capture conventions + tooling choices: `/audit`
