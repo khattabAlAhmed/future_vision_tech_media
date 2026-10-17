@@ -1,8 +1,8 @@
 import { defineField } from "sanity";
 
-import { locales, type Locale } from "@/app/(site)/locales";
+import { locales, type Locale } from "@/lib/i18n/editions";
 
-// The language list lives once, in locales.ts. Paired fields are built from it.
+// The language list lives once, in src/lib/i18n/editions.ts. Paired fields are built from it.
 export const languageNames: Record<Locale, string> = {
   ar: "Arabic",
   en: "English",

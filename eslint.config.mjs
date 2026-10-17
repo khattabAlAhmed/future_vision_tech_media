@@ -3,6 +3,9 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import prettier from "eslint-config-prettier/flat";
 
+// A Tailwind token with a physical side: pl-4, md:-left-2, border-l-lime-500.
+const physicalClass = String.raw`/(?:^|[\s:])-?(?:m[lr]|p[lr]|left|right|text-(?:left|right)|border-[lr]|rounded-(?:[lr]|[tb][lr])|scroll-[mp][lr]|float-(?:left|right)|clear-(?:left|right))(?=-|\s|$)/`;
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -23,6 +26,24 @@ const eslintConfig = defineConfig([
           selector: String.raw`TemplateElement[value.raw=/\$locale\s*==\s*"en"/]`,
           message:
             'Only the "ar" arm is allowed: select($locale == "ar" => x.ar, x.en).',
+        },
+      ],
+    },
+  },
+  // No physical direction classes, so one codebase serves RTL and LTR
+  // (spec 0003, AC-13). Checks className literals and template parts, and
+  // string arguments of cn, clsx and cva. Use ms, me, ps, pe, start, end.
+  {
+    files: ["src/**/*.tsx"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          // One selector, so a literal both inside className and inside cn()
+          // reports once.
+          selector: String.raw`:matches(JSXAttribute[name.name="className"] Literal, CallExpression[callee.name=/^(cn|clsx|cva)$/] > Literal)[value=${physicalClass}], JSXAttribute[name.name="className"] TemplateElement[value.raw=${physicalClass}]`,
+          message:
+            "Use logical classes (ms, me, ps, pe, start, end, text-start, border-s, rounded-s) instead of left or right, so RTL works.",
         },
       ],
     },

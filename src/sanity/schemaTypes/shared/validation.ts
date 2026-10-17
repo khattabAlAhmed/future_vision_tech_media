@@ -1,4 +1,4 @@
-import { locales, type Locale } from "@/app/(site)/locales";
+import { locales, type Locale } from "@/lib/i18n/editions";
 
 import { languageNames } from "./languages";
 

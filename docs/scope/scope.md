@@ -16,7 +16,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 1 | Stack & architecture | Foundation | done |
 | 2 | Coding standards & tooling | Foundation | done |
 | 3 | Content model | Foundation | in-progress |
-| 4 | Languages, RTL and market routing | Foundation | planned |
+| 4 | Languages, RTL and market routing | Foundation | in-progress |
 | 5 | Design system & UI foundation | Foundation | planned |
 | 6 | Motion and adaptive performance | Foundation | planned |
 | 7 | SEO and AI readability foundation | Foundation | planned |
@@ -74,10 +74,17 @@ The managed content shape every page reads: services, work, testimonials, bundle
 - [x] Test it: `/test content model`
 spec [0002](../specs/0002-content-model/index.md) · code in `src/sanity/`, `seed/`
 
-### 4. Languages, RTL and market routing · needs a decision
+### 4. Languages, RTL and market routing · in-progress
 Arabic and English at their own URLs with correct direction, plus a fixed market URL (`/sa`) that works without any automatic redirect.
 **Done when:** `/ar` renders RTL and `/en` LTR from the same code using logical start and end properties; switching language keeps the same page; `/sa` routes resolve; hreflang links every language and market version; no visitor is ever forced to redirect.
-- [ ] Design it (spec): `/architect languages, RTL and market routing`
+- [x] Design it (spec): `/architect languages, RTL and market routing`
+- [ ] Build it: `/develop languages, RTL and market routing`
+  - [ ] Edition thread: `src/lib/i18n/`, `[edition]` root segment for `/ar`, `/en`, `/sa`, `/sa-en`, market from the route, 404s, dictionaries and edition not found page (AC-1, AC-2, AC-3, AC-11, AC-12)
+  - [x] Alternates and switches: canonical, hreflang, `marketsFor`, language and market switches with the `fv_edition` cookie (AC-6 to AC-10)
+  - [x] Root redirect and guards: `proxy.ts` on `/`, the `/sa/en` redirect, RTL lint rule, Vitest and Playwright across all four editions (AC-4, AC-5, AC-13, all ACs end to end)
+- [ ] Verify it: `/check verify languages, RTL and market routing`
+- [ ] Test it: `/test languages, RTL and market routing`
+spec [0003](../specs/0003-languages-rtl-market-routing/index.md) · code in `src/lib/i18n/`, `src/components/i18n/`, `src/app/(site)/[edition]/`, `src/proxy.ts`
 
 ### 5. Design system & UI foundation · needs a decision
 The visual language from `prd.md`: deep teal, turquoise, one accent (amber or coral, to settle by trial), dark and light backgrounds, Arabic and Latin type, wide luxurious spacing, geometric details from the V facets.

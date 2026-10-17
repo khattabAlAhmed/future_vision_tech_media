@@ -1,9 +1,6 @@
 import type { LivePerspective } from "next-sanity/live";
 
-import type { Locale } from "@/app/(site)/locales";
-
-/** The site version: `ye` for the default routes, `sa` for /sa (feature 4). */
-export type Market = "ye" | "sa";
+import type { Locale, Market } from "@/lib/i18n/editions";
 
 export interface ListParams {
   locale: Locale;
