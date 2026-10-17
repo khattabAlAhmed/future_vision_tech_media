@@ -1,6 +1,14 @@
 import { defineQuery } from "next-sanity";
 
-import { siteSettingsDoc } from "./fragments";
+import {
+  imageProjection,
+  marketFilter,
+  marketOrder,
+  seoProjectionCoverImage,
+  sideFilter,
+  siteSettingsDoc,
+  visibleFilter,
+} from "./fragments";
 
 // GROQ queries, each written with `defineQuery` so TypeGen can type its result.
 // Every param a query declares is always passed, as a primitive.
@@ -33,4 +41,19 @@ export const siteSettingsQuery = defineQuery(`${siteSettingsDoc}{
     "description": select($locale == "ar" => defaultSeo.description.ar, defaultSeo.description.en),
     "image": defaultSeo.shareImage.asset
   }
+}`);
+
+// Params: $locale, $market, $includeHidden, $side (null for both sides).
+// Tags: service, siteSettings.
+export const servicesListQuery = defineQuery(`*[
+  _type == "service" && ${visibleFilter} && ${marketFilter} && ${sideFilter}
+] ${marketOrder} {
+  _id,
+  "slug": slug.current,
+  side,
+  "title": select($locale == "ar" => title.ar, title.en),
+  "summary": select($locale == "ar" => summary.ar, summary.en),
+  "coverImage": coverImage{ ${imageProjection} },
+  showOnHome,
+  ${seoProjectionCoverImage}
 }`);

@@ -1,5 +1,7 @@
 import type { SchemaTypeDefinition } from "sanity";
 
+import { sector } from "./documents/sector";
+import { service } from "./documents/service";
 import { siteSettings } from "./documents/site-settings";
 import { accessibleImage } from "./objects/accessible-image";
 import { blockContent } from "./objects/block-content";
@@ -25,4 +27,6 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   socialLink,
   // Documents
   siteSettings,
+  service,
+  sector,
 ];

@@ -15,11 +15,96 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: schema.json
+export type Sector = {
+  _id: string;
+  _type: "sector";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: LocaleString;
+  slug?: Slug;
+  summary?: LocaleText;
+  image?: AccessibleImage;
+  seo?: Seo;
+  market?: "all" | "ye" | "sa";
+  visible?: boolean;
+  orderRank?: string;
+};
+
 export type SanityImageAssetReference = {
   _ref: string;
   _type: "reference";
   _weak?: boolean;
   [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+};
+
+export type Seo = {
+  _type: "seo";
+  title?: LocaleString;
+  description?: LocaleText;
+  shareImage?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+};
+
+export type AccessibleImage = {
+  _type: "accessibleImage";
+  image?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+  alt?: LocaleString;
+  decorative?: boolean;
+};
+
+export type LocaleText = {
+  _type: "localeText";
+  ar?: string;
+  en?: string;
+};
+
+export type Slug = {
+  _type: "slug";
+  current?: string;
+  source?: string;
+};
+
+export type LocaleString = {
+  _type: "localeString";
+  ar?: string;
+  en?: string;
+};
+
+export type Service = {
+  _id: string;
+  _type: "service";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: LocaleString;
+  slug?: Slug;
+  side?: "built" | "seen";
+  summary?: LocaleText;
+  body?: LocaleBlockContent;
+  coverImage?: AccessibleImage;
+  seo?: Seo;
+  showOnHome?: boolean;
+  market?: "all" | "ye" | "sa";
+  visible?: boolean;
+  orderRank?: string;
+};
+
+export type LocaleBlockContent = {
+  _type: "localeBlockContent";
+  ar?: BlockContent;
+  en?: BlockContent;
 };
 
 export type SiteSettings = {
@@ -65,18 +150,6 @@ export type SiteSettings = {
   };
 };
 
-export type LocaleText = {
-  _type: "localeText";
-  ar?: string;
-  en?: string;
-};
-
-export type LocaleString = {
-  _type: "localeString";
-  ar?: string;
-  en?: string;
-};
-
 export type SanityImageCrop = {
   _type: "sanity.imageCrop";
   top?: number;
@@ -112,42 +185,10 @@ export type Metric = {
   label?: LocaleString;
 };
 
-export type Seo = {
-  _type: "seo";
-  title?: LocaleString;
-  description?: LocaleText;
-  shareImage?: {
-    asset?: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    _type: "image";
-  };
-};
-
 export type YoutubeVideo = {
   _type: "youtubeVideo";
   url?: string;
   title?: LocaleString;
-};
-
-export type AccessibleImage = {
-  _type: "accessibleImage";
-  image?: {
-    asset?: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    _type: "image";
-  };
-  alt?: LocaleString;
-  decorative?: boolean;
-};
-
-export type LocaleBlockContent = {
-  _type: "localeBlockContent";
-  ar?: BlockContent;
-  en?: BlockContent;
 };
 
 export type BlockContent = Array<{
@@ -266,25 +307,22 @@ export type Geopoint = {
   alt?: number;
 };
 
-export type Slug = {
-  _type: "slug";
-  current?: string;
-  source?: string;
-};
-
 export type AllSanitySchemaTypes =
+  | Sector
   | SanityImageAssetReference
-  | SiteSettings
+  | Seo
+  | AccessibleImage
   | LocaleText
+  | Slug
   | LocaleString
+  | Service
+  | LocaleBlockContent
+  | SiteSettings
   | SanityImageCrop
   | SanityImageHotspot
   | SocialLink
   | Metric
-  | Seo
   | YoutubeVideo
-  | AccessibleImage
-  | LocaleBlockContent
   | BlockContent
   | SanityImagePaletteSwatch
   | SanityImagePalette
@@ -293,8 +331,7 @@ export type AllSanitySchemaTypes =
   | SanityFileAsset
   | SanityAssetSourceData
   | SanityImageAsset
-  | Geopoint
-  | Slug;
+  | Geopoint;
 
 // Source: src/sanity/lib/queries.ts
 // Variable: siteSettingsQuery
@@ -332,10 +369,37 @@ export type SiteSettingsQueryResult = {
   };
 } | null;
 
+// Source: src/sanity/lib/queries.ts
+// Variable: servicesListQuery
+// Query: *[  _type == "service" && ($includeHidden == true || visible == true) && market in ["all", $market] && ($side == null || side == $side)] | order(select($market == "sa" && market == "sa" => 0, 1) asc, orderRank asc) {  _id,  "slug": slug.current,  side,  "title": select($locale == "ar" => title.ar, title.en),  "summary": select($locale == "ar" => summary.ar, summary.en),  "coverImage": coverImage{ "image": image{asset, hotspot, crop}, "alt": select($locale == "ar" => alt.ar, alt.en), decorative },  showOnHome,  "seo": {  "title": coalesce(  select($locale == "ar" => seo.title.ar, seo.title.en),  select($locale == "ar" => title.ar, title.en)),  "description": coalesce(  select($locale == "ar" => seo.description.ar, seo.description.en),  select($locale == "ar" => summary.ar, summary.en),  select($locale == "ar" => *[_type == "siteSettings" && _id == "siteSettings"][0].defaultSeo.description.ar, *[_type == "siteSettings" && _id == "siteSettings"][0].defaultSeo.description.en)),  "image": coalesce(seo.shareImage.asset, coverImage.image.asset, *[_type == "siteSettings" && _id == "siteSettings"][0].defaultSeo.shareImage.asset)}}
+export type ServicesListQueryResult = Array<{
+  _id: string;
+  slug: string | null;
+  side: "built" | "seen" | null;
+  title: string | null;
+  summary: string | null;
+  coverImage: {
+    image: {
+      asset: SanityImageAssetReference | null;
+      hotspot: SanityImageHotspot | null;
+      crop: SanityImageCrop | null;
+    } | null;
+    alt: string | null;
+    decorative: boolean | null;
+  } | null;
+  showOnHome: boolean | null;
+  seo: {
+    title: string | null;
+    description: string | null;
+    image: SanityImageAssetReference | null;
+  };
+}>;
+
 // Query TypeMap
 declare global {
   interface SanityQueries {
     '*[_type == "siteSettings" && _id == "siteSettings"][0]{\n  "brandFull": select($locale == "ar" => brandFull.ar, brandFull.en),\n  "brandShort": select($locale == "ar" => brandShort.ar, brandShort.en),\n  "headline": select(\n    $market == "sa" => coalesce(\n      select($locale == "ar" => sa.headline.ar, sa.headline.en),\n      select($locale == "ar" => headline.ar, headline.en)\n    ),\n    select($locale == "ar" => headline.ar, headline.en)\n  ),\n  "supportingLine": select(\n    $market == "sa" => coalesce(\n      select($locale == "ar" => sa.supportingLine.ar, sa.supportingLine.en),\n      select($locale == "ar" => supportingLine.ar, supportingLine.en)\n    ),\n    select($locale == "ar" => supportingLine.ar, supportingLine.en)\n  ),\n  email,\n  "phone": select($market == "sa" => coalesce(sa.phone, phone), phone),\n  "whatsapp": select($market == "sa" => coalesce(sa.whatsapp, whatsapp), whatsapp),\n  "socialLinks": socialLinks[]{ platform, url },\n  "stats": stats{ projects, yearsExperience, clients, markets, teamSize },\n  "defaultSeo": {\n    "description": select($locale == "ar" => defaultSeo.description.ar, defaultSeo.description.en),\n    "image": defaultSeo.shareImage.asset\n  }\n}': SiteSettingsQueryResult;
+    '*[\n  _type == "service" && ($includeHidden == true || visible == true) && market in ["all", $market] && ($side == null || side == $side)\n] | order(select($market == "sa" && market == "sa" => 0, 1) asc, orderRank asc) {\n  _id,\n  "slug": slug.current,\n  side,\n  "title": select($locale == "ar" => title.ar, title.en),\n  "summary": select($locale == "ar" => summary.ar, summary.en),\n  "coverImage": coverImage{ "image": image{asset, hotspot, crop}, "alt": select($locale == "ar" => alt.ar, alt.en), decorative },\n  showOnHome,\n  "seo": {\n  "title": coalesce(\n  select($locale == "ar" => seo.title.ar, seo.title.en),\n  select($locale == "ar" => title.ar, title.en)\n),\n  "description": coalesce(\n  select($locale == "ar" => seo.description.ar, seo.description.en),\n  select($locale == "ar" => summary.ar, summary.en),\n  select($locale == "ar" => *[_type == "siteSettings" && _id == "siteSettings"][0].defaultSeo.description.ar, *[_type == "siteSettings" && _id == "siteSettings"][0].defaultSeo.description.en)\n),\n  "image": coalesce(seo.shareImage.asset, coverImage.image.asset, *[_type == "siteSettings" && _id == "siteSettings"][0].defaultSeo.shareImage.asset)\n}\n}': ServicesListQueryResult;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

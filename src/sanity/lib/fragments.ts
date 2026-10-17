@@ -10,3 +10,47 @@
 
 /** The one site settings document. */
 export const siteSettingsDoc = `*[_type == "siteSettings" && _id == "siteSettings"][0]`;
+
+/** Hidden items only show in draft mode ($includeHidden). */
+export const visibleFilter = `($includeHidden == true || visible == true)`;
+
+/** Market rule for everything except work. */
+export const marketFilter = `market in ["all", $market]`;
+
+/** Pipe piece after the filter: Saudi items first on /sa, then drag order. */
+export const marketOrder = `| order(select($market == "sa" && market == "sa" => 0, 1) asc, orderRank asc)`;
+
+/** Optional Built or Seen filter on services ($side null means both). */
+export const sideFilter = `($side == null || side == $side)`;
+
+/** Inside an `accessibleImage` projection: the image plus its alt in the page language. */
+export const imageProjection = `"image": image{asset, hotspot, crop}, "alt": select($locale == "ar" => alt.ar, alt.en), decorative`;
+
+const seoTitle = `"title": coalesce(
+  select($locale == "ar" => seo.title.ar, seo.title.en),
+  select($locale == "ar" => title.ar, title.en)
+)`;
+
+const seoDescription = `"description": coalesce(
+  select($locale == "ar" => seo.description.ar, seo.description.en),
+  select($locale == "ar" => summary.ar, summary.en),
+  select($locale == "ar" => ${siteSettingsDoc}.defaultSeo.description.ar, ${siteSettingsDoc}.defaultSeo.description.en)
+)`;
+
+// Never empty SEO values: the item's own SEO, then its content, then the site
+// defaults. One constant per image field, so TypeGen still sees plain strings.
+// Any query using these must also be tagged `siteSettings`.
+
+/** SEO for types whose image is `coverImage` (service, work). */
+export const seoProjectionCoverImage = `"seo": {
+  ${seoTitle},
+  ${seoDescription},
+  "image": coalesce(seo.shareImage.asset, coverImage.image.asset, ${siteSettingsDoc}.defaultSeo.shareImage.asset)
+}`;
+
+/** SEO for types whose image is `image` (sector). */
+export const seoProjectionImage = `"seo": {
+  ${seoTitle},
+  ${seoDescription},
+  "image": coalesce(seo.shareImage.asset, image.image.asset, ${siteSettingsDoc}.defaultSeo.shareImage.asset)
+}`;
