@@ -65,11 +65,11 @@ code in `eslint.config.mjs`, `prettier.config.mjs`, `lint-staged.config.mjs`, `.
 The managed content shape every page reads: services, work, testimonials, bundles, sectors, team members, posts, site settings, each bilingual, with a market setting, visibility, ordering and a "show on home" flag. Shared numbers (projects, years, clients) live in one place.
 **Done when:** every content type has Arabic and English fields, a market setting, show or hide, order, and per item SEO fields; the shared numbers are entered once and read everywhere; drafts by agents need human approval to publish.
 - [x] Design it (spec): `/architect content model`
-- [ ] Build it: `/develop content model`
+- [x] Build it: `/develop content model`
   - [x] Thin thread: shared objects, site settings singleton, first query, proof line on the scaffold page, seed, typed language pick and its lint guard (AC-1, AC-2, AC-7, AC-8, AC-9, AC-11, AC-16, AC-18, AC-19, AC-20)
   - [x] Listable types and shared rules: service, sector, market, visibility, order, slugs, SEO fallback (AC-3, AC-4, AC-5, AC-6, AC-10)
   - [x] Work, clients and testimonials with derived tech or media and the logo rule (AC-11 to AC-15)
-  - [ ] Team, FAQ, full seed and final checks (AC-1, AC-3, AC-17, AC-18, AC-19)
+  - [x] Team, FAQ, full seed and final checks (AC-1, AC-3, AC-17, AC-18, AC-19)
 - [ ] Verify it: `/check verify content model`
 - [ ] Test it: `/test content model`
 spec [0002](../specs/0002-content-model/index.md) · code in `src/sanity/`, `seed/`

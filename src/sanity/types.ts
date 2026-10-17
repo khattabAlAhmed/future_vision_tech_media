@@ -15,6 +15,84 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: schema.json
+export type ServiceReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "service";
+};
+
+export type Faq = {
+  _id: string;
+  _type: "faq";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  question?: LocaleString;
+  answer?: LocaleBlockContent;
+  services?: Array<
+    {
+      _key: string;
+    } & ServiceReference
+  >;
+  market?: "all" | "ye" | "sa";
+  visible?: boolean;
+  orderRank?: string;
+};
+
+export type LocaleBlockContent = {
+  _type: "localeBlockContent";
+  ar?: BlockContent;
+  en?: BlockContent;
+};
+
+export type LocaleString = {
+  _type: "localeString";
+  ar?: string;
+  en?: string;
+};
+
+export type TeamMember = {
+  _id: string;
+  _type: "teamMember";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: LocaleString;
+  role?: LocaleString;
+  photo?: AccessibleImage;
+  bio?: LocaleText;
+  market?: "all" | "ye" | "sa";
+  visible?: boolean;
+  orderRank?: string;
+};
+
+export type LocaleText = {
+  _type: "localeText";
+  ar?: string;
+  en?: string;
+};
+
+export type SanityImageAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+};
+
+export type AccessibleImage = {
+  _type: "accessibleImage";
+  image?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+  alt?: LocaleString;
+  decorative?: boolean;
+};
+
 export type ClientReference = {
   _ref: string;
   _type: "reference";
@@ -53,45 +131,6 @@ export type YoutubeVideo = {
   _type: "youtubeVideo";
   url?: string;
   title?: LocaleString;
-};
-
-export type SanityImageAssetReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-};
-
-export type AccessibleImage = {
-  _type: "accessibleImage";
-  image?: {
-    asset?: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    _type: "image";
-  };
-  alt?: LocaleString;
-  decorative?: boolean;
-};
-
-export type LocaleString = {
-  _type: "localeString";
-  ar?: string;
-  en?: string;
-};
-
-export type LocaleText = {
-  _type: "localeText";
-  ar?: string;
-  en?: string;
-};
-
-export type ServiceReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "service";
 };
 
 export type SectorReference = {
@@ -158,12 +197,6 @@ export type Seo = {
     crop?: SanityImageCrop;
     _type: "image";
   };
-};
-
-export type LocaleBlockContent = {
-  _type: "localeBlockContent";
-  ar?: BlockContent;
-  en?: BlockContent;
 };
 
 export type Slug = {
@@ -422,19 +455,21 @@ export type Geopoint = {
 };
 
 export type AllSanitySchemaTypes =
+  | ServiceReference
+  | Faq
+  | LocaleBlockContent
+  | LocaleString
+  | TeamMember
+  | LocaleText
+  | SanityImageAssetReference
+  | AccessibleImage
   | ClientReference
   | WorkReference
   | Testimonial
   | YoutubeVideo
-  | SanityImageAssetReference
-  | AccessibleImage
-  | LocaleString
-  | LocaleText
-  | ServiceReference
   | SectorReference
   | Work
   | Seo
-  | LocaleBlockContent
   | Slug
   | Client
   | SanityImageCrop

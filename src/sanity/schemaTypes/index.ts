@@ -1,9 +1,11 @@
 import type { SchemaTypeDefinition } from "sanity";
 
 import { client } from "./documents/client";
+import { faq } from "./documents/faq";
 import { sector } from "./documents/sector";
 import { service } from "./documents/service";
 import { siteSettings } from "./documents/site-settings";
+import { teamMember } from "./documents/team-member";
 import { testimonial } from "./documents/testimonial";
 import { work } from "./documents/work";
 import { accessibleImage } from "./objects/accessible-image";
@@ -35,4 +37,6 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   client,
   work,
   testimonial,
+  teamMember,
+  faq,
 ];

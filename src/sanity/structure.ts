@@ -7,6 +7,8 @@ const orderedTypes = [
   { type: "sector", title: "Sectors" },
   { type: "work", title: "Work" },
   { type: "testimonial", title: "Testimonials" },
+  { type: "teamMember", title: "Team" },
+  { type: "faq", title: "FAQ" },
 ];
 
 // Studio desk structure: site settings first, then the content lists.
