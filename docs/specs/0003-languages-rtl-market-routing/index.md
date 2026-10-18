@@ -7,6 +7,10 @@
 
 The site has four versions, called editions: `/ar` and `/en` for the default (Yemen) market, and `/sa` and `/sa-en` for Saudi Arabia. The first part of the URL is one segment that sets the language, the text direction and the market together. That gives one set of page files, no URL rewriting, and switches that only swap the first segment. The bare domain sends visitors to their language (or their last chosen edition) and never looks at location. UI text lives in two typed dictionaries, so a missing translation fails the build, and a lint rule blocks left/right styling so RTL never breaks.
 
+## Structure
+
+- [0001-edition-not-found-pages.md](0001-edition-not-found-pages.md): how unknown editions and missing paths become real 404 pages with a server rendered body (the proxy checks the edition, a catch-all route handler takes unmatched paths, both serve a prerendered not found page with status 404). Refines AC-2 and AC-12, adds AC-14, and replaces the "Unknown first segment" and "404 status rule" decisions below.
+
 ## Requirements
 
 **User stories**:
@@ -18,9 +22,9 @@ The site has four versions, called editions: `/ar` and `/en` for the default (Ye
 
 **Acceptance criteria**:
 - **AC-1**: Exactly four editions exist, each as the first URL segment: `ar` (Arabic, market `ye`, `rtl`), `en` (English, `ye`, `ltr`), `sa` (Arabic, `sa`, `rtl`), `sa-en` (English, `sa`, `ltr`). Each renders `<html lang dir>` with `lang` = the language only (`ar` or `en`) and `dir` from the language. Every content query on the page receives the edition's `locale` and `market`; no file passes a hardcoded `market`.
-- **AC-2**: All four editions are prerendered at build. Any other first segment (for example `/fr`, `/AR`, `/ye`) returns HTTP 404 with a bilingual not found page. A path under a valid edition that does not exist returns 404 with that edition's not found page (AC-12).
+- **AC-2**: All four editions are prerendered at build. Any other first segment returns HTTP 404 with a bilingual not found page in the HTML (readable without JavaScript), on a production build. The full, checkable text is in [0001-edition-not-found-pages.md](0001-edition-not-found-pages.md).
 - **AC-3**: Every page file exists once, under `src/app/(site)/[edition]/`. The public URL is the file path: no rewrites in `next.config.ts` or `proxy.ts`. Path words after the edition are English and identical across editions (`/ar/services/web-development`, `/sa-en/services/web-development`).
-- **AC-4**: `GET /` (and `HEAD /`) answers with a 307 redirect to `/<edition>`, keeping any query string, chosen in this order: a valid `fv_edition` cookie; else the best of `ar` or `en` from `Accept-Language`; else `/ar`. Parsing: match on the primary subtag (`ar-SA` counts as `ar`, `en-GB` as `en`), skip `q=0`, `*` and malformed entries, take the highest q, and break ties by the order listed. The redirect response itself carries `Cache-Control: private, no-store` and `Vary: Accept-Language, Cookie`. It never reads IP, country or any geo header. An invalid cookie value is ignored. `proxy.ts` runs on `/` only.
+- **AC-4**: `GET /` (and `HEAD /`) answers with a 307 redirect to `/<edition>`, keeping any query string, chosen in this order: a valid `fv_edition` cookie; else the best of `ar` or `en` from `Accept-Language`; else `/ar`. Parsing: match on the primary subtag (`ar-SA` counts as `ar`, `en-GB` as `en`), skip `q=0`, `*` and malformed entries, take the highest q, and break ties by the order listed. The redirect response itself carries `Cache-Control: private, no-store` and `Vary: Accept-Language, Cookie`. It never reads IP, country or any geo header. An invalid cookie value is ignored. On `/` the proxy only redirects; on other page paths it only checks the edition (child spec [0001](0001-edition-not-found-pages.md)).
 - **AC-5**: `/sa/en` and `/sa/en/<path>` answer with a permanent 308 redirect to `/sa-en` and `/sa-en/<path>`, keeping the query string (two `redirects()` entries with `permanent: true`). Other casings (`/sa/EN`) are 404.
 - **AC-6**: Every page shows a language switch: one link to the same path in the other language of the same market (`ar` ↔ `en`, `sa` ↔ `sa-en`), labeled with the target language's name in its own script (`English` on Arabic pages, `العربية` on English pages), carrying `lang` and `hrefLang`. No flags. The link is present in the server HTML for every prerendered page; on a page rendered at request time it sits in a `<Suspense>` whose fallback links to the target edition's home. When the link is used, the current query string and hash are added to it.
 - **AC-7**: Every page shows a market switch: both market names in the page language (`اليمن` / `السعودية`, `Yemen` / `Saudi Arabia`), the current one as plain text with `aria-current="true"`, the other as a link to the same path on that market in the same language (`ar` ↔ `sa`, `en` ↔ `sa-en`). When the page has no version on the target market (the document has no `link[rel=alternate]` with the target hreflang), the link goes to the target edition's home. The check runs when the link is about to be used (`pointerenter`, `focus`, `click`), not on mount, because metadata may stream in after hydration. Without JavaScript the link stays on the same path, and the not found page there links to that edition's home (AC-12).
@@ -28,8 +32,9 @@ The site has four versions, called editions: `/ar` and `/en` for the default (Ye
 - **AC-9**: Every page's metadata has a self canonical (path only, no query string) and hreflang alternates for exactly the editions where the page exists, coded `ar`, `en`, `ar-SA`, `en-SA`, plus `x-default` (`/` for the home page; else the `ar` version; or the `sa` version, the Arabic one, when the page has no default market version). URLs are absolute, built from `NEXT_PUBLIC_SITE_URL`. The edition layout's `generateMetadata` also sets `openGraph.locale` (`ar`, `en`, `ar_SA`, `en_SA`).
 - **AC-10**: A pure helper `marketsFor(itemMarket, type)` returns the markets where an item's detail page exists: `all` → `ye` and `sa`; `ye` → `ye`; `sa` → `sa`; any `work` item → `ye` and `sa` whatever its market. Detail pages (features 9, 13 and later) call `notFound()` on an edition whose market is not in that list, and pass the list to the alternates helper.
 - **AC-11**: All UI text (labels, buttons, switch names, not found text, stat labels) comes from `ar.ts` and `en.ts` dictionaries, both checked against one `Dictionary` interface with `satisfies`. Removing a key from either fails `npm run typecheck`. `sa` uses the Arabic dictionary and `sa-en` the English one. Saudi wording differences come from the CMS Saudi override (spec 0002 AC-9), never from the dictionary. The proof line labels move from `page.tsx` into the dictionaries.
-- **AC-12**: Each edition has a not found page in its own language and direction, linking to that edition's home and to the same edition's other language home.
+- **AC-12**: Each edition has a not found page in its own language and direction, linking to that edition's home and to the same market's other language home; a path under a valid edition that matches no route returns 404 with it in the HTML (readable without JavaScript). The full, checkable text is in [0001-edition-not-found-pages.md](0001-edition-not-found-pages.md).
 - **AC-13**: `npm run lint` fails when a class string in `src/**/*.tsx` contains a physical direction class. Checked strings: `className` literals and template elements, and string literal arguments of calls named `cn`, `clsx` or `cva`. A token fails when it matches `(?:^|[\s:])-?(?:m[lr]|p[lr]|left|right|text-(?:left|right)|border-[lr]|rounded-(?:[lr]|[tb][lr])|scroll-[mp][lr]|float-(?:left|right)|clear-(?:left|right))(?=-|\s|$)` (so `md:-left-2`, `pl-4`, `border-l-lime-500` and `text-right` fail, while `ms-4`, `rounded-lg`, `border-lime-500`, `pre` and `text-start` pass). It runs in lint, pre commit and CI.
+- **AC-14**: Every 404 from AC-2 and AC-12 carries `Content-Type: text/html; charset=utf-8` and `Cache-Control: public, max-age=0, must-revalidate`, `HEAD` gets the same without a body, the reserved not found pages answer 404 when requested directly, and a failing internal render still gives a 404 with a minimal bilingual body. The full, checkable text is in [0001-edition-not-found-pages.md](0001-edition-not-found-pages.md).
 
 ## Decision
 
@@ -47,15 +52,15 @@ Make the first URL segment a single root param `edition` (`ar`, `en`, `sa`, `sa-
 - **Switch availability comes from the page's own hreflang links**: the switches live in the shared layout (feature 10 puts them in the header), and a layout renders before and apart from its page, so the page cannot pass them props and React `cache()` does not cross that boundary. The switch (a small client component) therefore queries `link[rel=alternate][hreflang]` across the whole document when the link is about to be used, and only rewrites its `href` when the target is missing. One source of truth (the alternates the page already declares for SEO). The cost, accepted: without JavaScript an off market page's switch lands on a not found page with a home link. Runner up: a client context that each page fills (a second copy of the same data, with the same no JavaScript gap).
 - **Switch navigation is a full page load** (plain `<a>`): `<html lang dir>` and fonts change, and spec 0001 already accepted a full load for a language change. Runner up: `<Link>` (client navigation that has to patch `<html>` attributes and reset motion state).
 - **Language matching in `proxy.ts` is hand written**: about 15 lines parse `Accept-Language` for two languages. Runner up: `@formatjs/intl-localematcher` + `negotiator` (two dependencies for a two item list).
-- **Unknown first segment → `app/global-not-found.tsx`** (experimental flag `globalNotFound`), bilingual, `lang="ar" dir="rtl"`, its own CSS import. The app has three root layouts, which is the case the Next docs give for it. Runner up: Next's default unstyled English 404.
+- **Not found pages: see [0001-edition-not-found-pages.md](0001-edition-not-found-pages.md).** In-tree `notFound()` gives a 404 status but an empty HTML body on a production build, so URL level 404s are decided before rendering: the proxy rejects unknown editions and `(pages)/[...missing]/route.ts` takes unmatched paths, both returning a prerendered not found page with status 404. `global-not-found` is not used.
 - **`/` keeps no page**: the `(entry)` route group is deleted, since `proxy.ts` answers `/` before routing. Runner up: keep the picker page as dead code.
 - **`/sa/en` redirect lives in `next.config.ts` `redirects()`**, not the proxy, so the proxy stays `/` only.
 - **`metadataBase`** is set once in the edition root layout's `generateMetadata` (a function, so the lazy env check can throw) from `NEXT_PUBLIC_SITE_URL`, so all alternates resolve absolute. The static English `metadata` export is removed; per page titles and descriptions stay with feature 7. Feature 7 builds on it. On Preview the variable holds the preview URL (spec 0001).
 - **`typecheck` runs `next typegen && tsc --noEmit`**, so a clean CI checkout has the generated `edition()` and `LayoutProps` types. Runner up: rely on a prior `next build` (fails on a fresh clone).
-- **404 status rule**: `notFound()` must run before any `<Suspense>` boundary, or the status stays 200 once streaming starts. The edition layout validates the edition outside Suspense. Detail pages (features 9, 13) fetch their item through the cached `fetchSanity` outside Suspense and decide `notFound()` there, using the same perspective as the render (draft mode included), so `marketsFor`, the alternates and the 404 always agree.
+- **404 status rule**: `notFound()` must run before any `<Suspense>` boundary, or the status stays 200 once streaming starts. URL level 404s never rely on it: the proxy and the catch-all route handler decide them before rendering (child spec 0001). Detail pages (features 9, 13) fetch their item through the cached `fetchSanity` outside Suspense and decide `notFound()` there, using the same perspective as the render (draft mode included), so `marketsFor`, the alternates and the 404 always agree. Their 404 body appears only once JavaScript loads (accepted limitation, child spec 0001).
 - **Nested static params rule**: under `cacheComponents` every dynamic segment must return at least one value, so nested `generateStaticParams` (features 9, 13) read `edition()` and return the slugs for that edition's market.
 - **Where `getEdition()` works**: server components and server utilities only. Root params are not available in route handlers or Server Actions, so `/api/*` and any future action take the edition as an explicit input.
-- **The proxy never rewrites**: it matches `/` only and only redirects, so the docs' `usePathname()` mismatch warning (triggered by rewrites) does not apply to any rendered page.
+- **The proxy never rewrites**: it redirects `/` and answers 404 for unknown editions (child spec 0001), nothing else, so the docs' `usePathname()` mismatch warning (triggered by rewrites) does not apply to any rendered page.
 - **Mixed direction text rule**: phone numbers, WhatsApp numbers, emails and URLs render inside `dir="ltr"`; a Latin name inside Arabic text gets `lang="en" dir="ltr"`; directional icons (arrows, chevrons) flip with the `rtl:-scale-x-100` variant. This is a review and verify rule, not linted.
 - **Digits** stay Latin until feature 5 decides digit display (spec 0002). Dictionary functions format numbers with `Intl.NumberFormat` using `ar-u-nu-latn` for Arabic until then.
 
@@ -79,7 +84,7 @@ Reasoning and options: see [rationale.md](rationale.md).
 **File layout** (changes only):
 ```
 src/
-  proxy.ts                         GET / only: cookie, then Accept-Language, then /ar (307)
+  proxy.ts                         GET /: cookie, then Accept-Language, then /ar (307); other page paths: edition check, 404 (child spec 0001)
   lib/i18n/
     editions.ts                    locales, markets, editions table, isEdition, editionFor (no server imports)
     current.ts                     getEdition(): reads edition() root param, notFound() if invalid, returns { edition, locale, market, dir }
@@ -91,9 +96,9 @@ src/
     language-switch.tsx            client: usePathname + swapEdition, sets cookie on click
     market-switch.tsx              client: same, plus head alternates check after mount
   app/
-    global-not-found.tsx           bilingual 404 for unknown first segments
     (entry)/                       deleted
-    (site)/[edition]/              renamed from [locale]; layout, page, not-found
+    (site)/[edition]/              renamed from [locale]; layout, not-found, and (pages)/ with the pages, the reserved
+                                   not found pages and the [...missing] route handler (child spec 0001)
 ```
 
 **State transitions**: none.
@@ -134,7 +139,7 @@ src/
 | `/` redirect | target edition | `fv_edition` cookie if `isEdition()`; else the `Accept-Language` match in AC-4; else `ar` |
 | `/` redirect | query string | the request's `search`, copied onto the `Location` URL |
 | Not found (edition) | text, home link | current dictionary + `/<edition>` |
-| Not found (global) | text | inline bilingual constants in `global-not-found.tsx` (no edition is known) |
+| Not found (bilingual) | text | constants in `src/lib/i18n/bilingual-not-found.ts`, used by the reserved bilingual page and the proxy fallback (child spec 0001) |
 | Proof line | labels | dictionary `proofLine(numbers)`; numbers from `siteSettingsQuery` (spec 0002) |
 
 **Key invariants**:
@@ -150,11 +155,11 @@ src/
 
 **Configuration required**:
 - `NEXT_PUBLIC_SITE_URL`: already in `.env.example` (spec 0001); now required at build for `metadataBase`. Throw `Missing environment variable: NEXT_PUBLIC_SITE_URL. See .env.example.` on first read if empty.
-- `next.config.ts`: `experimental.globalNotFound: true`, plus `redirects()` for `/sa/en`.
+- `next.config.ts`: `redirects()` for `/sa/en` (no `globalNotFound` flag, child spec 0001).
 
 **Critical test scenarios**:
 - Happy path: `/ar`, `/en`, `/sa`, `/sa-en` each render with the right `lang`, `dir`, headline (the Saudi override on `sa` and `sa-en`) and proof line labels, with axe passing, verifies **AC-1**, **AC-11**
-- Unknown edition: `/fr` and `/AR` return 404 with the bilingual page; `/ar/nope` returns 404 in Arabic with a link to `/ar`, verifies **AC-2**, **AC-12**
+- Unknown edition and missing path: on a production build, per the scenarios in child spec 0001, verifies **AC-2**, **AC-12**, **AC-14**
 - Root redirect: no cookie with `Accept-Language: en-US,en;q=0.9` → `/en`; `fr,ar;q=0.5` → `/ar`; `fr` → `/ar`; `en;q=0,ar` → `/ar`; `ar-SA;q=0.8,en;q=0.8` → `/ar` (tie, listed first); `/?utm_source=wa` → `/ar?utm_source=wa`; cookie `sa` with English header → `/sa`; cookie `xx` → ignored; headers `Cache-Control` and `Vary` present on the 307, verifies **AC-4**
 - Typo redirect: `/sa/en/services` → 308 `/sa-en/services`, verifies **AC-5**
 - Switches: on `/sa-en` the language link is `/sa` (`العربية`) and the market link is `/en`; clicking sets `fv_edition`; a page with only `sa` alternates sends the market link to `/ar` after mount, verifies **AC-6**, **AC-7**, **AC-8**
@@ -169,11 +174,11 @@ Tracer Bullet: the first slice runs one thread from the URL through the root par
 
 1. Create `src/lib/i18n/editions.ts` (locales, markets, editions table, `isEdition`, `editionFor`) and `current.ts` (`getEdition`); move the `Market` type; point `src/sanity/schemaTypes/shared/languages.ts`, `validation.ts` and `src/sanity/lib/params.ts` at it; delete `src/app/(site)/locales.ts`, satisfies **AC-1**
 2. Rename `src/app/(site)/[locale]/` to `[edition]/`; root layout `generateStaticParams` returns the four editions, validates the edition outside any Suspense and sets `<html lang dir>` from `getEdition()`; the placeholder page passes `market` from the edition (drop the hardcoded `"ye"`); change the `typecheck` script to `next typegen && tsc --noEmit`, satisfies **AC-1**, **AC-2**, **AC-3**
-3. Add `app/global-not-found.tsx` with the `globalNotFound` flag; confirm `/fr` returns a real 404 status with it (if Next renders its default 404 instead when the root layout calls `notFound()`, stop and raise it), satisfies **AC-2**
-4. Add `dictionary.ts`, `dictionaries/ar.ts` and `en.ts` with switch labels, market names, not found text and `proofLine`; move the proof line out of `page.tsx`; rewrite `[edition]/not-found.tsx` from the dictionary, satisfies **AC-11**, **AC-12**
+3. Build the not found pages per [0001-edition-not-found-pages.md](0001-edition-not-found-pages.md) (its build plan, steps 1 to 7), satisfies **AC-2**, **AC-12**, **AC-14**
+4. Add `dictionary.ts`, `dictionaries/ar.ts` and `en.ts` with switch labels, market names, not found text and `proofLine`; move the proof line out of `page.tsx`; rewrite `[edition]/not-found.tsx` from the dictionary (its invalid edition branch comes from child spec 0001), satisfies **AC-11**, **AC-12**
 5. Add `paths.ts` (`editionPath`, `swapEdition`, `marketsFor`) and `alternates.ts`; replace the layout's static `metadata` with `generateMetadata` setting `metadataBase` (lazy env check) and `openGraph.locale`; give the placeholder page `alternates: await alternatesFor("")`, satisfies **AC-9**, **AC-10**
 6. Build `language-switch.tsx` and `market-switch.tsx` (plain `<a>` inside `<Suspense>` with the home fallback; on `pointerenter`, `focus` and `click` add search and hash and run the alternates check; cookie on `click` and `auxclick`); render both on the placeholder page and the edition not found page until feature 10 moves them into the header, satisfies **AC-6**, **AC-7**, **AC-8**
-7. Add `src/proxy.ts` (matcher `"/"` only) with the hand written `Accept-Language` parser from AC-4, the cookie check, query string kept and headers on the redirect response; add both `/sa/en` entries (`permanent: true`) to `redirects()` in `next.config.ts`; delete `src/app/(entry)/`, satisfies **AC-4**, **AC-5**
+7. Add `src/proxy.ts` (matcher `"/"` only at first; child spec 0001 adds unknown first segments and the reserved not found paths) with the hand written `Accept-Language` parser from AC-4, the cookie check, query string kept and headers on the redirect response; add both `/sa/en` entries (`permanent: true`) to `redirects()` in `next.config.ts`; delete `src/app/(entry)/`, satisfies **AC-4**, **AC-5**
 8. Add the physical class `no-restricted-syntax` rule to `eslint.config.mjs` for `src/**/*.tsx` with the AC-13 pattern (`JSXAttribute[name.name="className"]` literals and template elements, plus `Literal` arguments of `CallExpression[callee.name=/^(cn|clsx|cva)$/]`, selectors written with `String.raw`, same technique as the GROQ guard in spec 0002), satisfies **AC-13**
 9. Update `e2e/home-proof-line.spec.ts` to cover all four editions (dir, lang, Saudi headline, axe) and add Playwright checks for the redirects, switches and 404s; add Vitest cases for `swapEdition`, `marketsFor`, `alternatesFor` and the `Accept-Language` matcher, satisfies **AC-1** to **AC-13**
 
@@ -188,7 +193,7 @@ Tracer Bullet: the first slice runs one thread from the URL through the root par
 **Negative / tradeoffs**:
 - `/sa-en` is a less familiar URL shape than `/sa/en`; the 308 softens guesses but printed or spoken links must use `/sa-en`.
 - Four prerendered copies of every page: build time and cache entries double compared to two editions.
-- `global-not-found` is experimental and may change in a Next minor release.
+- The proxy runs on every page request, and each URL level 404 costs one internal fetch (child spec 0001).
 - Without JavaScript, the market switch on an off market page lands on a not found page (with a home link) instead of going straight home.
 - The `fv_edition` cookie is set from the client, so it cannot be `HttpOnly` (acceptable: it holds no secret).
 - The lint guard is a regex on class strings: classes built from variables slip through, and a literal like `"left-handed"` inside a `className` would need a disable comment.
@@ -196,7 +201,7 @@ Tracer Bullet: the first slice runs one thread from the URL through the root par
 **Neutral**:
 - Switching language or market is a full page load (already accepted in spec 0001).
 - Spec 0001's file layout (`[locale]`, `(entry)`, `proxy.ts` "not created yet") is superseded by this layout; `/sync` updates `AGENTS.md`.
-- The four editions are the reserved first segments; no page or slug may be named `ar`, `en`, `sa` or `sa-en` at the root.
+- The four editions are the reserved first segments; no page or slug may be named `ar`, `en`, `sa` or `sa-en` at the root, nor `not-found` directly under an edition (the reserved not found pages, child spec 0001).
 
 ## Follow-up
 

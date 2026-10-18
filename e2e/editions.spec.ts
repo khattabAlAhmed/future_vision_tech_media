@@ -1,4 +1,12 @@
-import { expect, test, type BrowserContext } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import {
+  expect,
+  test,
+  type APIResponse,
+  type BrowserContext,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 
 // Spec 0003: redirects, alternates, switches and 404 status across the four
 // editions. Runs against the dev server; run `npm run seed` first.
@@ -12,6 +20,16 @@ function locationPath(location: string | undefined): string {
 
 async function editionCookie(context: BrowserContext) {
   return (await context.cookies()).find((item) => item.name === "fv_edition");
+}
+
+// A switch rewrites its href on pointerenter once hydrated, and the dev
+// server hydrates slowly, so hover again until the href arrives.
+async function hoverUntilHref(page: Page, link: Locator, href: string) {
+  await expect(async () => {
+    await page.mouse.move(0, 0);
+    await link.hover();
+    await expect(link).toHaveAttribute("href", href, { timeout: 500 });
+  }).toPass();
 }
 
 test.describe("the bare domain", () => {
@@ -78,14 +96,269 @@ test.describe("redirects and 404 status", () => {
     });
   }
 
-  // covers: AC-2, AC-5 (status only; the 404 page body waits on a decision)
-  for (const path of ["/fr", "/AR", "/ye", "/sa/EN", "/ar/nope"]) {
-    test(`${path} is a 404`, async ({ request }) => {
-      const response = await request.get(path, noRedirect);
-      expect(response.status()).toBe(404);
-      expect(await response.text()).not.toContain("12+ projects");
+  // covers: AC-5
+  test("/sa/EN skips the case sensitive redirect", async ({ request }) => {
+    const response = await request.get("/sa/EN", noRedirect);
+    expect(response.status()).not.toBe(308);
+  });
+});
+
+// Spec 0003/0001. Status, lang, dir and the JavaScript off body are checked
+// on a production build only (`npm run test:e2e:prod`): the dev server builds
+// the 404 differently. Heading, links, title and axe run on both.
+const isProd = () => test.info().config.metadata.prod === true;
+
+const bilingualTitle = "الصفحة غير موجودة · Page not found";
+
+function expectNotFoundHeaders(response: APIResponse) {
+  const headers = response.headers();
+  expect(response.status()).toBe(404);
+  expect(headers["content-type"]).toBe("text/html; charset=utf-8");
+  expect(headers["cache-control"]).toBe("public, max-age=0, must-revalidate");
+  for (const value of [
+    "rsc",
+    "next-router-state-tree",
+    "next-router-prefetch",
+  ]) {
+    expect(headers.vary?.toLowerCase()).toContain(value);
+  }
+}
+
+async function expectAxeClean(page: Page) {
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations).toEqual([]);
+}
+
+test.describe("unknown edition 404", () => {
+  // covers: AC-2
+  for (const path of [
+    "/fr",
+    "/AR",
+    "/Sa",
+    "/ye",
+    "/fr/services",
+    "/fr/about",
+    "/fr/not-found",
+  ]) {
+    test(`${path} shows the bilingual not found page`, async ({
+      page,
+      request,
+      browser,
+    }) => {
+      if (isProd()) {
+        expectNotFoundHeaders(await request.get(path, noRedirect));
+
+        const context = await browser.newContext({ javaScriptEnabled: false });
+        const noScript = await context.newPage();
+        await noScript.goto(path);
+        const html = noScript.locator("html");
+        await expect(html).toHaveAttribute("lang", "ar");
+        await expect(html).toHaveAttribute("dir", "rtl");
+        await expect(noScript.getByRole("heading", { level: 1 })).toContainText(
+          "الصفحة غير موجودة",
+        );
+        await context.close();
+      }
+
+      await page.goto(path);
+      const heading = page.getByRole("heading", { level: 1 });
+      await expect(heading).toContainText("الصفحة غير موجودة");
+      await expect(heading.locator('[lang="en"][dir="ltr"]')).toHaveText(
+        "Page not found",
+      );
+      await expect(
+        page.getByRole("link", { name: "الرئيسية" }),
+      ).toHaveAttribute("href", "/ar");
+      await expect(
+        page.getByRole("link", { name: "English home" }),
+      ).toHaveAttribute("href", "/en");
+      await expect(page).toHaveTitle(bilingualTitle);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+        "content",
+        /noindex/,
+      );
+      await expect(page.locator('link[rel="alternate"]')).toHaveCount(0);
+      await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+      await expectAxeClean(page);
     });
   }
+
+  // covers: AC-2 (closest case to an injection: the path is never echoed)
+  test("an unknown segment is never echoed into the page", async ({
+    request,
+  }) => {
+    const response = await request.get("/%3Cscript%3E", noRedirect);
+    if (isProd()) expect(response.status()).toBe(404);
+    const html = await response.text();
+    expect(html).toContain("الصفحة غير موجودة");
+    expect(html.toLowerCase()).not.toContain("%3cscript%3e");
+    // Next's own bootstrap tags are plain <script>, so look for the escaped
+    // form a reflected value would take.
+    expect(html.toLowerCase()).not.toContain("&lt;script");
+  });
+});
+
+const missingPaths = [
+  {
+    path: "/ar/nope",
+    lang: "ar",
+    dir: "rtl",
+    title: "الصفحة غير موجودة",
+    home: ["العودة إلى الرئيسية", "/ar"],
+    other: ["English home", "/en"],
+    language: ["English", "/en"],
+    market: ["السعودية", "/sa"],
+  },
+  {
+    path: "/sa-en/a/b",
+    lang: "en",
+    dir: "ltr",
+    title: "Page not found",
+    home: ["Back to home", "/sa-en"],
+    other: ["الرئيسية بالعربية", "/sa"],
+    language: ["العربية", "/sa"],
+    market: ["Yemen", "/en"],
+  },
+  {
+    path: "/sa/EN",
+    lang: "ar",
+    dir: "rtl",
+    title: "الصفحة غير موجودة",
+    home: ["العودة إلى الرئيسية", "/sa"],
+    other: ["English home", "/sa-en"],
+    language: ["English", "/sa-en"],
+    market: ["اليمن", "/ar"],
+  },
+  {
+    path: "/ar/a.png",
+    lang: "ar",
+    dir: "rtl",
+    title: "الصفحة غير موجودة",
+    home: ["العودة إلى الرئيسية", "/ar"],
+    other: ["English home", "/en"],
+    language: ["English", "/en"],
+    market: ["السعودية", "/sa"],
+  },
+] as const;
+
+test.describe("missing path 404", () => {
+  // covers: AC-12
+  for (const item of missingPaths) {
+    test(`${item.path} shows that edition's not found page`, async ({
+      page,
+      request,
+      browser,
+    }) => {
+      if (isProd()) {
+        expectNotFoundHeaders(await request.get(item.path, noRedirect));
+
+        const context = await browser.newContext({ javaScriptEnabled: false });
+        const noScript = await context.newPage();
+        await noScript.goto(item.path);
+        const html = noScript.locator("html");
+        await expect(html).toHaveAttribute("lang", item.lang);
+        await expect(html).toHaveAttribute("dir", item.dir);
+        await expect(noScript.getByRole("heading", { level: 1 })).toHaveText(
+          item.title,
+        );
+        await expect(
+          noScript.getByRole("link", { name: item.home[0], exact: true }),
+        ).toHaveAttribute("href", item.home[1]);
+        await context.close();
+      }
+
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      page.on("console", (message) => {
+        if (message.type() === "error") errors.push(message.text());
+      });
+
+      await page.goto(item.path);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        item.title,
+      );
+      for (const [name, href] of [
+        item.home,
+        item.other,
+        item.language,
+        item.market,
+      ]) {
+        await expect(
+          page.getByRole("link", { name, exact: true }),
+        ).toHaveAttribute("href", href);
+      }
+      await expect(page).toHaveTitle(item.title);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+        "content",
+        /noindex/,
+      );
+      await expectAxeClean(page);
+      // The address bar may stay or move to the reserved path (AC-12).
+      const reserved = `/${item.path.split("/")[1]}/not-found`;
+      expect([item.path, reserved]).toContain(new URL(page.url()).pathname);
+      expect(errors.filter((text) => /hydrat/i.test(text))).toEqual([]);
+    });
+  }
+});
+
+test.describe("404 responses", () => {
+  // covers: AC-14
+  test("HEAD gets the same status and headers with no body", async ({
+    request,
+  }) => {
+    test.skip(!isProd(), "production build only");
+    for (const path of ["/fr", "/ar/nope"]) {
+      const response = await request.head(path, noRedirect);
+      expectNotFoundHeaders(response);
+      expect((await response.body()).length).toBe(0);
+    }
+  });
+
+  test("an RSC request to an unknown edition gets the HTML 404", async ({
+    request,
+  }) => {
+    test.skip(!isProd(), "production build only");
+    const response = await request.get("/fr", {
+      ...noRedirect,
+      headers: { RSC: "1" },
+    });
+    expectNotFoundHeaders(response);
+    expect(await response.text()).toContain("<html");
+  });
+
+  test("the reserved pages are 404 unless the internal fetch asks", async ({
+    request,
+  }) => {
+    test.skip(!isProd(), "production build only");
+    const internal = { ...noRedirect, headers: { "x-fv-not-found": "1" } };
+    for (const path of ["/ar/not-found", "/en/not-found/bilingual"]) {
+      expectNotFoundHeaders(await request.get(path, noRedirect));
+      expect((await request.get(path, internal)).status()).toBe(200);
+    }
+    expect((await request.get("/ar", internal)).status()).toBe(200);
+  });
+
+  // covers: AC-2
+  test("valid editions and excluded paths are untouched", async ({
+    request,
+  }) => {
+    for (const [path, lang, dir] of [
+      ["/ar", "ar", "rtl"],
+      ["/en", "en", "ltr"],
+      ["/sa", "ar", "rtl"],
+      ["/sa-en", "en", "ltr"],
+    ] as const) {
+      const response = await request.get(path, noRedirect);
+      expect(response.status()).toBe(200);
+      expect(await response.text()).toContain(
+        `<html lang="${lang}" dir="${dir}"`,
+      );
+    }
+    expect((await request.get("/favicon.ico", noRedirect)).status()).toBe(200);
+    expect((await request.get("/api/revalidate", noRedirect)).status()).toBe(
+      405,
+    );
+  });
 });
 
 test.describe("alternates", () => {
@@ -140,7 +413,9 @@ test.describe("switches", () => {
     context,
   }) => {
     await page.goto("/ar?utm_source=wa#top");
-    await page.getByRole("link", { name: "English" }).click();
+    const english = page.getByRole("link", { name: "English" });
+    await hoverUntilHref(page, english, "/en?utm_source=wa#top");
+    await english.click();
     await expect(page).toHaveURL(/\/en\?utm_source=wa#top$/);
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
     const cookie = await editionCookie(context);
@@ -158,8 +433,7 @@ test.describe("switches", () => {
     await page.goto("/en?x=1");
     await expect(page.locator('link[hreflang="en-SA"]')).toHaveCount(1);
     const market = page.getByRole("link", { name: "Saudi Arabia" });
-    await market.hover();
-    await expect(market).toHaveAttribute("href", "/sa-en?x=1");
+    await hoverUntilHref(page, market, "/sa-en?x=1");
 
     // Stand in for a Yemen only page: drop the Saudi alternates.
     await page.evaluate(() => {

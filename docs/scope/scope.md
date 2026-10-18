@@ -79,7 +79,7 @@ Arabic and English at their own URLs with correct direction, plus a fixed market
 **Done when:** `/ar` renders RTL and `/en` LTR from the same code using logical start and end properties; switching language keeps the same page; `/sa` routes resolve; hreflang links every language and market version; no visitor is ever forced to redirect.
 - [x] Design it (spec): `/architect languages, RTL and market routing`
 - [ ] Build it: `/develop languages, RTL and market routing`
-  - [ ] Edition thread: `src/lib/i18n/`, `[edition]` root segment for `/ar`, `/en`, `/sa`, `/sa-en`, market from the route, 404s, dictionaries and edition not found page (AC-1, AC-2, AC-3, AC-11, AC-12)
+  - [ ] Edition thread: `src/lib/i18n/`, `[edition]` root segment for `/ar`, `/en`, `/sa`, `/sa-en`, market from the route, server rendered 404s through the proxy and a catch-all route handler, dictionaries and edition not found page (AC-1, AC-2, AC-3, AC-11, AC-12, AC-14; 404s per child spec [0003/0001](../specs/0003-languages-rtl-market-routing/0001-edition-not-found-pages.md)). Built and passing on a local production build; still owed: the Vercel preview check (child spec build plan step 7, and the preview half of step 2)
   - [x] Alternates and switches: canonical, hreflang, `marketsFor`, language and market switches with the `fv_edition` cookie (AC-6 to AC-10)
   - [x] Root redirect and guards: `proxy.ts` on `/`, the `/sa/en` redirect, RTL lint rule, Vitest and Playwright across all four editions (AC-4, AC-5, AC-13, all ACs end to end)
 - [ ] Verify it: `/check verify languages, RTL and market routing`

@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import { editionFor, editionKeys, editions, isEdition } from "./editions";
-import { buildAlternates, editionPath, marketsFor, swapEdition } from "./paths";
+import {
+  buildAlternates,
+  classifyPath,
+  editionPath,
+  marketsFor,
+  notFoundPath,
+  swapEdition,
+} from "./paths";
 
 describe("editions", () => {
   // covers: AC-1
@@ -105,5 +112,59 @@ describe("buildAlternates", () => {
     expect(
       Object.keys(buildAlternates("ar", "/x", ["ye"]).languages ?? {}),
     ).toEqual(["ar", "en", "x-default"]);
+  });
+});
+
+describe("notFoundPath", () => {
+  // covers: AC-2, AC-12
+  it("points at the reserved page, bilingual when no edition is known", () => {
+    expect(notFoundPath("sa-en")).toBe("/sa-en/not-found");
+    expect(notFoundPath(null)).toBe("/ar/not-found/bilingual");
+  });
+});
+
+describe("classifyPath", () => {
+  // covers: AC-2, AC-14
+  it("sends the bare domain home", () => {
+    expect(classifyPath("/", false)).toEqual({ kind: "home" });
+  });
+
+  it("rejects any first segment that is not exactly an edition", () => {
+    for (const path of [
+      "/fr",
+      "/AR",
+      "/Sa",
+      "/ye",
+      "/fr/about",
+      "/%61r",
+      "//x",
+    ]) {
+      expect(classifyPath(path, false)).toEqual({
+        kind: "not-found",
+        edition: null,
+      });
+    }
+  });
+
+  it("answers the reserved pages with a 404 when requested directly", () => {
+    for (const path of ["/ar/not-found", "/ar/not-found/"]) {
+      expect(classifyPath(path, false)).toEqual({
+        kind: "not-found",
+        edition: "ar",
+      });
+    }
+    expect(classifyPath("/en/not-found/bilingual", false)).toEqual({
+      kind: "not-found",
+      edition: null,
+    });
+  });
+
+  it("passes edition pages and every internal request", () => {
+    for (const path of ["/ar", "/sa-en/services/web", "/ar/not-found/other"]) {
+      expect(classifyPath(path, false)).toEqual({ kind: "pass" });
+    }
+    for (const path of ["/ar/not-found", "/ar/not-found/bilingual", "/fr"]) {
+      expect(classifyPath(path, true)).toEqual({ kind: "pass" });
+    }
   });
 });

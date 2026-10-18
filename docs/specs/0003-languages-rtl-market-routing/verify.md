@@ -3,8 +3,10 @@ _Steps derived from spec 0003 acceptance criteria. `/check verify` runs these; `
 
 ## UI / manual
 - [ ] Visit `/ar`, `/en`, `/sa`, `/sa-en` → `<html lang dir>` is `ar rtl`, `en ltr`, `ar rtl`, `en ltr`; `/sa` and `/sa-en` show the Saudi headline override; the proof line labels come from the dictionary → AC-1, AC-11
-- [ ] Visit `/fr`, `/AR`, `/ye` with JavaScript off → 404 status and a bilingual not found page with links to `/ar` and `/en` → AC-2 (open: today the body is an empty error shell, see the 404 decision)
-- [ ] Visit `/sa-en/nope` with JavaScript off → 404 in English, LTR, linking to `/sa-en` and `/sa` → AC-12 (open: today the global Arabic page shows)
+- [ ] Visit `/fr`, `/AR`, `/ye`, `/fr/about` with JavaScript off → 404 status and the bilingual not found page in the HTML (heading, links to `/ar` and `/en`), never an empty `__next_error__` shell → AC-2 (on a production build, `npm run build && npm run start`, and on a Vercel preview; full list in child spec 0001)
+- [ ] Visit `/sa-en/nope` with JavaScript off → 404 in English, LTR, linking to `/sa-en` and `/sa`, switches pointing to edition homes → AC-12 (on a production build; also `/ar/nope` and `/sa/EN`, see child spec 0001)
+- [ ] Open `/ar/nope` with JavaScript on → the page stays the Arabic 404 and the console has no hydration error (the address bar may show `/ar/nope` or `/ar/not-found`; both are accepted) → AC-12
+- [ ] `curl -I` `/fr` and `/ar/nope` → 404, `Content-Type: text/html; charset=utf-8`, `Cache-Control: public, max-age=0, must-revalidate`; `curl` `/ar/not-found` → 404, and with `-H 'x-fv-not-found: 1'` → 200 → AC-14
 - [ ] On `/sa-en`, the language link reads `العربية` (with `lang="ar"`, `hreflang="ar-SA"`) and points to `/sa`; the market switch shows `Saudi Arabia` as text with `aria-current="true"` and `Yemen` as a link to `/en` → AC-6, AC-7
 - [ ] On `/ar?utm_source=wa#top`, click `English` → lands on `/en?utm_source=wa#top`, `dir="ltr"`, and the `fv_edition=en` cookie is set (one year, `Path=/`, `SameSite=Lax`, `Secure`) → AC-6, AC-8
 - [ ] Middle click the market link → the cookie is set to the target edition → AC-8
@@ -24,6 +26,7 @@ _Steps derived from spec 0003 acceptance criteria. `/check verify` runs these; `
 - [ ] Add `className="ml-4"` or `"md:-left-2"` to any `.tsx`, run `npm run lint` → fails; `"ms-4 border-lime-500 text-start"` → passes → AC-13
 - [ ] `npx vitest run src/lib/i18n` → `swapEdition`, `marketsFor`, `buildAlternates` and the `Accept-Language` matcher pass → AC-4, AC-9, AC-10
 - [ ] `npx playwright test` → all editions, redirects, switches and 404 statuses pass in mobile and desktop → AC-1 to AC-13
+- [ ] `npm run test:e2e:prod` → the same suite passes against a production build, including every 404 status, header and JavaScript off body (port 3100, so a dev server can stay up) → AC-2, AC-12, AC-14
 
 ## Value sourcing
 - [ ] Change the URL edition and nothing else → `locale`, `market`, `dir` and `<html lang>` all follow `editions[edition]` → Value sourcing: edition, locale, market, dir
@@ -33,4 +36,4 @@ _Steps derived from spec 0003 acceptance criteria. `/check verify` runs these; `
 - [ ] Redirect target is always one of four fixed strings, whatever the cookie or header holds → Value sourcing: `/` redirect
 
 ## Acceptance-criteria coverage
-- AC-1 · first UI step, Value sourcing · AC-2 · second UI step (open) and the 404 status checks · AC-3 · rewrites grep · AC-4 · curl steps · AC-5 · `/sa/en` curl · AC-6 · switch steps · AC-7 · switch and alternate steps · AC-8 · cookie steps · AC-9 · view source and Vitest · AC-10 · Vitest · AC-11 · first UI step and typecheck step · AC-12 · third UI step (open) · AC-13 · lint step
+- AC-1 · first UI step, Value sourcing · AC-2 · second UI step and the production e2e run · AC-3 · rewrites grep · AC-4 · curl steps · AC-5 · `/sa/en` curl · AC-6 · switch steps · AC-7 · switch and alternate steps · AC-8 · cookie steps · AC-9 · view source and Vitest · AC-10 · Vitest · AC-11 · first UI step and typecheck step · AC-12 · third and fourth UI steps and the production e2e run · AC-13 · lint step · AC-14 · `curl -I` step, Vitest for `notFoundResponse`, and the production e2e run

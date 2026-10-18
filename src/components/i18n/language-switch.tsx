@@ -12,8 +12,15 @@ import { editionPath } from "@/lib/i18n/paths";
 import { EditionLink } from "./edition-link";
 
 // One link to the same page in the other language of the same market,
-// labeled in that language's own script. No flags.
-export async function LanguageSwitch({ className }: { className?: string }) {
+// labeled in that language's own script. No flags. `toHome` (not found
+// pages) links to the other language's home instead.
+export async function LanguageSwitch({
+  className,
+  toHome = false,
+}: {
+  className?: string;
+  toHome?: boolean;
+}) {
   const { locale, market } = await getEdition();
   const targetLocale = otherLocale(locale);
   const target = editionFor(targetLocale, market);
@@ -32,7 +39,12 @@ export async function LanguageSwitch({ className }: { className?: string }) {
         </a>
       }
     >
-      <EditionLink target={target} lang={targetLocale} className={className}>
+      <EditionLink
+        target={target}
+        toHome={toHome}
+        lang={targetLocale}
+        className={className}
+      >
         {label}
       </EditionLink>
     </Suspense>

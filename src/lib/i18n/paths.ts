@@ -24,6 +24,41 @@ export function swapEdition(pathname: string, target: Edition): string {
 }
 
 /**
+ * The reserved not found page the 404 responses serve (spec 0003/0001):
+ * that edition's own, or the bilingual one when no edition is known.
+ */
+export function notFoundPath(edition: Edition | null): string {
+  return edition === null
+    ? editionPath("ar", "/not-found/bilingual")
+    : editionPath(edition, "/not-found");
+}
+
+export type PathKind =
+  | { kind: "home" }
+  | { kind: "pass" }
+  | { kind: "not-found"; edition: Edition | null };
+
+/**
+ * What the proxy does with a page path. The first segment is taken raw (no
+ * decoding), so `/%61r` and the empty segment of `//x` are not editions.
+ * `internal` marks the proxy's own fetch of a reserved page, which always
+ * passes, so a 404 never fetches twice.
+ */
+export function classifyPath(pathname: string, internal: boolean): PathKind {
+  if (pathname === "/") return { kind: "home" };
+  if (internal) return { kind: "pass" };
+
+  const [, first, ...rest] = pathname.split("/");
+  if (!isEdition(first)) return { kind: "not-found", edition: null };
+
+  const tail = rest.join("/").replace(/\/$/, "");
+  if (tail === "not-found") return { kind: "not-found", edition: first };
+  if (tail === "not-found/bilingual")
+    return { kind: "not-found", edition: null };
+  return { kind: "pass" };
+}
+
+/**
  * The markets where an item's detail page exists. Work proves skill, so a
  * case study shows on both markets whatever its own market setting.
  */

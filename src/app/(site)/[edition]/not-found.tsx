@@ -1,38 +1,16 @@
-import { LanguageSwitch } from "@/components/i18n/language-switch";
-import { MarketSwitch } from "@/components/i18n/market-switch";
-import { getEdition } from "@/lib/i18n/current";
-import { dictionaryFor } from "@/lib/i18n/dictionary";
-import { editionFor, editions, otherLocale } from "@/lib/i18n/editions";
-import { editionPath } from "@/lib/i18n/paths";
+import type { Metadata } from "next";
 
-// A missing page under a valid edition, in that edition's language.
-export default async function NotFound() {
-  const { edition, locale, market } = await getEdition();
-  const { notFound } = dictionaryFor(locale);
-  const otherLanguage = otherLocale(locale);
-  const other = editionFor(otherLanguage, market);
+import { EditionNotFound } from "@/components/i18n/edition-not-found";
+import { getDictionary } from "@/lib/i18n/dictionary";
 
-  return (
-    <main className="mx-auto flex min-h-dvh max-w-3xl flex-col justify-center gap-4 px-6">
-      <div className="flex flex-wrap items-center gap-6">
-        <LanguageSwitch className="underline" />
-        <MarketSwitch />
-      </div>
-      <h1 className="text-3xl font-bold">{notFound.title}</h1>
-      <p>{notFound.body}</p>
-      <p className="flex gap-6">
-        <a href={editionPath(edition)} className="underline">
-          {notFound.home}
-        </a>
-        <a
-          href={editionPath(other)}
-          lang={otherLanguage}
-          hrefLang={editions[other].hreflang}
-          className="underline"
-        >
-          {notFound.otherLanguage}
-        </a>
-      </p>
-    </main>
-  );
+export async function generateMetadata(): Promise<Metadata> {
+  const { notFound } = await getDictionary();
+  return { title: notFound.title, robots: { index: false } };
+}
+
+// Only a detail page data miss lands here (features 9, 13). URL level 404s
+// are answered before rendering by the proxy and the catch-all route handler
+// (spec 0003/0001).
+export default function NotFound() {
+  return <EditionNotFound />;
 }

@@ -4,8 +4,6 @@ const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
     agentFeedback: true,
-    // Bilingual 404 for any first segment that is not an edition (spec 0003).
-    globalNotFound: true,
     // Redirects match case insensitively by default; this keeps `/sa/EN` a
     // 404 like every other wrong casing (spec 0003, AC-5).
     caseSensitiveRoutes: true,

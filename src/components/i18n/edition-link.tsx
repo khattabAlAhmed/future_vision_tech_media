@@ -12,6 +12,8 @@ interface EditionLinkProps {
   target: Edition;
   /** Market switch: go to the target home when this page has no version there. */
   checkAlternate?: boolean;
+  /** Not found pages: always the target home, so server and browser agree. */
+  toHome?: boolean;
   lang?: string;
   className?: string;
   children: ReactNode;
@@ -31,14 +33,16 @@ function hasAlternate(target: Edition): boolean {
 export function EditionLink({
   target,
   checkAlternate = false,
+  toHome = false,
   lang,
   className,
   children,
 }: EditionLinkProps) {
   const pathname = usePathname();
-  const href = swapEdition(pathname, target);
+  const href = toHome ? editionPath(target) : swapEdition(pathname, target);
 
   function prepare(event: SyntheticEvent<HTMLAnchorElement>) {
+    if (toHome) return;
     event.currentTarget.href =
       checkAlternate && !hasAlternate(target)
         ? editionPath(target)

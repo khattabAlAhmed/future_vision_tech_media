@@ -9,8 +9,14 @@ import { EditionLink } from "./edition-link";
 
 // Both market names in the page language: the current one as text, the other
 // as a link to the same page on that market (or its home when the page has
-// no version there).
-export async function MarketSwitch({ className }: { className?: string }) {
+// no version there). `toHome` (not found pages) links to its home always.
+export async function MarketSwitch({
+  className,
+  toHome = false,
+}: {
+  className?: string;
+  toHome?: boolean;
+}) {
   const { locale, market } = await getEdition();
   const dictionary = await getDictionary();
 
@@ -44,7 +50,8 @@ export async function MarketSwitch({ className }: { className?: string }) {
               >
                 <EditionLink
                   target={target}
-                  checkAlternate
+                  checkAlternate={!toHome}
+                  toHome={toHome}
                   className="underline"
                 >
                   {name}
