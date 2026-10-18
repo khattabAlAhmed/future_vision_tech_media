@@ -2,13 +2,14 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
+import { contrastRatio, resolveTokens, tokenBlocks } from "./resolve-tokens";
 import {
-  accentOptions,
-  contrastRatio,
-  resolveTokens,
-  tokenBlocks,
-} from "./resolve-tokens";
-import { contrastPairs, type ContrastPair } from "./tokens.contrast";
+  alternateAccent,
+  contrastPairs,
+  type ContrastPair,
+} from "./tokens.contrast";
+
+const accents = { locked: {}, alternate: alternateAccent };
 
 const globalsCss = readFileSync(
   new URL("../../app/(site)/globals.css", import.meta.url),
@@ -16,10 +17,10 @@ const globalsCss = readFileSync(
 );
 
 function failing(css: string, pairs: ContrastPair[]) {
-  return accentOptions.flatMap((accent) =>
+  return Object.entries(accents).flatMap(([accent, overrides]) =>
     pairs
       .map((pair) => {
-        const tokens = resolveTokens(css, pair.block, accent);
+        const tokens = resolveTokens(css, pair.block, overrides);
         const ratio = contrastRatio(tokens[pair.fg], tokens[pair.bg]);
         return { ...pair, accent, ratio: Number(ratio.toFixed(2)) };
       })
@@ -54,9 +55,9 @@ describe("resolveTokens on globals.css", () => {
     expect(resolveTokens(globalsCss, "dark").highlight).toBe("#5EC6D0");
     expect(resolveTokens(globalsCss, "light").highlight).toBe("#1F5C5A");
     expect(resolveTokens(globalsCss, "seen-dark").highlight).toBe("#F2A541");
-    expect(resolveTokens(globalsCss, "seen-dark", "coral").highlight).toBe(
-      "#FF7A59",
-    );
+    expect(
+      resolveTokens(globalsCss, "seen-dark", alternateAccent).highlight,
+    ).toBe("#FF7A59");
     expect(resolveTokens(globalsCss, "seen-light").highlight).toBe("#0E1F21");
   });
 
@@ -69,6 +70,10 @@ describe("resolveTokens on globals.css", () => {
 describe("contrastPairs", () => {
   // covers: AC-4 (spec 0004)
   it("all meet WCAG 2.2 AA on the real globals.css, for both accents", () => {
+    expect(resolveTokens(globalsCss, "dark").accent).toBe("#F2A541");
+    expect(resolveTokens(globalsCss, "dark", alternateAccent).accent).toBe(
+      "#FF7A59",
+    );
     expect(failing(globalsCss, contrastPairs)).toEqual([]);
   });
 

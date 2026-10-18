@@ -91,12 +91,12 @@ spec [0003](../specs/0003-languages-rtl-market-routing/index.md) · code in `src
 The visual language from `prd.md`: deep teal, turquoise, one accent (amber or coral, to settle by trial), dark and light backgrounds, Arabic and Latin type, wide luxurious spacing, geometric details from the V facets.
 **Done when:** `design.md` covers type for both scripts, color tokens, spacing and base components; components work in RTL and LTR, handle focus and keyboard, and meet WCAG 2.2 AA contrast.
 - [x] Design it (spec): `/architect design system & UI foundation`
-- [ ] Build it: `/develop design system & UI foundation`
+- [x] Build it: `/develop design system & UI foundation`
   - [x] Thin thread: `cn`, tokens and tones in `globals.css` with the contrast test, the three fonts, core components and `StatRow` on the home placeholder in all four editions (AC-2 to AC-10, AC-15, AC-16)
   - [x] Preview page and content blocks: `/<edition>/design` with the production gate, token and type tables, accent trial, `Card`, `MediaFrame`, `Tag`, `FacetDivider`, `Disclosure` on `<details>` (AC-3, AC-4, AC-7, AC-8, AC-10, AC-11, AC-13)
   - [x] Forms and overlays on React Aria: `UiProvider`, text, select and checkbox fields, Dialog and sheet, Menu (AC-7, AC-8, AC-9)
   - [x] Visitor settings, not found pages, `design.md` and the full Playwright checks (AC-1, AC-8, AC-9, AC-11, AC-12, AC-13, AC-15, AC-16)
-  - [ ] Accent lock: the owner picks amber or coral on a Vercel preview, amber by default (AC-14)
+  - [x] Accent lock: the owner picks amber or coral on a Vercel preview, amber by default (AC-14). Amber locked 2026-10-18; coral kept as a one line switch at the owner's request
 - [ ] Verify it: `/check verify design system & UI foundation`
 - [ ] Test it: `/test design system & UI foundation`
 spec [0004](../specs/0004-design-system-ui-foundation/index.md) · code in `design.md`, `src/components/ui/`, `src/app/(site)/globals.css`, `src/app/(site)/[edition]/(pages)/design/`

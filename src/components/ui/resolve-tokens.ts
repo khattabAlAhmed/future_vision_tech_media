@@ -17,9 +17,6 @@ export const tokenBlocks = [
 ] as const;
 export type TokenBlock = (typeof tokenBlocks)[number];
 
-export const accentOptions = ["amber", "coral"] as const;
-export type AccentOption = (typeof accentOptions)[number];
-
 interface RuleMatch {
   selector: string;
   media?: string;
@@ -47,11 +44,6 @@ const blockRules: Record<TokenBlock, RuleMatch[]> = {
     { selector: ":root", media: more },
     { selector: light, media: more },
   ],
-};
-
-const accentRules: Record<AccentOption, RuleMatch[]> = {
-  amber: [],
-  coral: [{ selector: '[data-accent="coral"]' }],
 };
 
 interface Rule {
@@ -126,11 +118,15 @@ function resolveValue(
     : resolveValue(next, scope, theme, depth + 1);
 }
 
-/** Every semantic color token as hex in one block, from globals.css text. */
+/**
+ * Every semantic color token as hex in one block, from globals.css text.
+ * `overrides` replace tone variables on :root first (for example the
+ * alternate accent), as if that line of globals.css were changed.
+ */
 export function resolveTokens(
   css: string,
   block: TokenBlock,
-  accent: AccentOption = "amber",
+  overrides: Record<string, string> = {},
 ): Record<ColorToken, string> {
   const rules = parseRules(css);
 
@@ -140,19 +136,18 @@ export function resolveTokens(
     for (const [name, value] of rule.declarations) theme.set(name, value);
   }
 
-  // The accent choice sits on an ancestor, so it applies before the block.
-  const order = [
-    ...blockRules[block].slice(0, 1),
-    ...accentRules[accent],
-    ...blockRules[block].slice(1),
-  ];
   const scope = new Map<string, string>();
-  for (const match of order) {
+  blockRules[block].forEach((match, index) => {
     for (const rule of rules) {
       if (!matches(rule, match)) continue;
       for (const [name, value] of rule.declarations) scope.set(name, value);
     }
-  }
+    if (index === 0) {
+      for (const [name, value] of Object.entries(overrides)) {
+        scope.set(name, value);
+      }
+    }
+  });
 
   const entries = colorTokens.map((token) => {
     const raw = scope.get(`--${token}`);

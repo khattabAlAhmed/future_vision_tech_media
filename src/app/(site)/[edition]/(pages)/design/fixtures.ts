@@ -39,7 +39,8 @@ export interface PreviewCopy {
     ratio: string;
     pass: string;
   };
-  accentTrial: { heading: string; amber: string; coral: string };
+  /** The locked accent; coral stays one line away in globals.css. */
+  accent: { heading: string; name: string };
   sections: {
     colors: string;
     contrast: string;
@@ -130,11 +131,7 @@ export const previewCopy: Record<Locale, PreviewCopy> = {
       ratio: "التباين",
       pass: "النتيجة",
     },
-    accentTrial: {
-      heading: "تجربة لون التمييز",
-      amber: "كهرماني",
-      coral: "مرجاني",
-    },
+    accent: { heading: "لون التمييز", name: "كهرماني" },
     sections: {
       colors: "الألوان",
       contrast: "أزواج التباين",
@@ -226,7 +223,7 @@ export const previewCopy: Record<Locale, PreviewCopy> = {
       ratio: "Contrast",
       pass: "Result",
     },
-    accentTrial: { heading: "Accent trial", amber: "Amber", coral: "Coral" },
+    accent: { heading: "Accent", name: "Amber" },
     sections: {
       colors: "Color",
       contrast: "Contrast pairs",

@@ -83,8 +83,8 @@ Two layers in `globals.css`. Primitives are named hex values in `@theme`. Tone v
 | `--color-paper-200` | `#DCD7CE` | light decorative line |
 | `--color-teal-700` | `#1F5C5A` | deep teal |
 | `--color-turquoise-400` | `#5EC6D0` | turquoise |
-| `--color-amber-400` | `#F2A541` | accent (on trial) |
-| `--color-coral-400` | `#FF7A59` | accent candidate (on trial) |
+| `--color-amber-400` | `#F2A541` | the accent (locked) |
+| `--color-coral-400` | `#FF7A59` | the alternate accent, unused until switched |
 | `--color-red-300` | `#FF8A80` | dark danger |
 | `--color-red-700` | `#B3261E` | light danger |
 
@@ -111,7 +111,7 @@ Two tone variables are used only inside component classes: `--accent-edge` (the 
 
 In an arbitrary value, use the tone variable itself (`[--facet-fill:var(--accent)]`), not the `--color-*` alias: the alias resolves once at the root, so it would not follow a light section.
 
-**Contrast** (measured from `globals.css` by `src/components/ui/tokens.contrast.test.ts`; text needs 4.5:1, control borders and the focus ring 3:1)
+**Contrast** (measured from `globals.css` by `src/components/ui/tokens.contrast.test.ts`; text needs 4.5:1, control borders and the focus ring 3:1; coral figures in brackets are the alternate accent)
 
 | Pair | Tokens | Min | Ratios |
 |---|---|---|---|
@@ -125,19 +125,26 @@ In an arbitrary value, use the tone variable itself (`[--facet-fill:var(--accent
 | field error | `danger` on `surface-raised` | 4.5 | dark 6.14, light 5.25 |
 | Built highlight | `highlight` on `surface` | 4.5 | dark 8.46, light 6.92 |
 | Built highlight | `highlight` on `surface-raised` | 4.5 | dark 6.99, light 6.17 |
-| Seen highlight | `highlight` on `surface` | 4.5 | dark amber 8.28, dark coral 6.61, light 15.32 |
-| Seen highlight | `highlight` on `surface-raised` | 4.5 | dark amber 6.83, dark coral 5.46, light 13.65 |
-| text on accent | `on-accent` on `accent` | 4.5 | amber 8.28, coral 6.61 |
+| Seen highlight | `highlight` on `surface` | 4.5 | dark amber 8.28 (coral 6.61), light 15.32 |
+| Seen highlight | `highlight` on `surface-raised` | 4.5 | dark amber 6.83 (coral 5.46), light 13.65 |
+| text on accent | `on-accent` on `accent` | 4.5 | amber 8.28 (coral 6.61) |
 | control border | `line` on `surface` | 3 | dark 4.04, light 3.92, dark more 6.41, light more 6.09 |
 | control border | `line` on `surface-raised` | 3 | dark 3.34, light 3.49, dark more 5.29, light more 5.42 |
 | focus ring | `focus` on `surface` | 3 | dark 8.46, light 6.92 |
 | focus ring | `focus` on `surface-raised` | 3 | dark 6.99, light 6.17 |
 | primary button edge | `ink` on light `surface`, `surface-raised` | 3 | 15.32, 13.65 |
-| primary button fill | `accent` on dark `surface`, `surface-raised` | 3 | amber 8.28, 6.83; coral 6.61, 5.46 |
+| primary button fill | `accent` on dark `surface`, `surface-raised` | 3 | amber 8.28, 6.83 (coral 6.61, 5.46) |
 
 Turquoise, amber and coral are never text, and never a control's only boundary, on the light tone (1.81, 1.85 and 2.32 to 1 on `#F5F3EF`). On light they appear only as fills that carry dark text, or as decoration. A new text pair a component can produce goes in `contrastPairs` (`src/components/ui/tokens.contrast.ts`), and the test must pass.
 
-**Accent: on trial.** Amber and coral are compared side by side on the preview page (the Accent trial section, on dark and light). Amber is the working default. Before this feature is marked done, the owner picks one; then `--accent` keeps the chosen primitive, the other primitive and the trial block are removed, and this section records the choice and its date. Anything built meanwhile uses the `accent` token, never a hex.
+**Accent: amber, locked on 2026-10-18.** The owner chose amber as the default and asked to keep coral one easy step away. To switch, change one line in `globals.css`, inside `:root`:
+
+```css
+--accent: var(--color-amber-400); /* now */
+--accent: var(--color-coral-400); /* to switch to coral */
+```
+
+Everything that uses the accent (buttons, Seen tags, Seen highlights, eyebrow lines) follows that line. The contrast test checks coral as well as amber on every pair (`alternateAccent` in `tokens.contrast.ts`), so the switch is always safe. After switching, update this paragraph and the ratios above. Components always use the `accent` token, never a hex.
 
 ## Tones and doors
 

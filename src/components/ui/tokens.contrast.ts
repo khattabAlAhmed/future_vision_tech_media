@@ -4,6 +4,12 @@ import type { ColorToken, TokenBlock } from "./resolve-tokens";
 // Token names only: the hex values come from globals.css through
 // resolveTokens, so there is one source. 4.5 for text, 3 for UI parts.
 
+/**
+ * The alternate accent (coral), checked beside the locked one, so switching
+ * `--accent` in globals.css is always safe.
+ */
+export const alternateAccent = { "--accent": "var(--color-coral-400)" };
+
 export interface ContrastPair {
   name: string;
   fg: ColorToken;

@@ -19,12 +19,7 @@ import { Eyebrow, Heading } from "@/components/ui/heading";
 import { Icon } from "@/components/ui/icon";
 import { MediaFrame } from "@/components/ui/media-frame";
 import { Menu } from "@/components/ui/menu";
-import {
-  accentOptions,
-  contrastRatio,
-  resolveTokens,
-  type AccentOption,
-} from "@/components/ui/resolve-tokens";
+import { contrastRatio, resolveTokens } from "@/components/ui/resolve-tokens";
 import { Section } from "@/components/ui/section";
 import { SelectField } from "@/components/ui/select-field";
 import { StatRow } from "@/components/ui/stat-row";
@@ -182,24 +177,10 @@ function ContrastTable({
   copy: PreviewCopy;
   locale: Locale;
 }) {
-  const rows = accentOptions.flatMap((accent) =>
-    contrastPairs
-      // Pairs without the accent read the same under either choice.
-      .filter(
-        (pair) =>
-          accent === "amber" ||
-          [pair.fg, pair.bg].includes("accent") ||
-          pair.block.startsWith("seen"),
-      )
-      .map((pair) => {
-        const tokens = resolveTokens(css, pair.block, accent);
-        return {
-          ...pair,
-          accent,
-          ratio: contrastRatio(tokens[pair.fg], tokens[pair.bg]),
-        };
-      }),
-  );
+  const rows = contrastPairs.map((pair) => {
+    const tokens = resolveTokens(css, pair.block);
+    return { ...pair, ratio: contrastRatio(tokens[pair.fg], tokens[pair.bg]) };
+  });
 
   return (
     <ScrollRegion
@@ -223,14 +204,9 @@ function ContrastTable({
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr
-              key={`${row.accent}-${row.block}-${row.fg}-${row.bg}-${row.name}`}
-            >
+            <tr key={`${row.block}-${row.fg}-${row.bg}-${row.name}`}>
               <td className={cellClass}>
-                <bdi dir="ltr">
-                  {row.block}
-                  {row.accent === "coral" ? " · coral" : ""}
-                </bdi>
+                <bdi dir="ltr">{row.block}</bdi>
               </td>
               <th scope="row" className={cellClass}>
                 <bdi dir="ltr">{row.fg}</bdi>
@@ -347,26 +323,17 @@ function ButtonSet({ copy, home }: { copy: PreviewCopy; home: string }) {
   );
 }
 
-function AccentPanel({
-  accent,
-  copy,
-}: {
-  accent: AccentOption;
-  copy: PreviewCopy;
-}) {
-  const name = copy.accentTrial[accent];
+function AccentPanel({ copy }: { copy: PreviewCopy }) {
+  const name = copy.accent.name;
   return (
-    <div
-      data-accent={accent === "coral" ? "coral" : undefined}
-      className="flex min-w-0 flex-col"
-    >
+    <div className="grid min-w-0 lg:grid-cols-2">
       {(["dark", "light"] as const).map((tone) => (
         <Section
           key={tone}
           tone={tone}
           door="seen"
           spacing="none"
-          className="flex flex-col gap-6 border border-line-subtle p-6 md:p-10"
+          className="flex min-w-0 flex-col gap-6 border border-line-subtle p-6 md:p-10"
         >
           <Eyebrow>
             {name} ·{" "}
@@ -574,12 +541,8 @@ export default async function DesignPreviewPage() {
           <ContrastTable css={css} copy={copy} locale={locale} />
         </Block>
 
-        <Block id="accent" title={copy.accentTrial.heading}>
-          <div className="grid gap-8 lg:grid-cols-2">
-            {accentOptions.map((accent) => (
-              <AccentPanel key={accent} accent={accent} copy={copy} />
-            ))}
-          </div>
+        <Block id="accent" title={copy.accent.heading}>
+          <AccentPanel copy={copy} />
         </Block>
 
         <Block id="type" title={copy.sections.type}>

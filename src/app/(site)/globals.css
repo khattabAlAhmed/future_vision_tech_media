@@ -31,6 +31,7 @@
   --color-teal-700: #1f5c5a;
   --color-turquoise-400: #5ec6d0;
   --color-amber-400: #f2a541;
+  /* The alternate accent: unused until --accent below points at it. */
   --color-coral-400: #ff7a59;
   --color-red-300: #ff8a80;
   --color-red-700: #b3261e;
@@ -118,6 +119,11 @@
   --line-subtle: var(--color-ink-800);
   --link: var(--color-turquoise-400);
   --focus: var(--color-turquoise-400);
+  /*
+   * The accent, locked to amber on 2026-10-18 (spec 0004, AC-14). To switch
+   * to coral, change only this line to var(--color-coral-400): every other
+   * accent use follows it, and the contrast test already checks coral.
+   */
   --accent: var(--color-amber-400);
   --on-accent: var(--color-ink-950);
   --highlight: var(--color-turquoise-400);
@@ -173,11 +179,6 @@
 [data-tone="light"] [data-door="seen"] {
   --highlight: var(--color-ink-950);
   --highlight-rule: var(--accent);
-}
-
-/* Accent trial (AC-14): the preview page shows coral beside amber. */
-[data-accent="coral"] {
-  --accent: var(--color-coral-400);
 }
 
 @media (prefers-contrast: more) {
