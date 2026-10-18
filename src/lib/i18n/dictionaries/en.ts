@@ -1,6 +1,7 @@
 import type { Dictionary } from "../dictionary";
+import { formatNumber } from "../format";
 
-const number = new Intl.NumberFormat("en");
+const number = (value: number) => formatNumber("en", value);
 
 export const en = {
   marketSwitchLabel: "Site version",
@@ -12,5 +13,17 @@ export const en = {
     otherLanguage: "الرئيسية بالعربية",
   },
   proofLine: (n) =>
-    `${number.format(n.projects)}+ projects · ${number.format(n.years)} years · ${number.format(n.clients)} clients`,
+    `${number(n.projects)}+ projects · ${number(n.years)} years · ${number(n.clients)} clients`,
+  ui: {
+    skipToContent: "Skip to content",
+    close: "Close",
+    opensInNewTab: "(opens in a new tab)",
+    required: "required",
+    menu: "Menu",
+    stats: {
+      projects: "Projects",
+      years: "Years of experience",
+      clients: "Clients",
+    },
+  },
 } satisfies Dictionary;

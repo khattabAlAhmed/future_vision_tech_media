@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { LanguageSwitch } from "@/components/i18n/language-switch";
-import { MarketSwitch } from "@/components/i18n/market-switch";
+import { EditionBar } from "@/components/i18n/edition-bar";
+import { Container } from "@/components/ui/container";
+import { Heading } from "@/components/ui/heading";
+import { Section } from "@/components/ui/section";
+import { StatRow } from "@/components/ui/stat-row";
+import { Text } from "@/components/ui/text";
 import { alternatesFor } from "@/lib/i18n/alternates";
 import { getEdition } from "@/lib/i18n/current";
 import { getDictionary } from "@/lib/i18n/dictionary";
@@ -37,19 +41,35 @@ async function Placeholder() {
           clients: stats.clients,
         }
       : null;
+  const title = settings?.headline ?? settings?.brandShort;
 
   return (
-    <>
-      {settings?.brandShort ? (
-        <h1 className="text-4xl font-bold">{settings.brandShort}</h1>
-      ) : null}
-      {settings?.headline ? (
-        <p className="text-xl">{settings.headline}</p>
-      ) : null}
+    <div className="flex flex-col gap-16 md:gap-24">
+      <div className="flex max-w-5xl flex-col gap-8">
+        {title ? (
+          <Heading level={1} size="display-1">
+            {title}
+          </Heading>
+        ) : null}
+        {settings?.supportingLine ? (
+          <Text
+            size="body-lg"
+            tone="muted"
+            className="max-w-(--container-prose)"
+          >
+            {settings.supportingLine}
+          </Text>
+        ) : null}
+      </div>
       {numbers ? (
-        <p className="text-lg">{dictionary.proofLine(numbers)}</p>
+        <div className="flex flex-col gap-8">
+          <Text size="small" tone="muted">
+            {dictionary.proofLine(numbers)}
+          </Text>
+          <StatRow stats={numbers} locale={locale} />
+        </div>
       ) : null}
-    </>
+    </div>
   );
 }
 
@@ -57,14 +77,17 @@ async function Placeholder() {
 // the switches move into the header with feature 10.
 export default function Page() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-3xl flex-col justify-center gap-4 px-6">
-      <div className="flex flex-wrap items-center gap-6">
-        <LanguageSwitch className="underline" />
-        <MarketSwitch />
-      </div>
-      <Suspense>
-        <Placeholder />
-      </Suspense>
-    </main>
+    <>
+      <EditionBar />
+      <main id="main" tabIndex={-1} className="focus:outline-none">
+        <Section door="built" className="flex min-h-[80dvh] items-center">
+          <Container>
+            <Suspense>
+              <Placeholder />
+            </Suspense>
+          </Container>
+        </Section>
+      </main>
+    </>
   );
 }

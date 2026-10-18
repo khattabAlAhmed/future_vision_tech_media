@@ -1,0 +1,38 @@
+import { cn } from "@/lib/cn";
+import type { Locale } from "@/lib/i18n/editions";
+import { formatNumber } from "@/lib/i18n/format";
+
+export interface StatProps {
+  value: number;
+  label: string;
+  locale: Locale;
+  /** "More than": `12+` in English, `+12` in Arabic, as the proof line says. */
+  plus?: boolean;
+  className?: string;
+}
+
+/** One number and its label, inside a StatRow's <dl>. */
+export function Stat({
+  value,
+  label,
+  locale,
+  plus = false,
+  className,
+}: StatProps) {
+  const number = formatNumber(locale, value);
+  const shown = plus ? (locale === "ar" ? `+${number}` : `${number}+`) : number;
+
+  return (
+    <div
+      className={cn(
+        "flex flex-col-reverse gap-2 border-t border-line-subtle pt-5",
+        className,
+      )}
+    >
+      <dt className="text-small text-ink-muted">{label}</dt>
+      <dd className="font-display text-display-2 text-ink">
+        <bdi dir="ltr">{shown}</bdi>
+      </dd>
+    </div>
+  );
+}

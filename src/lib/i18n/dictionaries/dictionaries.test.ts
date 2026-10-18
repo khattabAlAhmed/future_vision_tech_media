@@ -42,7 +42,7 @@ describe("dictionaries", () => {
   // covers: AC-11 (proof line labels live in the dictionaries)
   it("build the proof line from the shared numbers", () => {
     expect(ar.proofLine(numbers)).toBe(
-      "المشاريع: +12 · سنوات الخبرة: 5 · العملاء: 9",
+      "المشاريع: ⁦+12⁩ · سنوات الخبرة: 5 · العملاء: 9",
     );
     expect(en.proofLine(numbers)).toBe("12+ projects · 5 years · 9 clients");
   });
@@ -50,7 +50,7 @@ describe("dictionaries", () => {
   it("show Latin digits in Arabic and group large numbers", () => {
     const large = { projects: 1200, years: 10, clients: 3500 };
     expect(ar.proofLine(large)).toBe(
-      "المشاريع: +1,200 · سنوات الخبرة: 10 · العملاء: 3,500",
+      "المشاريع: ⁦+1,200⁩ · سنوات الخبرة: 10 · العملاء: 3,500",
     );
     expect(en.proofLine(large)).toBe(
       "1,200+ projects · 10 years · 3,500 clients",

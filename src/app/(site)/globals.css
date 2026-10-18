@@ -1,25 +1,413 @@
 @import "tailwindcss";
 
-/* Scaffold colors only. Tokens, type for both scripts, and spacing are feature 5. */
-:root {
-  --background: #f5f3ef;
-  --foreground: #0e1f21;
+/*
+ * The design system tokens (spec 0004). This file is the one source of every
+ * color, size and font value; components use the semantic utilities only
+ * (bg-surface, text-ink, border-line), never a primitive or a hex value.
+ * design.md at the repo root explains how to use them.
+ */
+
+/* Brand tokens only: Tailwind's palette, fonts, sizes, radii and shadows go. */
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+
+  /* Primitives. Read by the tone variables below, never by components. */
+  --color-ink-950: #0e1f21;
+  --color-ink-900: #16302f;
+  --color-ink-800: #24403f;
+  --color-slate-600: #6a807e;
+  --color-slate-500: #8fa3a1;
+  --color-slate-300: #b4c3c1;
+  --color-slate-700: #6f7c7a;
+  --color-slate-800: #4d5f5e;
+  --color-slate-900: #3f5251;
+  --color-paper-50: #f5f3ef;
+  --color-paper-100: #eae6df;
+  --color-paper-200: #dcd7ce;
+  --color-teal-700: #1f5c5a;
+  --color-turquoise-400: #5ec6d0;
+  --color-amber-400: #f2a541;
+  --color-coral-400: #ff7a59;
+  --color-red-300: #ff8a80;
+  --color-red-700: #b3261e;
+
+  /* Layout. Breakpoints and the 0.25rem spacing step stay Tailwind's. */
+  --spacing-gutter: clamp(1rem, 0.5rem + 2.5vw, 3rem);
+  --spacing-section: clamp(4rem, 2rem + 8vw, 10rem);
+  --container-site: 88rem;
+  --container-prose: 42rem;
 }
 
+/*
+ * Semantic utilities point at the tone variables, so a remap changes them.
+ * In arbitrary values use the tone variable itself (var(--ink)): a
+ * `--color-*` alias used outside a utility resolves once, at the root.
+ */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-line-subtle: var(--line-subtle);
+  --color-link: var(--link);
+  --color-focus: var(--focus);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-highlight: var(--highlight);
+  --color-danger: var(--danger);
+
+  --font-display: var(--font-display-stack);
+  --font-sans: var(--font-sans-stack);
+
+  --text-display-1: var(--fs-display-1);
+  --text-display-1--line-height: var(--lh-display-1);
+  --text-display-1--font-weight: 700;
+  --text-display-1--letter-spacing: var(--ls-display);
+  --text-display-2: var(--fs-display-2);
+  --text-display-2--line-height: var(--lh-display-2);
+  --text-display-2--font-weight: 700;
+  --text-display-2--letter-spacing: var(--ls-display);
+  --text-heading-1: var(--fs-heading-1);
+  --text-heading-1--line-height: var(--lh-heading-1);
+  --text-heading-1--font-weight: 600;
+  --text-heading-2: var(--fs-heading-2);
+  --text-heading-2--line-height: var(--lh-heading-2);
+  --text-heading-2--font-weight: 600;
+  --text-heading-3: var(--fs-heading-3);
+  --text-heading-3--line-height: var(--lh-heading-3);
+  --text-heading-3--font-weight: 600;
+  --text-heading-4: var(--fs-heading-4);
+  --text-heading-4--line-height: var(--lh-heading-4);
+  --text-heading-4--font-weight: 600;
+  --text-body-lg: var(--fs-body-lg);
+  --text-body-lg--line-height: var(--lh-body-lg);
+  --text-body-lg--font-weight: 400;
+  --text-body: var(--fs-body);
+  --text-body--line-height: var(--lh-body);
+  --text-body--font-weight: 400;
+  --text-small: var(--fs-small);
+  --text-small--line-height: var(--lh-small);
+  --text-small--font-weight: 400;
+  --text-caption: var(--fs-caption);
+  --text-caption--line-height: var(--lh-caption);
+  --text-caption--font-weight: 600;
 }
 
-@media (prefers-color-scheme: dark) {
+/* `latin:` and `arabic:` style by the language of the text, not the page. */
+@custom-variant latin (&:lang(en));
+@custom-variant arabic (&:lang(ar));
+
+/*
+ * Tones. The site is dark first: :root holds the dark values. A light section
+ * (Section tone="light") and the Seen door (Section door="seen") remap them.
+ * Every value names a primitive, so nested regions never inherit a stale
+ * computed color.
+ */
+:root {
+  color-scheme: dark;
+  --surface: var(--color-ink-950);
+  --surface-raised: var(--color-ink-900);
+  --ink: var(--color-paper-50);
+  --ink-muted: var(--color-slate-500);
+  --line: var(--color-slate-600);
+  --line-subtle: var(--color-ink-800);
+  --link: var(--color-turquoise-400);
+  --focus: var(--color-turquoise-400);
+  --accent: var(--color-amber-400);
+  --on-accent: var(--color-ink-950);
+  --highlight: var(--color-turquoise-400);
+  --danger: var(--color-red-300);
+  /* Edge of an accent fill: the fill itself on dark, an ink line on light. */
+  --accent-edge: var(--accent);
+  /* The angle line beside an eyebrow: decoration, follows the door. */
+  --highlight-rule: var(--color-turquoise-400);
+  /* Dialog backdrop. */
+  --scrim: color-mix(in srgb, var(--color-ink-950) 70%, transparent);
+
+  --facet-sm: 0.5rem;
+  --facet-lg: 2rem;
+}
+
+[data-tone="light"] {
+  color-scheme: light;
+  --surface: var(--color-paper-50);
+  --surface-raised: var(--color-paper-100);
+  --ink: var(--color-ink-950);
+  --ink-muted: var(--color-slate-800);
+  --line: var(--color-slate-700);
+  --line-subtle: var(--color-paper-200);
+  --link: var(--color-teal-700);
+  --focus: var(--color-teal-700);
+  --on-accent: var(--color-ink-950);
+  --highlight: var(--color-teal-700);
+  --danger: var(--color-red-700);
+  --accent-edge: var(--color-ink-950);
+  --highlight-rule: var(--color-teal-700);
+}
+
+[data-door="built"] {
+  --highlight: var(--color-turquoise-400);
+  --highlight-rule: var(--color-turquoise-400);
+}
+
+[data-tone="light"][data-door="built"],
+[data-door="built"] [data-tone="light"],
+[data-tone="light"] [data-door="built"] {
+  --highlight: var(--color-teal-700);
+  --highlight-rule: var(--color-teal-700);
+}
+
+[data-door="seen"] {
+  --highlight: var(--accent);
+  --highlight-rule: var(--accent);
+}
+
+/* Accent is never text on light: Seen highlights become ink, with an accent rule. */
+[data-tone="light"][data-door="seen"],
+[data-door="seen"] [data-tone="light"],
+[data-tone="light"] [data-door="seen"] {
+  --highlight: var(--color-ink-950);
+  --highlight-rule: var(--accent);
+}
+
+/* Accent trial (AC-14): the preview page shows coral beside amber. */
+[data-accent="coral"] {
+  --accent: var(--color-coral-400);
+}
+
+@media (prefers-contrast: more) {
   :root {
-    --background: #0e1f21;
-    --foreground: #f5f3ef;
+    --ink-muted: var(--color-slate-300);
+    --line: var(--color-slate-500);
+  }
+
+  [data-tone="light"] {
+    --ink-muted: var(--color-slate-900);
+    --line: var(--color-slate-800);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: system-ui, sans-serif;
+/*
+ * Type. Latin values on :root; Arabic changes line height and the three
+ * smallest sizes. Arabic never gets letter spacing (it breaks the joins).
+ */
+:root {
+  --fs-display-1: clamp(2.75rem, 1.333rem + 6.296vw, 7rem);
+  --fs-display-2: clamp(2.25rem, 1.5rem + 3.333vw, 4.5rem);
+  --fs-heading-1: clamp(2rem, 1.583rem + 1.852vw, 3.25rem);
+  --fs-heading-2: clamp(1.625rem, 1.333rem + 1.296vw, 2.5rem);
+  --fs-heading-3: clamp(1.375rem, 1.208rem + 0.741vw, 1.875rem);
+  --fs-heading-4: clamp(1.125rem, 1.042rem + 0.37vw, 1.375rem);
+  --fs-body-lg: clamp(1.125rem, 1.083rem + 0.185vw, 1.25rem);
+  --fs-body: 1rem;
+  --fs-small: 0.875rem;
+  --fs-caption: 0.8125rem;
+
+  --lh-display-1: 1;
+  --lh-display-2: 1.05;
+  --lh-heading-1: 1.15;
+  --lh-heading-2: 1.2;
+  --lh-heading-3: 1.25;
+  --lh-heading-4: 1.3;
+  --lh-body-lg: 1.55;
+  --lh-body: 1.55;
+  --lh-small: 1.5;
+  --lh-caption: 1.45;
+
+  --ls-display: normal;
+}
+
+:lang(en) {
+  --ls-display: -0.02em;
+  --font-display-stack:
+    var(--font-alexandria), var(--font-plex-ar), system-ui, sans-serif;
+  --font-sans-stack:
+    var(--font-plex-latin), var(--font-plex-ar), "Plex Arabic Fallback",
+    system-ui, sans-serif;
+}
+
+:lang(ar) {
+  --fs-body: 1.0625rem;
+  --fs-small: 0.9375rem;
+  --fs-caption: 0.875rem;
+
+  --lh-display-1: 1.25;
+  --lh-display-2: 1.3;
+  --lh-heading-1: 1.4;
+  --lh-heading-2: 1.45;
+  --lh-heading-3: 1.5;
+  --lh-heading-4: 1.55;
+  --lh-body-lg: 1.8;
+  --lh-body: 1.75;
+  --lh-small: 1.7;
+  --lh-caption: 1.7;
+
+  --ls-display: normal;
+  --font-display-stack:
+    var(--font-alexandria), "Plex Arabic Fallback", system-ui, sans-serif;
+  --font-sans-stack:
+    var(--font-plex-ar), "Plex Arabic Fallback", var(--font-plex-latin),
+    system-ui, sans-serif;
+}
+
+/*
+ * Size matched local fallback for IBM Plex Sans Arabic (next/font's automatic
+ * one is tuned for Latin). Arabic code points only, so Latin text in an
+ * Arabic page still falls through to Plex Sans. Tuned against Segoe UI for
+ * the AC-16 layout shift check.
+ */
+@font-face {
+  font-family: "Plex Arabic Fallback";
+  src: local("Segoe UI"), local("Geeza Pro"), local("Tahoma");
+  size-adjust: 100%;
+  ascent-override: 102.5%;
+  descent-override: 27.5%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+@layer base {
+  html {
+    background-color: var(--surface);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-sans-stack);
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /*
+   * Arabic inside an English page picks up the Arabic stack (otherwise the
+   * Latin face's Arial fallback draws it). English inside an Arabic page
+   * keeps Plex Sans Arabic, whose Latin glyphs are Plex Sans: no extra file.
+   */
+  :where([lang="ar"]:not(html)) {
+    font-family: var(--font-sans-stack);
+  }
+
+  ::selection {
+    background-color: var(--highlight);
+    color: var(--surface);
+  }
+
+  /* One focus ring for every control (AC-9). */
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  [id] {
+    scroll-margin-block-start: 1.5rem;
+  }
+}
+
+/*
+ * V facet cuts (spec 0004). The cut never sits on the focusable element: the
+ * element is .facet, and a child <span class="facet-layer" aria-hidden> draws
+ * the border (::before) and the fill inset by 1px (::after), both clipped on
+ * the inline end, block start corner. Set --facet-fill and --facet-border.
+ */
+@layer components {
+  .facet {
+    position: relative;
+    isolation: isolate;
+    --facet: var(--facet-sm);
+    --facet-fill: transparent;
+    --facet-border: transparent;
+    --facet-shape: polygon(
+      0 0,
+      calc(100% - var(--facet)) 0,
+      100% var(--facet),
+      100% 100%,
+      0 100%
+    );
+  }
+
+  .facet-sm {
+    --facet: var(--facet-sm);
+  }
+
+  .facet-lg {
+    --facet: var(--facet-lg);
+  }
+
+  [dir="rtl"] .facet,
+  .facet[dir="rtl"] {
+    --facet-shape: polygon(
+      var(--facet) 0,
+      100% 0,
+      100% 100%,
+      0 100%,
+      0 var(--facet)
+    );
+  }
+
+  .facet-layer {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .facet-layer::before,
+  .facet-layer::after {
+    content: "";
+    position: absolute;
+    clip-path: var(--facet-shape);
+    transition:
+      background-color 150ms ease,
+      clip-path 150ms ease;
+  }
+
+  .facet-layer::before {
+    inset: 0;
+    background-color: var(--facet-border);
+  }
+
+  .facet-layer::after {
+    inset: 1px;
+    background-color: var(--facet-fill);
+  }
+}
+
+/* Visitor settings (AC-12). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+
+  .facet-layer {
+    display: none;
+  }
+
+  .facet {
+    border: 1px solid CanvasText;
+  }
 }

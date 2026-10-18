@@ -15,9 +15,9 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 |---|---------|-------|--------|
 | 1 | Stack & architecture | Foundation | done |
 | 2 | Coding standards & tooling | Foundation | done |
-| 3 | Content model | Foundation | in-progress |
+| 3 | Content model | Foundation | done |
 | 4 | Languages, RTL and market routing | Foundation | done |
-| 5 | Design system & UI foundation | Foundation | planned |
+| 5 | Design system & UI foundation | Foundation | in-progress |
 | 6 | Motion and adaptive performance | Foundation | planned |
 | 7 | SEO and AI readability foundation | Foundation | planned |
 | 8 | Media delivery | Foundation | planned |
@@ -61,7 +61,7 @@ Capture conventions and tooling from the real scaffold, then install lint, forma
 - [x] Install lint, format, pre commit and CI: `/develop tooling`
 code in `eslint.config.mjs`, `prettier.config.mjs`, `lint-staged.config.mjs`, `.husky/`, `.github/workflows/ci.yml`
 
-### 3. Content model · in-progress
+### 3. Content model · done
 The managed content shape every page reads: services, work, testimonials, bundles, sectors, team members, posts, site settings, each bilingual, with a market setting, visibility, ordering and a "show on home" flag. Shared numbers (projects, years, clients) live in one place.
 **Done when:** every content type has Arabic and English fields, a market setting, show or hide, order, and per item SEO fields; the shared numbers are entered once and read everywhere; drafts by agents need human approval to publish.
 - [x] Design it (spec): `/architect content model`
@@ -70,7 +70,7 @@ The managed content shape every page reads: services, work, testimonials, bundle
   - [x] Listable types and shared rules: service, sector, market, visibility, order, slugs, SEO fallback (AC-3, AC-4, AC-5, AC-6, AC-10)
   - [x] Work, clients and testimonials with derived tech or media and the logo rule (AC-11 to AC-15)
   - [x] Team, FAQ, full seed and final checks (AC-1, AC-3, AC-17, AC-18, AC-19)
-- [ ] Verify it: `/check verify content model`
+- [x] Verify it: `/check verify content model`
 - [x] Test it: `/test content model`
 spec [0002](../specs/0002-content-model/index.md) · code in `src/sanity/`, `seed/`
 
@@ -87,10 +87,19 @@ Arabic and English at their own URLs with correct direction, plus a fixed market
 - [x] Test it: `/test languages, RTL and market routing`
 spec [0003](../specs/0003-languages-rtl-market-routing/index.md) · code in `src/lib/i18n/`, `src/components/i18n/`, `src/app/(site)/[edition]/`, `src/proxy.ts`
 
-### 5. Design system & UI foundation · needs a decision
+### 5. Design system & UI foundation · in-progress
 The visual language from `prd.md`: deep teal, turquoise, one accent (amber or coral, to settle by trial), dark and light backgrounds, Arabic and Latin type, wide luxurious spacing, geometric details from the V facets.
 **Done when:** `design.md` covers type for both scripts, color tokens, spacing and base components; components work in RTL and LTR, handle focus and keyboard, and meet WCAG 2.2 AA contrast.
-- [ ] Design it (spec): `/architect design system & UI foundation`
+- [x] Design it (spec): `/architect design system & UI foundation`
+- [ ] Build it: `/develop design system & UI foundation`
+  - [x] Thin thread: `cn`, tokens and tones in `globals.css` with the contrast test, the three fonts, core components and `StatRow` on the home placeholder in all four editions (AC-2 to AC-10, AC-15, AC-16)
+  - [ ] Preview page and content blocks: `/<edition>/design` with the production gate, token and type tables, accent trial, `Card`, `MediaFrame`, `Tag`, `FacetDivider`, `Disclosure` on `<details>` (AC-3, AC-4, AC-7, AC-8, AC-10, AC-11, AC-13)
+  - [ ] Forms and overlays on React Aria: `UiProvider`, text, select and checkbox fields, Dialog and sheet, Menu (AC-7, AC-8, AC-9)
+  - [ ] Visitor settings, not found pages, `design.md` and the full Playwright checks (AC-1, AC-8, AC-9, AC-11, AC-12, AC-13, AC-15, AC-16)
+  - [ ] Accent lock: the owner picks amber or coral on a Vercel preview, amber by default (AC-14)
+- [ ] Verify it: `/check verify design system & UI foundation`
+- [ ] Test it: `/test design system & UI foundation`
+spec [0004](../specs/0004-design-system-ui-foundation/index.md)
 
 ### 6. Motion and adaptive performance · needs a decision
 Smooth scrolling, page transitions and small motion details, plus the rule that the site detects connection speed and device strength and serves a lighter version automatically.

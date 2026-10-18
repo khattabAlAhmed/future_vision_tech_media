@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 
 import { getEdition } from "@/lib/i18n/current";
+import { textLinkStyles } from "@/components/ui/text-link";
+import { cn } from "@/lib/cn";
 import { getDictionary } from "@/lib/i18n/dictionary";
 import { editionFor, editions, markets } from "@/lib/i18n/editions";
 import { editionPath } from "@/lib/i18n/paths";
@@ -19,16 +21,20 @@ export async function MarketSwitch({
 }) {
   const { locale, market } = await getEdition();
   const dictionary = await getDictionary();
+  const linkClass = textLinkStyles({ tone: "ink" });
 
   return (
-    <nav aria-label={dictionary.marketSwitchLabel} className={className}>
-      <ul className="flex gap-4">
+    <nav
+      aria-label={dictionary.marketSwitchLabel}
+      className={cn("text-ink-muted", className)}
+    >
+      <ul className="flex flex-wrap items-center gap-x-4 gap-y-2 text-small">
         {markets.map((item) => {
           const name = dictionary.market[item];
           if (item === market) {
             return (
               <li key={item}>
-                <span aria-current="true" className="font-bold">
+                <span aria-current="true" className="font-semibold text-ink">
                   {name}
                 </span>
               </li>
@@ -42,7 +48,7 @@ export async function MarketSwitch({
                   <a
                     href={editionPath(target)}
                     hrefLang={editions[target].hreflang}
-                    className="underline"
+                    className={linkClass}
                   >
                     {name}
                   </a>
@@ -52,7 +58,7 @@ export async function MarketSwitch({
                   target={target}
                   checkAlternate={!toHome}
                   toHome={toHome}
-                  className="underline"
+                  className={linkClass}
                 >
                   {name}
                 </EditionLink>

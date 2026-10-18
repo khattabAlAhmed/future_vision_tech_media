@@ -24,9 +24,12 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.0",
+    "@phosphor-icons/react": "^2.1.10",
     "@sanity/image-url": "^2.1.1",
     "@sanity/orderable-document-list": "^2.0.28",
     "@sanity/vision": "^6.19.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",
     "next": "16.4.2",
     "next-sanity": "^13.3.4",
@@ -35,7 +38,8 @@
     "react-dom": "19.3.0",
     "sanity": "^6.19.0",
     "server-only": "^0.0.1",
-    "styled-components": "^6.6.0"
+    "styled-components": "^6.6.0",
+    "tailwind-merge": "^3.7.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",

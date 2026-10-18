@@ -3,6 +3,8 @@ import { ar } from "./dictionaries/ar";
 import { en } from "./dictionaries/en";
 import type { Locale, Market } from "./editions";
 
+export { formatNumber } from "./format";
+
 /** The shared numbers the proof line shows (managed content, spec 0002). */
 export interface ProofNumbers {
   projects: number;
@@ -24,6 +26,17 @@ export interface Dictionary {
     otherLanguage: string;
   };
   proofLine: (numbers: ProofNumbers) => string;
+  /** Text the design system components need (spec 0004). */
+  ui: {
+    skipToContent: string;
+    close: string;
+    /** Visually hidden after a link that opens a new tab. */
+    opensInNewTab: string;
+    /** Read by screen readers beside the visible `*`. */
+    required: string;
+    menu: string;
+    stats: Record<keyof ProofNumbers, string>;
+  };
 }
 
 const dictionaries: Record<Locale, Dictionary> = { ar, en };
