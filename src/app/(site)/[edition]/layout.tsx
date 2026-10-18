@@ -7,8 +7,11 @@ import {
 import { Suspense } from "react";
 
 import { SkipLink } from "@/components/ui/skip-link";
+import { UiProvider } from "@/components/ui/ui-provider";
 import { getEdition } from "@/lib/i18n/current";
+import { dictionaryFor } from "@/lib/i18n/dictionary";
 import { editionKeys } from "@/lib/i18n/editions";
+import { numberLocales } from "@/lib/i18n/format";
 import { getSiteUrl } from "@/lib/site-url";
 
 import { DraftModeTools } from "../draft-mode-tools";
@@ -68,12 +71,18 @@ export default async function EditionLayout({
   children,
 }: LayoutProps<"/[edition]">) {
   const { locale, dir } = await getEdition();
+  const { ui } = dictionaryFor(locale);
 
   return (
     <html lang={locale} dir={dir} className={fontVariables}>
       <body>
         <SkipLink />
-        {children}
+        <UiProvider
+          locale={numberLocales[locale]}
+          text={{ close: ui.close, required: ui.required, menu: ui.menu }}
+        >
+          {children}
+        </UiProvider>
         <Suspense>
           <DraftModeTools />
         </Suspense>

@@ -35,6 +35,7 @@
     "next-sanity": "^13.3.4",
     "nodemailer": "^10.1.2",
     "react": "19.3.0",
+    "react-aria-components": "^1.22.1",
     "react-dom": "19.3.0",
     "sanity": "^6.19.0",
     "server-only": "^0.0.1",

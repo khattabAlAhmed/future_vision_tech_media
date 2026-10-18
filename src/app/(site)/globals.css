@@ -400,6 +400,63 @@
   }
 }
 
+/*
+ * Dialog open and close (React Aria sets data-entering and data-exiting and
+ * waits for the animation). 200ms; removed under reduced motion below.
+ */
+@layer components {
+  .ui-overlay[data-entering] {
+    animation: ui-fade 200ms ease-out;
+  }
+
+  .ui-overlay[data-exiting] {
+    animation: ui-fade 200ms ease-in reverse;
+  }
+
+  .ui-modal[data-entering] {
+    animation: ui-rise 200ms ease-out;
+  }
+
+  .ui-modal[data-exiting] {
+    animation: ui-rise 200ms ease-in reverse;
+  }
+
+  .ui-sheet {
+    --ui-sheet-from: 100%;
+  }
+
+  [dir="rtl"] .ui-sheet {
+    --ui-sheet-from: -100%;
+  }
+
+  .ui-sheet[data-entering] {
+    animation: ui-slide 200ms ease-out;
+  }
+
+  .ui-sheet[data-exiting] {
+    animation: ui-slide 200ms ease-in reverse;
+  }
+}
+
+@keyframes ui-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ui-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+@keyframes ui-slide {
+  from {
+    translate: var(--ui-sheet-from) 0;
+  }
+}
+
 /* Visitor settings (AC-12). */
 @media (prefers-reduced-motion: reduce) {
   *,

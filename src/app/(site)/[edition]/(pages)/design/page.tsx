@@ -9,13 +9,16 @@ import type { ReactNode } from "react";
 import { EditionBar } from "@/components/i18n/edition-bar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { CheckboxField } from "@/components/ui/checkbox-field";
 import { Container } from "@/components/ui/container";
+import { Dialog } from "@/components/ui/dialog";
 import { Disclosure, DisclosureGroup } from "@/components/ui/disclosure";
 import { FacetDivider } from "@/components/ui/facet-divider";
 import { FacetLayer } from "@/components/ui/facet-layer";
 import { Eyebrow, Heading } from "@/components/ui/heading";
 import { Icon } from "@/components/ui/icon";
 import { MediaFrame } from "@/components/ui/media-frame";
+import { Menu } from "@/components/ui/menu";
 import {
   accentOptions,
   contrastRatio,
@@ -23,11 +26,14 @@ import {
   type AccentOption,
 } from "@/components/ui/resolve-tokens";
 import { Section } from "@/components/ui/section";
+import { SelectField } from "@/components/ui/select-field";
 import { StatRow } from "@/components/ui/stat-row";
 import { Tag } from "@/components/ui/tag";
 import { Text } from "@/components/ui/text";
+import { TextField } from "@/components/ui/text-field";
 import { TextLink } from "@/components/ui/text-link";
 import { contrastPairs } from "@/components/ui/tokens.contrast";
+import { TriggerButton } from "@/components/ui/trigger-button";
 import { colorTokens, typeLevels, type TypeLevel } from "@/lib/cn";
 import { getEdition } from "@/lib/i18n/current";
 import { formatNumber } from "@/lib/i18n/format";
@@ -447,6 +453,91 @@ function ContentBlocks({
   );
 }
 
+function FormFields({ copy, prefix }: { copy: PreviewCopy; prefix: string }) {
+  const { field } = copy;
+  return (
+    <div className="grid gap-x-12 gap-y-10 md:grid-cols-2">
+      <TextField label={field.name} name={`${prefix}-name`} isRequired />
+      <TextField
+        label={field.email}
+        name={`${prefix}-email`}
+        type="email"
+        isRequired
+        description={field.description}
+        defaultValue="name@"
+        errorMessage={field.errorEmail}
+      />
+      <SelectField
+        label={field.service}
+        name={`${prefix}-service`}
+        items={copy.serviceOptions}
+        isRequired
+      />
+      <SelectField
+        label={field.service}
+        items={copy.serviceOptions}
+        errorMessage={field.errorRequired}
+      />
+      <TextField
+        label={field.message}
+        name={`${prefix}-message`}
+        multiline
+        className="md:col-span-2"
+      />
+      <div className="flex flex-col gap-2">
+        <CheckboxField isRequired>{field.consent}</CheckboxField>
+        <CheckboxField defaultSelected>{field.consent}</CheckboxField>
+        <CheckboxField errorMessage={field.errorRequired} isRequired>
+          {field.consent}
+        </CheckboxField>
+      </div>
+      <div className="flex flex-col gap-6">
+        <Text size="small" tone="muted">
+          {copy.sections.disabled}
+        </Text>
+        <TextField label={field.name} isDisabled defaultValue={field.name} />
+        <SelectField
+          label={field.service}
+          items={copy.serviceOptions}
+          isDisabled
+        />
+        <CheckboxField isDisabled>{field.consent}</CheckboxField>
+      </div>
+    </div>
+  );
+}
+
+function Overlays({ copy, home }: { copy: PreviewCopy; home: string }) {
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      <Dialog
+        title={copy.dialog.title}
+        trigger={<TriggerButton>{copy.dialog.trigger}</TriggerButton>}
+      >
+        <p>{copy.dialog.body}</p>
+      </Dialog>
+      <Dialog
+        variant="sheet"
+        title={copy.dialog.title}
+        trigger={<TriggerButton>{copy.sheetTrigger}</TriggerButton>}
+      >
+        <p>{copy.dialog.body}</p>
+      </Dialog>
+      <Menu
+        label={copy.menu.trigger}
+        trigger={
+          <TriggerButton variant="ghost">{copy.menu.trigger}</TriggerButton>
+        }
+        items={copy.menu.items.map((label, index) => ({
+          id: `item-${index}`,
+          label,
+          href: home,
+        }))}
+      />
+    </div>
+  );
+}
+
 export default async function DesignPreviewPage() {
   // Outside any Suspense, so a Production build answers a real 404.
   if (process.env.VERCEL_ENV === "production") notFound();
@@ -579,6 +670,30 @@ export default async function DesignPreviewPage() {
           tone="light"
         >
           <ContentBlocks copy={copy} locale={locale} edition={edition} />
+        </Block>
+
+        <Block id="forms" title={copy.sections.forms}>
+          <FormFields copy={copy} prefix="dark" />
+        </Block>
+
+        <Block
+          id="forms-light"
+          title={`${copy.sections.forms} · ${copy.sections.onLight}`}
+          tone="light"
+        >
+          <FormFields copy={copy} prefix="light" />
+        </Block>
+
+        <Block id="overlays" title={copy.sections.overlays}>
+          <Overlays copy={copy} home={editionPath(edition)} />
+        </Block>
+
+        <Block
+          id="overlays-light"
+          title={`${copy.sections.overlays} · ${copy.sections.onLight}`}
+          tone="light"
+        >
+          <Overlays copy={copy} home={editionPath(edition)} />
         </Block>
 
         <Block id="disclosure" title={copy.sections.disclosure}>
