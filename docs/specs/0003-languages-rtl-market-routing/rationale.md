@@ -59,3 +59,16 @@ A static `sa/[locale]` root layout beside `[locale]`, whose pages are thin files
 Option 1 is the only shape that keeps the URL equal to the file path while still giving Saudi visitors both languages. That matters more than the URL looking neat: the language and market switches must rebuild the current URL on every page, and the docs say rewrites make that unreliable (Option 2), while a second tree doubles every future page (Option 3). The root param also solves the second force from Context for free: `edition()` gives locale and market to every query and keys the cache, so pages stay prebuilt. The engineer chose `/sa` and `/sa-en` after seeing all four; `/sa` matches the PRD's fixed link, and the 308 from `/sa/en` covers people who guess the other shape.
 
 The `/` redirect by browser language (not location) removes the extra click the picker page cost every visitor coming from WhatsApp or a business card, and the remembered `fv_edition` cookie returns Saudi visitors to `/sa` without geo detection. Pages never read the cookie, so they stay static. Typed dictionaries over next-intl: about a hundred strings, two languages, and the edition scheme would bypass next-intl's own routing anyway; `satisfies` gives a compile time check that a library cannot beat. The lint guard reuses the regex technique spec 0002 already uses for GROQ, so it costs no new tool.
+
+## AC-5 redirect home
+
+_Added 2026-10-18, after the first Vercel preview._
+
+**Context.** The first build put the `/sa/en` typo fix in two `next.config.ts` `redirects()` entries and set `experimental.caseSensitiveRoutes: true`, so other casings stay 404 like every wrong edition. On `next start` that held, and the build's routes manifest records `caseSensitive: true`. On the Vercel preview, `/sa/En`, `/SA/en` and `/Sa/en/x` all answered 308 to `/sa-en`: Vercel's router matched the config redirects in any casing despite the flag. AC-5 failed only in the place the site really runs.
+
+**Options considered.**
+- **Exact check in `proxy.ts`** (chosen). `classifyPath` returns a `redirect` kind for the literal lowercase prefix `/sa/en`; the proxy answers 308; the matcher gains `/sa/en/:path*`. Pro: plain code decides the case, so `next start` and Vercel agree, and a pure function is easy to test. Con: the proxy grows one more job, and the matcher one more entry.
+- **Accept any casing.** Keep `redirects()`, drop the flag, rewrite AC-5. Pro: least code. Con: `/SA/en` would redirect while `/SA` is a 404, which breaks the rule that editions are case sensitive everywhere.
+- **Vercel `routes` with `caseSensitive: true` in `vercel.json`.** Con: exists only on Vercel, so local runs differ again, and Vercel discourages mixing legacy `routes` with a Next.js app.
+
+**Rationale.** The proxy already owns every URL level decision that must run before rendering (the `/` redirect, unknown editions, reserved paths), and its rules live in one pure function. Putting the typo fix there keeps one place and one test file for "what does this URL do", and removes a dependence on a platform flag that silently behaves differently. The cost is small: only typo URLs reach the new matcher entry, and valid `/sa` pages still skip the proxy. With no config redirects left, `caseSensitiveRoutes` would do nothing, so it goes too.
