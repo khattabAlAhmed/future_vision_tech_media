@@ -1,9 +1,22 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
 
 // Spec 0004: keyboard, direction, visitor settings and font budget checks.
 // The preview page checks skip on Production builds (the page is a 404).
 
 const isProd = () => test.info().config.metadata.prod === true;
+
+// React Aria wires its key and press handlers on hydration, so a key pressed
+// before then is lost. React sets its props key on the node when it hydrates.
+const hydrated = async (locator: Locator) => {
+  await expect
+    .poll(() =>
+      locator.evaluate((element) =>
+        Object.keys(element).some((key) => key.startsWith("__reactProps")),
+      ),
+    )
+    .toBe(true);
+  return locator;
+};
 
 test.describe("keyboard and focus", () => {
   test.skip(() => isProd(), "The preview page is a 404 on Production.");
@@ -19,6 +32,8 @@ test.describe("keyboard and focus", () => {
       const focus = await page.evaluate(() => {
         const element = document.activeElement as HTMLElement | null;
         if (!element || element === document.body) return null;
+        // The Next.js dev tools button is not part of the page.
+        if (element.tagName === "NEXTJS-PORTAL") return null;
         // A card's title link draws its ring on the card itself.
         const ringBox = element.closest("article") ?? element;
         const style = getComputedStyle(ringBox);
@@ -53,9 +68,9 @@ test.describe("keyboard and focus", () => {
     page,
   }) => {
     await page.goto("/en/design");
-    const trigger = page
-      .locator("#overlays")
-      .getByRole("button", { name: "Open a dialog" });
+    const trigger = await hydrated(
+      page.locator("#overlays").getByRole("button", { name: "Open a dialog" }),
+    );
     await trigger.click();
     const dialog = page.getByRole("dialog", { name: "Demo dialog" });
     await expect(dialog).toBeVisible();
@@ -82,10 +97,11 @@ test.describe("keyboard and focus", () => {
     page,
   }) => {
     await page.goto("/en/design");
-    await page
-      .locator("#overlays")
-      .getByRole("button", { name: "Menu" })
-      .focus();
+    await (
+      await hydrated(
+        page.locator("#overlays").getByRole("button", { name: "Menu" }),
+      )
+    ).focus();
     await page.keyboard.press("ArrowDown");
     await expect(page.getByRole("menuitem", { name: "Home" })).toBeFocused();
     await page.keyboard.press("ArrowDown");
@@ -127,8 +143,10 @@ test.describe("right to left mirroring", () => {
         .evaluate((element) =>
           getComputedStyle(element).getPropertyValue("--facet-shape").trim(),
         );
+      // Dev serves unminified CSS, so the value keeps its line breaks.
+      const facetPolygon = facetShape.replace(/\s+/g, " ");
       // Resolved: the RTL polygon starts at the cut, the LTR one at 0 0.
-      expect(facetShape).toMatch(
+      expect(facetPolygon).toMatch(
         rtl ? /^polygon\(\.5rem 0, 100% 0/ : /^polygon\(0 0, calc\(/,
       );
 
@@ -138,7 +156,9 @@ test.describe("right to left mirroring", () => {
         .evaluate((element) => getComputedStyle(element).scale);
       expect(arrowScale.startsWith("-1")).toBe(rtl);
 
-      const select = page.locator("#forms").getByRole("button").first();
+      const select = await hydrated(
+        page.locator("#forms").getByRole("button").first(),
+      );
       await select.click();
       const listbox = page.getByRole("listbox");
       await expect(listbox).toBeVisible();
@@ -191,10 +211,13 @@ test.describe("visitor settings", () => {
     await page.goto("/en/design");
     const button = page.locator("#buttons-dark-built .facet").first();
     await expect(button).toHaveCSS("transition-duration", "0s");
-    await page
-      .locator("#overlays")
-      .getByRole("button", { name: "Open a dialog" })
-      .click();
+    await (
+      await hydrated(
+        page
+          .locator("#overlays")
+          .getByRole("button", { name: "Open a dialog" }),
+      )
+    ).click();
     await expect(page.locator(".ui-modal")).toHaveCSS(
       "animation-duration",
       "0s",
