@@ -17,7 +17,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 2 | Coding standards & tooling | Foundation | done |
 | 3 | Content model | Foundation | done |
 | 4 | Languages, RTL and market routing | Foundation | done |
-| 5 | Design system & UI foundation | Foundation | in-progress |
+| 5 | Design system & UI foundation | Foundation | done |
 | 6 | Motion and adaptive performance | Foundation | planned |
 | 7 | SEO and AI readability foundation | Foundation | planned |
 | 8 | Media delivery | Foundation | planned |
@@ -87,7 +87,7 @@ Arabic and English at their own URLs with correct direction, plus a fixed market
 - [x] Test it: `/test languages, RTL and market routing`
 spec [0003](../specs/0003-languages-rtl-market-routing/index.md) · code in `src/lib/i18n/`, `src/components/i18n/`, `src/app/(site)/[edition]/`, `src/proxy.ts`
 
-### 5. Design system & UI foundation · in-progress
+### 5. Design system & UI foundation · done
 The visual language from `prd.md`: deep teal, turquoise, one accent (amber or coral, to settle by trial), dark and light backgrounds, Arabic and Latin type, wide luxurious spacing, geometric details from the V facets.
 **Done when:** `design.md` covers type for both scripts, color tokens, spacing and base components; components work in RTL and LTR, handle focus and keyboard, and meet WCAG 2.2 AA contrast.
 - [x] Design it (spec): `/architect design system & UI foundation`
@@ -97,8 +97,8 @@ The visual language from `prd.md`: deep teal, turquoise, one accent (amber or co
   - [x] Forms and overlays on React Aria: `UiProvider`, text, select and checkbox fields, Dialog and sheet, Menu (AC-7, AC-8, AC-9)
   - [x] Visitor settings, not found pages, `design.md` and the full Playwright checks (AC-1, AC-8, AC-9, AC-11, AC-12, AC-13, AC-15, AC-16)
   - [x] Accent lock: the owner picks amber or coral on a Vercel preview, amber by default (AC-14). Amber locked 2026-10-18; coral kept as a one line switch at the owner's request
-- [ ] Verify it: `/check verify design system & UI foundation`
-- [ ] Test it: `/test design system & UI foundation`
+- [x] Verify it: `/check verify design system & UI foundation`
+- [x] Test it: `/test design system & UI foundation`
 spec [0004](../specs/0004-design-system-ui-foundation/index.md) · code in `design.md`, `src/components/ui/`, `src/app/(site)/globals.css`, `src/app/(site)/[edition]/(pages)/design/`
 
 ### 6. Motion and adaptive performance · needs a decision

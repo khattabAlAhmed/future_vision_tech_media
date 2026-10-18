@@ -1,7 +1,7 @@
 # 0004. Design system and UI foundation on Tailwind tokens with React Aria for interactive parts
 
 **Date**: 2026-10-18
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
