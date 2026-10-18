@@ -15,7 +15,7 @@ import { VisuallyHidden } from "./visually-hidden";
  * the language and market switches (plain <a>, a full page load).
  */
 export const textLinkStyles = cva(
-  "inline-flex items-center gap-1 underline decoration-1 underline-offset-[0.2em] transition-[text-decoration-thickness] duration-150 hover:decoration-2",
+  "wrap-break-word underline decoration-1 underline-offset-[0.2em] transition-[text-decoration-thickness] duration-150 hover:decoration-2",
   {
     variants: {
       tone: {
@@ -65,7 +65,12 @@ export async function TextLink({
         className={classes}
       >
         {children}
-        <Icon icon={ArrowUpRightIcon} directional size="sm" />
+        <Icon
+          icon={ArrowUpRightIcon}
+          directional
+          size="sm"
+          className="ms-1 inline-block align-[-0.125em]"
+        />
         <VisuallyHidden>{ui.opensInNewTab}</VisuallyHidden>
       </a>
     );

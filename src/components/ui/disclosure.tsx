@@ -38,7 +38,7 @@ export function Disclosure({
       className={cn("group border-b border-line-subtle", className)}
     >
       <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-6 py-5 text-heading-4 text-ink [&::-webkit-details-marker]:hidden">
-        <span>{title}</span>
+        <span className="min-w-0 wrap-break-word">{title}</span>
         <Icon
           icon={CaretDownIcon}
           className="text-ink-muted transition-transform duration-200 group-open:rotate-180"

@@ -32,7 +32,7 @@ export function CheckboxField({
   const invalid = isInvalid || Boolean(errorMessage);
 
   return (
-    <div className={cn("flex flex-col gap-2", className)}>
+    <div className={cn("flex min-w-0 flex-col gap-2", className)}>
       <Checkbox
         {...props}
         isRequired={isRequired}
@@ -78,7 +78,7 @@ export function CheckboxField({
             aria-hidden="true"
             className="mt-[0.2em] shrink-0"
           />
-          <span>{errorMessage}</span>
+          <span className="min-w-0 wrap-anywhere">{errorMessage}</span>
         </p>
       ) : null}
     </div>

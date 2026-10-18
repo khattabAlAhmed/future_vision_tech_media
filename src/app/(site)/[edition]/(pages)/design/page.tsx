@@ -358,7 +358,7 @@ function AccentPanel({
   return (
     <div
       data-accent={accent === "coral" ? "coral" : undefined}
-      className="flex flex-col"
+      className="flex min-w-0 flex-col"
     >
       {(["dark", "light"] as const).map((tone) => (
         <Section
@@ -484,14 +484,14 @@ function FormFields({ copy, prefix }: { copy: PreviewCopy; prefix: string }) {
         multiline
         className="md:col-span-2"
       />
-      <div className="flex flex-col gap-2">
+      <div className="flex min-w-0 flex-col gap-2">
         <CheckboxField isRequired>{field.consent}</CheckboxField>
         <CheckboxField defaultSelected>{field.consent}</CheckboxField>
         <CheckboxField errorMessage={field.errorRequired} isRequired>
           {field.consent}
         </CheckboxField>
       </div>
-      <div className="flex flex-col gap-6">
+      <div className="flex min-w-0 flex-col gap-6">
         <Text size="small" tone="muted">
           {copy.sections.disabled}
         </Text>
@@ -592,16 +592,19 @@ export default async function DesignPreviewPage() {
               ["--spacing-gutter", "w-gutter"],
               ["--spacing-section", "w-section"],
             ].map(([name, width]) => (
-              <div key={name} className="flex items-center gap-6">
+              <div
+                key={name}
+                className="flex flex-wrap items-center gap-x-6 gap-y-2"
+              >
                 <bdi
                   dir="ltr"
-                  className="w-40 shrink-0 text-small text-ink-muted"
+                  className="text-small text-ink-muted sm:w-40 sm:shrink-0"
                 >
                   {name}
                 </bdi>
                 <span
                   aria-hidden="true"
-                  className={`h-4 bg-highlight ${width}`}
+                  className={`h-4 max-w-full bg-highlight ${width}`}
                 />
               </div>
             ))}
@@ -654,7 +657,11 @@ export default async function DesignPreviewPage() {
             <TextLink href="https://example.com" external>
               example.com
             </TextLink>
-            <TextLink href="mailto:hello@example.com" tone="ink">
+            <TextLink
+              href="mailto:hello@example.com"
+              tone="ink"
+              className="wrap-anywhere"
+            >
               hello@example.com
             </TextLink>
           </div>

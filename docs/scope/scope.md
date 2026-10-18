@@ -95,11 +95,11 @@ The visual language from `prd.md`: deep teal, turquoise, one accent (amber or co
   - [x] Thin thread: `cn`, tokens and tones in `globals.css` with the contrast test, the three fonts, core components and `StatRow` on the home placeholder in all four editions (AC-2 to AC-10, AC-15, AC-16)
   - [x] Preview page and content blocks: `/<edition>/design` with the production gate, token and type tables, accent trial, `Card`, `MediaFrame`, `Tag`, `FacetDivider`, `Disclosure` on `<details>` (AC-3, AC-4, AC-7, AC-8, AC-10, AC-11, AC-13)
   - [x] Forms and overlays on React Aria: `UiProvider`, text, select and checkbox fields, Dialog and sheet, Menu (AC-7, AC-8, AC-9)
-  - [ ] Visitor settings, not found pages, `design.md` and the full Playwright checks (AC-1, AC-8, AC-9, AC-11, AC-12, AC-13, AC-15, AC-16)
+  - [x] Visitor settings, not found pages, `design.md` and the full Playwright checks (AC-1, AC-8, AC-9, AC-11, AC-12, AC-13, AC-15, AC-16)
   - [ ] Accent lock: the owner picks amber or coral on a Vercel preview, amber by default (AC-14)
 - [ ] Verify it: `/check verify design system & UI foundation`
 - [ ] Test it: `/test design system & UI foundation`
-spec [0004](../specs/0004-design-system-ui-foundation/index.md)
+spec [0004](../specs/0004-design-system-ui-foundation/index.md) · code in `design.md`, `src/components/ui/`, `src/app/(site)/globals.css`, `src/app/(site)/[edition]/(pages)/design/`
 
 ### 6. Motion and adaptive performance · needs a decision
 Smooth scrolling, page transitions and small motion details, plus the rule that the site detects connection speed and device strength and serves a lighter version automatically.

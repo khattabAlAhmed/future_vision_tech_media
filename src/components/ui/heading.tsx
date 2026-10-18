@@ -71,7 +71,9 @@ export function Heading({
     <Tag
       id={id}
       className={cn(
-        "text-balance text-ink",
+        // A word wider than the screen (big type at 200% zoom) breaks
+        // instead of scrolling the page sideways.
+        "text-balance wrap-break-word text-ink",
         sizeClass[size ?? defaultSize[level]],
         !eyebrow && className,
       )}

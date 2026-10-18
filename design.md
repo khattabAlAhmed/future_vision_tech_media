@@ -1,0 +1,257 @@
+# Design system: Future Vision | Tech & Media
+
+This file is the design source of truth for the site. Every page builds from the tokens and components it describes. The token values themselves live in one place, `src/app/(site)/globals.css`; this file explains them and the rules for using them. If a design tool file (Figma, a Claude Design project) is made later, it mirrors this file, and its link goes here.
+
+Decided in [spec 0004](docs/specs/0004-design-system-ui-foundation/index.md). You can see everything below, live and in both directions, on the preview page at `/<edition>/design` (local dev and Vercel Preview only; it is a 404 in production).
+
+## Character
+
+Luxurious, bold, technical. Dark first, with light sections for long reading. Big editorial headlines, wide quiet spacing, square corners, no shadows. Depth comes from the raised surface and from small cuts taken from the V in the logo. The Built door (ما يُبنى, tech) is marked by turquoise; the Seen door (ما يُرى, media) by the accent. Arabic is designed for, not mirrored from English: its own line heights, its own first typeface, no letter spacing.
+
+## Build mandate
+
+- Use the components in `src/components/ui/` first. Build a new one only when nothing here fits, and add it to this file.
+- Use semantic utilities only (`bg-surface`, `text-ink`, `border-line`). Primitives and hex values appear only in `globals.css`.
+- Every page is a full product surface: brand, real copy, a composed layout. Never a lone box on an empty page, never an empty slot waiting for content.
+- Every section decides its tone on purpose. Long reading (case studies, legal pages) goes in a light section.
+- Logical directions only (`ms`, `me`, `ps`, `pe`, `start`, `end`); `npm run lint` rejects left and right classes.
+
+## Typefaces
+
+All three are self hosted through `next/font/google` in `src/app/(site)/[edition]/layout.tsx`; the browser never calls Google.
+
+| Face | Use | Weights | Variable |
+|---|---|---|---|
+| Alexandria | display levels and `heading-1`, `heading-2`, both languages | 600, 700 (variable axis) | `--font-alexandria` |
+| IBM Plex Sans Arabic | Arabic body and UI text | 400, 600 | `--font-plex-ar` |
+| IBM Plex Sans | Latin body and UI text | 400, 600 (variable axis) | `--font-plex-latin` |
+
+Utilities: `font-display` and `font-sans`. The stack follows the language of the text: under `:lang(ar)` the body stack is Plex Sans Arabic, then Plex Sans; under `:lang(en)` it is Plex Sans, then Plex Sans Arabic. Every stack ends with `system-ui, sans-serif`.
+
+**Arabic rules**
+
+- Never `letter-spacing` on Arabic text; it breaks the joins between letters. The tracking rules below are Latin only, through the `latin:` variant.
+- Arabic line height is at least 1.7 for body text (Latin at least 1.5). The type scale sets this for you.
+- Arabic inside an English page (a language switch, a quote) carries `lang="ar"` and picks up the Arabic stack on its own. English inside an Arabic page uses Plex Sans Arabic, whose Latin letters are Plex Sans, so no extra file loads.
+- Digits are Latin (0 to 9) in both languages. Format every number with `formatNumber(locale, value)` from `src/lib/i18n/dictionary.ts`.
+- Numbers with a sign, percentages, phone numbers, emails and URLs inside Arabic text sit in a left to right isolate: `<bdi dir="ltr">+40%</bdi>` in JSX, or `isolateLtr()` inside a plain string. Email, phone and URL inputs are always `dir="ltr"`.
+
+**Font budget**
+
+The first view of a page loads at most 5 font files, all `woff2` with `font-display: swap`, and the swap shifts layout by 0.1 or less on a 360px screen. Only Alexandria is preloaded (next/font preloads per file, not per edition). Plex Sans Arabic has a hand tuned fallback, `Plex Arabic Fallback` in `globals.css` (Segoe UI, Geeza Pro or Tahoma, limited to Arabic letters); the Latin faces use next/font's automatic fallback.
+
+Watch for: semibold Arabic text with spaces in the first view loads one more file (the space comes from the Latin part of the 600 weight). The skip link is regular weight for this reason. Adding a weight or a face needs the same budget check (`e2e/design-system-behavior.spec.ts`).
+
+## Type scale
+
+Use the utility `text-<level>`. Each level sets size, line height and weight. Fluid sizes run from a 360px to a 1440px viewport.
+
+| Level | Size | Line height Latin / Arabic | Weight | Face |
+|---|---|---|---|---|
+| `display-1` | `clamp(2.75rem, 1.333rem + 6.296vw, 7rem)` | 1.0 / 1.25 | 700 | display |
+| `display-2` | `clamp(2.25rem, 1.5rem + 3.333vw, 4.5rem)` | 1.05 / 1.3 | 700 | display |
+| `heading-1` | `clamp(2rem, 1.583rem + 1.852vw, 3.25rem)` | 1.15 / 1.4 | 600 | display |
+| `heading-2` | `clamp(1.625rem, 1.333rem + 1.296vw, 2.5rem)` | 1.2 / 1.45 | 600 | display |
+| `heading-3` | `clamp(1.375rem, 1.208rem + 0.741vw, 1.875rem)` | 1.25 / 1.5 | 600 | sans |
+| `heading-4` | `clamp(1.125rem, 1.042rem + 0.37vw, 1.375rem)` | 1.3 / 1.55 | 600 | sans |
+| `body-lg` | `clamp(1.125rem, 1.083rem + 0.185vw, 1.25rem)` | 1.55 / 1.8 | 400 | sans |
+| `body` | 1rem (Arabic 1.0625rem) | 1.55 / 1.75 | 400 | sans |
+| `small` | 0.875rem (Arabic 0.9375rem) | 1.5 / 1.7 | 400 | sans |
+| `caption` | 0.8125rem (Arabic 0.875rem) | 1.45 / 1.7 | 600 | sans |
+
+Latin only: `display-1` and `display-2` get `letter-spacing: -0.02em`; a `caption` used as an eyebrow is uppercase with `0.08em` tracking. Headings use `text-wrap: balance` and break a word only when it is wider than the screen.
+
+## Color
+
+Two layers in `globals.css`. Primitives are named hex values in `@theme`. Tone variables (`--surface`, `--ink` and the rest) are set on `:root` (dark) and remapped by `[data-tone="light"]`, `[data-door]` and `@media (prefers-contrast: more)`. `@theme inline` points each semantic utility at its tone variable, so `bg-surface` follows the section it sits in. Tailwind's own palette, fonts, sizes, radii and shadows are removed: only brand tokens exist.
+
+**Primitives** (in `globals.css` only, never in components)
+
+| Token | Hex | Role |
+|---|---|---|
+| `--color-ink-950` | `#0E1F21` | dark background |
+| `--color-ink-900` | `#16302F` | dark raised surface |
+| `--color-ink-800` | `#24403F` | dark decorative line |
+| `--color-slate-600` | `#6A807E` | dark control border |
+| `--color-slate-500` | `#8FA3A1` | dark muted text |
+| `--color-slate-300` | `#B4C3C1` | dark muted text, more contrast |
+| `--color-slate-700` | `#6F7C7A` | light control border |
+| `--color-slate-800` | `#4D5F5E` | light muted text |
+| `--color-slate-900` | `#3F5251` | light muted text, more contrast |
+| `--color-paper-50` | `#F5F3EF` | light background |
+| `--color-paper-100` | `#EAE6DF` | light raised surface |
+| `--color-paper-200` | `#DCD7CE` | light decorative line |
+| `--color-teal-700` | `#1F5C5A` | deep teal |
+| `--color-turquoise-400` | `#5EC6D0` | turquoise |
+| `--color-amber-400` | `#F2A541` | accent (on trial) |
+| `--color-coral-400` | `#FF7A59` | accent candidate (on trial) |
+| `--color-red-300` | `#FF8A80` | dark danger |
+| `--color-red-700` | `#B3261E` | light danger |
+
+**Semantic tokens** (use these)
+
+| Token | Dark | Light | Use |
+|---|---|---|---|
+| `surface` | `#0E1F21` | `#F5F3EF` | page and section background |
+| `surface-raised` | `#16302F` | `#EAE6DF` | cards, popovers, dialogs, hover fills |
+| `ink` | `#F5F3EF` | `#0E1F21` | text |
+| `ink-muted` | `#8FA3A1` | `#4D5F5E` | secondary text, labels |
+| `line` | `#6A807E` | `#6F7C7A` | control borders (meets 3:1) |
+| `line-subtle` | `#24403F` | `#DCD7CE` | decorative rules only, never a control's boundary |
+| `link` | `#5EC6D0` | `#1F5C5A` | inline links |
+| `focus` | `#5EC6D0` | `#1F5C5A` | the focus ring |
+| `accent` | amber `#F2A541` | same | primary button fill, Seen fills |
+| `on-accent` | `#0E1F21` | `#0E1F21` | text on an accent fill |
+| `highlight` | turquoise (Built), accent (Seen) | teal (Built), ink (Seen) | eyebrows, highlighted figures |
+| `danger` | `#FF8A80` | `#B3261E` | field errors |
+
+Under `prefers-contrast: more`, `ink-muted` becomes `#B4C3C1` (dark) or `#3F5251` (light), and `line` becomes `#8FA3A1` or `#4D5F5E`.
+
+Two tone variables are used only inside component classes: `--accent-edge` (the edge of an accent fill: the accent itself on dark, an ink line on light, because the fill alone is under 3:1 against the light surface) and `--highlight-rule` (the angle line beside an eyebrow, which follows the door). `--scrim` is the dialog backdrop (`ink-950` at 70%).
+
+In an arbitrary value, use the tone variable itself (`[--facet-fill:var(--accent)]`), not the `--color-*` alias: the alias resolves once at the root, so it would not follow a light section.
+
+**Contrast** (measured from `globals.css` by `src/components/ui/tokens.contrast.test.ts`; text needs 4.5:1, control borders and the focus ring 3:1)
+
+| Pair | Tokens | Min | Ratios |
+|---|---|---|---|
+| text | `ink` on `surface` | 4.5 | dark 15.32, light 15.32, both more contrast 15.32 |
+| text | `ink` on `surface-raised` | 4.5 | dark 12.65, light 13.65 |
+| muted text | `ink-muted` on `surface` | 4.5 | dark 6.41, light 6.09, dark more 9.31, light more 7.47 |
+| muted text | `ink-muted` on `surface-raised` | 4.5 | dark 5.29, light 5.42, dark more 7.69, light more 6.65 |
+| link | `link` on `surface` | 4.5 | dark 8.46, light 6.92 |
+| link | `link` on `surface-raised` | 4.5 | dark 6.99, light 6.17 |
+| field error | `danger` on `surface` | 4.5 | dark 7.44, light 5.90 |
+| field error | `danger` on `surface-raised` | 4.5 | dark 6.14, light 5.25 |
+| Built highlight | `highlight` on `surface` | 4.5 | dark 8.46, light 6.92 |
+| Built highlight | `highlight` on `surface-raised` | 4.5 | dark 6.99, light 6.17 |
+| Seen highlight | `highlight` on `surface` | 4.5 | dark amber 8.28, dark coral 6.61, light 15.32 |
+| Seen highlight | `highlight` on `surface-raised` | 4.5 | dark amber 6.83, dark coral 5.46, light 13.65 |
+| text on accent | `on-accent` on `accent` | 4.5 | amber 8.28, coral 6.61 |
+| control border | `line` on `surface` | 3 | dark 4.04, light 3.92, dark more 6.41, light more 6.09 |
+| control border | `line` on `surface-raised` | 3 | dark 3.34, light 3.49, dark more 5.29, light more 5.42 |
+| focus ring | `focus` on `surface` | 3 | dark 8.46, light 6.92 |
+| focus ring | `focus` on `surface-raised` | 3 | dark 6.99, light 6.17 |
+| primary button edge | `ink` on light `surface`, `surface-raised` | 3 | 15.32, 13.65 |
+| primary button fill | `accent` on dark `surface`, `surface-raised` | 3 | amber 8.28, 6.83; coral 6.61, 5.46 |
+
+Turquoise, amber and coral are never text, and never a control's only boundary, on the light tone (1.81, 1.85 and 2.32 to 1 on `#F5F3EF`). On light they appear only as fills that carry dark text, or as decoration. A new text pair a component can produce goes in `contrastPairs` (`src/components/ui/tokens.contrast.ts`), and the test must pass.
+
+**Accent: on trial.** Amber and coral are compared side by side on the preview page (the Accent trial section, on dark and light). Amber is the working default. Before this feature is marked done, the owner picks one; then `--accent` keeps the chosen primitive, the other primitive and the trial block are removed, and this section records the choice and its date. Anything built meanwhile uses the `accent` token, never a hex.
+
+## Tones and doors
+
+- The site is dark: `:root` sets `color-scheme: dark`, whatever the visitor's system theme. There is no theme toggle.
+- `<Section tone="light">` sets `data-tone="light"`: every token inside remaps, `color-scheme` turns light, and the same components work unchanged.
+- `<Section door="built">` makes `highlight` turquoise (deep teal on light). `<Section door="seen">` makes it the accent on dark; on light, highlighted text is `ink`, a Seen `Tag` is an accent fill with an ink edge, and an eyebrow is ink text with an accent angle line beside it.
+- Popovers (Select, Menu) render at the end of the page, so they copy the tone of the section their trigger sits in when they open. Dialogs always use the dark tone.
+
+## Spacing and layout
+
+| Token | Value | Utility |
+|---|---|---|
+| `--spacing` | `0.25rem` (Tailwind's step, kept) | `p-4`, `gap-8` |
+| `--spacing-gutter` | `clamp(1rem, 0.5rem + 2.5vw, 3rem)` | `px-gutter` (Container does this) |
+| `--spacing-section` | `clamp(4rem, 2rem + 8vw, 10rem)` | `py-section` (Section does this) |
+| `--container-site` | `88rem` | `max-w-site` |
+| `--container-prose` | `42rem` | `max-w-(--container-prose)`; Tailwind's own `max-w-prose` (65ch) is a different value, do not use it |
+
+Breakpoints are Tailwind's (`sm` 40rem, `md` 48rem, `lg` 64rem, `xl` 80rem). Corners are square (no radius tokens) and there are no shadows.
+
+## The V facets
+
+Quiet details taken from the V in the logo, never bold structural shapes.
+
+- **Corner cut**: the inline end, block start corner is cut at 45 degrees. `--facet-sm` (0.5rem) for buttons and tags, `--facet-lg` (2rem) for media and cards. It mirrors with direction (the top left corner in Arabic).
+- **How it is drawn**: add `facet` (and `facet-sm` or `facet-lg`) to the element, put `<FacetLayer />` inside it, and set `--facet-fill` and `--facet-border` with tone variables. The layer is an `aria-hidden` span behind the content; its `::after` is the fill and its `::before` the 1px border (a plain border for the straight edges, a thin gradient line along the cut), both clipped with `--facet-shape`. The cut never sits on the focusable element itself, so the focus ring is never clipped.
+- **Media**: `MediaFrame facet` clips its inner media layer (not focusable) with the same shape.
+- **Angle line**: the eyebrow beside a heading has a short 2px line at 30 degrees, mirrored in RTL, colored by `--highlight-rule`.
+- **Divider**: `FacetDivider` is a 1px rule that steps up at 30 degrees, in `line-subtle`, mirrored in RTL.
+- **Forced colors**: the layers disappear and the element gets a square 1px `CanvasText` border instead.
+
+## Components
+
+All live in `src/components/ui/`, one file each, exported by name. Core and content components are server components and ship no JavaScript. Only the form and overlay components are client components (React Aria Components), so that code loads only on pages that use them. Class strings go through `cn()` (`src/lib/cn.ts`) or `cva`, so the RTL lint rule sees them and conflicting classes merge correctly.
+
+### Core
+
+**Container** (server). Centers content with the gutter. Props: `width?: "site" | "prose"`, `as?`, `className?`.
+
+**Section** (server). A page band with section spacing; sets the tone and the door. Props: `tone?: "dark" | "light"`, `door?: "built" | "seen"`, `spacing?: "none" | "default"`, `id?`, `aria-labelledby?`. Always sets `bg-surface text-ink`, so a remapped tone shows.
+
+**Heading** (server). Props: `level` 1 to 6 (required; sets the tag), `size?` (a type level; sets the look, defaults to the level's own), `eyebrow?` (wraps the heading in an `hgroup` with an `Eyebrow`), `id?`. Display levels and `heading-1`, `heading-2` use Alexandria. `Eyebrow` is exported for labels without a heading.
+
+**Text** (server). Props: `size?: "body-lg" | "body" | "small" | "caption"`, `tone?: "default" | "muted"`, `as?: "p" | "span" | "div"`. Long words break instead of overflowing.
+
+**Button** (server). Props: `variant: "primary" | "secondary" | "ghost"`, `size?: "sm" | "md" | "lg"`, `href?` or `type?` and `disabled?`, `icon?` (an `<Icon />` element), `iconPosition?: "start" | "end"` (end with no icon shows a directional arrow), `external?`.
+Variants: primary is an accent fill with `on-accent` text (plus an ink edge on light); secondary is a `line` border with `ink` text; ghost is text only, underlined on hover. Hover: primary fills with `ink`, secondary gets a raised fill and an `ink` border. Disabled: `ink-muted` text, `line-subtle` border, `not-allowed` cursor, no opacity. Minimum target 44px; labels wrap at large text sizes.
+Links: an internal path (starts with `/`) uses `next/link`; anything else a plain `<a>`. `external` adds `target="_blank"`, `rel="noopener noreferrer"` and the hidden `ui.opensInNewTab` text; it is never automatic. An `href` of `""` or `"#"` throws in development and otherwise logs and renders the label as plain text. `buttonStyles` (in `button-styles.ts`) is the same look for client code.
+
+**TriggerButton** (client). The Button look on a React Aria Button, for opening a Dialog or Menu (overlays need a React Aria trigger). Props: `variant?`, `size?`, `icon?` (an element), `isDisabled?`.
+
+**TextLink** (server). Props: `href` (required), `external?`, `tone?: "link" | "ink"`, `size?: "inherit" | "small"`. `link` color, underline offset 0.2em, a thicker underline on hover; wraps like normal text. Same link rules and `#` guard as Button; `external` adds an `ArrowUpRight` icon. `textLinkStyles` is exported for plain links such as the language and market switches.
+
+**Icon** (server). Props: `icon` (a Phosphor icon component), `label?`, `directional?`, `size?: "sm" | "md" | "lg"` (16, 20, 24px). Hidden from screen readers unless it has a `label`. `directional` mirrors it in RTL. Server components import icons from `@phosphor-icons/react/ssr`, client components from `@phosphor-icons/react`. Icons cross into client components as elements (`icon={<Icon icon={X} />}`), never as component functions.
+
+**VisuallyHidden** (server). Text for screen readers only. Prop: `as?`.
+
+**SkipLink** (server). Rendered first in `<body>` by the edition layout; `ui.skipToContent`, visible on focus, jumps to `<main id="main">`. Every page has `<main id="main" tabIndex={-1}>`.
+
+**Wordmark** (server, async). The brand name as text (`brandShort` from site settings, in the page's language) until the logo redraw. Renders nothing when it is missing or the read fails. Wrap it in `<Suspense fallback={null}>`.
+
+### Content
+
+**Card** (server). Props: `href?`, `media?` (usually a `MediaFrame`), `title`, `eyebrow?`, `headingLevel?: 2 | 3 | 4`. With `href`, the title is the one real link, stretched over the card, and the card shows the focus ring. The card box never clips.
+
+**MediaFrame** (server). Props: `ratio: "16/9" | "4/3" | "1/1" | "3/4"`, `facet?`, `children`. A fixed ratio box so nothing shifts; renders nothing without media. Only its inner media layer clips.
+
+**Stat** and **StatRow** (server). `StatRow` shows the three shared numbers (projects, years, clients from site settings) as a `<dl>` and renders nothing unless all three are set. Each value goes through `formatNumber` inside `<bdi dir="ltr">`; projects carry the "more than" plus sign the proof line uses (`12+`, `+12` in Arabic).
+
+**Tag** (server). Props: `tone?: "neutral" | "built" | "seen"`. Caption size with a small facet cut. Neutral has a `line` border; built has a `highlight` border and text; seen is an accent fill with dark text (plus an ink edge on light).
+
+**FacetDivider** (server). The angled rule; decoration, hidden from screen readers.
+
+**Disclosure** and **DisclosureGroup** (server). The browser's own `<details>` and `<summary>`: no script, the answer is always in the HTML, find in page opens it, Enter and Space toggle it, and the open state is announced natively. Props: `title`, `defaultOpen?`, `name?`. `DisclosureGroup` (`id` required, `exclusive?`) gives every item the same `name`, so opening one closes the others.
+
+### Forms (client, React Aria)
+
+Each has a visible label, a required marker (a visible `*` plus `ui.required` for screen readers), an optional description, and an error tied to the control by `aria-describedby`. Error text comes from the calling feature's dictionary; setting `errorMessage` marks the field invalid (`danger` border and text, a `WarningCircle` icon). Disabled: `ink-muted` text, `line-subtle` border. Validation is `aria` (no browser bubbles).
+
+**TextField**. Props: `label` (required), `description?`, `errorMessage?`, `multiline?` (a 5 row textarea that resizes vertically), `isRequired?`, plus React Aria TextField props (`name`, `type`, `value`, `onChange`). Email, phone and URL inputs are left to right.
+
+**SelectField**. Props: `label` (required), `items: { id, label }[]`, `description?`, `errorMessage?`, `isRequired?`, `placeholder?`. The list opens below the trigger, at least as wide, aligned to its inline start edge. Up and down arrows move in both directions; typing jumps to a match.
+
+**CheckboxField**. Props: `children` (the label), `errorMessage?`, `isRequired?`, plus React Aria Checkbox props. A 24px box; checked is an `ink` fill with a `Check` icon. Space toggles it.
+
+### Overlays (client, React Aria)
+
+**Dialog**. Props: `trigger` (a `TriggerButton` element), `title` (required), `variant: "modal" | "sheet"`, `children`. Focus moves inside on open, stays inside, and returns to the trigger on close. Escape, the 44px close button (`ui.close`) and a click outside close it. The modal is centered, at most reading width; the sheet is pinned to the inline end edge (the left edge in Arabic), full height, `min(24rem, 100vw)` wide and full width under 480px. Open and close fade or slide over 200ms.
+
+**Menu**. Props: `trigger` (a `TriggerButton` element), `label` (required, the menu's name), `items: { id, label, href? }[]`. Enter, Space or the down arrow opens it; up and down arrows move. Items with `href` navigate on the client through `UiProvider`.
+
+**UiProvider** (client). Mounted once in the edition layout around the page. Gives React Aria the locale (`ar-u-nu-latn` or `en`, so direction and Latin digits are right), a router so React Aria links navigate like `next/link`, and the few dictionary strings client components need (`useUiText()`).
+
+## Focus and keyboard
+
+- Every interactive element is reachable with Tab in DOM order and shows the same ring on `:focus-visible`: 2px solid `focus`, 2px offset (turquoise on dark, deep teal on light, at least 3:1).
+- Never `clip-path` on a focusable element, and never `overflow: hidden` on a box that contains one. Facet cuts and media clipping live on inner layers.
+- Text inputs, selects and menus use React Aria's keyboard behavior; disclosures use the browser's.
+
+## Visitor settings
+
+- `prefers-reduced-motion: reduce` removes every transition and animation (hover, focus, overlays, the disclosure caret).
+- `forced-colors: active` keeps focus rings (`Highlight`) and control borders visible, and replaces facet shapes with a square 1px `CanvasText` border.
+- `prefers-contrast: more` switches `ink-muted` and `line` to the stronger shades.
+- At 200% text size and a 320px screen, no page scrolls sideways or clips text. Wide tables sit in their own labeled, focusable scroll region (`role="region"`, `tabIndex={0}`, `overflow-x: auto`). Inside flex and grid rows, give text `min-w-0`, and let long values such as emails break (`wrap-anywhere`).
+
+## Usage rules
+
+- Semantic tokens only in components; primitives and hex only in `globals.css`.
+- Accent, turquoise and coral are never text, and never a control's only boundary, on the light tone.
+- No letter spacing on Arabic. Negative tracking is a Latin display rule only.
+- Facet cuts live on background layers, never on the focusable element; under forced colors they become a square border.
+- No component renders an empty box, a placeholder image, a fake number or a link to `#`.
+- Digits are Latin, and numbers in Arabic text sit in a left to right isolate.
+- Every text pair a component can produce is in `contrastPairs`, and the test passes.
+- Core and content components never import `react-aria-components` and never use `"use client"`.
+- No prices anywhere: the primary action is "request a quote".

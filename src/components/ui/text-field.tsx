@@ -45,7 +45,7 @@ export function TextField({
       isRequired={isRequired}
       isInvalid={isInvalid || Boolean(errorMessage)}
       validationBehavior="aria"
-      className={cn("flex flex-col gap-2", className)}
+      className={cn("flex min-w-0 flex-col gap-2", className)}
     >
       <FieldLabel isRequired={isRequired}>{label}</FieldLabel>
       {multiline ? (

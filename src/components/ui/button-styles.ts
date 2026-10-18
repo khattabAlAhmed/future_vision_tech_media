@@ -9,7 +9,7 @@ import { cva, type VariantProps } from "class-variance-authority";
  */
 export const buttonStyles = cva(
   [
-    "relative isolate inline-flex items-center justify-center gap-2 font-sans font-semibold whitespace-nowrap select-none",
+    "relative isolate inline-flex max-w-full items-center justify-center gap-2 py-2 text-center font-sans font-semibold select-none",
     "transition-colors duration-150",
     "disabled:cursor-not-allowed data-disabled:cursor-not-allowed",
     "disabled:text-ink-muted data-disabled:text-ink-muted",

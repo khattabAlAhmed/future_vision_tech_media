@@ -14,7 +14,7 @@ import { useUiText } from "./ui-provider";
 
 /** The control's own look: a 1px `line` border, `danger` when invalid. */
 export const controlClass = cn(
-  "w-full min-h-12 border border-line bg-surface px-4 py-3 text-body text-ink",
+  "w-full min-w-0 min-h-12 border border-line bg-surface px-4 py-3 text-body text-ink",
   "transition-colors duration-150 hover:border-ink",
   "data-invalid:border-danger",
   "data-disabled:cursor-not-allowed data-disabled:border-line-subtle data-disabled:text-ink-muted",
@@ -61,7 +61,7 @@ export function FieldErrorText({ children }: { children?: ReactNode }) {
         aria-hidden="true"
         className="mt-[0.2em] shrink-0"
       />
-      <span>{children}</span>
+      <span className="min-w-0 wrap-anywhere">{children}</span>
     </FieldError>
   );
 }
