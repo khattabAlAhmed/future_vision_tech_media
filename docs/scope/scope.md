@@ -93,7 +93,7 @@ The visual language from `prd.md`: deep teal, turquoise, one accent (amber or co
 - [x] Design it (spec): `/architect design system & UI foundation`
 - [ ] Build it: `/develop design system & UI foundation`
   - [x] Thin thread: `cn`, tokens and tones in `globals.css` with the contrast test, the three fonts, core components and `StatRow` on the home placeholder in all four editions (AC-2 to AC-10, AC-15, AC-16)
-  - [ ] Preview page and content blocks: `/<edition>/design` with the production gate, token and type tables, accent trial, `Card`, `MediaFrame`, `Tag`, `FacetDivider`, `Disclosure` on `<details>` (AC-3, AC-4, AC-7, AC-8, AC-10, AC-11, AC-13)
+  - [x] Preview page and content blocks: `/<edition>/design` with the production gate, token and type tables, accent trial, `Card`, `MediaFrame`, `Tag`, `FacetDivider`, `Disclosure` on `<details>` (AC-3, AC-4, AC-7, AC-8, AC-10, AC-11, AC-13)
   - [ ] Forms and overlays on React Aria: `UiProvider`, text, select and checkbox fields, Dialog and sheet, Menu (AC-7, AC-8, AC-9)
   - [ ] Visitor settings, not found pages, `design.md` and the full Playwright checks (AC-1, AC-8, AC-9, AC-11, AC-12, AC-13, AC-15, AC-16)
   - [ ] Accent lock: the owner picks amber or coral on a Vercel preview, amber by default (AC-14)

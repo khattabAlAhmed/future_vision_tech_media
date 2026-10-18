@@ -316,9 +316,11 @@
 
 /*
  * V facet cuts (spec 0004). The cut never sits on the focusable element: the
- * element is .facet, and a child <span class="facet-layer" aria-hidden> draws
- * the border (::before) and the fill inset by 1px (::after), both clipped on
- * the inline end, block start corner. Set --facet-fill and --facet-border.
+ * element is .facet, and a child <span class="facet-layer" aria-hidden>
+ * draws the fill (::after) and over it the 1px border (::before: a plain
+ * border for the straight edges, a thin gradient line along the cut), both
+ * clipped on the inline end, block start corner. Set --facet-fill and
+ * --facet-border; either can stay transparent.
  */
 @layer components {
   .facet {
@@ -334,6 +336,8 @@
       100% 100%,
       0 100%
     );
+    --facet-cut-side: right;
+    --facet-cut-direction: to bottom left;
   }
 
   .facet-sm {
@@ -353,6 +357,8 @@
       0 100%,
       0 var(--facet)
     );
+    --facet-cut-side: left;
+    --facet-cut-direction: to bottom right;
   }
 
   .facet-layer {
@@ -366,20 +372,31 @@
   .facet-layer::after {
     content: "";
     position: absolute;
+    inset: 0;
     clip-path: var(--facet-shape);
     transition:
       background-color 150ms ease,
-      clip-path 150ms ease;
-  }
-
-  .facet-layer::before {
-    inset: 0;
-    background-color: var(--facet-border);
+      border-color 150ms ease;
   }
 
   .facet-layer::after {
-    inset: 1px;
     background-color: var(--facet-fill);
+  }
+
+  .facet-layer::before {
+    z-index: 1;
+    border: 1px solid var(--facet-border);
+    background-image: linear-gradient(
+      var(--facet-cut-direction),
+      transparent calc(50% - 0.6px),
+      var(--facet-border) calc(50% - 0.6px),
+      var(--facet-border) calc(50% + 0.6px),
+      transparent calc(50% + 0.6px)
+    );
+    background-origin: border-box;
+    background-position: top var(--facet-cut-side);
+    background-repeat: no-repeat;
+    background-size: var(--facet) var(--facet);
   }
 }
 

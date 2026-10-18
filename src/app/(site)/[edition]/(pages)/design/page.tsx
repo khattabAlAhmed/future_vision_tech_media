@@ -1,0 +1,600 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { EnvelopeSimpleIcon } from "@phosphor-icons/react/ssr";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
+
+import { EditionBar } from "@/components/i18n/edition-bar";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Container } from "@/components/ui/container";
+import { Disclosure, DisclosureGroup } from "@/components/ui/disclosure";
+import { FacetDivider } from "@/components/ui/facet-divider";
+import { FacetLayer } from "@/components/ui/facet-layer";
+import { Eyebrow, Heading } from "@/components/ui/heading";
+import { Icon } from "@/components/ui/icon";
+import { MediaFrame } from "@/components/ui/media-frame";
+import {
+  accentOptions,
+  contrastRatio,
+  resolveTokens,
+  type AccentOption,
+} from "@/components/ui/resolve-tokens";
+import { Section } from "@/components/ui/section";
+import { StatRow } from "@/components/ui/stat-row";
+import { Tag } from "@/components/ui/tag";
+import { Text } from "@/components/ui/text";
+import { TextLink } from "@/components/ui/text-link";
+import { contrastPairs } from "@/components/ui/tokens.contrast";
+import { colorTokens, typeLevels, type TypeLevel } from "@/lib/cn";
+import { getEdition } from "@/lib/i18n/current";
+import { formatNumber } from "@/lib/i18n/format";
+import type { Edition, Locale } from "@/lib/i18n/editions";
+import { editionPath } from "@/lib/i18n/paths";
+
+import { previewCopy, type PreviewCopy } from "./fixtures";
+
+// The design system preview (spec 0004, AC-13): local dev and Vercel
+// Preview only. Prerendered, so VERCEL_ENV is read at build time and a
+// Production build has no page here. Never in the sitemap or llms.txt.
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale } = await getEdition();
+  return {
+    title: previewCopy[locale].title,
+    robots: { index: false, follow: false },
+  };
+}
+
+// globals.css is the one source of the token values; the same resolver
+// runs in the contrast test.
+function readGlobalsCss(): string {
+  return readFileSync(
+    join(process.cwd(), "src", "app", "(site)", "globals.css"),
+    "utf8",
+  );
+}
+
+const ratioText = (locale: Locale, ratio: number) =>
+  `${formatNumber(locale, Math.round(ratio * 100) / 100)}:1`;
+
+function Block({
+  id,
+  title,
+  tone,
+  door,
+  children,
+}: {
+  id: string;
+  title: string;
+  tone?: "light";
+  door?: "built" | "seen";
+  children: ReactNode;
+}) {
+  return (
+    <Section
+      id={id}
+      tone={tone}
+      door={door}
+      aria-labelledby={`${id}-title`}
+      className="border-t border-line-subtle"
+    >
+      <Container className="flex flex-col gap-12">
+        <Heading level={2} size="heading-1" id={`${id}-title`}>
+          {title}
+        </Heading>
+        {children}
+      </Container>
+    </Section>
+  );
+}
+
+/** A wide table in its own labeled, focusable scroll region (AC-12). */
+function ScrollRegion({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+      className="overflow-x-auto border border-line-subtle"
+    >
+      {children}
+    </div>
+  );
+}
+
+const cellClass = "border-b border-line-subtle px-4 py-3 text-start";
+
+function Swatch({ hex }: { hex: string }) {
+  return (
+    <span className="flex items-center gap-3">
+      <span
+        aria-hidden="true"
+        className="size-6 shrink-0 border border-line"
+        style={{ backgroundColor: hex }}
+      />
+      <bdi dir="ltr" className="text-small">
+        {hex}
+      </bdi>
+    </span>
+  );
+}
+
+function ColorTable({ css, copy }: { css: string; copy: PreviewCopy }) {
+  const dark = resolveTokens(css, "dark");
+  const light = resolveTokens(css, "light");
+  return (
+    <ScrollRegion label={`${copy.sections.colors} · ${copy.tableLabels.table}`}>
+      <table className="w-full min-w-xl border-collapse text-small">
+        <thead className="text-ink-muted">
+          <tr>
+            <th scope="col" className={cellClass}>
+              {copy.tableLabels.token}
+            </th>
+            <th scope="col" className={cellClass}>
+              {copy.tableLabels.dark}
+            </th>
+            <th scope="col" className={cellClass}>
+              {copy.tableLabels.light}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {colorTokens.map((token) => (
+            <tr key={token}>
+              <th scope="row" className={cellClass}>
+                <bdi dir="ltr">{token}</bdi>
+              </th>
+              <td className={cellClass}>
+                <Swatch hex={dark[token]} />
+              </td>
+              <td className={cellClass}>
+                <Swatch hex={light[token]} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </ScrollRegion>
+  );
+}
+
+function ContrastTable({
+  css,
+  copy,
+  locale,
+}: {
+  css: string;
+  copy: PreviewCopy;
+  locale: Locale;
+}) {
+  const rows = accentOptions.flatMap((accent) =>
+    contrastPairs
+      // Pairs without the accent read the same under either choice.
+      .filter(
+        (pair) =>
+          accent === "amber" ||
+          [pair.fg, pair.bg].includes("accent") ||
+          pair.block.startsWith("seen"),
+      )
+      .map((pair) => {
+        const tokens = resolveTokens(css, pair.block, accent);
+        return {
+          ...pair,
+          accent,
+          ratio: contrastRatio(tokens[pair.fg], tokens[pair.bg]),
+        };
+      }),
+  );
+
+  return (
+    <ScrollRegion
+      label={`${copy.sections.contrast} · ${copy.tableLabels.table}`}
+    >
+      <table className="w-full min-w-2xl border-collapse text-small">
+        <thead className="text-ink-muted">
+          <tr>
+            {[
+              copy.tableLabels.block,
+              copy.tableLabels.token,
+              copy.tableLabels.background,
+              copy.tableLabels.ratio,
+              copy.tableLabels.pass,
+            ].map((label) => (
+              <th key={label} scope="col" className={cellClass}>
+                {label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr
+              key={`${row.accent}-${row.block}-${row.fg}-${row.bg}-${row.name}`}
+            >
+              <td className={cellClass}>
+                <bdi dir="ltr">
+                  {row.block}
+                  {row.accent === "coral" ? " · coral" : ""}
+                </bdi>
+              </td>
+              <th scope="row" className={cellClass}>
+                <bdi dir="ltr">{row.fg}</bdi>
+              </th>
+              <td className={cellClass}>
+                <bdi dir="ltr">{row.bg}</bdi>
+              </td>
+              <td className={cellClass}>
+                <bdi dir="ltr">{ratioText(locale, row.ratio)}</bdi>
+              </td>
+              <td className={cellClass}>
+                {row.ratio >= row.min ? (
+                  <bdi dir="ltr">≥ {formatNumber(locale, row.min)}</bdi>
+                ) : (
+                  <span className="text-danger">{copy.sections.fail}</span>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </ScrollRegion>
+  );
+}
+
+// Full class names, so Tailwind finds them.
+const typeClass: Record<TypeLevel, string> = {
+  "display-1": "font-display text-display-1",
+  "display-2": "font-display text-display-2",
+  "heading-1": "font-display text-heading-1",
+  "heading-2": "font-display text-heading-2",
+  "heading-3": "font-sans text-heading-3",
+  "heading-4": "font-sans text-heading-4",
+  "body-lg": "font-sans text-body-lg",
+  body: "font-sans text-body",
+  small: "font-sans text-small",
+  caption: "font-sans text-caption",
+};
+
+function TypeScale({ locale }: { locale: Locale }) {
+  const scripts: Locale[] = locale === "ar" ? ["ar", "en"] : ["en", "ar"];
+  return (
+    <div className="flex flex-col">
+      {typeLevels.map((level) => (
+        <div
+          key={level}
+          className="grid gap-4 border-b border-line-subtle py-8 md:grid-cols-[10rem_1fr]"
+        >
+          <bdi dir="ltr" className="text-small text-ink-muted">
+            {level}
+          </bdi>
+          <div className="flex min-w-0 flex-col gap-4">
+            {scripts.map((script) => (
+              <p
+                key={script}
+                lang={script}
+                dir={script === "ar" ? "rtl" : "ltr"}
+                className={`wrap-break-word ${typeClass[level]}`}
+              >
+                {level.startsWith("body") || level === "small"
+                  ? previewCopy[script].sampleParagraph
+                  : previewCopy[script].sampleHeadline}
+              </p>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ButtonSet({ copy, home }: { copy: PreviewCopy; home: string }) {
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-wrap items-center gap-4">
+        <Button href={home} iconPosition="end">
+          {copy.buttonLabels.primary}
+        </Button>
+        <Button variant="secondary">{copy.buttonLabels.secondary}</Button>
+        <Button variant="ghost">{copy.buttonLabels.ghost}</Button>
+      </div>
+      <div className="flex flex-wrap items-center gap-4">
+        <Button size="sm">{copy.buttonLabels.primary}</Button>
+        <Button size="lg">{copy.buttonLabels.primary}</Button>
+        <Button
+          variant="secondary"
+          icon={<Icon icon={EnvelopeSimpleIcon} size="sm" />}
+        >
+          {copy.buttonLabels.secondary}
+        </Button>
+      </div>
+      <div className="flex flex-wrap items-center gap-4">
+        <Text as="span" size="small" tone="muted">
+          {copy.sections.disabled}
+        </Text>
+        <Button disabled>{copy.buttonLabels.primary}</Button>
+        <Button variant="secondary" disabled>
+          {copy.buttonLabels.secondary}
+        </Button>
+        <Button variant="ghost" disabled>
+          {copy.buttonLabels.ghost}
+        </Button>
+        <Text as="span" size="small" tone="muted">
+          {copy.sections.focused}
+        </Text>
+        <Button
+          variant="secondary"
+          className="outline-2 outline-offset-2 outline-focus outline-solid"
+        >
+          {copy.buttonLabels.secondary}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function AccentPanel({
+  accent,
+  copy,
+}: {
+  accent: AccentOption;
+  copy: PreviewCopy;
+}) {
+  const name = copy.accentTrial[accent];
+  return (
+    <div
+      data-accent={accent === "coral" ? "coral" : undefined}
+      className="flex flex-col"
+    >
+      {(["dark", "light"] as const).map((tone) => (
+        <Section
+          key={tone}
+          tone={tone}
+          door="seen"
+          spacing="none"
+          className="flex flex-col gap-6 border border-line-subtle p-6 md:p-10"
+        >
+          <Eyebrow>
+            {name} ·{" "}
+            {tone === "dark" ? copy.sections.onDark : copy.sections.onLight}
+          </Eyebrow>
+          <Heading level={3} size="heading-2">
+            {copy.card.title}
+          </Heading>
+          <div className="flex flex-wrap items-center gap-4">
+            <Button iconPosition="end">{copy.buttonLabels.primary}</Button>
+            <Tag tone="seen">{copy.sections.seen}</Tag>
+            <span className="font-display text-heading-2 text-highlight">
+              <bdi dir="ltr">+40%</bdi>
+            </span>
+          </div>
+        </Section>
+      ))}
+    </div>
+  );
+}
+
+function ContentBlocks({
+  copy,
+  locale,
+  edition,
+}: {
+  copy: PreviewCopy;
+  locale: Locale;
+  edition: Edition;
+}) {
+  const media = (
+    <div
+      aria-hidden="true"
+      className="bg-linear-to-br from-surface-raised via-line-subtle to-surface"
+    />
+  );
+  return (
+    <div className="flex flex-col gap-16">
+      <div className="grid gap-12 md:grid-cols-3">
+        <Card
+          href={editionPath(edition)}
+          eyebrow={copy.card.eyebrow}
+          title={copy.card.title}
+          media={
+            <MediaFrame ratio="4/3" facet>
+              {media}
+            </MediaFrame>
+          }
+        >
+          {copy.card.body}
+        </Card>
+        <Card
+          eyebrow={copy.card.eyebrow}
+          title={copy.card.title}
+          media={
+            <MediaFrame ratio="16/9" facet>
+              {media}
+            </MediaFrame>
+          }
+        >
+          {copy.card.body}
+        </Card>
+        <Card title={copy.card.title}>{copy.card.body}</Card>
+      </div>
+      <div className="flex flex-wrap gap-3">
+        <Tag>{copy.serviceOptions[0]?.label}</Tag>
+        <Tag tone="built">{copy.sections.built}</Tag>
+        <Tag tone="seen">{copy.sections.seen}</Tag>
+      </div>
+      <div className="flex flex-col gap-4">
+        <Text size="small" tone="muted">
+          {copy.sections.demoNumbers}
+        </Text>
+        <StatRow
+          locale={locale}
+          stats={{
+            projects: copy.stats.projects,
+            years: copy.stats.years,
+            clients: copy.stats.clients,
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
+export default async function DesignPreviewPage() {
+  // Outside any Suspense, so a Production build answers a real 404.
+  if (process.env.VERCEL_ENV === "production") notFound();
+
+  const { edition, locale } = await getEdition();
+  const copy = previewCopy[locale];
+  const css = readGlobalsCss();
+
+  return (
+    <>
+      <EditionBar />
+      <main id="main" tabIndex={-1} className="focus:outline-none">
+        <Section door="built">
+          <Container className="flex flex-col gap-8">
+            <Heading level={1} size="display-1" eyebrow="Future Vision">
+              {copy.title}
+            </Heading>
+            <Text
+              size="body-lg"
+              tone="muted"
+              className="max-w-(--container-prose)"
+            >
+              {copy.intro}
+            </Text>
+            <FacetDivider className="mt-8" />
+          </Container>
+        </Section>
+
+        <Block id="colors" title={copy.sections.colors}>
+          <ColorTable css={css} copy={copy} />
+        </Block>
+
+        <Block id="contrast" title={copy.sections.contrast}>
+          <ContrastTable css={css} copy={copy} locale={locale} />
+        </Block>
+
+        <Block id="accent" title={copy.accentTrial.heading}>
+          <div className="grid gap-8 lg:grid-cols-2">
+            {accentOptions.map((accent) => (
+              <AccentPanel key={accent} accent={accent} copy={copy} />
+            ))}
+          </div>
+        </Block>
+
+        <Block id="type" title={copy.sections.type}>
+          <TypeScale locale={locale} />
+        </Block>
+
+        <Block id="spacing" title={copy.sections.spacing}>
+          <div className="flex flex-col gap-6">
+            {[
+              ["--spacing-gutter", "w-gutter"],
+              ["--spacing-section", "w-section"],
+            ].map(([name, width]) => (
+              <div key={name} className="flex items-center gap-6">
+                <bdi
+                  dir="ltr"
+                  className="w-40 shrink-0 text-small text-ink-muted"
+                >
+                  {name}
+                </bdi>
+                <span
+                  aria-hidden="true"
+                  className={`h-4 bg-highlight ${width}`}
+                />
+              </div>
+            ))}
+            <Text size="small" tone="muted">
+              <bdi dir="ltr">
+                --container-site: 88rem · --container-prose: 42rem
+              </bdi>
+            </Text>
+          </div>
+        </Block>
+
+        <Block id="facets" title={copy.sections.facets}>
+          <div className="flex flex-wrap items-end gap-8">
+            <span className="facet facet-sm block size-20 [--facet-border:var(--line)]">
+              <FacetLayer />
+            </span>
+            <span className="facet facet-lg block size-40 [--facet-border:var(--line)] [--facet-fill:var(--surface-raised)]">
+              <FacetLayer />
+            </span>
+            <Eyebrow>{copy.card.eyebrow}</Eyebrow>
+          </div>
+          <FacetDivider />
+        </Block>
+
+        {(["dark", "light"] as const).map((tone) =>
+          (["built", "seen"] as const).map((door) => (
+            <Block
+              key={`${tone}-${door}`}
+              id={`buttons-${tone}-${door}`}
+              title={`${copy.sections.buttons} · ${tone === "dark" ? copy.sections.onDark : copy.sections.onLight} · ${copy.sections[door]}`}
+              tone={tone === "light" ? "light" : undefined}
+              door={door}
+            >
+              <Heading level={3} eyebrow={copy.sections[door]}>
+                {copy.sampleHeadline}
+              </Heading>
+              <ButtonSet copy={copy} home={editionPath(edition)} />
+            </Block>
+          )),
+        )}
+
+        <Block id="links" title={copy.sections.links}>
+          <Text size="body-lg" className="max-w-(--container-prose)">
+            {copy.sampleParagraph}{" "}
+            <TextLink href={editionPath(edition)}>
+              {copy.buttonLabels.ghost}
+            </TextLink>
+          </Text>
+          <div className="flex flex-wrap gap-8">
+            <TextLink href="https://example.com" external>
+              example.com
+            </TextLink>
+            <TextLink href="mailto:hello@example.com" tone="ink">
+              hello@example.com
+            </TextLink>
+          </div>
+        </Block>
+
+        <Block id="content" title={copy.sections.content}>
+          <ContentBlocks copy={copy} locale={locale} edition={edition} />
+        </Block>
+
+        <Block
+          id="content-light"
+          title={`${copy.sections.content} · ${copy.sections.onLight}`}
+          tone="light"
+        >
+          <ContentBlocks copy={copy} locale={locale} edition={edition} />
+        </Block>
+
+        <Block id="disclosure" title={copy.sections.disclosure}>
+          <DisclosureGroup id="faq" exclusive>
+            {copy.faq.map((item, index) => (
+              <Disclosure
+                key={item.question}
+                title={item.question}
+                defaultOpen={index === 0}
+              >
+                {item.answer}
+              </Disclosure>
+            ))}
+          </DisclosureGroup>
+        </Block>
+      </main>
+    </>
+  );
+}
