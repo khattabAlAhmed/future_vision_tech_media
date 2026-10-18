@@ -84,10 +84,11 @@ test.describe("the bare domain", () => {
 });
 
 test.describe("redirects and 404 status", () => {
-  // covers: AC-5
+  // covers: AC-5 (the exact lowercase typo, redirected in proxy.ts)
   for (const [from, to] of [
     ["/sa/en", "/sa-en"],
     ["/sa/en/services?x=1", "/sa-en/services?x=1"],
+    ["/sa/en/x%2Fy", "/sa-en/x%2Fy"],
   ] as const) {
     test(`${from} goes to ${to} with a 308`, async ({ request }) => {
       const response = await request.get(from, noRedirect);
@@ -96,11 +97,33 @@ test.describe("redirects and 404 status", () => {
     });
   }
 
-  // covers: AC-5
-  test("/sa/EN skips the case sensitive redirect", async ({ request }) => {
-    const response = await request.get("/sa/EN", noRedirect);
-    expect(response.status()).not.toBe(308);
+  test("POST /sa/en keeps its 308", async ({ request }) => {
+    const response = await request.post("/sa/en", noRedirect);
+    expect(response.status()).toBe(308);
+    expect(locationPath(response.headers().location)).toBe("/sa-en");
   });
+
+  test("/sa/en/ ends on /sa-en", async ({ request }) => {
+    const response = await request.get("/sa/en/");
+    expect(new URL(response.url()).pathname).toBe("/sa-en");
+    expect(response.status()).toBe(200);
+  });
+
+  // covers: AC-5 (any other casing, or a near miss, is a 404)
+  for (const path of [
+    "/sa/EN",
+    "/sa/En/x",
+    "/SA/en",
+    "/Sa/en/x",
+    "/sa/enx",
+    "/sa/%65n",
+  ]) {
+    test(`${path} is not redirected`, async ({ request }) => {
+      const response = await request.get(path, noRedirect);
+      expect(response.headers().location).toBeUndefined();
+      if (isProd()) expect(response.status()).toBe(404);
+    });
+  }
 });
 
 // Spec 0003/0001. Status, lang, dir and the JavaScript off body are checked

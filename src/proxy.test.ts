@@ -33,6 +33,14 @@ describe("proxy matcher", () => {
     expect(config.matcher).toContain("/:edition/not-found/:rest*");
   });
 
+  // covers: AC-5
+  it("runs on the /sa/en typo paths", () => {
+    expect(config.matcher).toContain("/sa/en/:path*");
+    for (const url of ["/sa/en", "/sa/en/services"]) {
+      expect(unstable_doesMiddlewareMatch({ config, url })).toBe(true);
+    }
+  });
+
   // covers: AC-2, AC-4, AC-14
   it.each([
     "/",
@@ -189,6 +197,23 @@ describe("proxy on other paths", () => {
     const response = await proxy(request("/fr", { method: "POST" }));
     expect(response.headers.get("x-middleware-next")).toBe("1");
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  // covers: AC-5
+  it.each(["GET", "HEAD", "POST"])(
+    "redirects %s on the /sa/en typo with a 308 and keeps the query",
+    async (method) => {
+      const response = await proxy(request("/sa/en/services?x=1", { method }));
+      expect(response.status).toBe(308);
+      expect(locationPath(response)).toBe("/sa-en/services?x=1");
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it("answers other casings of the typo with a 404, not a redirect", async () => {
+    const response = await proxy(request("/SA/en"));
+    expect(response.status).toBe(404);
+    expect(response.headers.get("location")).toBeNull();
   });
 
   // covers: AC-3 (the proxy never rewrites)

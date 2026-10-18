@@ -218,8 +218,36 @@ describe("classifyPath", () => {
     for (const path of ["/ar", "/sa-en/services/web", "/ar/not-found/other"]) {
       expect(classifyPath(path, false)).toEqual({ kind: "pass" });
     }
-    for (const path of ["/ar/not-found", "/ar/not-found/bilingual", "/fr"]) {
+    for (const path of [
+      "/ar/not-found",
+      "/ar/not-found/bilingual",
+      "/fr",
+      "/sa/en",
+    ]) {
       expect(classifyPath(path, true)).toEqual({ kind: "pass" });
     }
+  });
+
+  // covers: AC-5
+  it.each([
+    ["/sa/en", "/sa-en"],
+    ["/sa/en/", "/sa-en"],
+    ["/sa/en/x", "/sa-en/x"],
+    ["/sa/en/x/", "/sa-en/x"],
+    ["/sa/en//x", "/sa-en//x"],
+    ["/sa/en/x%2Fy", "/sa-en/x%2Fy"],
+    ["/sa/en/not-found", "/sa-en/not-found"],
+  ])("redirects the typo %s to %s", (path, pathname) => {
+    expect(classifyPath(path, false)).toEqual({ kind: "redirect", pathname });
+  });
+
+  it("redirects only the exact lowercase typo", () => {
+    expect(classifyPath("/sa/En", false)).toEqual({ kind: "pass" });
+    expect(classifyPath("/sa/enx", false)).toEqual({ kind: "pass" });
+    expect(classifyPath("/sa/%65n", false)).toEqual({ kind: "pass" });
+    expect(classifyPath("/SA/en", false)).toEqual({
+      kind: "not-found",
+      edition: null,
+    });
   });
 });

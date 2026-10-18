@@ -36,17 +36,27 @@ export function notFoundPath(edition: Edition | null): string {
 export type PathKind =
   | { kind: "home" }
   | { kind: "pass" }
+  | { kind: "redirect"; pathname: string }
   | { kind: "not-found"; edition: Edition | null };
+
+// A likely guess for the Saudi English edition (spec 0003, AC-5). Exact and
+// lowercase: any other casing stays a 404 like every wrong edition.
+const saEnTypo = "/sa/en";
 
 /**
  * What the proxy does with a page path. The first segment is taken raw (no
  * decoding), so `/%61r` and the empty segment of `//x` are not editions.
  * `internal` marks the proxy's own fetch of a reserved page, which always
- * passes, so a 404 never fetches twice.
+ * passes, so a 404 never fetches twice. The `/sa/en` typo is checked before
+ * the edition, since `sa` is one; the rest of the path is kept verbatim.
  */
 export function classifyPath(pathname: string, internal: boolean): PathKind {
   if (pathname === "/") return { kind: "home" };
   if (internal) return { kind: "pass" };
+  if (pathname === saEnTypo || pathname.startsWith(`${saEnTypo}/`)) {
+    const rest = pathname.slice(saEnTypo.length).replace(/\/$/, "");
+    return { kind: "redirect", pathname: editionPath("sa-en", rest) };
+  }
 
   const [, first, ...rest] = pathname.split("/");
   if (!isEdition(first)) return { kind: "not-found", edition: null };

@@ -24,14 +24,20 @@ function redirectHome(request: NextRequest): Response {
   return response;
 }
 
-// Redirects `/`, and answers a real 404 for an unknown first segment or a
-// direct request for a reserved not found page (spec 0003/0001). Never rewrites.
+// Redirects `/` and the exact `/sa/en` typo (308 for every method, spec 0003
+// AC-5), and answers a real 404 for an unknown first segment or a direct
+// request for a reserved not found page (spec 0003/0001). Never rewrites.
 export async function proxy(request: NextRequest): Promise<Response> {
   const path = classifyPath(
     request.nextUrl.pathname,
     request.headers.has(internalHeader),
   );
   if (path.kind === "home") return redirectHome(request);
+  if (path.kind === "redirect") {
+    const url = request.nextUrl.clone();
+    url.pathname = path.pathname;
+    return NextResponse.redirect(url, 308);
+  }
   if (
     path.kind === "not-found" &&
     (request.method === "GET" || request.method === "HEAD")
@@ -42,11 +48,14 @@ export async function proxy(request: NextRequest): Promise<Response> {
 }
 
 // Valid edition pages never run the proxy, so they stay cached at the edge.
-// The edition list must equal `editionKeys` (checked in proxy.test.ts). Add any
-// new root path without a dot to the exclusions, or it 404s.
+// `/sa/en/:path*` is the one exception, for the typo redirect; `classifyPath`
+// decides its casing. The edition list must equal `editionKeys` (checked in
+// proxy.test.ts). Add any new root path without a dot to the exclusions, or
+// it 404s.
 export const config = {
   matcher: [
     "/",
+    "/sa/en/:path*",
     "/:edition/not-found/:rest*",
     "/((?!(?:ar|en|sa|sa-en)(?:/|$)|_next/|_vercel/|__nextjs|api(?:/|$)|studio(?:/|$))[^.]+)",
   ],
