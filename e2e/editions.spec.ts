@@ -446,3 +446,101 @@ test.describe("switches", () => {
     expect((await editionCookie(context))?.value).toBe("sa-en");
   });
 });
+
+test.describe("switch details", () => {
+  // covers: AC-7 (market names in the page language)
+  test("on /ar the market switch is in Arabic and links to /sa", async ({
+    page,
+  }) => {
+    await page.goto("/ar");
+    const market = page.getByRole("navigation", { name: "نسخة الموقع" });
+    await expect(market.getByText("اليمن")).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    await expect(
+      market.getByRole("link", { name: "السعودية" }),
+    ).toHaveAttribute("href", "/sa");
+    const language = page.getByRole("link", { name: "English" });
+    await expect(language).toHaveAttribute("lang", "en");
+    await expect(language).toHaveAttribute("hreflang", "en");
+  });
+
+  // covers: AC-7 (the check also runs on focus, so keyboard users get it)
+  test("focusing the market link prepares the same page link", async ({
+    page,
+  }) => {
+    await page.goto("/sa?x=1");
+    const market = page.getByRole("link", { name: "اليمن" });
+    await expect(async () => {
+      await market.blur();
+      await market.focus();
+      await expect(market).toHaveAttribute("href", "/ar?x=1", {
+        timeout: 500,
+      });
+    }).toPass();
+  });
+
+  // covers: AC-8
+  test("a middle click remembers the edition for a year on the whole site", async ({
+    page,
+    context,
+  }) => {
+    await page.goto("/en");
+    const market = page.getByRole("link", { name: "Saudi Arabia" });
+    await hoverUntilHref(page, market, "/sa-en");
+    const opened = context.waitForEvent("page");
+    await market.click({ button: "middle" });
+    await (await opened).close();
+
+    const cookie = await editionCookie(context);
+    expect(cookie?.value).toBe("sa-en");
+    expect(cookie?.path).toBe("/");
+    expect(cookie?.secure).toBe(true);
+    expect(cookie?.sameSite).toBe("Lax");
+    const year = 60 * 60 * 24 * 365;
+    expect(cookie?.expires ?? 0).toBeGreaterThan(Date.now() / 1000 + year - 60);
+  });
+
+  // covers: AC-8 (only the proxy on / reads the cookie)
+  test("pages ignore the remembered edition", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([
+      { name: "fv_edition", value: "sa", url: baseURL ?? "" },
+    ]);
+    await page.goto("/en");
+    await expect(page).toHaveURL(/\/en$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(
+      page.getByRole("navigation", { name: "Site version" }).getByText("Yemen"),
+    ).toHaveAttribute("aria-current", "true");
+  });
+
+  // covers: AC-6, AC-7
+  test("without JavaScript the switches are plain links to the target edition", async ({
+    browser,
+    baseURL,
+  }) => {
+    const context = await browser.newContext({
+      baseURL,
+      javaScriptEnabled: false,
+    });
+    const page = await context.newPage();
+    await page.goto("/sa-en");
+    await expect(page.getByRole("link", { name: "العربية" })).toHaveAttribute(
+      "href",
+      "/sa",
+    );
+    await expect(page.getByRole("link", { name: "Yemen" })).toHaveAttribute(
+      "href",
+      "/en",
+    );
+    await page.getByRole("link", { name: "العربية" }).click();
+    await expect(page).toHaveURL(/\/sa$/);
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    await context.close();
+  });
+});

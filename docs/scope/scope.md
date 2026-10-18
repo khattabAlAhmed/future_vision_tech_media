@@ -83,7 +83,7 @@ Arabic and English at their own URLs with correct direction, plus a fixed market
   - [x] Alternates and switches: canonical, hreflang, `marketsFor`, language and market switches with the `fv_edition` cookie (AC-6 to AC-10)
   - [x] Root redirect and guards: `proxy.ts` on `/`, the `/sa/en` redirect, RTL lint rule, Vitest and Playwright across all four editions (AC-4, AC-5, AC-13, all ACs end to end)
 - [ ] Verify it: `/check verify languages, RTL and market routing`
-- [ ] Test it: `/test languages, RTL and market routing`
+- [x] Test it: `/test languages, RTL and market routing`
 spec [0003](../specs/0003-languages-rtl-market-routing/index.md) · code in `src/lib/i18n/`, `src/components/i18n/`, `src/app/(site)/[edition]/`, `src/proxy.ts`
 
 ### 5. Design system & UI foundation · needs a decision

@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { editionFor, editionKeys, editions, isEdition } from "./editions";
+import {
+  editionFor,
+  editionKeys,
+  editions,
+  isEdition,
+  localeNames,
+  otherLocale,
+  otherMarket,
+} from "./editions";
 import {
   buildAlternates,
   classifyPath,
@@ -38,6 +46,53 @@ describe("editions", () => {
     expect(editionFor("en", "ye")).toBe("en");
     expect(editionFor("ar", "sa")).toBe("sa");
     expect(editionFor("en", "sa")).toBe("sa-en");
+  });
+
+  // covers: AC-1 (dir follows the language)
+  it("gives every edition the direction of its language", () => {
+    for (const key of editionKeys) {
+      const { locale, dir } = editions[key];
+      expect(dir).toBe(locale === "ar" ? "rtl" : "ltr");
+    }
+  });
+
+  // covers: AC-9
+  it("codes each edition for hreflang and Open Graph", () => {
+    expect(editionKeys.map((key) => editions[key].hreflang)).toEqual([
+      "ar",
+      "en",
+      "ar-SA",
+      "en-SA",
+    ]);
+    expect(editionKeys.map((key) => editions[key].ogLocale)).toEqual([
+      "ar",
+      "en",
+      "ar_SA",
+      "en_SA",
+    ]);
+  });
+
+  // covers: AC-6, AC-7 (the switches flip one axis and keep the other)
+  it("flips the language or the market and back", () => {
+    expect(otherLocale("ar")).toBe("en");
+    expect(otherLocale("en")).toBe("ar");
+    expect(otherMarket("ye")).toBe("sa");
+    expect(otherMarket("sa")).toBe("ye");
+    for (const key of editionKeys) {
+      const { locale, market } = editions[key];
+      const language = editionFor(otherLocale(locale), market);
+      const site = editionFor(locale, otherMarket(market));
+      expect(editions[language].market).toBe(market);
+      expect(editions[site].locale).toBe(locale);
+      expect(editionFor(otherLocale(editions[language].locale), market)).toBe(
+        key,
+      );
+    }
+  });
+
+  // covers: AC-6 (language link labeled in its own script)
+  it("names each language in its own script", () => {
+    expect(localeNames).toEqual({ ar: "العربية", en: "English" });
   });
 });
 
