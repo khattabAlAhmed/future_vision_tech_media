@@ -1,7 +1,7 @@
 # 0005. Motion in three levels, chosen on the visitor's device, on prebuilt pages
 
 **Date**: 2026-10-19
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
