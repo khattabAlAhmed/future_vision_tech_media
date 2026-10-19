@@ -264,8 +264,8 @@ Tracer Bullet: the first milestone runs one thin thread end to end (managed cont
 15. [x] Add `GET /api/redirects` and confirm it refreshes after a `redirect` publish; export `internalHeaders` from `not-found-response.ts`; in the proxy's not found branch, start the list fetch (2 second timeout) and the 404 page fetch together, and redirect on a match, else return the 404; in `[...missing]/route.ts`, call `getRedirects()` (2 second `Promise.race`) before `notFoundResponse()`; add `redirectOrNotFound()` with the same timer; extend `proxy.test.ts`, satisfies **AC-13**
 
 **Milestone 4: Guards and live checks** (AC-7, AC-15, AC-16)
-16. Add `src/lib/seo/seo-contract.test.ts` (the page and registry guard with the noindex allowlist), satisfies **AC-15**
-17. Add `e2e/seo.spec.ts`: the production sitemap walk with every per URL check, `robots.txt`, `llms.txt` links, the seeded redirects in all four editions and an unknown path 404; plus the dev server `noindex` checks, satisfies **AC-16**, **AC-4**, **AC-13**
+16. [x] Add `src/lib/seo/seo-contract.test.ts` (the page and registry guard with the noindex allowlist), satisfies **AC-15**
+17. [x] Add `e2e/seo.spec.ts`: the production sitemap walk with every per URL check, `robots.txt`, `llms.txt` links, the seeded redirects in all four editions and an unknown path 404; plus the dev server `noindex` checks, satisfies **AC-16**, **AC-4**, **AC-13**
 18. On a Vercel preview, check `sitemap.xml`, `llms.txt`, the `noindex` header and a share card preview (the WhatsApp or LinkedIn post inspector on the preview URL), and what the sitemap serves when a refresh cannot reach Sanity; on Production, after the webhook delete trigger is confirmed, publish, hide and delete a test item and watch the sitemap follow (by the second request), and confirm the live `robots.txt` is the Production one after each deploy, satisfies **AC-7**, **AC-2**, **AC-4**
 
 ## Consequences

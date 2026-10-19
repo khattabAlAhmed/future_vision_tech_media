@@ -125,7 +125,7 @@ Search and AI reader basics built once and reused by every page.
   - [ ] Guards and live checks: the Vitest page contract guard, the Playwright sitemap walk, preview and Production webhook checks (AC-4, AC-7, AC-15, AC-16)
 - [ ] Verify it: `/check verify SEO and AI readability foundation`
 - [ ] Test it: `/test SEO and AI readability foundation`
-spec [0006](../specs/0006-seo-ai-readability/index.md)
+spec [0006](../specs/0006-seo-ai-readability/index.md) · code in `src/lib/seo/`, `src/components/seo/`, `src/app/sitemap.ts`, `src/app/robots.ts`, `src/app/llms.txt/`, `src/app/api/redirects/`, `src/proxy.ts`, `src/sanity/schemaTypes/documents/redirect.ts`, `e2e/seo.spec.ts`
 
 ### 8. Media delivery · needs a decision
 How images and video reach visitors: compressed, sized per screen, light versions for slow connections, full videos on a custom styled player, and a short silent hero background clip hosted as a compressed file.

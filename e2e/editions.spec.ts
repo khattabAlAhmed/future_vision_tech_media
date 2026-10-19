@@ -133,6 +133,12 @@ const isProd = () => test.info().config.metadata.prod === true;
 
 const bilingualTitle = "الصفحة غير موجودة · Page not found";
 
+// The title template adds the brand suffix from site settings (spec 0006, AC-3).
+function withBrandSuffix(title: string): RegExp {
+  const escaped = title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`^${escaped} \\| \\S.*$`);
+}
+
 function expectNotFoundHeaders(response: APIResponse) {
   const headers = response.headers();
   expect(response.status()).toBe(404);
@@ -195,7 +201,7 @@ test.describe("unknown edition 404", () => {
       await expect(
         page.getByRole("link", { name: "English home" }),
       ).toHaveAttribute("href", "/en");
-      await expect(page).toHaveTitle(bilingualTitle);
+      await expect(page).toHaveTitle(withBrandSuffix(bilingualTitle));
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
         "content",
         /noindex/,
@@ -310,7 +316,7 @@ test.describe("missing path 404", () => {
           page.getByRole("link", { name, exact: true }),
         ).toHaveAttribute("href", href);
       }
-      await expect(page).toHaveTitle(item.title);
+      await expect(page).toHaveTitle(withBrandSuffix(item.title));
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
         "content",
         /noindex/,
