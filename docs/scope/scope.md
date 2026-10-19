@@ -105,14 +105,14 @@ spec [0004](../specs/0004-design-system-ui-foundation/index.md) · code in `desi
 Smooth scrolling, page transitions and small motion details, plus the rule that the site detects connection speed and device strength and serves a lighter version automatically.
 **Done when:** motion runs only where the device can handle it; slow connections or weak devices get static images instead of 3D and heavy motion; reduced motion settings are honored; motion never pushes mobile Core Web Vitals out of "good".
 - [x] Design it (spec): `/architect motion and adaptive performance`
-- [ ] Build it: `/develop motion and adaptive performance`
+- [x] Build it: `/develop motion and adaptive performance`
   - [x] Thin thread: level rules and head script, CSS levels and variants, lint rule, `MotionRuntime`, the switch and `Reveal` on the home placeholder in all four editions (AC-1 to AC-5, AC-7, AC-8, AC-10, AC-12)
   - [x] Page transitions and Lenis: `PageTransition` by level, the RTL aware slide, Lenis with anchors, keyboard and overlays (AC-5, AC-6, AC-7, AC-9, AC-14)
   - [x] Remaining pieces and docs: `SplitHeadline`, `PinSection`, `Magnetic`, `MediaCursor`, clean teardown, the design preview motion section, `design.md` Motion and the token tests (AC-2, AC-4, AC-7, AC-9, AC-13, AC-14)
-  - [ ] Web Vitals checks on a production build at each level, plus the full layer budget (AC-8, AC-11)
+  - [x] Web Vitals checks on a production build at each level, plus the full layer budget (AC-8, AC-11)
 - [ ] Verify it: `/check verify motion and adaptive performance`
 - [ ] Test it: `/test motion and adaptive performance`
-spec [0005](../specs/0005-motion-adaptive-performance/index.md)
+spec [0005](../specs/0005-motion-adaptive-performance/index.md) · code in `src/lib/motion/`, `src/components/motion/`, `src/app/(site)/globals.css`, `src/app/(site)/[edition]/layout.tsx`, `design.md` (Motion)
 
 ### 7. SEO and AI readability foundation · needs a decision
 Search and AI reader basics built once and reused by every page.

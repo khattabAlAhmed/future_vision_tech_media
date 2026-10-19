@@ -1,4 +1,4 @@
-import { defineConfig } from "@playwright/test";
+import { defineConfig, devices } from "@playwright/test";
 
 import base from "./playwright.config";
 
@@ -11,6 +11,20 @@ export default defineConfig({
   ...base,
   metadata: { prod: true },
   use: { ...base.use, baseURL },
+  // The Web Vitals checks (spec 0005, AC-11) throttle the CPU, so they run
+  // last and alone, after every other project has finished.
+  projects: [
+    ...(base.projects ?? []).map((project) => ({
+      ...project,
+      testIgnore: /motion-vitals/,
+    })),
+    {
+      name: "vitals",
+      use: { ...devices["Pixel 7"] },
+      testMatch: /motion-vitals/,
+      dependencies: (base.projects ?? []).map((project) => project.name ?? ""),
+    },
+  ],
   webServer: {
     command: "npm run build && npm run start -- -p 3100",
     url: baseURL,
