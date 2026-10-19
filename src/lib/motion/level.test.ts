@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   MOTION_COOKIE,
   readChoice,
+  readSignals,
   resolveLevel,
   type LevelInput,
   type MotionChoice,
@@ -63,5 +64,65 @@ describe("readChoice", () => {
 
   it("reads the cookie named by MOTION_COOKIE", () => {
     expect(readChoice(`${MOTION_COOKIE}=light`)).toBe("light");
+  });
+});
+
+describe("readSignals", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const stubDevice = (navigatorValue: object, reducedMotion = false) => {
+    vi.stubGlobal("navigator", navigatorValue);
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query === "(prefers-reduced-motion: reduce)" && reducedMotion,
+    }));
+  };
+
+  // covers: AC-2 (every signal the rules read)
+  it("reads every signal from navigator and the reduced motion query", () => {
+    stubDevice(
+      {
+        connection: { saveData: true, effectiveType: "3g", downlink: 1.2 },
+        deviceMemory: 4,
+        hardwareConcurrency: 2,
+      },
+      true,
+    );
+
+    expect(readSignals("light")).toEqual({
+      choice: "light",
+      reducedMotion: true,
+      saveData: true,
+      effectiveType: "3g",
+      downlink: 1.2,
+      deviceMemory: 4,
+      hardwareConcurrency: 2,
+    });
+  });
+
+  // covers: AC-2 (Firefox and Safari have no navigator.connection or deviceMemory)
+  it("leaves unreported signals undefined, so they count as not weak", () => {
+    stubDevice({ hardwareConcurrency: 8 });
+
+    const signals = readSignals("auto");
+
+    expect(signals).toMatchObject({
+      saveData: undefined,
+      effectiveType: undefined,
+      downlink: undefined,
+      deviceMemory: undefined,
+    });
+    expect(resolveLevel(signals)).toBe("full");
+  });
+
+  // covers: AC-10 (read fresh on every call, never cached)
+  it("reads the device again on every call", () => {
+    stubDevice({ deviceMemory: 8, hardwareConcurrency: 8 });
+    expect(resolveLevel(readSignals("auto"))).toBe("full");
+
+    stubDevice({ deviceMemory: 2, hardwareConcurrency: 8 });
+
+    expect(resolveLevel(readSignals("auto"))).toBe("light");
   });
 });
