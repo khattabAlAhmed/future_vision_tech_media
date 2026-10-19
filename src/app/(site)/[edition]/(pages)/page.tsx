@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { EditionBar } from "@/components/i18n/edition-bar";
+import { MotionSwitch } from "@/components/motion/motion-switch";
+import { motionSwitchText } from "@/components/motion/motion-switch-text";
+import { Reveal } from "@/components/motion/reveal";
 import { Container } from "@/components/ui/container";
 import { Heading } from "@/components/ui/heading";
 import { Section } from "@/components/ui/section";
@@ -63,12 +66,17 @@ async function Placeholder() {
       </div>
       {numbers ? (
         <div className="flex flex-col gap-8">
-          <Text size="small" tone="muted">
-            {dictionary.proofLine(numbers)}
-          </Text>
-          <StatRow stats={numbers} locale={locale} />
+          <Reveal>
+            <Text size="small" tone="muted">
+              {dictionary.proofLine(numbers)}
+            </Text>
+          </Reveal>
+          <Reveal>
+            <StatRow stats={numbers} locale={locale} />
+          </Reveal>
         </div>
       ) : null}
+      <MotionSwitch text={motionSwitchText(dictionary.ui.motion)} />
     </div>
   );
 }

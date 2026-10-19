@@ -25,5 +25,19 @@ export const en = {
       years: "Years of experience",
       clients: "Clients",
     },
+    motion: {
+      label: "Motion",
+      auto: "Auto",
+      light: "Light",
+      full: "Full",
+      autoNow: (levelName) => `Auto, ${levelName} now`,
+      levelFull: "full",
+      levelLight: "light",
+      levelStill: "still",
+      fullNote:
+        "Motion will play, even though your device asks for reduced motion.",
+      cursorView: "View",
+      cursorPlay: "Play",
+    },
   },
 } satisfies Dictionary;

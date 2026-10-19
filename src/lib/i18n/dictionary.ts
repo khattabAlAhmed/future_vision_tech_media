@@ -36,6 +36,23 @@ export interface Dictionary {
     required: string;
     menu: string;
     stats: Record<keyof ProofNumbers, string>;
+    /** The motion switch and pieces (spec 0005). */
+    motion: {
+      label: string;
+      auto: string;
+      light: string;
+      full: string;
+      /** "Auto, light now": which level Auto picked, by level name. */
+      autoNow: (levelName: string) => string;
+      levelFull: string;
+      levelLight: string;
+      levelStill: string;
+      /** Under the switch when Full overrides the device's reduced motion. */
+      fullNote: string;
+      /** MediaCursor labels, picked by the caller. */
+      cursorView: string;
+      cursorPlay: string;
+    };
   };
 }
 

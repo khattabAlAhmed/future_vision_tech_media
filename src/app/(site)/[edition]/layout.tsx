@@ -6,12 +6,15 @@ import {
 } from "next/font/google";
 import { Suspense } from "react";
 
+import { MotionRuntime } from "@/components/motion/motion-runtime";
+import { PageTransition } from "@/components/motion/page-transition";
 import { SkipLink } from "@/components/ui/skip-link";
 import { UiProvider } from "@/components/ui/ui-provider";
 import { getEdition } from "@/lib/i18n/current";
 import { dictionaryFor } from "@/lib/i18n/dictionary";
 import { editionKeys } from "@/lib/i18n/editions";
 import { numberLocales } from "@/lib/i18n/format";
+import { motionHeadScript } from "@/lib/motion/head-script";
 import { getSiteUrl } from "@/lib/site-url";
 
 import { DraftModeTools } from "../draft-mode-tools";
@@ -73,15 +76,26 @@ export default async function EditionLayout({
   const { locale, dir } = await getEdition();
   const { ui } = dictionaryFor(locale);
 
+  // The head script sets data-motion before the first paint (spec 0005,
+  // AC-1); React never renders it, so suppressHydrationWarning on <html>.
   return (
-    <html lang={locale} dir={dir} className={fontVariables}>
+    <html
+      lang={locale}
+      dir={dir}
+      className={fontVariables}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: motionHeadScript }} />
+      </head>
       <body>
         <SkipLink />
         <UiProvider
           locale={numberLocales[locale]}
           text={{ close: ui.close, required: ui.required, menu: ui.menu }}
         >
-          {children}
+          <PageTransition>{children}</PageTransition>
+          <MotionRuntime />
         </UiProvider>
         <Suspense>
           <DraftModeTools />

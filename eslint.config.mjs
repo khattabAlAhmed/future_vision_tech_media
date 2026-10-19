@@ -6,6 +6,9 @@ import prettier from "eslint-config-prettier/flat";
 // A Tailwind token with a physical side: pl-4, md:-left-2, border-l-lime-500.
 const physicalClass = String.raw`/(?:^|[\s:])-?(?:m[lr]|p[lr]|left|right|text-(?:left|right)|border-[lr]|rounded-(?:[lr]|[tb][lr])|scroll-[mp][lr]|float-(?:left|right)|clear-(?:left|right))(?=-|\s|$)/`;
 
+// Tailwind's own reduced motion variants: motion-safe:, md:motion-reduce:.
+const deviceMotionClass = String.raw`/(?:^|[\s:])motion-(?:safe|reduce):/`;
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -44,6 +47,13 @@ const eslintConfig = defineConfig([
           selector: String.raw`:matches(JSXAttribute[name.name="className"] Literal, CallExpression[callee.name=/^(cn|clsx|cva)$/] > Literal)[value=${physicalClass}], JSXAttribute[name.name="className"] TemplateElement[value.raw=${physicalClass}]`,
           message:
             "Use logical classes (ms, me, ps, pe, start, end, text-start, border-s, rounded-s) instead of left or right, so RTL works.",
+        },
+        // The motion level replaces the device setting alone (spec 0005,
+        // AC-12): string literals and template parts anywhere in the file.
+        {
+          selector: String.raw`Literal[value=${deviceMotionClass}], TemplateElement[value.raw=${deviceMotionClass}]`,
+          message:
+            "Use motion-full:, motion-light: or motion-still: instead of motion-safe: or motion-reduce:, so the visitor's motion choice is honored.",
         },
       ],
     },

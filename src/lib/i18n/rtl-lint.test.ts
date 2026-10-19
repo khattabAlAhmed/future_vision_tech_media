@@ -1,10 +1,17 @@
 import { ESLint } from "eslint";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 // The physical direction guard in eslint.config.mjs (spec 0003, AC-13), run
 // through the real project config on code that never touches the disk.
 
 const eslint = new ESLint({ cwd: process.cwd() });
+
+// Loading the project config takes seconds, more when lint test files run in
+// parallel; do it once, outside the per test timeout.
+beforeAll(
+  () => eslint.calculateConfigForFile("src/components/sample.tsx"),
+  30_000,
+);
 
 const ruleMessage = /Use logical classes/;
 

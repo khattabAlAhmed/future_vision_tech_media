@@ -28,5 +28,18 @@ export const ar = {
       years: "سنوات الخبرة",
       clients: "العملاء",
     },
+    motion: {
+      label: "الحركة",
+      auto: "تلقائي",
+      light: "خفيفة",
+      full: "كاملة",
+      autoNow: (levelName) => `تلقائي، ${levelName} الآن`,
+      levelFull: "كاملة",
+      levelLight: "خفيفة",
+      levelStill: "ثابتة",
+      fullNote: "ستعمل الحركة رغم أن جهازك يطلب تقليلها.",
+      cursorView: "عرض",
+      cursorPlay: "تشغيل",
+    },
   },
 } satisfies Dictionary;

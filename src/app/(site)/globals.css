@@ -104,6 +104,16 @@
 @custom-variant arabic (&:lang(ar));
 
 /*
+ * Motion levels (spec 0005, AC-12). Server HTML has no data-motion, which
+ * reads as light. Use these, never motion-safe: or motion-reduce: (they
+ * ignore the visitor's choice; npm run lint rejects them). still is
+ * registered last, so its rules win without !important.
+ */
+@custom-variant motion-full (&:where(html[data-motion="full"] *));
+@custom-variant motion-light (&:where(html:not([data-motion]) *, html[data-motion="light"] *));
+@custom-variant motion-still (&:where(html[data-motion="still"] *));
+
+/*
  * Tones. The site is dark first: :root holds the dark values. A light section
  * (Section tone="light") and the Seen door (Section door="seen") remap them.
  * Every value names a primitive, so nested regions never inherit a stale
@@ -137,6 +147,29 @@
 
   --facet-sm: 0.5rem;
   --facet-lg: 2rem;
+
+  /*
+   * Motion tokens (spec 0005, AC-13). Mirrors src/lib/motion/tokens.ts;
+   * tokens.test.ts fails if the two differ.
+   */
+  --motion-duration-fast: 200ms;
+  --motion-duration-page: 320ms;
+  --motion-duration-reveal: 700ms;
+  --motion-duration-headline: 900ms;
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --motion-stagger: 60ms;
+  --motion-travel-reveal: 24px;
+  --motion-travel-page: 16px;
+}
+
+/* Motion along the inline axis: the inline end is right in LTR, left in RTL. */
+[dir="ltr"] {
+  --motion-dir: 1;
+}
+
+[dir="rtl"] {
+  --motion-dir: -1;
 }
 
 [data-tone="light"] {
@@ -403,23 +436,23 @@
 
 /*
  * Dialog open and close (React Aria sets data-entering and data-exiting and
- * waits for the animation). 200ms; removed under reduced motion below.
+ * waits for the animation). duration.fast; removed at the still level below.
  */
 @layer components {
   .ui-overlay[data-entering] {
-    animation: ui-fade 200ms ease-out;
+    animation: ui-fade var(--motion-duration-fast) ease-out;
   }
 
   .ui-overlay[data-exiting] {
-    animation: ui-fade 200ms ease-in reverse;
+    animation: ui-fade var(--motion-duration-fast) ease-in reverse;
   }
 
   .ui-modal[data-entering] {
-    animation: ui-rise 200ms ease-out;
+    animation: ui-rise var(--motion-duration-fast) ease-out;
   }
 
   .ui-modal[data-exiting] {
-    animation: ui-rise 200ms ease-in reverse;
+    animation: ui-rise var(--motion-duration-fast) ease-in reverse;
   }
 
   .ui-sheet {
@@ -431,11 +464,11 @@
   }
 
   .ui-sheet[data-entering] {
-    animation: ui-slide 200ms ease-out;
+    animation: ui-slide var(--motion-duration-fast) ease-out;
   }
 
   .ui-sheet[data-exiting] {
-    animation: ui-slide 200ms ease-in reverse;
+    animation: ui-slide var(--motion-duration-fast) ease-in reverse;
   }
 }
 
@@ -458,12 +491,112 @@
   }
 }
 
-/* Visitor settings (AC-12). */
+/*
+ * CSS scroll reveal for the light level (spec 0005, AC-6). The server render
+ * is the final state; browsers without scroll driven animations show it at
+ * once. At full, GSAP owns [data-reveal-js] elements, so this switches off.
+ */
+@keyframes motion-reveal {
+  from {
+    opacity: 0;
+    translate: 0 var(--motion-travel-reveal);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  [data-reveal] {
+    animation: motion-reveal var(--motion-ease-out) both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+}
+
+html[data-motion="full"] [data-reveal-js] {
+  animation: none;
+}
+
+/*
+ * Page change (spec 0005, AC-6, AC-7). Light: a crossfade. Full: the new page
+ * also slides in from the inline end side; the old page only fades. Clicks
+ * pass through to the live page while it runs.
+ */
+@keyframes motion-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes motion-page-slide {
+  from {
+    translate: calc(var(--motion-travel-page) * var(--motion-dir)) 0;
+  }
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.fv-page) {
+  animation: motion-fade var(--motion-duration-page) var(--motion-ease-out) both
+    reverse;
+}
+
+::view-transition-new(.fv-page) {
+  animation: motion-fade var(--motion-duration-page) var(--motion-ease-out) both;
+}
+
+html[data-motion="full"]::view-transition-new(.fv-page) {
+  animation:
+    motion-fade var(--motion-duration-page) var(--motion-ease-out) both,
+    motion-page-slide var(--motion-duration-page) var(--motion-ease-out) both;
+}
+
+/* Lenis (the full level, fine pointers only). React Aria owns overflow. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/*
+ * The still level: nothing moves, everything sits in its final state
+ * (spec 0005, AC-5; spec 0004, AC-12). Last, so it beats every motion rule.
+ * Without JavaScript (no data-motion-ready), the device setting still applies.
+ */
+html[data-motion="still"] [data-reveal] {
+  animation: none;
+}
+
+html[data-motion="still"] *,
+html[data-motion="still"] ::before,
+html[data-motion="still"] ::after,
+html[data-motion="still"] ::backdrop,
+html[data-motion="still"]::view-transition-group(*),
+html[data-motion="still"]::view-transition-old(*),
+html[data-motion="still"]::view-transition-new(*) {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::after,
-  ::backdrop {
+  html:not([data-motion-ready]) [data-reveal] {
+    animation: none;
+  }
+
+  html:not([data-motion-ready]) *,
+  html:not([data-motion-ready]) ::before,
+  html:not([data-motion-ready]) ::after,
+  html:not([data-motion-ready]) ::backdrop,
+  html:not([data-motion-ready])::view-transition-group(*),
+  html:not([data-motion-ready])::view-transition-old(*),
+  html:not([data-motion-ready])::view-transition-new(*) {
     transition-duration: 0s !important;
     transition-delay: 0s !important;
     animation-duration: 0s !important;
