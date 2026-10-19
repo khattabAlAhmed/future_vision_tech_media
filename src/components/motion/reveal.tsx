@@ -8,7 +8,7 @@ export interface RevealProps {
   as?: "div" | "section" | "ul" | "ol" | "li" | "article" | "p";
   /** Bring the children in one after another instead of all at once. */
   stagger?: boolean;
-  /** Travel up (block) or from the inline end side (inline, mirrored in RTL). */
+  /** Travel up (block) or from the inline start side (inline, mirrored in RTL). */
   axis?: "block" | "inline";
   className?: string;
   children: ReactNode;

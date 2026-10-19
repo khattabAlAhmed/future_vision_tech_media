@@ -51,8 +51,10 @@ export function MotionSwitch({
             <Radio
               key={item}
               value={item}
+              // No color transition: the selection moves from Auto to the
+              // saved choice as the switch appears, and must not fade (AC-3).
               className={cn(
-                "flex min-h-11 min-w-16 cursor-pointer items-center justify-center px-4 text-small font-semibold text-ink-muted transition-colors duration-(--motion-duration-fast)",
+                "flex min-h-11 min-w-16 cursor-pointer items-center justify-center px-4 text-small font-semibold text-ink-muted",
                 "hover:text-ink",
                 "data-focus-visible:outline-2 data-focus-visible:-outline-offset-2 data-focus-visible:outline-focus data-focus-visible:outline-solid",
                 "data-selected:bg-ink data-selected:text-surface",

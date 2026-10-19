@@ -25,7 +25,10 @@ const entryTrigger = (trigger: Element) =>
 export interface RevealOptions {
   /** Animate each child in turn instead of the element as a whole. */
   stagger?: boolean;
-  /** Travel up (block) or from the inline end side (inline, mirrored in RTL). */
+  /**
+   * Travel up (block) or from the inline start side (inline, mirrored in
+   * RTL). Never from the end: that overflow would widen a phone's page.
+   */
   axis?: "block" | "inline";
 }
 
@@ -39,7 +42,7 @@ export function animateReveal(
   const context = gsap.context(() => {
     gsap.from(targets, {
       opacity: 0,
-      x: axis === "inline" ? travel.reveal * inlineDirection() : 0,
+      x: axis === "inline" ? -travel.reveal * inlineDirection() : 0,
       y: axis === "block" ? travel.reveal : 0,
       duration: seconds(duration.reveal),
       ease: ease.out,

@@ -81,16 +81,37 @@ async function settledScrollY(page: Page): Promise<number> {
   return last;
 }
 
+/** Counts transitions, and the page snapshots (old or new images) they take. */
 async function countViewTransitions(page: Page) {
   await page.evaluate(() => {
     const start = document.startViewTransition.bind(document);
-    Object.assign(window, { __transitions: 0 });
+    const state = { __transitions: 0, __snapshots: 0 };
+    Object.assign(window, state);
     document.startViewTransition = ((...args: Parameters<typeof start>) => {
-      (window as unknown as { __transitions: number }).__transitions += 1;
-      return start(...args);
+      const counts = window as unknown as typeof state;
+      counts.__transitions += 1;
+      const transition = start(...args);
+      transition.ready
+        .then(() => {
+          counts.__snapshots += document
+            .getAnimations()
+            .filter((animation) =>
+              /^::view-transition-(old|new)\(/.test(
+                (animation.effect as KeyframeEffect | null)?.pseudoElement ??
+                  "",
+              ),
+            ).length;
+        })
+        .catch(() => {});
+      return transition;
     }) as typeof document.startViewTransition;
   });
 }
+
+const snapshots = (page: Page) =>
+  page.evaluate(
+    () => (window as unknown as { __snapshots: number }).__snapshots,
+  );
 
 const transitions = (page: Page) =>
   page.evaluate(
@@ -117,7 +138,10 @@ test.describe("page transitions", () => {
     await countViewTransitions(page);
     await navigate(page, "/en");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    expect(await transitions(page)).toBe(0);
+    await page.waitForTimeout(500);
+    // React may still call startViewTransition for the keyed page swap, but
+    // with nothing named, the browser captures no image of the page.
+    expect(await snapshots(page)).toBe(0);
   });
 
   // covers: AC-6

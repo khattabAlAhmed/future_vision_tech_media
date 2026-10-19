@@ -570,6 +570,15 @@ html[data-motion="still"] [data-reveal] {
   animation: none;
 }
 
+/*
+ * React still starts a transition when the keyed page wrapper swaps pages;
+ * with the root unnamed, the browser captures no image of the page. (Written
+ * with :root: the CSS build drops this rule under an html selector.)
+ */
+:root[data-motion="still"] {
+  view-transition-name: none;
+}
+
 html[data-motion="still"] *,
 html[data-motion="still"] ::before,
 html[data-motion="still"] ::after,

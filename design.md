@@ -277,7 +277,7 @@ Governed by [spec 0005](docs/specs/0005-motion-adaptive-performance/index.md). M
 
 | Piece | Use | At full | Otherwise |
 |---|---|---|---|
-| `Reveal` | Content below the fold; `stagger` for lists, `axis="inline"` to enter from the inline end | GSAP entry on scroll | CSS reveal at light, none at still |
+| `Reveal` | Content below the fold; `stagger` for lists, `axis="inline"` to enter from the inline start (never the end: that overflow widens a phone's page) | GSAP entry on scroll | CSS reveal at light, none at still |
 | `SplitHeadline` | Wrap one `Heading` below the fold, never the h1 | Words come in one after another (words only, so Arabic stays joined); left whole if it holds a link, `em`, `bdi` or a `lang` change | Plain heading |
 | `PinSection` | A short row of cards | Pins and moves the cards along the inline axis (mirrored in RTL) | Cards stack |
 | `Magnetic` | Wrap one `Button` or link | A pull toward the pointer, at most 8px, fine pointers only | Nothing |
@@ -290,7 +290,7 @@ Defined once in `src/lib/motion/tokens.ts` and mirrored as CSS variables in `glo
 
 | Token | CSS variable | Value | Used by |
 |---|---|---|---|
-| `duration.fast` | `--motion-duration-fast` | 200ms | Hover, focus, overlays, the switch |
+| `duration.fast` | `--motion-duration-fast` | 200ms | Hover, focus, overlays |
 | `duration.page` | `--motion-duration-page` | 320ms | Page crossfade and slide, `Magnetic` return |
 | `duration.reveal` | `--motion-duration-reveal` | 700ms | `Reveal`, CSS reveal |
 | `duration.headline` | `--motion-duration-headline` | 900ms | `SplitHeadline` |

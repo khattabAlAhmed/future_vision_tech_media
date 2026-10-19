@@ -30,6 +30,20 @@ export function useMotionLevel(): MotionLevelState {
   return { level, choice, setChoice: setMotionChoice };
 }
 
+const readLevel = () => getMotionState().level;
+
+/**
+ * The level alone, for components that never show the choice: a switch tap
+ * does not re-render them, only the level change that follows it.
+ */
+export function useLevel(): MotionLevel {
+  return useSyncExternalStore(
+    subscribeMotion,
+    readLevel,
+    () => serverMotionState.level,
+  );
+}
+
 const noSubscription = () => () => {};
 
 /** False on the server and during hydration, true after. */

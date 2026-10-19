@@ -7,7 +7,7 @@ import { readChoice } from "@/lib/motion/level";
 
 import { setActiveFullLayer, type FullLayer } from "./full-bridge";
 import { applyLevel, resolveNow } from "./motion-store";
-import { useMotionLevel } from "./use-motion-level";
+import { useLevel } from "./use-motion-level";
 
 /** Runs `task` on idle after the window load event (AC-7); returns a cancel. */
 function whenIdleAfterLoad(task: () => void): () => void {
@@ -48,7 +48,7 @@ function resolveAuto(): void {
  * edition layout.
  */
 export function MotionRuntime() {
-  const { level } = useMotionLevel();
+  const level = useLevel();
   const pathname = usePathname();
   const lastPathname = useRef(pathname);
 

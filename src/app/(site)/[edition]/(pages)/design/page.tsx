@@ -541,9 +541,12 @@ function MotionPieces({
           }}
         />
       </div>
-      <Reveal as="ul" stagger className="grid gap-4 sm:grid-cols-2">
+      <Reveal as="ul" stagger className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {copy.motion.revealItems.map((item) => (
-          <li key={item} className="border border-line-subtle p-6 text-body-lg">
+          <li
+            key={item}
+            className="min-w-0 border border-line-subtle p-6 text-body-lg wrap-break-word"
+          >
             {item}
           </li>
         ))}

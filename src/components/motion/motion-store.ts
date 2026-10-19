@@ -49,12 +49,16 @@ export function subscribeMotion(listener: () => void): () => void {
   };
 }
 
+function notify(): void {
+  for (const listener of listeners) listener();
+}
+
 /** Sets the level on <html>. Only the head script and this ever write it. */
 export function applyLevel(level: MotionLevel): void {
   const root = document.documentElement;
   root.setAttribute("data-motion", level);
   root.setAttribute("data-motion-ready", "");
-  for (const listener of listeners) listener();
+  notify();
 }
 
 /** The level for a choice, from the signals right now (never cached). */
@@ -73,8 +77,15 @@ function writeChoice(choice: MotionChoice): void {
       : `${MOTION_COOKIE}=${choice}; Max-Age=31536000; Path=/; SameSite=Lax${secure}`;
 }
 
-/** An explicit choice applies at once, with no reload (AC-4). */
+/**
+ * An explicit choice applies at once, with no reload (AC-4). The switch
+ * shows it in the same frame; the level, which restyles the whole page,
+ * follows right after that frame paints, so the tap stays quick (AC-11).
+ */
 export function setMotionChoice(choice: MotionChoice): void {
   writeChoice(choice);
-  applyLevel(resolveNow(choice));
+  notify();
+  requestAnimationFrame(() =>
+    setTimeout(() => applyLevel(resolveNow(choice)), 0),
+  );
 }

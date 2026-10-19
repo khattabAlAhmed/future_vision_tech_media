@@ -157,7 +157,7 @@ export const previewCopy: Record<Locale, PreviewCopy> = {
         "هوية بصرية",
       ],
       inlineReveal:
-        "هذه الفقرة تدخل على امتداد السطر، من جهة نهايته، فتأتي من اليسار في العربية ومن اليمين في الإنجليزية.",
+        "هذه الفقرة تدخل على امتداد السطر، من جهة بدايته، فتأتي من اليمين في العربية ومن اليسار في الإنجليزية.",
       splitHeading: "نصنع ما يُبنى… وما يُرى",
       linkedHeading: {
         before: "عنوان فيه رابط يبقى كاملًا: ",
@@ -283,7 +283,7 @@ export const previewCopy: Record<Locale, PreviewCopy> = {
         "Visual identity",
       ],
       inlineReveal:
-        "This paragraph enters along the line, from its end side: from the right in English and from the left in Arabic.",
+        "This paragraph enters along the line, from its start side: from the left in English and from the right in Arabic.",
       splitHeading: "Built to work. Made to be seen.",
       linkedHeading: {
         before: "A heading with a link stays whole: ",

@@ -33,7 +33,7 @@ export function PinSection({
 
   return (
     <div ref={setSection} className={cn("py-8", className)}>
-      <div ref={setTrack} className="grid gap-6">
+      <div ref={setTrack} className="grid grid-cols-1 gap-6">
         {children}
       </div>
     </div>
