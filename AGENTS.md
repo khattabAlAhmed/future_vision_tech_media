@@ -43,8 +43,12 @@ npm run dev            # local dev: Sanity `development` dataset, Neon `dev` bra
 npm run build
 npm run lint
 npm run format         # Prettier write (format:check only reports)
-npm run typecheck      # tsc --noEmit
+npm run typecheck      # next typegen, then tsc --noEmit
 npm run typegen        # after any Sanity schema or query change
+npm test               # Vitest, unit and integration
+npm run test:e2e       # Playwright against the dev server, mobile and desktop
+npm run test:e2e:prod  # Playwright against a production build (port 3100)
+npm run seed           # replace the Sanity `development` dataset with seed/seed.ndjson
 npm run db:generate    # Drizzle migration from src/db/schema.ts
 npm run db:migrate     # run by hand against Neon `main` before deploying code that needs it
 ```
@@ -53,7 +57,8 @@ npm run db:migrate     # run by hand against Neon `main` before deploying code t
 
 - **Style: functional.** Pure functions by default, no shared mutable state, side effects (Sanity, Neon, email, cookies) kept at the edges: server components, server actions, route handlers. Prefer plain functions over classes. Module level `let` only for lazily created clients (`getDb()`, `getTransport()`).
 - **Types:** `strict` plus `noUncheckedIndexedAccess`. No `any`; narrow unknown input at the boundary.
-- **Layout:** the `src/` layout in spec 0001 (`app/(entry)`, `app/(site)/[locale]`, `app/(studio)`, `app/api`, `sanity/`, `db/`, `lib/`, `components/`). Import with the `@/*` alias.
+- **Layout:** the `src/` layout in spec 0001, with the `[edition]` root segment from spec 0003 (`app/(site)/[edition]`, `app/(studio)`, `app/api`, `proxy.ts`, `sanity/`, `db/`, `lib/`, `components/`). Import with the `@/*` alias.
+- **Direction:** `npm run lint` rejects physical left or right Tailwind classes in `.tsx` (`eslint.config.mjs`); use `ms`, `me`, `ps`, `pe`, `start`, `end`.
 - **Errors:** server actions and route handlers return a typed result (for example `{ ok: true, data } | { ok: false, error }`) or a proper HTTP status. Log the real error on the server, never show it to the visitor.
 - **Env:** server only modules (`src/db/`, `src/lib/email/`) read their env vars on first call, not at import, and throw `Missing environment variable: X. See .env.example.` Anything that writes to Neon or sends mail runs on the Node runtime, never Edge.
 - **Request time values** (`draftMode()`, cookies) are read outside cached scopes, in a small component under `<Suspense>`, and passed in.
@@ -66,7 +71,7 @@ Chosen and installed in feature 2.
 - **Lint:** ESLint 9 flat config with `eslint-config-next` (core web vitals + typescript). Installed.
 - **Format:** Prettier with `prettier-plugin-tailwindcss`, plus `eslint-config-prettier` so the two never fight. Markdown is not formatted (`.prettierignore`). Line endings are LF everywhere (`.gitattributes`).
 - **Pre commit:** Husky + lint-staged: ESLint and Prettier on staged files, then `npm run typecheck`.
-- **Tests:** Vitest for unit and integration, Playwright for end to end on real pages in both languages (RTL and LTR) with axe accessibility checks. `/test` sets up the runners.
+- **Tests:** Vitest for unit and integration, Playwright for end to end on real pages in both languages (RTL and LTR) with axe accessibility checks. Config in `vitest.config.mts`, `playwright.config.ts` and `playwright.prod.config.ts`; browser tests live in `e2e/`.
 - **CI:** GitHub Actions on push and PR: lint, format check, typecheck, test. Vercel still builds the preview.
 
 ## Git
@@ -85,13 +90,20 @@ Chosen and installed in feature 2.
 - [gsap-core](.agents/skills/gsap-core/), [gsap-scrolltrigger](.agents/skills/gsap-scrolltrigger/), [gsap-react](.agents/skills/gsap-react/), [gsap-performance](.agents/skills/gsap-performance/): `greensock/gsap-skills`, motion (feature 6)
 - [seo-aeo-best-practices](.agents/skills/seo-aeo-best-practices/): `sanity-io/agent-toolkit`, metadata, hreflang, JSON-LD, llms.txt (feature 7)
 - [posthog-instrumentation](.agents/skills/posthog-instrumentation/): `posthog/posthog-for-claude`, analytics (feature 21)
+- [vitest](.agents/skills/vitest/): `antfu/skills`, Vitest usage and conventions
+- [playwright-best-practices](.agents/skills/playwright-best-practices/): `currents-dev/playwright-best-practices-skill`, writing Playwright tests, axe accessibility checks
+- [playwright-cli](.agents/skills/playwright-cli/): `microsoft/playwright-cli`, driving a browser and running Playwright tests
+- [webapp-testing](.agents/skills/webapp-testing/): `anthropics/skills`, testing the local app with Playwright (screenshots, logs)
 
 Declined: community skills for Drizzle, React Three Fiber, Tailwind, Lenis
-MCP servers: Sanity (recommended), Neon (recommended), PostHog (recommended), Zoho Mail (recommended)
+MCP servers: Sanity (recommended), Neon (recommended), PostHog (recommended), Zoho Mail (recommended), Playwright `@playwright/mcp` (recommended)
 
 ## Context files
 
 - [src/sanity/AGENTS.md](src/sanity/AGENTS.md) (Sanity reads, tags and cache, TypeGen, Studio config)
+- [src/lib/i18n/AGENTS.md](src/lib/i18n/AGENTS.md): editions, paths, switches, the proxy and server rendered 404s
+- [src/lib/motion/AGENTS.md](src/lib/motion/AGENTS.md): motion levels, the head script, tokens and the lazy GSAP and Lenis layer
+- Design system: build all UI to `design.md` (art direction and the maximalist product bar); token values live in CSS.
 
 ## Rules every change must keep
 
