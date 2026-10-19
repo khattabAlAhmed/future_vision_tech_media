@@ -1,7 +1,7 @@
 # 0002. Bilingual Sanity content model with market, visibility and order
 
 **Date**: 2026-10-17
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
