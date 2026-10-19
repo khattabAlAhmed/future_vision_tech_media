@@ -1,0 +1,49 @@
+import { dictionaryFor } from "@/lib/i18n/dictionary";
+import { buildLlmsTxt } from "@/lib/seo/llms";
+import { seoRouteTags, seoRoutes, seoRoutesParams } from "@/lib/seo/routes";
+import { getSiteUrl } from "@/lib/site-url";
+import { fetchSanity } from "@/sanity/lib/fetch";
+import { organizationQuery, seoRoutesQuery } from "@/sanity/lib/queries";
+
+// Every read is cached and tagged, so this handler is prerendered and the
+// publish webhook refreshes it like the sitemap (spec 0006, AC-7, AC-11).
+const published = { perspective: "published", stega: false } as const;
+
+async function readFacts(locale: "ar" | "en") {
+  const facts = await fetchSanity({
+    query: organizationQuery,
+    params: { locale },
+    tags: ["siteSettings"],
+    ...published,
+  });
+  if (!facts) throw new Error("Site settings could not be read for llms.txt.");
+  return facts;
+}
+
+function readRoutes(locale: "ar" | "en") {
+  return fetchSanity({
+    query: seoRoutesQuery,
+    params: { ...seoRoutesParams(seoRoutes), locale },
+    tags: seoRouteTags(seoRoutes),
+    ...published,
+  });
+}
+
+export async function GET(): Promise<Response> {
+  const [arFacts, enFacts, arData, enData] = await Promise.all([
+    readFacts("ar"),
+    readFacts("en"),
+    readRoutes("ar"),
+    readRoutes("en"),
+  ]);
+  const text = buildLlmsTxt({
+    origin: getSiteUrl().origin,
+    routes: seoRoutes,
+    facts: { ar: arFacts, en: enFacts },
+    data: { ar: arData, en: enData },
+    dictionaries: { ar: dictionaryFor("ar"), en: dictionaryFor("en") },
+  });
+  return new Response(text, {
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
+  });
+}

@@ -255,8 +255,8 @@ Tracer Bullet: the first milestone runs one thin thread end to end (managed cont
 10. [x] Run `npm run build` and confirm the route table: pages still prerendered, the three files cached, no new client chunk, satisfies **AC-17**
 
 **Milestone 2: Remaining builders and `llms.txt`** (AC-9, AC-11)
-11. Add `breadcrumbNode`, `serviceNode` and `faqPageNode` with fixture tests, the `dictionary.seo.side` keys, and the forbidden keys test across every builder (including `organizationNode` and `websiteNode`), satisfies **AC-9**
-12. Fill the `dictionary.seo.llms` wording in both languages; add `buildLlmsTxt()` (unit tested: section order, Yemen and Saudi splits, numbers equal `stats`, `wa.me` digits, no empty links) and `src/app/llms.txt/route.ts` reading `organizationQuery` and `seoRoutesQuery` for both languages, tagged like the sitemap, satisfies **AC-11**, **AC-7**
+11. [x] Add `breadcrumbNode`, `serviceNode` and `faqPageNode` with fixture tests, the `dictionary.seo.side` keys, and the forbidden keys test across every builder (including `organizationNode` and `websiteNode`), satisfies **AC-9**
+12. [x] Fill the `dictionary.seo.llms` wording in both languages; add `buildLlmsTxt()` (unit tested: section order, Yemen and Saudi splits, numbers equal `stats`, `wa.me` digits, no empty links) and `src/app/llms.txt/route.ts` reading `organizationQuery` and `seoRoutesQuery` for both languages, tagged like the sitemap, satisfies **AC-11**, **AC-7**
 
 **Milestone 3: Redirects** (AC-12, AC-13)
 13. Add the `redirect` type with its validation (unique `from`, edition rules, `to` not `from`, chain warning), register it in `schemaTypes/index.ts`, add Redirects to `structure.ts`, update the `slugField()` description; add the two seed redirects; run `npm run typegen`, satisfies **AC-12**, **AC-14**
