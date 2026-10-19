@@ -42,8 +42,34 @@ export const siteSettingsQuery = defineQuery(`${siteSettingsDoc}{
   "stats": stats{ projects, yearsExperience, clients, markets, teamSize },
   "defaultSeo": {
     "description": select($locale == "ar" => defaultSeo.description.ar, defaultSeo.description.en),
-    "image": defaultSeo.shareImage.asset
-  }
+    "image": defaultSeo.shareImage{asset, hotspot, crop}
+  },
+  foundedYear
+}`);
+
+// Params: $locale. The company facts for structured data and llms.txt
+// (spec 0006, AC-8). Both phone numbers on every edition, so the facts never
+// differ between editions, only the language does.
+// Tags: siteSettings.
+export const organizationQuery = defineQuery(`${siteSettingsDoc}{
+  "brandFull": select($locale == "ar" => brandFull.ar, brandFull.en),
+  "brandShort": select($locale == "ar" => brandShort.ar, brandShort.en),
+  foundedYear,
+  "logo": logo{asset},
+  "address": address{
+    "streetAddress": select($locale == "ar" => streetAddress.ar, streetAddress.en),
+    "locality": select($locale == "ar" => locality.ar, locality.en),
+    "region": select($locale == "ar" => region.ar, region.en),
+    postalCode
+  },
+  email,
+  phone,
+  whatsapp,
+  "saPhone": sa.phone,
+  "saWhatsapp": sa.whatsapp,
+  "sameAs": socialLinks[].url,
+  "description": select($locale == "ar" => defaultSeo.description.ar, defaultSeo.description.en),
+  "stats": stats{ projects, yearsExperience, clients, markets, teamSize }
 }`);
 
 // Params: $locale, $market, $includeHidden, $side (null for both sides).
@@ -93,4 +119,15 @@ export const testimonialsListQuery = defineQuery(`*[
   "video": video{ url, "title": select($locale == "ar" => title.ar, title.en) },
   showOnHome,
   ${clientProjection}
+}`);
+
+// Params: $ids, $types, $locale. What the sitemap and llms.txt list (spec
+// 0006): the singletons behind fixed pages, and the newest visible document
+// of listing types, for `lastmod`. Each content entry in the SEO route
+// registry adds its own `"<type>"` list here, ordered by orderRank, with the
+// `select($locale == "ar" => x.ar, x.en)` spelling. Today there is none.
+// Tags: `seoRouteTags()` in src/lib/seo/routes.ts.
+export const seoRoutesQuery = defineQuery(`{
+  "fixed": *[_id in $ids]{ _id, _updatedAt },
+  "listings": *[_type in $types && visible == true] | order(_updatedAt desc)[0]._updatedAt
 }`);

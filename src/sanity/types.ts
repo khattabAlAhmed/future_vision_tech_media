@@ -286,6 +286,20 @@ export type SiteSettings = {
   brandShort?: LocaleString;
   headline?: LocaleString;
   supportingLine?: LocaleText;
+  foundedYear?: number;
+  logo?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+  address?: {
+    streetAddress?: LocaleString;
+    locality?: LocaleString;
+    region?: LocaleString;
+    postalCode?: string;
+  };
   email?: string;
   phone?: string;
   whatsapp?: string;
@@ -491,7 +505,7 @@ export type AllSanitySchemaTypes =
 
 // Source: src/sanity/lib/queries.ts
 // Variable: siteSettingsQuery
-// Query: *[_type == "siteSettings" && _id == "siteSettings"][0]{  "brandFull": select($locale == "ar" => brandFull.ar, brandFull.en),  "brandShort": select($locale == "ar" => brandShort.ar, brandShort.en),  "headline": select(    $market == "sa" => coalesce(      select($locale == "ar" => sa.headline.ar, sa.headline.en),      select($locale == "ar" => headline.ar, headline.en)    ),    select($locale == "ar" => headline.ar, headline.en)  ),  "supportingLine": select(    $market == "sa" => coalesce(      select($locale == "ar" => sa.supportingLine.ar, sa.supportingLine.en),      select($locale == "ar" => supportingLine.ar, supportingLine.en)    ),    select($locale == "ar" => supportingLine.ar, supportingLine.en)  ),  email,  "phone": select($market == "sa" => coalesce(sa.phone, phone), phone),  "whatsapp": select($market == "sa" => coalesce(sa.whatsapp, whatsapp), whatsapp),  "socialLinks": socialLinks[]{ platform, url },  "stats": stats{ projects, yearsExperience, clients, markets, teamSize },  "defaultSeo": {    "description": select($locale == "ar" => defaultSeo.description.ar, defaultSeo.description.en),    "image": defaultSeo.shareImage.asset  }}
+// Query: *[_type == "siteSettings" && _id == "siteSettings"][0]{  "brandFull": select($locale == "ar" => brandFull.ar, brandFull.en),  "brandShort": select($locale == "ar" => brandShort.ar, brandShort.en),  "headline": select(    $market == "sa" => coalesce(      select($locale == "ar" => sa.headline.ar, sa.headline.en),      select($locale == "ar" => headline.ar, headline.en)    ),    select($locale == "ar" => headline.ar, headline.en)  ),  "supportingLine": select(    $market == "sa" => coalesce(      select($locale == "ar" => sa.supportingLine.ar, sa.supportingLine.en),      select($locale == "ar" => supportingLine.ar, supportingLine.en)    ),    select($locale == "ar" => supportingLine.ar, supportingLine.en)  ),  email,  "phone": select($market == "sa" => coalesce(sa.phone, phone), phone),  "whatsapp": select($market == "sa" => coalesce(sa.whatsapp, whatsapp), whatsapp),  "socialLinks": socialLinks[]{ platform, url },  "stats": stats{ projects, yearsExperience, clients, markets, teamSize },  "defaultSeo": {    "description": select($locale == "ar" => defaultSeo.description.ar, defaultSeo.description.en),    "image": defaultSeo.shareImage{asset, hotspot, crop}  },  foundedYear}
 export type SiteSettingsQueryResult = {
   brandFull: string | null;
   brandShort: string | null;
@@ -521,13 +535,50 @@ export type SiteSettingsQueryResult = {
   } | null;
   defaultSeo: {
     description: string | null;
-    image: SanityImageAssetReference | null;
+    image: {
+      asset: SanityImageAssetReference | null;
+      hotspot: SanityImageHotspot | null;
+      crop: SanityImageCrop | null;
+    } | null;
   };
+  foundedYear: number | null;
+} | null;
+
+// Source: src/sanity/lib/queries.ts
+// Variable: organizationQuery
+// Query: *[_type == "siteSettings" && _id == "siteSettings"][0]{  "brandFull": select($locale == "ar" => brandFull.ar, brandFull.en),  "brandShort": select($locale == "ar" => brandShort.ar, brandShort.en),  foundedYear,  "logo": logo{asset},  "address": address{    "streetAddress": select($locale == "ar" => streetAddress.ar, streetAddress.en),    "locality": select($locale == "ar" => locality.ar, locality.en),    "region": select($locale == "ar" => region.ar, region.en),    postalCode  },  email,  phone,  whatsapp,  "saPhone": sa.phone,  "saWhatsapp": sa.whatsapp,  "sameAs": socialLinks[].url,  "description": select($locale == "ar" => defaultSeo.description.ar, defaultSeo.description.en),  "stats": stats{ projects, yearsExperience, clients, markets, teamSize }}
+export type OrganizationQueryResult = {
+  brandFull: string | null;
+  brandShort: string | null;
+  foundedYear: number | null;
+  logo: {
+    asset: SanityImageAssetReference | null;
+  } | null;
+  address: {
+    streetAddress: string | null;
+    locality: string | null;
+    region: string | null;
+    postalCode: string | null;
+  } | null;
+  email: string | null;
+  phone: string | null;
+  whatsapp: string | null;
+  saPhone: string | null;
+  saWhatsapp: string | null;
+  sameAs: Array<string | null> | null;
+  description: string | null;
+  stats: {
+    projects: number | null;
+    yearsExperience: number | null;
+    clients: number | null;
+    markets: number | null;
+    teamSize: number | null;
+  } | null;
 } | null;
 
 // Source: src/sanity/lib/queries.ts
 // Variable: servicesListQuery
-// Query: *[  _type == "service" && ($includeHidden == true || visible == true) && market in ["all", $market] && ($side == null || side == $side)] | order(select($market == "sa" && market == "sa" => 0, 1) asc, orderRank asc) {  _id,  "slug": slug.current,  side,  "title": select($locale == "ar" => title.ar, title.en),  "summary": select($locale == "ar" => summary.ar, summary.en),  "coverImage": coverImage{ "image": image{asset, hotspot, crop}, "alt": select($locale == "ar" => alt.ar, alt.en), decorative },  showOnHome,  "seo": {  "title": coalesce(  select($locale == "ar" => seo.title.ar, seo.title.en),  select($locale == "ar" => title.ar, title.en)),  "description": coalesce(  select($locale == "ar" => seo.description.ar, seo.description.en),  select($locale == "ar" => summary.ar, summary.en),  select($locale == "ar" => *[_type == "siteSettings" && _id == "siteSettings"][0].defaultSeo.description.ar, *[_type == "siteSettings" && _id == "siteSettings"][0].defaultSeo.description.en)),  "image": coalesce(seo.shareImage.asset, coverImage.image.asset, *[_type == "siteSettings" && _id == "siteSettings"][0].defaultSeo.shareImage.asset)}}
+// Query: *[  _type == "service" && ($includeHidden == true || visible == true) && market in ["all", $market] && ($side == null || side == $side)] | order(select($market == "sa" && market == "sa" => 0, 1) asc, orderRank asc) {  _id,  "slug": slug.current,  side,  "title": select($locale == "ar" => title.ar, title.en),  "summary": select($locale == "ar" => summary.ar, summary.en),  "coverImage": coverImage{ "image": image{asset, hotspot, crop}, "alt": select($locale == "ar" => alt.ar, alt.en), decorative },  showOnHome,  "seo": {  "title": coalesce(  select($locale == "ar" => seo.title.ar, seo.title.en),  select($locale == "ar" => title.ar, title.en)),  "description": coalesce(  select($locale == "ar" => seo.description.ar, seo.description.en),  select($locale == "ar" => summary.ar, summary.en),  select($locale == "ar" => *[_type == "siteSettings" && _id == "siteSettings"][0].defaultSeo.description.ar, *[_type == "siteSettings" && _id == "siteSettings"][0].defaultSeo.description.en)),  "image": select(    defined(seo.shareImage.asset) => seo.shareImage{asset, hotspot, crop},    defined(coverImage.image.asset) => coverImage.image{asset, hotspot, crop},    *[_type == "siteSettings" && _id == "siteSettings"][0].defaultSeo.shareImage{asset, hotspot, crop}  )}}
 export type ServicesListQueryResult = Array<{
   _id: string;
   slug: string | null;
@@ -547,7 +598,11 @@ export type ServicesListQueryResult = Array<{
   seo: {
     title: string | null;
     description: string | null;
-    image: SanityImageAssetReference | null;
+    image: {
+      asset: SanityImageAssetReference | null;
+      hotspot: SanityImageHotspot | null;
+      crop: SanityImageCrop | null;
+    } | null;
   };
 }>;
 
@@ -613,13 +668,26 @@ export type TestimonialsListQueryResult = Array<{
   } | null;
 }>;
 
+// Source: src/sanity/lib/queries.ts
+// Variable: seoRoutesQuery
+// Query: {  "fixed": *[_id in $ids]{ _id, _updatedAt },  "listings": *[_type in $types && visible == true] | order(_updatedAt desc)[0]._updatedAt}
+export type SeoRoutesQueryResult = {
+  fixed: Array<{
+    _id: string;
+    _updatedAt: string;
+  }>;
+  listings: string | null;
+};
+
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '*[_type == "siteSettings" && _id == "siteSettings"][0]{\n  "brandFull": select($locale == "ar" => brandFull.ar, brandFull.en),\n  "brandShort": select($locale == "ar" => brandShort.ar, brandShort.en),\n  "headline": select(\n    $market == "sa" => coalesce(\n      select($locale == "ar" => sa.headline.ar, sa.headline.en),\n      select($locale == "ar" => headline.ar, headline.en)\n    ),\n    select($locale == "ar" => headline.ar, headline.en)\n  ),\n  "supportingLine": select(\n    $market == "sa" => coalesce(\n      select($locale == "ar" => sa.supportingLine.ar, sa.supportingLine.en),\n      select($locale == "ar" => supportingLine.ar, supportingLine.en)\n    ),\n    select($locale == "ar" => supportingLine.ar, supportingLine.en)\n  ),\n  email,\n  "phone": select($market == "sa" => coalesce(sa.phone, phone), phone),\n  "whatsapp": select($market == "sa" => coalesce(sa.whatsapp, whatsapp), whatsapp),\n  "socialLinks": socialLinks[]{ platform, url },\n  "stats": stats{ projects, yearsExperience, clients, markets, teamSize },\n  "defaultSeo": {\n    "description": select($locale == "ar" => defaultSeo.description.ar, defaultSeo.description.en),\n    "image": defaultSeo.shareImage.asset\n  }\n}': SiteSettingsQueryResult;
-    '*[\n  _type == "service" && ($includeHidden == true || visible == true) && market in ["all", $market] && ($side == null || side == $side)\n] | order(select($market == "sa" && market == "sa" => 0, 1) asc, orderRank asc) {\n  _id,\n  "slug": slug.current,\n  side,\n  "title": select($locale == "ar" => title.ar, title.en),\n  "summary": select($locale == "ar" => summary.ar, summary.en),\n  "coverImage": coverImage{ "image": image{asset, hotspot, crop}, "alt": select($locale == "ar" => alt.ar, alt.en), decorative },\n  showOnHome,\n  "seo": {\n  "title": coalesce(\n  select($locale == "ar" => seo.title.ar, seo.title.en),\n  select($locale == "ar" => title.ar, title.en)\n),\n  "description": coalesce(\n  select($locale == "ar" => seo.description.ar, seo.description.en),\n  select($locale == "ar" => summary.ar, summary.en),\n  select($locale == "ar" => *[_type == "siteSettings" && _id == "siteSettings"][0].defaultSeo.description.ar, *[_type == "siteSettings" && _id == "siteSettings"][0].defaultSeo.description.en)\n),\n  "image": coalesce(seo.shareImage.asset, coverImage.image.asset, *[_type == "siteSettings" && _id == "siteSettings"][0].defaultSeo.shareImage.asset)\n}\n}': ServicesListQueryResult;
+    '*[_type == "siteSettings" && _id == "siteSettings"][0]{\n  "brandFull": select($locale == "ar" => brandFull.ar, brandFull.en),\n  "brandShort": select($locale == "ar" => brandShort.ar, brandShort.en),\n  "headline": select(\n    $market == "sa" => coalesce(\n      select($locale == "ar" => sa.headline.ar, sa.headline.en),\n      select($locale == "ar" => headline.ar, headline.en)\n    ),\n    select($locale == "ar" => headline.ar, headline.en)\n  ),\n  "supportingLine": select(\n    $market == "sa" => coalesce(\n      select($locale == "ar" => sa.supportingLine.ar, sa.supportingLine.en),\n      select($locale == "ar" => supportingLine.ar, supportingLine.en)\n    ),\n    select($locale == "ar" => supportingLine.ar, supportingLine.en)\n  ),\n  email,\n  "phone": select($market == "sa" => coalesce(sa.phone, phone), phone),\n  "whatsapp": select($market == "sa" => coalesce(sa.whatsapp, whatsapp), whatsapp),\n  "socialLinks": socialLinks[]{ platform, url },\n  "stats": stats{ projects, yearsExperience, clients, markets, teamSize },\n  "defaultSeo": {\n    "description": select($locale == "ar" => defaultSeo.description.ar, defaultSeo.description.en),\n    "image": defaultSeo.shareImage{asset, hotspot, crop}\n  },\n  foundedYear\n}': SiteSettingsQueryResult;
+    '*[_type == "siteSettings" && _id == "siteSettings"][0]{\n  "brandFull": select($locale == "ar" => brandFull.ar, brandFull.en),\n  "brandShort": select($locale == "ar" => brandShort.ar, brandShort.en),\n  foundedYear,\n  "logo": logo{asset},\n  "address": address{\n    "streetAddress": select($locale == "ar" => streetAddress.ar, streetAddress.en),\n    "locality": select($locale == "ar" => locality.ar, locality.en),\n    "region": select($locale == "ar" => region.ar, region.en),\n    postalCode\n  },\n  email,\n  phone,\n  whatsapp,\n  "saPhone": sa.phone,\n  "saWhatsapp": sa.whatsapp,\n  "sameAs": socialLinks[].url,\n  "description": select($locale == "ar" => defaultSeo.description.ar, defaultSeo.description.en),\n  "stats": stats{ projects, yearsExperience, clients, markets, teamSize }\n}': OrganizationQueryResult;
+    '*[\n  _type == "service" && ($includeHidden == true || visible == true) && market in ["all", $market] && ($side == null || side == $side)\n] | order(select($market == "sa" && market == "sa" => 0, 1) asc, orderRank asc) {\n  _id,\n  "slug": slug.current,\n  side,\n  "title": select($locale == "ar" => title.ar, title.en),\n  "summary": select($locale == "ar" => summary.ar, summary.en),\n  "coverImage": coverImage{ "image": image{asset, hotspot, crop}, "alt": select($locale == "ar" => alt.ar, alt.en), decorative },\n  showOnHome,\n  "seo": {\n  "title": coalesce(\n  select($locale == "ar" => seo.title.ar, seo.title.en),\n  select($locale == "ar" => title.ar, title.en)\n),\n  "description": coalesce(\n  select($locale == "ar" => seo.description.ar, seo.description.en),\n  select($locale == "ar" => summary.ar, summary.en),\n  select($locale == "ar" => *[_type == "siteSettings" && _id == "siteSettings"][0].defaultSeo.description.ar, *[_type == "siteSettings" && _id == "siteSettings"][0].defaultSeo.description.en)\n),\n  "image": select(\n    defined(seo.shareImage.asset) => seo.shareImage{asset, hotspot, crop},\n    defined(coverImage.image.asset) => coverImage.image{asset, hotspot, crop},\n    *[_type == "siteSettings" && _id == "siteSettings"][0].defaultSeo.shareImage{asset, hotspot, crop}\n  )\n}\n}': ServicesListQueryResult;
     '*[\n  _type == "work" && ($includeHidden == true || visible == true)\n] | order(select($market == "sa" && market == "sa" => 0, 1) asc, orderRank asc) {\n  _id,\n  "slug": slug.current,\n  "title": select($locale == "ar" => title.ar, title.en),\n  "summary": select($locale == "ar" => summary.ar, summary.en),\n  year,\n  "coverImage": coverImage{ "image": image{asset, hotspot, crop}, "alt": select($locale == "ar" => alt.ar, alt.en), decorative },\n  "sides": array::unique((services[]->)[($includeHidden == true || visible == true) && defined(side)].side),\n  "sectors": (sectors[]->)[($includeHidden == true || visible == true)]{\n  "slug": slug.current,\n  "title": select($locale == "ar" => title.ar, title.en)\n},\n  "client": client->{\n  "name": select($locale == "ar" => name.ar, name.en),\n  country,\n  "logo": select(logoApproved == true => logo.asset, null),\n  "logoAlt": select($locale == "ar" => name.ar, name.en)\n}\n}': WorkListQueryResult;
     '*[\n  _type == "testimonial" && ($includeHidden == true || visible == true) && market in ["all", $market]\n] | order(select($market == "sa" && market == "sa" => 0, 1) asc, orderRank asc) {\n  _id,\n  "quote": select($locale == "ar" => quote.ar, quote.en),\n  "isTranslated": originalLanguage != $locale,\n  "personName": select($locale == "ar" => personName.ar, personName.en),\n  "personRole": select($locale == "ar" => personRole.ar, personRole.en),\n  "photo": photo{ "image": image{asset, hotspot, crop}, "alt": select($locale == "ar" => alt.ar, alt.en), decorative },\n  "video": video{ url, "title": select($locale == "ar" => title.ar, title.en) },\n  showOnHome,\n  "client": client->{\n  "name": select($locale == "ar" => name.ar, name.en),\n  country,\n  "logo": select(logoApproved == true => logo.asset, null),\n  "logoAlt": select($locale == "ar" => name.ar, name.en)\n}\n}': TestimonialsListQueryResult;
+    '{\n  "fixed": *[_id in $ids]{ _id, _updatedAt },\n  "listings": *[_type in $types && visible == true] | order(_updatedAt desc)[0]._updatedAt\n}': SeoRoutesQueryResult;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

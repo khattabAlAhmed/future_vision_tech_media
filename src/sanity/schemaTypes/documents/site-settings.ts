@@ -4,7 +4,15 @@ import {
   bothOrNeither,
   internationalPhone,
   requireLocales,
+  squareImage,
+  yearsMatchFounding,
 } from "../shared/validation";
+
+function foundedYearOf(document: unknown): unknown {
+  return typeof document === "object" && document !== null
+    ? (document as { foundedYear?: unknown }).foundedYear
+    : undefined;
+}
 
 // The shared numbers. They live only here and every page reads them from here.
 const statFields = [
@@ -18,9 +26,58 @@ const statFields = [
     name,
     title,
     type: "number",
-    validation: (rule) => rule.required().integer().min(0),
+    validation: (rule) =>
+      name === "yearsExperience"
+        ? [
+            rule.required().integer().min(0),
+            rule
+              .custom((value, context) =>
+                yearsMatchFounding(
+                  value,
+                  foundedYearOf(context.document),
+                  new Date().getFullYear(),
+                ),
+              )
+              .warning(),
+          ]
+        : rule.required().integer().min(0),
   }),
 );
+
+// The public Yemen address. The country is the code constant `YE`, never a field.
+const addressField = defineField({
+  name: "address",
+  title: "Address",
+  type: "object",
+  group: "company",
+  description: "The public address in Yemen, used in search results.",
+  fields: [
+    defineField({
+      name: "streetAddress",
+      title: "Street",
+      type: "localeString",
+      validation: (rule) => rule.custom(bothOrNeither),
+    }),
+    defineField({
+      name: "locality",
+      title: "City",
+      type: "localeString",
+      validation: (rule) => rule.custom(requireLocales),
+    }),
+    defineField({
+      name: "region",
+      title: "Governorate",
+      type: "localeString",
+      validation: (rule) => rule.custom(bothOrNeither),
+    }),
+    defineField({
+      name: "postalCode",
+      title: "Postal code",
+      type: "string",
+    }),
+  ],
+  validation: (rule) => rule.required(),
+});
 
 // One document with the fixed id `siteSettings`, registered as a singleton
 // in sanity.config.ts.
@@ -30,6 +87,7 @@ export const siteSettings = defineType({
   type: "document",
   groups: [
     { name: "brand", title: "Brand", default: true },
+    { name: "company", title: "Company" },
     { name: "contact", title: "Contact" },
     { name: "stats", title: "Numbers" },
     { name: "seo", title: "SEO" },
@@ -64,6 +122,24 @@ export const siteSettings = defineType({
       group: "brand",
       validation: (rule) => rule.custom(requireLocales),
     }),
+    defineField({
+      name: "foundedYear",
+      title: "Founding year",
+      type: "number",
+      group: "company",
+      validation: (rule) =>
+        rule.required().integer().min(2000).max(new Date().getFullYear()),
+    }),
+    defineField({
+      name: "logo",
+      title: "Logo",
+      type: "image",
+      group: "company",
+      description:
+        "A square logo, at least 112×112 pixels. Search engines show it beside the company name.",
+      validation: (rule) => rule.custom(squareImage(112)),
+    }),
+    addressField,
     defineField({
       name: "email",
       title: "Email",

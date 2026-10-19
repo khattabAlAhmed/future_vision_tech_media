@@ -75,5 +75,56 @@ export function requireImage(value: unknown): true | string {
   return image?.asset ? true : "Image is required.";
 }
 
+// Uploaded image ids carry the size: `image-<hash>-<width>x<height>-<ext>`.
+const imageRefPattern = /^image-[A-Za-z0-9]+-(\d+)x(\d+)-[a-z0-9]+$/;
+
+/** Width and height read from an image asset `_ref`, or null when it has none. */
+export function imageRefSize(
+  ref: unknown,
+): { width: number; height: number } | null {
+  if (typeof ref !== "string") return null;
+  const match = imageRefPattern.exec(ref);
+  if (!match) return null;
+  return { width: Number(match[1]), height: Number(match[2]) };
+}
+
+/** A plain `image` field that must hold a square upload of at least `min` pixels. */
+export function squareImage(min: number) {
+  return (value: unknown): true | string => {
+    const ref =
+      typeof value === "object" && value !== null
+        ? (value as { asset?: { _ref?: unknown } }).asset?._ref
+        : undefined;
+    if (ref === undefined) return "Image is required.";
+    const size = imageRefSize(ref);
+    if (!size) return "Upload the image again: its size could not be read.";
+    if (size.width !== size.height) {
+      return `Use a square image (this one is ${size.width}×${size.height}).`;
+    }
+    if (size.width < min) {
+      return `Use an image at least ${min}×${min} pixels (this one is ${size.width}×${size.height}).`;
+    }
+    return true;
+  };
+}
+
+/**
+ * Warns (never blocks) when years of experience disagrees with the founding
+ * year. Both numbers stay fields (spec 0006, AC-14).
+ */
+export function yearsMatchFounding(
+  yearsExperience: unknown,
+  foundedYear: unknown,
+  currentYear: number,
+): true | string {
+  if (typeof yearsExperience !== "number" || typeof foundedYear !== "number") {
+    return true;
+  }
+  const expected = currentYear - foundedYear;
+  return yearsExperience === expected
+    ? true
+    : `The founding year gives ${expected} years. Check that this number is still right.`;
+}
+
 /** URL schemes allowed for links inside rich text. */
 export const linkSchemes = ["http", "https", "mailto", "tel"];

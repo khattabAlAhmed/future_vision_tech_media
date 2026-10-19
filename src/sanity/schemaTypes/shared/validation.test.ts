@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import {
   bothOrNeither,
+  imageRefSize,
   internationalPhone,
   linkSchemes,
   maxLocaleLength,
   requireImage,
   requireLocales,
+  squareImage,
+  yearsMatchFounding,
 } from "./validation";
 
 // Spec 0002. These rules only guard publishing; a draft saves either way.
@@ -149,5 +152,51 @@ describe("linkSchemes", () => {
   // covers: AC-11 (https, mailto and tel are allowed; relative links and `#` are not)
   it("allows only full web, mail and phone links", () => {
     expect([...linkSchemes].sort()).toEqual(["http", "https", "mailto", "tel"]);
+  });
+});
+
+// Spec 0006, AC-14.
+describe("imageRefSize", () => {
+  it("reads the size from an uploaded image id", () => {
+    expect(imageRefSize("image-a1b2c3-512x512-png")).toEqual({
+      width: 512,
+      height: 512,
+    });
+  });
+
+  it("returns null for anything else", () => {
+    expect(imageRefSize("image-placeholder")).toBeNull();
+    expect(imageRefSize(undefined)).toBeNull();
+  });
+});
+
+describe("squareImage", () => {
+  const logo = (ref: string) => ({ asset: { _type: "reference", _ref: ref } });
+  const rule = squareImage(112);
+
+  // covers: AC-14
+  it("passes a square image at or above the minimum", () => {
+    expect(rule(logo("image-abc-112x112-png"))).toBe(true);
+    expect(rule(logo("image-abc-512x512-png"))).toBe(true);
+  });
+
+  // covers: AC-14
+  it("blocks a missing, wide or small image", () => {
+    expect(rule(undefined)).toBe("Image is required.");
+    expect(rule(logo("image-abc-600x300-png"))).toContain("square");
+    expect(rule(logo("image-abc-100x100-png"))).toContain("at least 112");
+  });
+});
+
+describe("yearsMatchFounding", () => {
+  // covers: AC-14
+  it("passes when the numbers agree and warns when they do not", () => {
+    expect(yearsMatchFounding(5, 2021, 2026)).toBe(true);
+    expect(yearsMatchFounding(4, 2021, 2026)).toContain("5 years");
+  });
+
+  it("stays quiet while either number is empty", () => {
+    expect(yearsMatchFounding(undefined, 2021, 2026)).toBe(true);
+    expect(yearsMatchFounding(5, undefined, 2026)).toBe(true);
   });
 });

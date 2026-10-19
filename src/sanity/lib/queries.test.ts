@@ -7,6 +7,7 @@ import {
   type SeedDocument,
 } from "../../../seed/load-seed";
 import type {
+  OrganizationQueryResult,
   ServicesListQueryResult,
   SiteSettingsQueryResult,
   TestimonialsListQueryResult,
@@ -14,6 +15,7 @@ import type {
 } from "../types";
 import { listParams } from "./params";
 import {
+  organizationQuery,
   servicesListQuery,
   siteSettingsQuery,
   testimonialsListQuery,
@@ -141,8 +143,45 @@ describe("servicesListQuery", () => {
     expect(video?.seo).toEqual({
       title: "[Test] Video production",
       description: "[Test] Films for companies.",
-      image: { _type: "reference", _ref: placeholderAssetRef },
+      image: {
+        asset: { _type: "reference", _ref: placeholderAssetRef },
+        hotspot: null,
+        crop: null,
+      },
     });
+  });
+
+  // covers: AC-2 (spec 0006)
+  it("keeps the share image hotspot and crop, and skips an emptied image field", async () => {
+    const hotspot = { x: 0.3, y: 0.4, height: 0.5, width: 0.5 };
+    const withHotspot = edit("seed.service.web", {
+      seo: {
+        shareImage: {
+          asset: { _type: "reference", _ref: "image-share" },
+          hotspot,
+        },
+      },
+    });
+    const [kept] = await run<ServicesListQueryResult>(
+      servicesListQuery,
+      services,
+      withHotspot,
+    );
+    expect(kept?.seo.image).toEqual({
+      asset: { _type: "reference", _ref: "image-share" },
+      hotspot,
+      crop: null,
+    });
+
+    const emptied = edit("seed.service.web", {
+      seo: { shareImage: { _type: "image" } },
+    });
+    const [skipped] = await run<ServicesListQueryResult>(
+      servicesListQuery,
+      services,
+      emptied,
+    );
+    expect(skipped?.seo.image?.asset?._ref).toBe(placeholderAssetRef);
   });
 
   // covers: AC-6
@@ -162,7 +201,11 @@ describe("servicesListQuery", () => {
     expect(service?.seo).toEqual({
       title: "SEO title",
       description: "SEO description",
-      image: { _type: "reference", _ref: "image-share" },
+      image: {
+        asset: { _type: "reference", _ref: "image-share" },
+        hotspot: null,
+        crop: null,
+      },
     });
   });
 
@@ -358,6 +401,38 @@ describe("siteSettingsQuery", () => {
       dataset,
     );
     expect(result).toBeNull();
+  });
+});
+
+describe("organizationQuery", () => {
+  // covers: AC-8 (spec 0006)
+  it("reads both phone numbers and the same facts in either language", async () => {
+    const ar = await run<OrganizationQueryResult>(organizationQuery, {
+      locale: "ar",
+    });
+    const en = await run<OrganizationQueryResult>(organizationQuery, {
+      locale: "en",
+    });
+    expect(en).toMatchObject({
+      brandShort: "Future Vision | Tech & Media",
+      brandFull: "Future Vision for Tech & Media Services",
+      foundedYear: 2021,
+      phone: "+967700000000",
+      saPhone: "+966500000000",
+      saWhatsapp: null,
+      sameAs: ["https://www.instagram.com/example"],
+      address: { locality: "Sanaa", postalCode: null },
+    });
+    expect(ar?.address?.locality).toBe("صنعاء");
+    for (const key of [
+      "foundedYear",
+      "phone",
+      "saPhone",
+      "email",
+      "stats",
+    ] as const) {
+      expect(ar?.[key]).toEqual(en?.[key]);
+    }
   });
 });
 

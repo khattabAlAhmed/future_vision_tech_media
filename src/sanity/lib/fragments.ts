@@ -56,18 +56,28 @@ export const clientProjection = `"client": client->{
 
 // Never empty SEO values: the item's own SEO, then its content, then the site
 // defaults. One constant per image field, so TypeGen still sees plain strings.
-// Any query using these must also be tagged `siteSettings`.
+// Any query using these must also be tagged `siteSettings`. The image keeps its
+// hotspot and crop for the share image URL; `select(defined(...asset))` skips
+// an emptied image field, which `coalesce` would pick (spec 0006, AC-2).
 
 /** SEO for types whose image is `coverImage` (service, work). */
 export const seoProjectionCoverImage = `"seo": {
   ${seoTitle},
   ${seoDescription},
-  "image": coalesce(seo.shareImage.asset, coverImage.image.asset, ${siteSettingsDoc}.defaultSeo.shareImage.asset)
+  "image": select(
+    defined(seo.shareImage.asset) => seo.shareImage{asset, hotspot, crop},
+    defined(coverImage.image.asset) => coverImage.image{asset, hotspot, crop},
+    ${siteSettingsDoc}.defaultSeo.shareImage{asset, hotspot, crop}
+  )
 }`;
 
 /** SEO for types whose image is `image` (sector). */
 export const seoProjectionImage = `"seo": {
   ${seoTitle},
   ${seoDescription},
-  "image": coalesce(seo.shareImage.asset, image.image.asset, ${siteSettingsDoc}.defaultSeo.shareImage.asset)
+  "image": select(
+    defined(seo.shareImage.asset) => seo.shareImage{asset, hotspot, crop},
+    defined(image.image.asset) => image.image{asset, hotspot, crop},
+    ${siteSettingsDoc}.defaultSeo.shareImage{asset, hotspot, crop}
+  )
 }`;

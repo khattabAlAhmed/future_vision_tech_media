@@ -1,0 +1,68 @@
+import type { Dictionary } from "@/lib/i18n/dictionary";
+import type { Market } from "@/lib/i18n/editions";
+
+// The SEO route registry (spec 0006): the one list of every indexable page.
+// It feeds sitemap.xml and llms.txt. The Vitest guard (seo-contract.test.ts)
+// fails when a page under (pages) is missing from it, or when an entry names
+// a page file that does not exist.
+
+export type SeoRoute =
+  | {
+      kind: "fixed";
+      /** Page file under `(pages)`, for example `"page.tsx"`. */
+      page: string;
+      /** After the edition: `""` for home, `"/about"`. */
+      path: string;
+      /** Where the page exists. Default: both markets. */
+      markets?: readonly Market[];
+      /** Singleton `_id`s whose `_updatedAt` feeds `lastmod`. */
+      lastModifiedIds: readonly string[];
+      /** Listing pages: the newest visible document of these types. */
+      lastModifiedTypes?: readonly string[];
+      llmsLabel: keyof Dictionary["seo"]["llms"]["pages"];
+    }
+  | {
+      kind: "content";
+      /** For example `"services/[slug]/page.tsx"`. */
+      page: string;
+      /** Sanity `_type`. */
+      type: string;
+      /** `localeString` field for llms.txt, for example `"title"`. */
+      titleField: string;
+      /** `localeString` or `localeText` field, for example `"summary"`. */
+      summaryField: string;
+      path: (slug: string) => string;
+      llmsSection: keyof Dictionary["seo"]["llms"]["sections"];
+    };
+
+export const seoRoutes: readonly SeoRoute[] = [
+  {
+    kind: "fixed",
+    page: "page.tsx",
+    path: "",
+    lastModifiedIds: ["siteSettings"],
+    llmsLabel: "home",
+  },
+];
+
+/** The `$ids` and `$types` params of `seoRoutesQuery`, from the registry. */
+export function seoRoutesParams(routes: readonly SeoRoute[]): {
+  ids: string[];
+  types: string[];
+} {
+  const fixed = routes.filter((route) => route.kind === "fixed");
+  return {
+    ids: [...new Set(fixed.flatMap((route) => route.lastModifiedIds))],
+    types: [
+      ...new Set(fixed.flatMap((route) => route.lastModifiedTypes ?? [])),
+    ],
+  };
+}
+
+/** Every `_type` the sitemap and llms.txt read, so a publish refreshes them. */
+export function seoRouteTags(routes: readonly SeoRoute[]): string[] {
+  const types = routes.flatMap((route) =>
+    route.kind === "content" ? [route.type] : (route.lastModifiedTypes ?? []),
+  );
+  return [...new Set(["siteSettings", ...types])];
+}

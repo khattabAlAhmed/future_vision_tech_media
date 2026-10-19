@@ -10,15 +10,54 @@ import { Heading } from "@/components/ui/heading";
 import { Section } from "@/components/ui/section";
 import { StatRow } from "@/components/ui/stat-row";
 import { Text } from "@/components/ui/text";
-import { alternatesFor } from "@/lib/i18n/alternates";
+import { JsonLd } from "@/components/seo/json-ld";
 import { getEdition } from "@/lib/i18n/current";
-import { getDictionary } from "@/lib/i18n/dictionary";
+import { dictionaryFor, getDictionary } from "@/lib/i18n/dictionary";
+import { graph, organizationNode, websiteNode } from "@/lib/seo/json-ld";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { getSiteUrl } from "@/lib/site-url";
 import { fetchSanity } from "@/sanity/lib/fetch";
 import { getDynamicFetchOptions } from "@/sanity/lib/live";
-import { siteSettingsQuery } from "@/sanity/lib/queries";
+import { organizationQuery, siteSettingsQuery } from "@/sanity/lib/queries";
+import { getSiteSettings } from "@/sanity/lib/site-settings";
 
+// The page SEO contract (spec 0006): the headline is the page title, with
+// the Saudi override on /sa and /sa-en. Published content only.
 export async function generateMetadata(): Promise<Metadata> {
-  return { alternates: await alternatesFor("") };
+  const { locale, market } = await getEdition();
+  const settings = await getSiteSettings(locale, market);
+  return pageMetadata({
+    path: "",
+    seo: {
+      title: settings?.headline ?? null,
+      description: settings?.defaultSeo?.description ?? null,
+      image: settings?.defaultSeo?.image ?? null,
+    },
+  });
+}
+
+// The company facts, in the prerendered HTML: published and cached, read
+// outside the draft mode Suspense (spec 0006, AC-8).
+async function HomeJsonLd() {
+  const { edition, locale } = await getEdition();
+  const facts = await fetchSanity({
+    query: organizationQuery,
+    params: { locale },
+    tags: ["siteSettings"],
+    perspective: "published",
+    stega: false,
+  });
+  if (!facts) return null;
+  const origin = getSiteUrl().origin;
+  const dictionary = dictionaryFor(locale);
+  return (
+    <JsonLd
+      data={graph(
+        organizationNode(facts, edition, origin, dictionary),
+        websiteNode(facts, edition, origin),
+      )}
+    />
+  );
 }
 
 async function Placeholder() {
@@ -86,6 +125,7 @@ async function Placeholder() {
 export default function Page() {
   return (
     <>
+      <HomeJsonLd />
       <EditionBar />
       <main id="main" tabIndex={-1} className="focus:outline-none">
         <Section door="built" className="flex min-h-[80dvh] items-center">

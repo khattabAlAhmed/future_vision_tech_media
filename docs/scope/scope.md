@@ -19,7 +19,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 4 | Languages, RTL and market routing | Foundation | done |
 | 5 | Design system & UI foundation | Foundation | done |
 | 6 | Motion and adaptive performance | Foundation | done |
-| 7 | SEO and AI readability foundation | Foundation | planned |
+| 7 | SEO and AI readability foundation | Foundation | in-progress |
 | 8 | Media delivery | Foundation | planned |
 | 9 | Service page | Slice 1 | planned |
 | 10 | Site shell | Slice 2 | planned |
@@ -114,10 +114,18 @@ Smooth scrolling, page transitions and small motion details, plus the rule that 
 - [x] Test it: `/test motion and adaptive performance`
 spec [0005](../specs/0005-motion-adaptive-performance/index.md) · code in `src/lib/motion/`, `src/components/motion/`, `src/app/(site)/globals.css`, `src/app/(site)/[edition]/layout.tsx`, `design.md` (Motion)
 
-### 7. SEO and AI readability foundation · needs a decision
+### 7. SEO and AI readability foundation · in-progress
 Search and AI reader basics built once and reused by every page.
-**Done when:** each page gets a dashboard editable title, description and share image; `sitemap.xml` updates on its own when content is added or hidden; `robots.txt` is set, including the AI crawler decision; structured data covers the company, services, work, articles and FAQ; `llms.txt` is generated from managed content; pages are prebuilt and refresh when content changes.
-- [ ] Design it (spec): `/architect SEO and AI readability foundation`
+**Done when:** each page gets a dashboard editable title, description and share image; `sitemap.xml` updates on its own when content is added or hidden; `robots.txt` is set, including the AI crawler decision; structured data covers the company, services, work, articles and FAQ; `llms.txt` is generated from managed content; pages are prebuilt and refresh when content changes. (Per spec 0006, the case study and article builders land with features 13 and 29.)
+- [x] Design it (spec): `/architect SEO and AI readability foundation`
+- [ ] Build it: `/develop SEO and AI readability foundation`
+  - [x] Thin thread on the home page: company facts in site settings, `pageMetadata`, share images, layout title template, Production only indexing, Organization and WebSite JSON-LD, the route registry, `sitemap.xml` and `robots.txt` (AC-1 to AC-8, AC-10, AC-14, AC-17)
+  - [ ] Breadcrumb, service and FAQ builders, plus `llms.txt` (AC-9, AC-11)
+  - [ ] Redirects: the Studio type, matching, and the proxy, catch all and page check points (AC-12, AC-13)
+  - [ ] Guards and live checks: the Vitest page contract guard, the Playwright sitemap walk, preview and Production webhook checks (AC-4, AC-7, AC-15, AC-16)
+- [ ] Verify it: `/check verify SEO and AI readability foundation`
+- [ ] Test it: `/test SEO and AI readability foundation`
+spec [0006](../specs/0006-seo-ai-readability/index.md)
 
 ### 8. Media delivery · needs a decision
 How images and video reach visitors: compressed, sized per screen, light versions for slow connections, full videos on a custom styled player, and a short silent hero background clip hosted as a compressed file.

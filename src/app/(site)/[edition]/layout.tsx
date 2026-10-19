@@ -15,7 +15,9 @@ import { dictionaryFor } from "@/lib/i18n/dictionary";
 import { editionKeys } from "@/lib/i18n/editions";
 import { numberLocales } from "@/lib/i18n/format";
 import { motionHeadScript } from "@/lib/motion/head-script";
+import { isIndexable, noindexRobots } from "@/lib/seo/indexable";
 import { getSiteUrl } from "@/lib/site-url";
+import { getSiteSettings } from "@/sanity/lib/site-settings";
 
 import { DraftModeTools } from "../draft-mode-tools";
 import "../globals.css";
@@ -57,14 +59,22 @@ export async function generateStaticParams() {
   return editionKeys.map((edition) => ({ edition }));
 }
 
-// Per page titles and descriptions are feature 7. This sets the base every
-// page's canonical and hreflang URLs resolve against.
+// The base every page builds on: absolute URLs resolve against metadataBase,
+// and pages outside the SEO contract get the brand suffix from the template.
+// Indexable pages set an absolute title through pageMetadata() (spec 0006,
+// AC-3). Outside Production every page is noindex, even one that skips the
+// contract (AC-4). Published settings only, never drafts.
 export async function generateMetadata(): Promise<Metadata> {
-  const { ogLocale } = await getEdition();
+  const { locale, market, ogLocale } = await getEdition();
+  const settings = await getSiteSettings(locale, market);
+  const brandShort = settings?.brandShort;
   return {
     metadataBase: getSiteUrl(),
-    title: "Future Vision | Tech & Media",
+    ...(brandShort
+      ? { title: { default: brandShort, template: `%s | ${brandShort}` } }
+      : {}),
     openGraph: { locale: ogLocale },
+    ...(isIndexable() ? {} : { robots: noindexRobots }),
   };
 }
 

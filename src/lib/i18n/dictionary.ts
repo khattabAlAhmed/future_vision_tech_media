@@ -26,6 +26,29 @@ export interface Dictionary {
     otherLanguage: string;
   };
   proofLine: (numbers: ProofNumbers) => string;
+  /** Search and AI reader wording (spec 0006). */
+  seo: {
+    /** First breadcrumb item, the edition home. */
+    home: string;
+    /** `serviceType` of a service in structured data. */
+    side: { built: string; seen: string };
+    /** Fixed wording in llms.txt. */
+    llms: {
+      /** Link labels of fixed pages, keyed by the registry's `llmsLabel`. */
+      pages: { home: string };
+      /** `###` headings, keyed by the registry's `llmsSection`. */
+      sections: { services: string; work: string };
+      founded: (facts: { name: string; year: number; city: string }) => string;
+      serves: (markets: readonly string[]) => string;
+      numbers: (numbers: ProofNumbers) => string;
+      /** The Saudi homes, beside the page label. */
+      saudiVersion: string;
+      email: string;
+      whatsapp: string;
+      phone: string;
+      sitemap: string;
+    };
+  };
   /** Text the design system components need (spec 0004). */
   ui: {
     skipToContent: string;

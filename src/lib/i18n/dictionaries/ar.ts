@@ -17,6 +17,25 @@ export const ar = {
   // `+12` sits in an LTR isolate so the sign stays before the digits.
   proofLine: (n) =>
     `المشاريع: ${isolateLtr(`+${number(n.projects)}`)} · سنوات الخبرة: ${number(n.years)} · العملاء: ${number(n.clients)}`,
+  seo: {
+    home: "الرئيسية",
+    side: { built: "الخدمات التقنية", seen: "الخدمات الإعلامية" },
+    llms: {
+      pages: { home: "الرئيسية" },
+      sections: { services: "الخدمات", work: "الأعمال" },
+      founded: ({ name, year, city }) =>
+        `تأسست ${name} عام ${year} في ${city}، اليمن.`,
+      serves: (markets) => `تخدم ${markets.join(" و")}.`,
+      // Label first, as in the proof line, so no noun has to agree with a number.
+      numbers: (n) =>
+        `المشاريع المنجزة: ${isolateLtr(`+${number(n.projects)}`)} · سنوات الخبرة: ${number(n.years)} · العملاء: ${number(n.clients)}.`,
+      saudiVersion: "النسخة السعودية",
+      email: "البريد الإلكتروني",
+      whatsapp: "واتساب",
+      phone: "الهاتف",
+      sitemap: "خريطة الموقع",
+    },
+  },
   ui: {
     skipToContent: "انتقل إلى المحتوى",
     close: "إغلاق",

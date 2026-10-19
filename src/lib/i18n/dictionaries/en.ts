@@ -14,6 +14,24 @@ export const en = {
   },
   proofLine: (n) =>
     `${number(n.projects)}+ projects · ${number(n.years)} years · ${number(n.clients)} clients`,
+  seo: {
+    home: "Home",
+    side: { built: "Technology services", seen: "Media services" },
+    llms: {
+      pages: { home: "Home" },
+      sections: { services: "Services", work: "Work" },
+      founded: ({ name, year, city }) =>
+        `${name} was founded in ${year} in ${city}, Yemen.`,
+      serves: (markets) => `It serves ${markets.join(" and ")}.`,
+      numbers: (n) =>
+        `${number(n.projects)}+ projects delivered, ${number(n.years)} years of experience, ${number(n.clients)} clients.`,
+      saudiVersion: "Saudi Arabia version",
+      email: "Email",
+      whatsapp: "WhatsApp",
+      phone: "Phone",
+      sitemap: "Sitemap",
+    },
+  },
   ui: {
     skipToContent: "Skip to content",
     close: "Close",
