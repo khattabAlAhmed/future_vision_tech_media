@@ -131,3 +131,13 @@ export const seoRoutesQuery = defineQuery(`{
   "fixed": *[_id in $ids]{ _id, _updatedAt },
   "listings": *[_type in $types && visible == true] | order(_updatedAt desc)[0]._updatedAt
 }`);
+
+// No params. Every redirect, checked only when a path would otherwise 404
+// (spec 0006, AC-13).
+// Tags: redirect.
+export const redirectsQuery = defineQuery(`*[_type == "redirect"]{
+  from,
+  exact,
+  to,
+  permanent
+}`);

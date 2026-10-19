@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { GET } from "@/app/(site)/[edition]/(pages)/[...missing]/route";
+// The catch-all checks redirects first (spec 0006, AC-13).
+const findRedirect = vi.fn();
+vi.mock("@/lib/seo/redirects", () => ({ findRedirect }));
+
+const { GET } =
+  await import("@/app/(site)/[edition]/(pages)/[...missing]/route");
 
 import { fallbackHtml, notFoundResponse } from "./not-found-response";
 
@@ -29,12 +34,31 @@ describe("notFoundResponse", () => {
   beforeEach(() => {
     vi.stubGlobal("fetch", fetchMock);
     errorLog.mockImplementation(() => {});
+    findRedirect.mockResolvedValue(null);
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
     fetchMock.mockReset();
     errorLog.mockReset();
+    findRedirect.mockReset();
+  });
+
+  // covers: AC-13 (spec 0006)
+  it("the catch-all follows a matching redirect instead of the 404", async () => {
+    findRedirect.mockResolvedValue({
+      location: `${origin}/en`,
+      status: 308,
+    });
+    const response = await GET(request("/en/old-home?x=1"), {
+      params: Promise.resolve({ edition: "en", missing: ["old-home"] }),
+    });
+    expect(response.status).toBe(308);
+    expect(response.headers.get("location")).toBe(`${origin}/en`);
+    expect(String(findRedirect.mock.calls[0]?.[0])).toBe(
+      `${origin}/en/old-home?x=1`,
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   // covers: AC-2, AC-12, AC-14

@@ -64,7 +64,7 @@ export function slugField() {
     title: "Slug",
     type: "slug",
     description:
-      "Part of the page address, shared by both languages. Changing it after publishing breaks shared links.",
+      "Part of the page address, shared by both languages. Changing it after publishing breaks shared links: add a redirect under Redirects.",
     options: { source: "title.en", slugify, maxLength: 96 },
     validation: (rule) =>
       rule.required().custom((value) => {

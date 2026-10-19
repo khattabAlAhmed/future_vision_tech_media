@@ -18,9 +18,10 @@ describe("seed set", () => {
   const docs = loadSeed();
 
   // covers: AC-18
-  it("holds the ten documents verify.md expects", () => {
-    expect(docs).toHaveLength(10);
-    expect(new Set(docs.map((doc) => doc._id)).size).toBe(10);
+  // Ten from spec 0002, plus the two redirects from spec 0006 (AC-14).
+  it("holds the twelve documents the verify steps expect", () => {
+    expect(docs).toHaveLength(12);
+    expect(new Set(docs.map((doc) => doc._id)).size).toBe(12);
   });
 
   // covers: AC-18
@@ -30,6 +31,32 @@ describe("seed set", () => {
       .flatMap((doc) => refsIn(doc))
       .filter((ref) => !ref.startsWith("image-") && !ids.has(ref));
     expect(broken).toEqual([]);
+  });
+
+  // covers: AC-14 (spec 0006)
+  it("seeds one redirect after the language and one exact old address", () => {
+    const redirects = docs
+      .filter((doc) => doc._type === "redirect")
+      .map(({ from, exact, to, permanent }) => ({
+        from,
+        exact,
+        to,
+        permanent,
+      }));
+    expect(redirects).toEqual([
+      { from: "/old-home", exact: false, to: "/", permanent: true },
+      { from: "/about-us", exact: true, to: "/ar", permanent: true },
+    ]);
+  });
+
+  // Sanity hides ids with a dot from anonymous reads, and the site reads
+  // published content without a token, so a redirect id has no dot.
+  it("gives the redirects ids the public site can read", () => {
+    const ids = docs
+      .filter((doc) => doc._type === "redirect")
+      .map((doc) => doc._id);
+    expect(ids.length).toBeGreaterThan(0);
+    for (const id of ids) expect(id).not.toContain(".");
   });
 
   it("keeps site settings on its fixed id", () => {

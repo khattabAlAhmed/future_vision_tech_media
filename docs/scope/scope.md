@@ -121,7 +121,7 @@ Search and AI reader basics built once and reused by every page.
 - [ ] Build it: `/develop SEO and AI readability foundation`
   - [x] Thin thread on the home page: company facts in site settings, `pageMetadata`, share images, layout title template, Production only indexing, Organization and WebSite JSON-LD, the route registry, `sitemap.xml` and `robots.txt` (AC-1 to AC-8, AC-10, AC-14, AC-17)
   - [x] Breadcrumb, service and FAQ builders, plus `llms.txt` (AC-9, AC-11)
-  - [ ] Redirects: the Studio type, matching, and the proxy, catch all and page check points (AC-12, AC-13)
+  - [x] Redirects: the Studio type, matching, and the proxy, catch all and page check points (AC-12, AC-13)
   - [ ] Guards and live checks: the Vitest page contract guard, the Playwright sitemap walk, preview and Production webhook checks (AC-4, AC-7, AC-15, AC-16)
 - [ ] Verify it: `/check verify SEO and AI readability foundation`
 - [ ] Test it: `/test SEO and AI readability foundation`

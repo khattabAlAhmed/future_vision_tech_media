@@ -150,10 +150,21 @@ describe("proxy on the bare domain", () => {
 describe("proxy on other paths", () => {
   const page = "<!doctype html><html><body>reserved page</body></html>";
   const fetchMock = vi.fn<typeof fetch>();
+  const redirects = [
+    { from: "/old-home", exact: false, to: "/", permanent: true },
+    { from: "/about-us", exact: true, to: "/ar", permanent: true },
+    { from: "/brief", exact: true, to: "/en", permanent: false },
+  ];
+  const isListFetch = (input: unknown) =>
+    String(input) === `${origin}/api/redirects`;
+  const pageFetches = () =>
+    fetchMock.mock.calls.filter(([input]) => !isListFetch(input));
 
   beforeEach(() => {
     vi.stubGlobal("fetch", fetchMock);
-    fetchMock.mockResolvedValue(new Response(page));
+    fetchMock.mockImplementation(async (input) =>
+      isListFetch(input) ? Response.json({ redirects }) : new Response(page),
+    );
   });
 
   afterEach(() => {
@@ -178,11 +189,63 @@ describe("proxy on other paths", () => {
     expect(String(fetchMock.mock.calls[0]?.[0])).toBe(`${origin}/sa/not-found`);
   });
 
-  it("answers HEAD on an unknown segment without a body or a fetch", async () => {
+  it("answers HEAD on an unknown segment without a body or a page fetch", async () => {
     const response = await proxy(request("/fr", { method: "HEAD" }));
     expect(response.status).toBe(404);
     expect(response.body).toBeNull();
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(pageFetches()).toEqual([]);
+  });
+
+  // covers: AC-13 (spec 0006)
+  it("redirects a path with no edition when an exact redirect matches, keeping the query", async () => {
+    const response = await proxy(request("/about-us?x=1"));
+    expect(response.status).toBe(308);
+    expect(locationPath(response)).toBe("/ar?x=1");
+    expect((await proxy(request("/brief", { method: "HEAD" }))).status).toBe(
+      307,
+    );
+  });
+
+  // covers: AC-13
+  it("starts the redirect list and the 404 page fetches together, with the preview headers", async () => {
+    await proxy(
+      request("/nowhere", {
+        headers: { cookie: "_vercel_jwt=abc; other=1" },
+      }),
+    );
+    const urls = fetchMock.mock.calls.map(([input]) => String(input));
+    expect(urls).toEqual([
+      `${origin}/ar/not-found/bilingual`,
+      `${origin}/api/redirects`,
+    ]);
+    const init = fetchMock.mock.calls[1]?.[1];
+    expect(new Headers(init?.headers).get("cookie")).toBe("_vercel_jwt=abc");
+    expect(init?.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  // covers: AC-13
+  it("never redirects a non exact entry without an edition, and 404s when the list fails", async () => {
+    expect((await proxy(request("/old-home"))).status).toBe(404);
+
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    fetchMock.mockImplementation(async (input) =>
+      isListFetch(input)
+        ? new Response("down", { status: 500 })
+        : new Response(page),
+    );
+    const response = await proxy(request("/about-us"));
+    expect(response.status).toBe(404);
+    expect(await response.text()).toBe(page);
+    expect(log).toHaveBeenCalledTimes(1);
+    log.mockRestore();
+  });
+
+  // covers: AC-13 (a reserved page request with an edition never checks redirects)
+  it("checks no redirects for an edition's own not found page", async () => {
+    await proxy(request("/en/not-found"));
+    expect(fetchMock.mock.calls.map(([input]) => String(input))).toEqual([
+      `${origin}/en/not-found`,
+    ]);
   });
 
   it("lets its own internal fetch through", async () => {

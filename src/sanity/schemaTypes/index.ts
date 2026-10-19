@@ -2,6 +2,7 @@ import type { SchemaTypeDefinition } from "sanity";
 
 import { client } from "./documents/client";
 import { faq } from "./documents/faq";
+import { redirect } from "./documents/redirect";
 import { sector } from "./documents/sector";
 import { service } from "./documents/service";
 import { siteSettings } from "./documents/site-settings";
@@ -39,4 +40,5 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   testimonial,
   teamMember,
   faq,
+  redirect,
 ];

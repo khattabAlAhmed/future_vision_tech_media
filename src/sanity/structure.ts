@@ -11,7 +11,8 @@ const orderedTypes = [
   { type: "faq", title: "FAQ" },
 ];
 
-// Studio desk structure: site settings first, then the content lists.
+// Studio desk structure: site settings first, then the content lists, then
+// redirects (spec 0006, AC-12).
 export const structure: StructureResolver = (S, context) =>
   S.list()
     .id("__root__")
@@ -29,5 +30,14 @@ export const structure: StructureResolver = (S, context) =>
           S.documentTypeList("client")
             .title("Clients")
             .defaultOrdering([{ field: "name.en", direction: "asc" }]),
+        ),
+      S.divider(),
+      S.listItem()
+        .title("Redirects")
+        .schemaType("redirect")
+        .child(
+          S.documentTypeList("redirect")
+            .title("Redirects")
+            .defaultOrdering([{ field: "from", direction: "asc" }]),
         ),
     ]);

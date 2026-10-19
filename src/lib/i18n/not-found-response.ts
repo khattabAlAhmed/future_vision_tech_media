@@ -49,8 +49,9 @@ function readCookie(request: Request, name: string): string | undefined {
 }
 
 // Only what a protected Vercel preview needs to let the fetch through. No
-// other cookie, so draft mode never makes the reserved page dynamic.
-function internalHeaders(request: Request): Headers {
+// other cookie, so draft mode never makes the reserved page dynamic. The
+// proxy's redirect list fetch sends the same (spec 0006, AC-13).
+export function internalHeaders(request: Request): Headers {
   const headers = new Headers({ [internalHeader]: "1" });
   const jwt = readCookie(request, "_vercel_jwt");
   if (jwt !== undefined) headers.set("cookie", `_vercel_jwt=${jwt}`);
