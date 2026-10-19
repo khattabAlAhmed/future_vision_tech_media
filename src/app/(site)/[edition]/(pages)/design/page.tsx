@@ -7,6 +7,14 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { EditionBar } from "@/components/i18n/edition-bar";
+import { Magnetic } from "@/components/motion/magnetic";
+import { MediaCursor } from "@/components/motion/media-cursor";
+import { MotionLevelReadout } from "@/components/motion/motion-level-readout";
+import { MotionSwitch } from "@/components/motion/motion-switch";
+import { motionSwitchText } from "@/components/motion/motion-switch-text";
+import { PinSection } from "@/components/motion/pin-section";
+import { Reveal } from "@/components/motion/reveal";
+import { SplitHeadline } from "@/components/motion/split-headline";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { CheckboxField } from "@/components/ui/checkbox-field";
@@ -31,6 +39,7 @@ import { contrastPairs } from "@/components/ui/tokens.contrast";
 import { TriggerButton } from "@/components/ui/trigger-button";
 import { colorTokens, typeLevels, type TypeLevel } from "@/lib/cn";
 import { getEdition } from "@/lib/i18n/current";
+import { dictionaryFor } from "@/lib/i18n/dictionary";
 import { formatNumber } from "@/lib/i18n/format";
 import type { Edition, Locale } from "@/lib/i18n/editions";
 import { editionPath } from "@/lib/i18n/paths";
@@ -505,6 +514,92 @@ function Overlays({ copy, home }: { copy: PreviewCopy; home: string }) {
   );
 }
 
+/** Every motion piece, the switch and the level now (spec 0005, AC-13). */
+function MotionPieces({
+  copy,
+  locale,
+  home,
+}: {
+  copy: PreviewCopy;
+  locale: Locale;
+  home: string;
+}) {
+  const { motion } = dictionaryFor(locale).ui;
+  return (
+    <div className="flex flex-col gap-16">
+      <div className="flex flex-col gap-6">
+        <Text tone="muted" className="max-w-(--container-prose)">
+          {copy.motion.intro}
+        </Text>
+        <MotionSwitch text={motionSwitchText(motion)} />
+        <MotionLevelReadout
+          label={copy.motion.currentLevel}
+          names={{
+            full: motion.levelFull,
+            light: motion.levelLight,
+            still: motion.levelStill,
+          }}
+        />
+      </div>
+      <Reveal as="ul" stagger className="grid gap-4 sm:grid-cols-2">
+        {copy.motion.revealItems.map((item) => (
+          <li key={item} className="border border-line-subtle p-6 text-body-lg">
+            {item}
+          </li>
+        ))}
+      </Reveal>
+      <Reveal axis="inline">
+        <Text size="body-lg" className="max-w-(--container-prose)">
+          {copy.motion.inlineReveal}
+        </Text>
+      </Reveal>
+      <SplitHeadline>
+        <Heading level={3} size="display-2">
+          {copy.motion.splitHeading}
+        </Heading>
+      </SplitHeadline>
+      <SplitHeadline>
+        <Heading level={3} size="heading-2">
+          {copy.motion.linkedHeading.before}
+          <TextLink href={home}>{copy.motion.linkedHeading.link}</TextLink>
+        </Heading>
+      </SplitHeadline>
+      <div className="flex flex-col gap-6">
+        <Heading level={3} size="heading-2">
+          {copy.motion.pinHeading}
+        </Heading>
+        <PinSection>
+          {copy.motion.pinCards.map((card) => (
+            <Card
+              key={card.title}
+              title={card.title}
+              headingLevel={4}
+              className="border border-line-subtle p-6"
+            >
+              {card.body}
+            </Card>
+          ))}
+        </PinSection>
+      </div>
+      <div className="flex flex-wrap items-start gap-12">
+        <Magnetic>
+          <Button href={home}>{copy.buttonLabels.primary}</Button>
+        </Magnetic>
+        <div className="w-full max-w-md">
+          <MediaCursor label={motion.cursorView}>
+            <MediaFrame ratio="16/9" facet>
+              <div
+                aria-hidden="true"
+                className="size-full bg-linear-to-br from-surface-raised via-line-subtle to-surface"
+              />
+            </MediaFrame>
+          </MediaCursor>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default async function DesignPreviewPage() {
   // Outside any Suspense, so a Production build answers a real 404.
   if (process.env.VERCEL_ENV === "production") notFound();
@@ -678,6 +773,14 @@ export default async function DesignPreviewPage() {
               </Disclosure>
             ))}
           </DisclosureGroup>
+        </Block>
+
+        <Block id="motion" title={copy.motion.heading}>
+          <MotionPieces
+            copy={copy}
+            locale={locale}
+            home={editionPath(edition)}
+          />
         </Block>
       </main>
     </>

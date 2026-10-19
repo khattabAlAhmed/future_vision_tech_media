@@ -246,10 +246,69 @@ Each has a visible label, a required marker (a visible `*` plus `ui.required` fo
 
 ## Visitor settings
 
-- `prefers-reduced-motion: reduce` removes every transition and animation (hover, focus, overlays, the disclosure caret).
+- `prefers-reduced-motion: reduce` gives the `still` motion level on Auto, which removes every transition and animation (hover, focus, overlays, the disclosure caret). Without JavaScript the media query applies directly. See Motion below.
 - `forced-colors: active` keeps focus rings (`Highlight`) and control borders visible, and replaces facet shapes with a square 1px `CanvasText` border.
 - `prefers-contrast: more` switches `ink-muted` and `line` to the stronger shades.
 - At 200% text size and a 320px screen, no page scrolls sideways or clips text. Wide tables sit in their own labeled, focusable scroll region (`role="region"`, `tabIndex={0}`, `overflow-x: auto`). Inside flex and grid rows, give text `min-w-0`, and let long values such as emails break (`wrap-anywhere`).
+
+## Motion
+
+Governed by [spec 0005](docs/specs/0005-motion-adaptive-performance/index.md). Motion is an enhancement: every page's server render is its final, readable state.
+
+### Levels
+
+| Level | What runs | Who gets it on Auto |
+|---|---|---|
+| `full` | Lenis smooth scroll (fine pointers only), GSAP scroll entries, split headlines, pinned tracks, pointer details, the page crossfade plus a short slide | No reduced motion and no weak signal |
+| `light` | Hover, focus and overlay transitions, CSS scroll reveals (`animation-timeline: view()`), the page crossfade. No motion JavaScript is loaded | Any weak signal |
+| `still` | Nothing moves; everything sits in its final state; no view transition snapshots | `prefers-reduced-motion: reduce` |
+
+- A blocking head script sets `data-motion` and `data-motion-ready` on `<html>` before the first paint. The server never sends `data-motion`, which CSS reads as `light`. Only that script and `MotionRuntime` write these attributes; no JSX ever renders them.
+- Weak signals: data saver on; `effectiveType` `slow-2g`, `2g` or `3g`; `downlink` above 0 and below 1.5; `deviceMemory` 4 or less; `hardwareConcurrency` 4 or less. A signal the browser does not report is not weak.
+- The switch (`MotionSwitch`): Auto, Light or Full, saved in the `fv_motion` cookie for a year (Auto deletes it). Full beats reduced motion; Light with reduced motion gives `still`. A choice applies at once, with no reload, and leaving `full` restores the server DOM and keeps the visitor's place.
+- On Auto, the level is resolved again on each new pathname and on a back or forward cache restore, never in the middle of a page.
+
+### Reading the level
+
+- Client code: `useMotionLevel()` from `src/components/motion/use-motion-level.ts` gives `{ level, choice, setChoice }`. Never detect devices or connections yourself.
+- CSS: the variants `motion-full:`, `motion-light:` and `motion-still:` (and the `data-motion` attribute). Never `motion-safe:` or `motion-reduce:`: they ignore the visitor's choice, and `npm run lint` rejects them.
+
+### Pieces (`src/components/motion/`)
+
+| Piece | Use | At full | Otherwise |
+|---|---|---|---|
+| `Reveal` | Content below the fold; `stagger` for lists, `axis="inline"` to enter from the inline end | GSAP entry on scroll | CSS reveal at light, none at still |
+| `SplitHeadline` | Wrap one `Heading` below the fold, never the h1 | Words come in one after another (words only, so Arabic stays joined); left whole if it holds a link, `em`, `bdi` or a `lang` change | Plain heading |
+| `PinSection` | A short row of cards | Pins and moves the cards along the inline axis (mirrored in RTL) | Cards stack |
+| `Magnetic` | Wrap one `Button` or link | A pull toward the pointer, at most 8px, fine pointers only | Nothing |
+| `MediaCursor` | Wrap one `MediaFrame`; label from `ui.motion.cursorView` or `ui.motion.cursorPlay` | A pill label follows the pointer; the native cursor stays | Nothing |
+| `PageTransition` | Once, in the edition layout | Crossfade plus a 16px slide from the inline end | Crossfade at light, nothing at still |
+
+### Tokens
+
+Defined once in `src/lib/motion/tokens.ts` and mirrored as CSS variables in `globals.css` (`tokens.test.ts` keeps them in step).
+
+| Token | CSS variable | Value | Used by |
+|---|---|---|---|
+| `duration.fast` | `--motion-duration-fast` | 200ms | Hover, focus, overlays, the switch |
+| `duration.page` | `--motion-duration-page` | 320ms | Page crossfade and slide, `Magnetic` return |
+| `duration.reveal` | `--motion-duration-reveal` | 700ms | `Reveal`, CSS reveal |
+| `duration.headline` | `--motion-duration-headline` | 900ms | `SplitHeadline` |
+| `ease.out` | `--motion-ease-out` | `cubic-bezier(0.22, 1, 0.36, 1)` | Reveals, page slide |
+| `ease.inOut` | `--motion-ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | Pin scrub, `Magnetic` return |
+| `stagger` | `--motion-stagger` | 60ms | `Reveal` lists, `SplitHeadline` words |
+| `travel.reveal` | `--motion-travel-reveal` | 24px | `Reveal`, CSS reveal |
+| `travel.page` | `--motion-travel-page` | 16px | Page slide (inline axis) |
+| `lenis.lerp` | none | 0.1 | Lenis smoothing |
+
+`--motion-dir` is `1` under `[dir="ltr"]` and `-1` under `[dir="rtl"]`: multiply inline axis travel by it.
+
+### Rules
+
+- Only `src/components/motion/full/` imports `gsap` or `lenis` (anything else uses `import type` at most). Pieces call the full layer through `useFullLayer()`; it downloads on idle after load, at `full` only.
+- Never put a reveal or a split on the hero or the page's largest first painted element. Anything already in view when the full layer starts stays as it is; it is never hidden to animate again.
+- Animate `opacity` and `transform` only.
+- Every full layer function returns a cleanup that restores the server DOM and styles; `stopFull()` runs them all when the level leaves `full`.
 
 ## Usage rules
 

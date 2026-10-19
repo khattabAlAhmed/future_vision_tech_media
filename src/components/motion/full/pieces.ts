@@ -65,6 +65,8 @@ export function animateSplit(heading: HTMLElement): Cleanup {
   const context = gsap.context(() => {
     SplitText.create(heading, {
       type: "words",
+      // Spans, so the heading keeps valid phrasing content.
+      tag: "span",
       aria: "auto",
       autoSplit: true,
       onSplit: (split) =>
@@ -102,7 +104,7 @@ export function pinSection(
     });
     gsap.set(trackElement.children, {
       flex: "0 0 auto",
-      width: "min(80vw, 28rem)",
+      width: "min(80vw, 36rem)",
     });
     gsap.to(trackElement, {
       x: () => -(trackElement.scrollWidth - section.clientWidth) * direction,
@@ -112,12 +114,21 @@ export function pinSection(
         start: "top top",
         end: () => `+=${length * window.innerHeight}`,
         pin: true,
+        // ScrollTrigger skips the spacing under a flex parent by default.
+        pinSpacing: true,
         scrub: true,
         invalidateOnRefresh: true,
       },
     });
   });
-  return track(() => context.revert());
+  // The revert can leave a zero transform on the track. None of these
+  // elements has an inline style in the server render, so clear them all.
+  return track(() => {
+    context.revert();
+    gsap.set([section, trackElement, ...trackElement.children], {
+      clearProps: "all",
+    });
+  });
 }
 
 /** At most this far toward the pointer, in pixels. */

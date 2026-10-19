@@ -41,6 +41,19 @@ export interface PreviewCopy {
   };
   /** The locked accent; coral stays one line away in globals.css. */
   accent: { heading: string; name: string };
+  /** The motion pieces (spec 0005, AC-13). */
+  motion: {
+    heading: string;
+    intro: string;
+    currentLevel: string;
+    revealItems: string[];
+    inlineReveal: string;
+    splitHeading: string;
+    /** A heading with a link inside, which SplitHeadline leaves whole. */
+    linkedHeading: { before: string; link: string };
+    pinHeading: string;
+    pinCards: { title: string; body: string }[];
+  };
   sections: {
     colors: string;
     contrast: string;
@@ -132,6 +145,40 @@ export const previewCopy: Record<Locale, PreviewCopy> = {
       pass: "النتيجة",
     },
     accent: { heading: "لون التمييز", name: "كهرماني" },
+    motion: {
+      heading: "الحركة",
+      intro:
+        "كل قطعة حركة في مكانها. غيّر المستوى من المفتاح لترى الفرق: الكاملة تضيف التمرير السلس وحركة الدخول، والخفيفة تكتفي بحركة بسيطة، والثابتة توقف كل شيء.",
+      currentLevel: "المستوى الآن",
+      revealItems: [
+        "مواقع وتطبيقات",
+        "أنظمة وتكاملات",
+        "تصوير ومونتاج",
+        "هوية بصرية",
+      ],
+      inlineReveal:
+        "هذه الفقرة تدخل على امتداد السطر، من جهة نهايته، فتأتي من اليسار في العربية ومن اليمين في الإنجليزية.",
+      splitHeading: "نصنع ما يُبنى… وما يُرى",
+      linkedHeading: {
+        before: "عنوان فيه رابط يبقى كاملًا: ",
+        link: "الرئيسية",
+      },
+      pinHeading: "مسار أفقي مثبّت",
+      pinCards: [
+        {
+          title: "الفكرة",
+          body: "نبدأ بفهم ما تحتاجه مؤسستك وما يحتاجه جمهورها.",
+        },
+        {
+          title: "البناء",
+          body: "نصمم ونبني ونختبر على أجهزة حقيقية وشبكات بطيئة.",
+        },
+        {
+          title: "الإطلاق",
+          body: "ننشر ونتابع، وتبقى إدارة المحتوى بين يديك.",
+        },
+      ],
+    },
     sections: {
       colors: "الألوان",
       contrast: "أزواج التباين",
@@ -224,6 +271,40 @@ export const previewCopy: Record<Locale, PreviewCopy> = {
       pass: "Result",
     },
     accent: { heading: "Accent", name: "Amber" },
+    motion: {
+      heading: "Motion",
+      intro:
+        "Every motion piece in place. Change the level with the switch to see the difference: full adds smooth scrolling and entries, light keeps small motion only, and still stops everything.",
+      currentLevel: "Level now",
+      revealItems: [
+        "Websites and apps",
+        "Systems and integrations",
+        "Filming and editing",
+        "Visual identity",
+      ],
+      inlineReveal:
+        "This paragraph enters along the line, from its end side: from the right in English and from the left in Arabic.",
+      splitHeading: "Built to work. Made to be seen.",
+      linkedHeading: {
+        before: "A heading with a link stays whole: ",
+        link: "Home",
+      },
+      pinHeading: "A pinned horizontal track",
+      pinCards: [
+        {
+          title: "The idea",
+          body: "We start by understanding what your organization and its audience need.",
+        },
+        {
+          title: "The build",
+          body: "We design, build and test on real devices and slow networks.",
+        },
+        {
+          title: "The launch",
+          body: "We publish and follow up, and the content stays in your hands.",
+        },
+      ],
+    },
     sections: {
       colors: "Color",
       contrast: "Contrast pairs",

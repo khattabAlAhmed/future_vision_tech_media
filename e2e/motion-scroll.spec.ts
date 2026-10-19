@@ -6,6 +6,10 @@ import { expect, test, type Page } from "@playwright/test";
 
 type Level = "full" | "light" | "still";
 
+const isProd = () => test.info().config.metadata.prod === true;
+
+test.skip(() => isProd(), "The preview page is a 404 on Production.");
+
 async function stubSignals(page: Page, deviceMemory = 8) {
   await page.addInitScript((memory: number) => {
     const signals = { deviceMemory: memory, hardwareConcurrency: 8 };
@@ -27,11 +31,13 @@ async function stubSignals(page: Page, deviceMemory = 8) {
 async function openAt(page: Page, path: string, level: Level) {
   if (level === "still") await page.emulateMedia({ reducedMotion: "reduce" });
   else
-    await page
-      .context()
-      .addCookies([
-        { name: "fv_motion", value: level, url: "http://localhost:3000" },
-      ]);
+    await page.context().addCookies([
+      {
+        name: "fv_motion",
+        value: level,
+        url: test.info().project.use.baseURL ?? "",
+      },
+    ]);
   await stubSignals(page);
   await page.goto(path);
   await expect(page.locator("html")).toHaveAttribute("data-motion", level);

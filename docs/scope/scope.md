@@ -108,7 +108,7 @@ Smooth scrolling, page transitions and small motion details, plus the rule that 
 - [ ] Build it: `/develop motion and adaptive performance`
   - [x] Thin thread: level rules and head script, CSS levels and variants, lint rule, `MotionRuntime`, the switch and `Reveal` on the home placeholder in all four editions (AC-1 to AC-5, AC-7, AC-8, AC-10, AC-12)
   - [x] Page transitions and Lenis: `PageTransition` by level, the RTL aware slide, Lenis with anchors, keyboard and overlays (AC-5, AC-6, AC-7, AC-9, AC-14)
-  - [ ] Remaining pieces and docs: `SplitHeadline`, `PinSection`, `Magnetic`, `MediaCursor`, clean teardown, the design preview motion section, `design.md` Motion and the token tests (AC-2, AC-4, AC-7, AC-9, AC-13, AC-14)
+  - [x] Remaining pieces and docs: `SplitHeadline`, `PinSection`, `Magnetic`, `MediaCursor`, clean teardown, the design preview motion section, `design.md` Motion and the token tests (AC-2, AC-4, AC-7, AC-9, AC-13, AC-14)
   - [ ] Web Vitals checks on a production build at each level, plus the full layer budget (AC-8, AC-11)
 - [ ] Verify it: `/check verify motion and adaptive performance`
 - [ ] Test it: `/test motion and adaptive performance`
