@@ -20,7 +20,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 5 | Design system & UI foundation | Foundation | done |
 | 6 | Motion and adaptive performance | Foundation | done |
 | 7 | SEO and AI readability foundation | Foundation | in-progress |
-| 8 | Media delivery | Foundation | planned |
+| 8 | Media delivery | Foundation | in-progress |
 | 9 | Service page | Slice 1 | planned |
 | 10 | Site shell | Slice 2 | planned |
 | 11 | Built and Seen overview pages | Slice 3 | planned |
@@ -127,10 +127,19 @@ Search and AI reader basics built once and reused by every page.
 - [ ] Test it: `/test SEO and AI readability foundation`
 spec [0006](../specs/0006-seo-ai-readability/index.md) · code in `src/lib/seo/`, `src/components/seo/`, `src/app/sitemap.ts`, `src/app/robots.ts`, `src/app/llms.txt/`, `src/app/api/redirects/`, `src/proxy.ts`, `src/sanity/schemaTypes/documents/redirect.ts`, `e2e/seo.spec.ts`
 
-### 8. Media delivery · needs a decision
+### 8. Media delivery · in-progress
 How images and video reach visitors: compressed, sized per screen, light versions for slow connections, full videos on a custom styled player, and a short silent hero background clip hosted as a compressed file.
 **Done when:** uploaded images and video get light versions automatically; images load at the right size per screen; full videos play in the custom player and adapt quality to the connection; the hero clip stays small and silent.
-- [ ] Design it (spec): `/architect media delivery`
+- [x] Design it (spec): `/architect media delivery`
+- [ ] Build it: `/develop media delivery`
+  - [x] Image thread: shared ratio map, the Sanity CDN loader and config, `lqip` in the image projection, `SanityImage`, the wide seed image, on the design preview page (AC-1 to AC-4)
+  - [x] Studio rules and content: width warning, file size rule, the shared YouTube URL parser, `youtubeVideo` poster and duration, `ambientVideo`, `heroClip` and `showreel` in site settings, the seed clip and showreel (AC-5, AC-6, AC-14, AC-17, AC-18)
+  - [x] Hero clip: `AmbientVideo` gated on the `full` level, the pause toggle, on the home placeholder and preview in all four editions (AC-15 to AC-17)
+  - [ ] Custom YouTube player: the facade, inline playback with custom controls, captions toggle, focus scoped shortcuts, dialog mode, one at a time and failure, tested on a stubbed API plus one `@live` check (AC-7 to AC-13, AC-21)
+  - [ ] Accessibility and Web Vitals at every level, plus the Media section in `design.md` (AC-19, AC-20)
+- [ ] Verify it: `/check verify media delivery`
+- [ ] Test it: `/test media delivery`
+spec [0007](../specs/0007-media-delivery/index.md)
 
 ## Slice 1: Service page
 
