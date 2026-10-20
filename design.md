@@ -210,7 +210,7 @@ Links: an internal path (starts with `/`) uses `next/link`; anything else a plai
 
 **Card** (server). Props: `href?`, `media?` (usually a `MediaFrame`), `title`, `eyebrow?`, `headingLevel?: 2 | 3 | 4`. With `href`, the title is the one real link, stretched over the card, and the card shows the focus ring. The card box never clips.
 
-**MediaFrame** (server). Props: `ratio: "16/9" | "4/3" | "1/1" | "3/4"`, `facet?`, `children`. A fixed ratio box so nothing shifts; renders nothing without media. Only its inner media layer clips.
+**MediaFrame** (server). Props: `ratio: "16/9" | "4/3" | "1/1" | "3/4"` (a `MediaRatio`), `facet?`, `children`. A fixed ratio box so nothing shifts; renders nothing without media. Only its inner media layer clips. Its ratio comes from the same map `SanityImage` crops with (`src/lib/media/ratio.ts`); see Media below.
 
 **Stat** and **StatRow** (server). `StatRow` shows the three shared numbers (projects, years, clients from site settings) as a `<dl>` and renders nothing unless all three are set. Each value goes through `formatNumber` inside `<bdi dir="ltr">`; projects carry the "more than" plus sign the proof line uses (`12+`, `+12` in Arabic).
 
@@ -233,6 +233,8 @@ Each has a visible label, a required marker (a visible `*` plus `ui.required` fo
 ### Overlays (client, React Aria)
 
 **Dialog**. Props: `trigger` (a `TriggerButton` element), `title` (required), `variant: "modal" | "sheet"`, `children`. Focus moves inside on open, stays inside, and returns to the trigger on close. Escape, the 44px close button (`ui.close`) and a click outside close it. The modal is centered, at most reading width; the sheet is pinned to the inline end edge (the left edge in Arabic), full height, `min(24rem, 100vw)` wide and full width under 480px. Open and close fade or slide over 200ms.
+
+**MediaDialog** (the `media` size, spec 0007). Props: `title` (the heading), `isOpen`, `onOpenChange`, `isKeyboardDismissDisabled?`, `closeLabel?`, `children`. Opened by its owner, not a trigger. A wide 16/9 stage up to the viewport with no prose padding or text wrapper. A click outside never closes it (a stray tap must not end a video); the close button and Escape do, and Escape is left to the browser while in fullscreen. Used by `VideoPlayer` in dialog mode.
 
 **Menu**. Props: `trigger` (a `TriggerButton` element), `label` (required, the menu's name), `items: { id, label, href? }[]`. Enter, Space or the down arrow opens it; up and down arrows move. Items with `href` navigate on the client through `UiProvider`.
 
@@ -310,6 +312,36 @@ Defined once in `src/lib/motion/tokens.ts` and mirrored as CSS variables in `glo
 - Animate `opacity` and `transform` only.
 - Every full layer function returns a cleanup that restores the server DOM and styles; `stopFull()` runs them all when the level leaves `full`.
 
+## Media
+
+Governed by [spec 0007](docs/specs/0007-media-delivery/index.md). Three pieces in `src/components/media/`; no page handles images or video on its own.
+
+### Images
+
+- **SanityImage** (server). Props: `image` (an `imageProjection` result), `ratio`, `sizes` (required), `lcp?`, `alt?`, `className?`. Put it inside a `MediaFrame` with the same `ratio`. Sanity's CDN resizes it through the one `next/image` loader (`src/sanity/lib/image-loader.ts`): `auto=format` (WebP or AVIF when the browser takes it), quality 75, widths from 64 to 2560, never wider than the upload. Nothing goes through `/_next/image`.
+- **`sizes`** is the page's job: say how wide the image shows at each breakpoint, for example `(min-width: 64rem) 25vw, (min-width: 40rem) 50vw, 100vw` in a four column grid, or `(min-width: 88rem) 82rem, 100vw` for a full width band. A wrong `sizes` sends a phone the desktop file.
+- **`lcp`**: exactly one per page, on the largest image in the first view (eager, high priority). Every other image loads lazily.
+- **Alt**: the editor's alt in the page language, `""` when marked decorative. Pass `alt=""` only where the image repeats text beside it (video posters, the clip poster).
+- A blurred preview (`lqip`) holds the box while the image loads. The markup is the same for every visitor and every motion level; no image is swapped after load.
+- Uploads under 1600px wide get a warning in the Studio (cover images, gallery images, video posters, clip posters).
+
+### Video
+
+- **VideoPlayer** (server facade plus a client island). Props: `video` (a `youtubeVideoProjection` result), `ratio?` (default 16/9), `mode?: "inline" | "dialog"`, `sizes`, `locale`, `facet?`. Before play it is a poster, a faceted play button named "Play video: title", the title and duration, and a `<noscript>` YouTube link; nothing loads from YouTube until the press. Then it plays from `youtube-nocookie.com` with the site's own controls in a bar below the video: play and pause, seek (5s per arrow, mirrored in RTL), mute, volume (fine pointers only), captions and fullscreen (where the browser allows it). Shortcuts (K, M, F, Space, arrows) work only while focus is inside the player. One video plays at a time. If YouTube fails, the poster stays with a "can't play here" line and a real YouTube link.
+- **Posters**: the Sanity `poster` when set; otherwise the YouTube thumbnail, 16/9 only. Any other ratio needs a Sanity poster, or the player renders nothing.
+- `dialog` mode keeps the poster on the page and plays in `MediaDialog`; use it where the page has no room for a wide player (cards, testimonials).
+
+### Hero clip
+
+- **AmbientVideo** (server poster plus a client island). Props: `clip` (an `ambientVideoProjection` result), `ratio`, `sizes`, `lcp?`, `facet?`, `locale`. Everyone gets the poster. At `full` only, after load and idle (or at once when the visitor switches to Full), a muted looping clip fades in over it, with a small pause and play toggle in its inline end, block end corner. It pauses offscreen or on a hidden tab. At `light` and `still` no clip byte is downloaded. Keep hero text out of that corner.
+- **Clip files**: an MP4 of at most 4MB (an optional WebM of at most 3MB plays first), 6 to 12 seconds, silent. Compress before upload:
+
+```bash
+ffmpeg -i in.mov -vf scale=-2:720 -c:v libx264 -crf 28 -preset slow -an -t 12 -movflags +faststart clip.mp4
+```
+
+- The poster is the clip's light version and its first paint: pick a frame that works as a still, and mark it decorative when it adds nothing to the text.
+
 ## Usage rules
 
 - Semantic tokens only in components; primitives and hex only in `globals.css`.
@@ -317,6 +349,7 @@ Defined once in `src/lib/motion/tokens.ts` and mirrored as CSS variables in `glo
 - No letter spacing on Arabic. Negative tracking is a Latin display rule only.
 - Facet cuts live on background layers, never on the focusable element; under forced colors they become a square border.
 - No component renders an empty box, a placeholder image, a fake number or a link to `#`.
+- Images go through `SanityImage`, videos through `VideoPlayer`, background clips through `AmbientVideo`; nothing else talks to the YouTube API or picks image widths.
 - Digits are Latin, and numbers in Arabic text sit in a left to right isolate.
 - Every text pair a component can produce is in `contrastPairs`, and the test passes.
 - Core and content components never import `react-aria-components` and never use `"use client"`.

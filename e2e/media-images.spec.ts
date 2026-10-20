@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+const isProd = () => test.info().config.metadata.prod === true;
+
 // Spec 0007, AC-1 to AC-4: every Sanity image goes through the Sanity CDN
 // loader, blurs in from the lqip preview, and has the same markup at every
 // motion level. Runs against the seed (`npm run seed`).
@@ -33,6 +35,7 @@ for (const edition of ["ar", "en", "sa", "sa-en"]) {
     test("every Sanity image is sized by the Sanity CDN, never /_next/image", async ({
       page,
     }) => {
+      test.skip(isProd(), "The preview page is a 404 on Production.");
       const requests = recordImageRequests(page);
       await page.goto(`/${edition}/design`);
       const images = sanityImages(page);
@@ -66,6 +69,7 @@ for (const edition of ["ar", "en", "sa", "sa-en"]) {
     test("a decorative image has empty alt and a blurred preview", async ({
       page,
     }) => {
+      test.skip(isProd(), "The preview page is a 404 on Production.");
       await page.goto(`/${edition}/design`);
       const image = page.locator("#media-images img").first();
       await expect(image).toHaveAttribute("alt", "");
@@ -99,6 +103,7 @@ test.describe("images at every motion level", () => {
   test("the server sends the same image markup whatever the level", async ({
     page,
   }) => {
+    test.skip(isProd(), "The preview page is a 404 on Production.");
     const full = await page.request.get("/en/design", {
       headers: { cookie: "fv_motion=full" },
     });
@@ -115,6 +120,7 @@ test.describe("images at every motion level", () => {
     test(`at ${level}, no image is requested twice or swapped`, async ({
       page,
     }) => {
+      test.skip(isProd(), "The preview page is a 404 on Production.");
       if (level === "still")
         await page.emulateMedia({ reducedMotion: "reduce" });
       else await setChoice(page, level);

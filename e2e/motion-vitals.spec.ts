@@ -4,6 +4,9 @@ import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
 // Spec 0005, AC-8 and AC-11: motion keeps mobile Core Web Vitals in "good".
+// Spec 0007, AC-20: the same runs carry the media (the hero clip poster is the
+// home LCP image), with no clip bytes below full, the clip only after load,
+// and no /_next/image request.
 // Production build only (`npm run test:e2e:prod`), Chromium mobile, with the
 // cache off, 4x CPU slowdown and slow 4G set over CDP before navigation. Each
 // value is the median of 5 runs, for the home placeholder in /ar and /en at
@@ -42,7 +45,14 @@ interface Run {
   tap: number;
   lcpRevealed: boolean;
   fullLayerBytes: number;
+  /** Bytes of hero clip files (.mp4, .webm) the page fetched. */
+  videoBytes: number;
+  /** When the first clip request started, minus the load event end (ms). */
+  clipAfterLoad: number | null;
+  nextImageRequests: number;
 }
+
+const clipFile = /cdn\.sanity\.io\/files\/.+\.(mp4|webm)/;
 
 const median = (values: number[]) => {
   const sorted = [...values].sort((a, b) => a - b);
@@ -113,6 +123,28 @@ window.webVitals = webVitals;`,
     );
   });
 
+  const clipResponses: Promise<number>[] = [];
+  let nextImageRequests = 0;
+  // The tap at the end of a light or still run picks Full, which rightly
+  // starts the clip at once; only the clip before the tap counts.
+  let tapped = false;
+  const counted = new Set<unknown>();
+  page.on("request", (request) => {
+    if (request.url().includes("/_next/image")) nextImageRequests += 1;
+    if (clipFile.test(request.url()) && (level === "full" || !tapped)) {
+      counted.add(request);
+    }
+  });
+  page.on("requestfinished", (request) => {
+    if (counted.has(request)) {
+      clipResponses.push(
+        request
+          .sizes()
+          .then((sizes) => sizes.responseBodySize + sizes.responseHeadersSize),
+      );
+    }
+  });
+
   await page.goto(`/${edition}`, { waitUntil: "load", timeout: 60_000 });
   await expect(page.locator("html")).toHaveAttribute("data-motion", level);
 
@@ -166,6 +198,7 @@ window.webVitals = webVitals;`,
       durationThreshold: 16,
     } as PerformanceObserverInit);
   });
+  tapped = true;
   const group = page.getByRole("radiogroup");
   await expect(group).toBeVisible();
   await group
@@ -174,17 +207,43 @@ window.webVitals = webVitals;`,
     .tap();
   await page.waitForTimeout(1000);
 
-  return page.evaluate((bytes) => {
-    const state = window as unknown as {
-      __vitals: { lcp: number; cls: number; lcpRevealed: boolean };
-      __tap: number[];
-    };
-    return {
-      ...state.__vitals,
-      tap: Math.max(0, ...state.__tap),
-      fullLayerBytes: bytes,
-    };
-  }, fullLayerBytes);
+  // At full the clip starts on idle after load; give it time to arrive.
+  if (level === "full") {
+    await expect
+      .poll(() => clipResponses.length, { timeout: 30_000 })
+      .toBeGreaterThan(0);
+  }
+  const clipAfterLoad = await page.evaluate(() => {
+    const navigation = performance.getEntriesByType("navigation")[0] as
+      PerformanceNavigationTiming | undefined;
+    const clip = performance
+      .getEntriesByType("resource")
+      .find((entry) => /\.(mp4|webm)/.test(entry.name));
+    return clip && navigation ? clip.startTime - navigation.loadEventEnd : null;
+  });
+  const videoBytes = (await Promise.all(clipResponses)).reduce(
+    (sum, bytes) => sum + bytes,
+    0,
+  );
+
+  return page.evaluate(
+    ({ bytes, media }) => {
+      const state = window as unknown as {
+        __vitals: { lcp: number; cls: number; lcpRevealed: boolean };
+        __tap: number[];
+      };
+      return {
+        ...state.__vitals,
+        tap: Math.max(0, ...state.__tap),
+        fullLayerBytes: bytes,
+        ...media,
+      };
+    },
+    {
+      bytes: fullLayerBytes,
+      media: { videoBytes, clipAfterLoad, nextImageRequests },
+    },
+  );
 }
 
 test.describe("motion keeps mobile Core Web Vitals good", () => {
@@ -225,6 +284,17 @@ test.describe("motion keeps mobile Core Web Vitals good", () => {
         if (level === "full") {
           expect(summary.fullLayerKb).toBeGreaterThan(0);
           expect(summary.fullLayerKb).toBeLessThanOrEqual(80);
+        }
+
+        // covers: AC-20 (spec 0007)
+        for (const result of results) {
+          expect(result.nextImageRequests).toBe(0);
+          if (level === "full") {
+            expect(result.clipAfterLoad).not.toBeNull();
+            expect(result.clipAfterLoad ?? -1).toBeGreaterThanOrEqual(0);
+          } else {
+            expect(result.videoBytes).toBe(0);
+          }
         }
       });
     }

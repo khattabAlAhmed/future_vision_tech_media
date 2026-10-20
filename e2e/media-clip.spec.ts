@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+const isProd = () => test.info().config.metadata.prod === true;
+
 // Spec 0007, AC-15 to AC-17: the hero clip plays only at the full motion
 // level, after load, and is never requested at light or still. Runs against
 // the seed (`npm run seed`), whose site settings hold the placeholder clip.
@@ -181,6 +183,8 @@ for (const { edition, pause, play, light, full } of editions) {
 }
 
 test.describe("/en hero clip, viewport and navigation", () => {
+  test.skip(() => isProd(), "The preview page is a 404 on Production.");
+
   // covers: AC-15, AC-16
   test("pauses offscreen, keeps the toggle, and resumes in view", async ({
     page,

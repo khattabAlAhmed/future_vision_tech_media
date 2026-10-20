@@ -39,11 +39,15 @@ function clipSources(
   return webm && video.canPlayType("video/webm") !== "" ? [webm, mp4] : [mp4];
 }
 
-/** Stops the download for good: no source left, and `load()` drops the buffer. */
+/**
+ * Stops the download for good: no source left, and `load()` drops the
+ * buffer. The reset waits until the frame that removed the clip has painted,
+ * so a tap on the motion switch stays quick.
+ */
 function releaseVideo(video: HTMLVideoElement): void {
   video.pause();
   video.removeAttribute("src");
-  video.load();
+  requestAnimationFrame(() => setTimeout(() => video.load(), 0));
 }
 
 /**

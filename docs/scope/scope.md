@@ -136,7 +136,7 @@ How images and video reach visitors: compressed, sized per screen, light version
   - [x] Studio rules and content: width warning, file size rule, the shared YouTube URL parser, `youtubeVideo` poster and duration, `ambientVideo`, `heroClip` and `showreel` in site settings, the seed clip and showreel (AC-5, AC-6, AC-14, AC-17, AC-18)
   - [x] Hero clip: `AmbientVideo` gated on the `full` level, the pause toggle, on the home placeholder and preview in all four editions (AC-15 to AC-17)
   - [ ] Custom YouTube player: the facade, inline playback with custom controls, captions toggle, focus scoped shortcuts, dialog mode, one at a time and failure, tested on a stubbed API plus one `@live` check (AC-7 to AC-13, AC-21)
-  - [ ] Accessibility and Web Vitals at every level, plus the Media section in `design.md` (AC-19, AC-20)
+  - [x] Accessibility and Web Vitals at every level, plus the Media section in `design.md` (AC-19, AC-20)
 - [ ] Verify it: `/check verify media delivery`
 - [ ] Test it: `/test media delivery`
 spec [0007](../specs/0007-media-delivery/index.md)

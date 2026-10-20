@@ -2,6 +2,12 @@ import { join } from "node:path";
 
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+const isProd = () => test.info().config.metadata.prod === true;
+
+test.beforeEach(() => {
+  test.skip(isProd(), "The preview page is a 404 on Production.");
+});
+
 // Spec 0007, AC-7 to AC-13 and AC-21: the custom YouTube player on the
 // design preview page, run against a stubbed IFrame API
 // (e2e/fixtures/youtube-iframe-api.js), so no test here touches YouTube.
