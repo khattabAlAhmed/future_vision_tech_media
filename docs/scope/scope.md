@@ -135,7 +135,8 @@ How images and video reach visitors: compressed, sized per screen, light version
   - [x] Image thread: shared ratio map, the Sanity CDN loader and config, `lqip` in the image projection, `SanityImage`, the wide seed image, on the design preview page (AC-1 to AC-4)
   - [x] Studio rules and content: width warning, file size rule, the shared YouTube URL parser, `youtubeVideo` poster and duration, `ambientVideo`, `heroClip` and `showreel` in site settings, the seed clip and showreel (AC-5, AC-6, AC-14, AC-17, AC-18)
   - [x] Hero clip: `AmbientVideo` gated on the `full` level, the pause toggle, on the home placeholder and preview in all four editions (AC-15 to AC-17)
-  - [ ] Custom YouTube player: the facade, inline playback with custom controls, captions toggle, focus scoped shortcuts, dialog mode, one at a time and failure, tested on a stubbed API plus one `@live` check (AC-7 to AC-13, AC-21)
+  - [x] Custom YouTube player: the facade, inline playback with custom controls, captions toggle (AC-9 as revised: follows YouTube's report), focus scoped shortcuts, dialog mode, one at a time and failure, tested on a stubbed API plus one `@live` check (AC-7 to AC-13, AC-21)
+  - [ ] Captioned seed showreel: a public Future Vision video with captions in `siteSettings.showreel`, then `npm run seed` and `npm run test:e2e:live` (AC-9 `@live` guard, AC-18). Owed by you: the URL
   - [x] Accessibility and Web Vitals at every level, plus the Media section in `design.md` (AC-19, AC-20)
 - [ ] Verify it: `/check verify media delivery`
 - [ ] Test it: `/test media delivery`
