@@ -45,6 +45,7 @@ import type { Edition, Locale } from "@/lib/i18n/editions";
 import { editionPath } from "@/lib/i18n/paths";
 
 import { previewCopy, type PreviewCopy } from "./fixtures";
+import { MediaPreview } from "./media-preview";
 
 // The design system preview (spec 0004, AC-13): local dev and Vercel
 // Preview only. Prerendered, so VERCEL_ENV is read at build time and a
@@ -776,6 +777,10 @@ export default async function DesignPreviewPage() {
               </Disclosure>
             ))}
           </DisclosureGroup>
+        </Block>
+
+        <Block id="media" title={copy.media.heading}>
+          <MediaPreview edition={edition} copy={copy} />
         </Block>
 
         <Block id="motion" title={copy.motion.heading}>

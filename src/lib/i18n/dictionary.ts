@@ -76,6 +76,28 @@ export interface Dictionary {
       cursorView: string;
       cursorPlay: string;
     };
+    /** The video player (spec 0007). Times arrive already formatted. */
+    video: {
+      play: (title: string) => string;
+      loading: string;
+      /** The seek slider's spoken value. */
+      position: (elapsed: string, total: string) => string;
+      pause: string;
+      mute: string;
+      unmute: string;
+      volume: string;
+      seek: string;
+      captionsOn: string;
+      captionsOff: string;
+      fullscreen: string;
+      exitFullscreen: string;
+      close: string;
+      duration: (text: string) => string;
+      unavailable: string;
+      watchOnYouTube: string;
+    };
+    /** The hero clip toggle (spec 0007). */
+    heroClip: { pause: string; play: string };
   };
 }
 

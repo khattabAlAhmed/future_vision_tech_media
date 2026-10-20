@@ -54,6 +54,15 @@ export interface PreviewCopy {
     pinHeading: string;
     pinCards: { title: string; body: string }[];
   };
+  /** The media pieces (spec 0007, AC-17). */
+  media: {
+    heading: string;
+    intro: string;
+    images: string;
+    heroClip: string;
+    showreelInline: string;
+    showreelDialog: string;
+  };
   sections: {
     colors: string;
     contrast: string;
@@ -178,6 +187,15 @@ export const previewCopy: Record<Locale, PreviewCopy> = {
           body: "ننشر ونتابع، وتبقى إدارة المحتوى بين يديك.",
         },
       ],
+    },
+    media: {
+      heading: "الوسائط",
+      intro:
+        "صورة واحدة من المحتوى بكل نسبة، ومقطع الواجهة، والفيديو في المشغّل الخاص بالموقع. الصور تأتي من شبكة Sanity بالمقاس المناسب لكل شاشة، ولا يُحمَّل شيء من يوتيوب قبل الضغط على التشغيل.",
+      images: "الصور بكل نسبة",
+      heroClip: "مقطع الواجهة",
+      showreelInline: "الفيديو داخل الصفحة",
+      showreelDialog: "الفيديو في نافذة",
     },
     sections: {
       colors: "الألوان",
@@ -304,6 +322,15 @@ export const previewCopy: Record<Locale, PreviewCopy> = {
           body: "We publish and follow up, and the content stays in your hands.",
         },
       ],
+    },
+    media: {
+      heading: "Media",
+      intro:
+        "One content image at every ratio, the hero clip, and a video in the site's own player. Images come from Sanity's CDN at the right size for each screen, and nothing loads from YouTube until you press play.",
+      images: "Images at every ratio",
+      heroClip: "Hero clip",
+      showreelInline: "Video in the page",
+      showreelDialog: "Video in a dialog",
     },
     sections: {
       colors: "Color",

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { EditionBar } from "@/components/i18n/edition-bar";
+import { AmbientVideo } from "@/components/media/ambient-video";
 import { MotionSwitch } from "@/components/motion/motion-switch";
 import { motionSwitchText } from "@/components/motion/motion-switch-text";
 import { Reveal } from "@/components/motion/reveal";
@@ -115,6 +116,14 @@ async function Placeholder() {
           </Reveal>
         </div>
       ) : null}
+      <AmbientVideo
+        clip={settings?.heroClip}
+        ratio="16/9"
+        sizes="(min-width: 88rem) 82rem, 100vw"
+        lcp
+        facet
+        locale={locale}
+      />
       <MotionSwitch text={motionSwitchText(dictionary.ui.motion)} />
     </div>
   );
