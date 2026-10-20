@@ -1,7 +1,7 @@
 "use client";
 
 import { XIcon } from "@phosphor-icons/react";
-import type { ReactElement, ReactNode } from "react";
+import { useEffect, type ReactElement, type ReactNode } from "react";
 import {
   Button,
   Dialog as AriaDialog,
@@ -23,6 +23,20 @@ export interface DialogProps {
   variant?: "modal" | "sheet";
   children: ReactNode;
 }
+
+export interface MediaDialogProps {
+  title: string;
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+  /** While true, Escape is left to the browser (it exits fullscreen first). */
+  isKeyboardDismissDisabled?: boolean;
+  /** The close button's name; defaults to the shared "Close". */
+  closeLabel?: string;
+  children: ReactNode;
+}
+
+const closeButtonClass =
+  "flex size-11 shrink-0 cursor-pointer items-center justify-center border border-line text-ink transition-colors duration-150 hover:border-ink";
 
 /**
  * Focus moves in on open, stays inside, and returns to the trigger. Escape,
@@ -67,7 +81,7 @@ export function Dialog({
                   <Button
                     onPress={close}
                     aria-label={closeLabel}
-                    className="flex size-11 shrink-0 cursor-pointer items-center justify-center border border-line text-ink transition-colors duration-150 hover:border-ink"
+                    className={closeButtonClass}
                   >
                     <XIcon size={20} aria-hidden="true" />
                   </Button>
@@ -79,5 +93,75 @@ export function Dialog({
         </Modal>
       </ModalOverlay>
     </DialogTrigger>
+  );
+}
+
+/**
+ * The `media` size (spec 0007, AC-11): a wide 16/9 stage for a video,
+ * opened by its owner (`isOpen`), with no prose padding or text wrapper. A
+ * click outside never closes it, so a stray tap can't end playback; the
+ * close button and Escape do.
+ */
+export function MediaDialog({
+  title,
+  isOpen,
+  onOpenChange,
+  isKeyboardDismissDisabled = false,
+  closeLabel,
+  children,
+}: MediaDialogProps) {
+  const { close: sharedClose } = useUiText();
+
+  // A click on the backdrop can leave focus on <body>, outside the dialog,
+  // where React Aria never sees Escape. Catch that one case here.
+  useEffect(() => {
+    if (!isOpen || isKeyboardDismissDisabled) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      const active = document.activeElement;
+      if (
+        event.key === "Escape" &&
+        !event.defaultPrevented &&
+        (active === null || active === document.body)
+      ) {
+        onOpenChange(false);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, isKeyboardDismissDisabled, onOpenChange]);
+
+  return (
+    <ModalOverlay
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+      isDismissable={false}
+      isKeyboardDismissDisabled={isKeyboardDismissDisabled}
+      className="ui-overlay fixed inset-0 z-50 flex items-center justify-center bg-(--scrim) p-2 sm:p-4"
+    >
+      <Modal className="ui-modal w-full max-w-[min(100%,calc((100dvh-9rem)*16/9))] border border-line-subtle bg-surface-raised text-ink outline-none">
+        <AriaDialog className="flex flex-col outline-none">
+          {({ close }) => (
+            <>
+              <div className="flex items-center justify-between gap-4 p-3 ps-4">
+                <Heading
+                  slot="title"
+                  className="font-display text-heading-3 text-balance"
+                >
+                  {title}
+                </Heading>
+                <Button
+                  onPress={close}
+                  aria-label={closeLabel ?? sharedClose}
+                  className={closeButtonClass}
+                >
+                  <XIcon size={20} aria-hidden="true" />
+                </Button>
+              </div>
+              {children}
+            </>
+          )}
+        </AriaDialog>
+      </Modal>
+    </ModalOverlay>
   );
 }

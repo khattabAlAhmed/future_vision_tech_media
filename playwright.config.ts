@@ -6,6 +6,11 @@ export default defineConfig({
   testDir: "e2e",
   reporter: "line",
   use: { baseURL: "http://localhost:3000" },
+  // Tests tagged @live reach real third party services (spec 0007, AC-9):
+  // left out unless the run asks for them with `--grep @live`.
+  grepInvert: process.argv.some((arg) => arg.includes("@live"))
+    ? undefined
+    : /@live/,
   projects: [
     { name: "mobile", use: { ...devices["Pixel 7"] } },
     { name: "desktop", use: { viewport: { width: 1280, height: 800 } } },

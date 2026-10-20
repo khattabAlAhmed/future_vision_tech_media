@@ -1,5 +1,6 @@
 import { AmbientVideo } from "@/components/media/ambient-video";
 import { SanityImage } from "@/components/media/sanity-image";
+import { VideoPlayer } from "@/components/media/video-player";
 import { Heading } from "@/components/ui/heading";
 import { MediaFrame } from "@/components/ui/media-frame";
 import { Text } from "@/components/ui/text";
@@ -32,6 +33,7 @@ export async function MediaPreview({
     stega: false,
   });
   const heroClip = settings?.heroClip;
+  const showreel = settings?.showreel;
   const image = heroClip?.poster;
 
   return (
@@ -70,6 +72,29 @@ export async function MediaPreview({
             facet
             locale={locale}
           />
+        </div>
+      ) : null}
+      {showreel ? (
+        <div className="grid items-start gap-12 lg:grid-cols-2">
+          <div id="media-showreel-inline" className="flex flex-col gap-8">
+            <Heading level={3}>{copy.media.showreelInline}</Heading>
+            <VideoPlayer
+              video={showreel}
+              sizes="(min-width: 64rem) 41rem, 100vw"
+              locale={locale}
+              facet
+            />
+          </div>
+          <div id="media-showreel-dialog" className="flex flex-col gap-8">
+            <Heading level={3}>{copy.media.showreelDialog}</Heading>
+            <VideoPlayer
+              video={showreel}
+              mode="dialog"
+              sizes="(min-width: 64rem) 41rem, 100vw"
+              locale={locale}
+              facet
+            />
+          </div>
         </div>
       ) : null}
     </div>

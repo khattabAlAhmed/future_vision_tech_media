@@ -16,6 +16,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:e2e:prod": "playwright test --config playwright.prod.config.ts",
+    "test:e2e:live": "playwright test --grep @live --project=desktop",
     "prepare": "husky",
     "typegen": "sanity schema extract --path=schema.json --force && sanity typegen generate",
     "seed": "sanity dataset import seed/seed.ndjson --dataset development --replace",
