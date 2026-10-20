@@ -1,6 +1,9 @@
 import { locales, type Locale } from "@/lib/i18n/editions";
+import { imageRefSize } from "@/lib/media/asset-ref";
 
 import { languageNames } from "./languages";
+
+export { imageRefSize };
 
 // Validation helpers shared by every schema type. They only guard publishing:
 // a draft can still be saved with one language empty.
@@ -75,19 +78,6 @@ export function requireImage(value: unknown): true | string {
   return image?.asset ? true : "Image is required.";
 }
 
-// Uploaded image ids carry the size: `image-<hash>-<width>x<height>-<ext>`.
-const imageRefPattern = /^image-[A-Za-z0-9]+-(\d+)x(\d+)-[a-z0-9]+$/;
-
-/** Width and height read from an image asset `_ref`, or null when it has none. */
-export function imageRefSize(
-  ref: unknown,
-): { width: number; height: number } | null {
-  if (typeof ref !== "string") return null;
-  const match = imageRefPattern.exec(ref);
-  if (!match) return null;
-  return { width: Number(match[1]), height: Number(match[2]) };
-}
-
 /** A plain `image` field that must hold a square upload of at least `min` pixels. */
 export function squareImage(min: number) {
   return (value: unknown): true | string => {
@@ -103,6 +93,82 @@ export function squareImage(min: number) {
     }
     if (size.width < min) {
       return `Use an image at least ${min}×${min} pixels (this one is ${size.width}×${size.height}).`;
+    }
+    return true;
+  };
+}
+
+/**
+ * Warns (never blocks) when an `accessibleImage` is narrower than `min`
+ * pixels, read from the asset id (spec 0007, AC-5). Use with `.warning()`.
+ */
+export function minWidthWarning(min: number) {
+  return (value: unknown): true | string => {
+    const ref =
+      typeof value === "object" && value !== null
+        ? (value as { image?: { asset?: { _ref?: unknown } } }).image?.asset
+            ?._ref
+        : undefined;
+    const size = imageRefSize(ref);
+    if (!size || size.width >= min) return true;
+    return `This image is ${size.width} pixels wide. Use one at least ${min} pixels wide so it stays sharp on large screens.`;
+  };
+}
+
+/** The slice of the Studio client a file rule needs. */
+export interface AssetLookup {
+  getClient: (options: { apiVersion: string }) => {
+    fetch: (query: string, params: { ref: string }) => Promise<unknown>;
+  };
+}
+
+const assetQuery = `*[_id == $ref][0]{ size, mimeType }`;
+
+const megabytes = (bytes: number) =>
+  `${Math.round((bytes / 1024 / 1024) * 10) / 10} MB`;
+
+/**
+ * Blocks a `file` upload of the wrong type or over `maxBytes`. File
+ * references carry no size, so it reads the asset through the Studio client
+ * (spec 0007, AC-14). An empty field passes; `required()` covers that.
+ */
+export function fileAssetRule({
+  mimeType,
+  maxBytes,
+}: {
+  mimeType: string;
+  maxBytes: number;
+}) {
+  return async (
+    value: unknown,
+    context: AssetLookup,
+  ): Promise<true | string> => {
+    const ref =
+      typeof value === "object" && value !== null
+        ? (value as { asset?: { _ref?: unknown } }).asset?._ref
+        : undefined;
+    if (typeof ref !== "string") return true;
+
+    const reupload =
+      "Upload the file again: its size or type could not be read.";
+    let asset: unknown;
+    try {
+      asset = await context
+        .getClient({ apiVersion: "2025-01-01" })
+        .fetch(assetQuery, { ref });
+    } catch {
+      return reupload;
+    }
+    const { size, mimeType: actual } =
+      typeof asset === "object" && asset !== null
+        ? (asset as { size?: unknown; mimeType?: unknown })
+        : {};
+    if (typeof size !== "number" || typeof actual !== "string") return reupload;
+    if (actual !== mimeType) {
+      return `Use a ${mimeType} file (this one is ${actual}).`;
+    }
+    if (size > maxBytes) {
+      return `Use a file of at most ${megabytes(maxBytes)} (this one is ${megabytes(size)}). Compress it with the preset in the field description.`;
     }
     return true;
   };

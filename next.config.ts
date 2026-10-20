@@ -24,8 +24,14 @@ const nextConfig: NextConfig = {
     return noindexHeaders;
   },
   partialPrefetching: true,
+  // Sanity's CDN resizes every image through one loader, so nothing goes
+  // through /_next/image (spec 0007, AC-1).
   images: {
-    remotePatterns: [{ protocol: "https", hostname: "cdn.sanity.io" }],
+    loader: "custom",
+    loaderFile: "./src/sanity/lib/image-loader.ts",
+    qualities: [75],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 2560],
+    imageSizes: [64, 128, 256, 384],
   },
   turbopack: {
     rules: {

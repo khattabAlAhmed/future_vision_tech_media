@@ -10,6 +10,7 @@ import { teamMember } from "./documents/team-member";
 import { testimonial } from "./documents/testimonial";
 import { work } from "./documents/work";
 import { accessibleImage } from "./objects/accessible-image";
+import { ambientVideo } from "./objects/ambient-video";
 import { blockContent } from "./objects/block-content";
 import { localeBlockContent } from "./objects/locale-block-content";
 import { localeString } from "./objects/locale-string";
@@ -28,6 +29,7 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   localeBlockContent,
   accessibleImage,
   youtubeVideo,
+  ambientVideo,
   seo,
   metric,
   socialLink,

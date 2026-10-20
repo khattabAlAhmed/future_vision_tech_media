@@ -8,6 +8,7 @@ import {
 } from "../shared/fields";
 import {
   maxLocaleLength,
+  minWidthWarning,
   requireImage,
   requireLocales,
 } from "../shared/validation";
@@ -98,7 +99,10 @@ export const work = defineType({
       title: "Cover image",
       type: "accessibleImage",
       group: "media",
-      validation: (rule) => rule.custom(requireImage),
+      validation: (rule) => [
+        rule.custom(requireImage),
+        rule.custom(minWidthWarning(1600)).warning(),
+      ],
     }),
     defineField({
       name: "heroVideo",
@@ -112,7 +116,10 @@ export const work = defineType({
       type: "array",
       group: "media",
       of: [
-        defineArrayMember({ type: "accessibleImage" }),
+        defineArrayMember({
+          type: "accessibleImage",
+          validation: (rule) => rule.custom(minWidthWarning(1600)).warning(),
+        }),
         defineArrayMember({ type: "youtubeVideo" }),
       ],
       validation: (rule) => rule.max(20),

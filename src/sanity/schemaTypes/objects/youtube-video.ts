@@ -1,11 +1,12 @@
 import { defineField, defineType } from "sanity";
 
-import { requireLocales } from "../shared/validation";
+import { durationPattern } from "@/lib/media/time";
+import { parseYouTubeId } from "@/lib/media/youtube";
 
-const youtubePattern =
-  /^https:\/\/(?:www\.)?(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)[\w-]{6,}/;
+import { minWidthWarning, requireLocales } from "../shared/validation";
 
-// A full length video on YouTube, played through the site's own player.
+// A full length video on YouTube, played through the site's own player
+// (spec 0007). The URL rule is the same reader the player uses.
 export const youtubeVideo = defineType({
   name: "youtubeVideo",
   title: "YouTube video",
@@ -19,9 +20,9 @@ export const youtubeVideo = defineType({
         rule
           .required()
           .custom((value) =>
-            typeof value !== "string" || youtubePattern.test(value)
+            value === undefined || parseYouTubeId(value) !== null
               ? true
-              : "Use a youtube.com/watch, youtu.be or youtube.com/embed link.",
+              : "Use a https link in one of these forms: youtube.com/watch?v=…, youtube.com/embed/… or youtu.be/…. Shorts, live and playlist links can't play here.",
           ),
     }),
     defineField({
@@ -29,6 +30,26 @@ export const youtubeVideo = defineType({
       title: "Title",
       type: "localeString",
       validation: (rule) => rule.custom(requireLocales),
+    }),
+    defineField({
+      name: "poster",
+      title: "Poster",
+      type: "accessibleImage",
+      description:
+        "Shown before play. Leave it empty to use the YouTube thumbnail (16:9 places only).",
+      validation: (rule) => rule.custom(minWidthWarning(1600)).warning(),
+    }),
+    defineField({
+      name: "duration",
+      title: "Duration",
+      type: "string",
+      description: "Shown on the poster before play, like 2:45 or 1:02:45.",
+      validation: (rule) =>
+        rule.custom((value) =>
+          value === undefined || value === "" || durationPattern.test(value)
+            ? true
+            : "Use m:ss or h:mm:ss, for example 2:45 or 1:02:45.",
+        ),
     }),
   ],
   preview: {

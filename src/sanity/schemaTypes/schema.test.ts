@@ -6,7 +6,9 @@ import { teamMember } from "./documents/team-member";
 import { testimonial } from "./documents/testimonial";
 import { work } from "./documents/work";
 import { schemaTypes } from "./index";
+import { service } from "./documents/service";
 import { accessibleImage } from "./objects/accessible-image";
+import { ambientVideo } from "./objects/ambient-video";
 import { youtubeVideo } from "./objects/youtube-video";
 import { listPreview, slugField, slugify } from "./shared/fields";
 
@@ -414,5 +416,122 @@ describe("youtubeVideo url", () => {
     "https://www.youtube.com/watch?v=",
   ])("refuses %s", (url) => {
     expect(urlRule?.(url)).toMatch(/youtube\.com\/watch/);
+  });
+});
+
+// Spec 0007.
+
+describe("youtubeVideo url, shared reader", () => {
+  const [urlRule] = rulesOf(field(youtubeVideo, "url")).customs;
+
+  // covers: AC-6, AC-7
+  it.each([
+    "https://m.youtube.com/watch?v=dQw4w9WgXcQ&t=42",
+    "https://www.youtube.com/watch?list=PL1&v=dQw4w9WgXcQ",
+  ])("accepts %s", (url) => {
+    expect(urlRule?.(url)).toBe(true);
+  });
+
+  // covers: AC-6, AC-7
+  it.each([
+    "https://www.youtube.com/shorts/dQw4w9WgXcQ",
+    "https://www.youtube.com/live/dQw4w9WgXcQ",
+    "https://www.youtube.com/playlist?list=PL1234567890",
+    "https://youtu.be/short",
+  ])("refuses %s, naming the accepted forms", (url) => {
+    expect(urlRule?.(url)).toMatch(/youtu\.be/);
+  });
+});
+
+describe("youtubeVideo poster and duration", () => {
+  // covers: AC-6
+  it("has an optional poster that warns below 1600 pixels", () => {
+    const poster = field(youtubeVideo, "poster");
+    expect(poster.type).toBe("accessibleImage");
+    const rules = rulesOf(poster);
+    expect(called(rules, "required")).toBe(false);
+    expect(called(rules, "warning")).toBe(true);
+  });
+
+  // covers: AC-6
+  it("takes an optional m:ss or h:mm:ss duration", () => {
+    const [rule] = rulesOf(field(youtubeVideo, "duration")).customs;
+    for (const value of [undefined, "", "2:45", "1:02:45"]) {
+      expect(rule?.(value)).toBe(true);
+    }
+    for (const value of ["1:5:45", "2:60", "245"]) {
+      expect(rule?.(value)).toMatch(/m:ss/);
+    }
+  });
+});
+
+describe("1600 pixel width warning", () => {
+  const narrow = { image: { asset: { _ref: "image-abc-1200x675-png" } } };
+  const wide = { image: { asset: { _ref: "image-abc-2400x1350-jpg" } } };
+
+  // covers: AC-5
+  it.each([
+    ["service.coverImage", field(service, "coverImage")],
+    ["work.coverImage", field(work, "coverImage")],
+    ["work.gallery image", field(work, "gallery").of?.[0]],
+    ["youtubeVideo.poster", field(youtubeVideo, "poster")],
+    ["ambientVideo.poster", field(ambientVideo, "poster")],
+  ])("is a warning on %s", (_name, target) => {
+    const rules = rulesOf(target);
+    expect(called(rules, "warning")).toBe(true);
+    const results = rules.customs.map((rule) => rule(narrow));
+    expect(
+      results.some(
+        (result) => typeof result === "string" && /1600/.test(result),
+      ),
+    ).toBe(true);
+    expect(rules.customs.every((rule) => rule(wide) === true)).toBe(true);
+  });
+});
+
+describe("ambientVideo", () => {
+  // covers: AC-14
+  it("needs an MP4 clip and a poster; the WebM copy is optional", () => {
+    expect(field(ambientVideo, "mp4").type).toBe("file");
+    expect(called(rulesOf(field(ambientVideo, "mp4")), "required")).toBe(true);
+    expect(called(rulesOf(field(ambientVideo, "webm")), "required")).toBe(
+      false,
+    );
+    const [posterRule] = rulesOf(field(ambientVideo, "poster")).customs;
+    expect(posterRule?.({ decorative: true })).toBe("Image is required.");
+  });
+
+  // covers: AC-14
+  it("accepts only its own video type in the file picker", () => {
+    const options = (target: Field) =>
+      (target as Field & { options?: { accept?: string } }).options?.accept;
+    expect(options(field(ambientVideo, "mp4"))).toBe("video/mp4");
+    expect(options(field(ambientVideo, "webm"))).toBe("video/webm");
+  });
+
+  // covers: AC-14
+  it("gives the compression preset in the MP4 description", () => {
+    const description = (
+      field(ambientVideo, "mp4") as Field & {
+        description?: string;
+      }
+    ).description;
+    expect(description).toMatch(/720p/);
+    expect(description).toMatch(/CRF 28/);
+    expect(description).toMatch(/\+faststart/);
+  });
+});
+
+describe("site settings media", () => {
+  // covers: AC-17
+  it("holds an optional hero clip and showreel", () => {
+    expect(field(siteSettings, "heroClip").type).toBe("ambientVideo");
+    expect(field(siteSettings, "showreel").type).toBe("youtubeVideo");
+    expect(called(rulesOf(field(siteSettings, "heroClip")), "required")).toBe(
+      false,
+    );
+    expect(called(rulesOf(field(siteSettings, "showreel")), "required")).toBe(
+      false,
+    );
   });
 });

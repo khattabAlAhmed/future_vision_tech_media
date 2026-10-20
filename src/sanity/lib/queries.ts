@@ -1,6 +1,7 @@
 import { defineQuery } from "next-sanity";
 
 import {
+  ambientVideoProjection,
   clientProjection,
   imageProjection,
   marketFilter,
@@ -11,6 +12,7 @@ import {
   sidesProjection,
   siteSettingsDoc,
   visibleFilter,
+  youtubeVideoProjection,
 } from "./fragments";
 
 // GROQ queries, each written with `defineQuery` so TypeGen can type its result.
@@ -44,7 +46,9 @@ export const siteSettingsQuery = defineQuery(`${siteSettingsDoc}{
     "description": select($locale == "ar" => defaultSeo.description.ar, defaultSeo.description.en),
     "image": defaultSeo.shareImage{asset, hotspot, crop}
   },
-  foundedYear
+  foundedYear,
+  "heroClip": heroClip{ ${ambientVideoProjection} },
+  "showreel": showreel{ ${youtubeVideoProjection} }
 }`);
 
 // Params: $locale. The company facts for structured data and llms.txt
@@ -116,7 +120,7 @@ export const testimonialsListQuery = defineQuery(`*[
   "personName": select($locale == "ar" => personName.ar, personName.en),
   "personRole": select($locale == "ar" => personRole.ar, personRole.en),
   "photo": photo{ ${imageProjection} },
-  "video": video{ url, "title": select($locale == "ar" => title.ar, title.en) },
+  "video": video{ ${youtubeVideoProjection} },
   showOnHome,
   ${clientProjection}
 }`);

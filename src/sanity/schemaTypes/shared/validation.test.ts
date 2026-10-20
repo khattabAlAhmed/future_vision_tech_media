@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import {
   bothOrNeither,
+  fileAssetRule,
   imageRefSize,
   internationalPhone,
   linkSchemes,
   maxLocaleLength,
+  minWidthWarning,
   requireImage,
   requireLocales,
   squareImage,
@@ -198,5 +200,74 @@ describe("yearsMatchFounding", () => {
   it("stays quiet while either number is empty", () => {
     expect(yearsMatchFounding(undefined, 2021, 2026)).toBe(true);
     expect(yearsMatchFounding(5, undefined, 2026)).toBe(true);
+  });
+});
+
+// Spec 0007.
+
+describe("minWidthWarning", () => {
+  const rule = minWidthWarning(1600);
+  const image = (ref: string) => ({ image: { asset: { _ref: ref } } });
+
+  // covers: AC-5
+  it("passes at or above the width and with no image", () => {
+    expect(rule(image("image-abc-1600x900-jpg"))).toBe(true);
+    expect(rule(image("image-abc-2400x1350-jpg"))).toBe(true);
+    expect(rule(undefined)).toBe(true);
+    expect(rule({ decorative: true })).toBe(true);
+  });
+
+  // covers: AC-5
+  it("names the width when the image is narrower", () => {
+    expect(rule(image("image-abc-1200x675-png"))).toMatch(
+      /1200 pixels wide.*1600/,
+    );
+  });
+});
+
+describe("fileAssetRule", () => {
+  const rule = fileAssetRule({
+    mimeType: "video/mp4",
+    maxBytes: 4 * 1024 * 1024,
+  });
+  const file = { asset: { _ref: "file-abc-mp4" } };
+  const context = (result: unknown, fail = false) => ({
+    getClient: () => ({
+      fetch: () =>
+        fail ? Promise.reject(new Error("offline")) : Promise.resolve(result),
+    }),
+  });
+
+  // covers: AC-14
+  it("passes a small file of the right type, and an empty field", async () => {
+    await expect(
+      rule(file, context({ size: 150_000, mimeType: "video/mp4" })),
+    ).resolves.toBe(true);
+    await expect(rule(undefined, context(null))).resolves.toBe(true);
+  });
+
+  // covers: AC-14
+  it("blocks a file over the limit", async () => {
+    await expect(
+      rule(file, context({ size: 5 * 1024 * 1024, mimeType: "video/mp4" })),
+    ).resolves.toMatch(/at most 4 MB \(this one is 5 MB\)/);
+  });
+
+  // covers: AC-14
+  it("blocks the wrong type", async () => {
+    await expect(
+      rule(file, context({ size: 1000, mimeType: "video/quicktime" })),
+    ).resolves.toMatch(/video\/mp4.*video\/quicktime/);
+  });
+
+  // covers: AC-14
+  it("asks for a new upload when the asset can't be read", async () => {
+    for (const ctx of [
+      context(null),
+      context({ mimeType: "video/mp4" }),
+      context(null, true),
+    ]) {
+      await expect(rule(file, ctx)).resolves.toMatch(/Upload the file again/);
+    }
   });
 });

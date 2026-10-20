@@ -1,16 +1,10 @@
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
-
-const ratioClass = {
-  "16/9": "aspect-video",
-  "4/3": "aspect-[4/3]",
-  "1/1": "aspect-square",
-  "3/4": "aspect-[3/4]",
-} as const;
+import { ratioValue, type MediaRatio } from "@/lib/media/ratio";
 
 export interface MediaFrameProps {
-  ratio: keyof typeof ratioClass;
+  ratio: MediaRatio;
   /** Cut the inline end, block start corner (the V facet). */
   facet?: boolean;
   className?: string;
@@ -21,7 +15,8 @@ export interface MediaFrameProps {
 /**
  * A fixed ratio box for media, so nothing shifts while it loads. Only the
  * inner media layer clips (overflow and the facet cut); the frame itself
- * never hides a focus ring.
+ * never hides a focus ring. The ratio comes from the same map `SanityImage`
+ * crops with (spec 0007), so the crop always fits the box.
  */
 export function MediaFrame({
   ratio,
@@ -35,12 +30,8 @@ export function MediaFrame({
 
   return (
     <div
-      className={cn(
-        "relative w-full",
-        ratioClass[ratio],
-        facet && "facet facet-lg",
-        className,
-      )}
+      className={cn("relative w-full", facet && "facet facet-lg", className)}
+      style={{ aspectRatio: ratioValue[ratio] }}
     >
       <div
         className={cn(

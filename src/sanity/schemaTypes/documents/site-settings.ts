@@ -90,6 +90,7 @@ export const siteSettings = defineType({
     { name: "company", title: "Company" },
     { name: "contact", title: "Contact" },
     { name: "stats", title: "Numbers" },
+    { name: "media", title: "Media" },
     { name: "seo", title: "SEO" },
     { name: "sa", title: "Saudi version" },
   ],
@@ -177,6 +178,22 @@ export const siteSettings = defineType({
         "Entered once and shown everywhere, in both languages. Never type these numbers anywhere else.",
       fields: statFields,
       validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "heroClip",
+      title: "Hero clip",
+      type: "ambientVideo",
+      group: "media",
+      description:
+        "The silent clip behind the home hero. Leave empty to show no clip.",
+    }),
+    defineField({
+      name: "showreel",
+      title: "Showreel",
+      type: "youtubeVideo",
+      group: "media",
+      description:
+        "The studio showreel on YouTube. Leave empty to show no video.",
     }),
     defineField({
       name: "defaultSeo",

@@ -1,6 +1,8 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
+
+import { parseYouTubeId } from "@/lib/media/youtube";
 
 import { loadSeed } from "./load-seed";
 
@@ -71,6 +73,53 @@ describe("seed set", () => {
       expect(text).toContain("[Test]");
       expect(text).toContain("[تجربة]");
     }
+  });
+});
+
+// Spec 0007, AC-18: real assets for the blur, the no warning case and the clip.
+describe("seed media", () => {
+  const raw = readFileSync(new URL("./seed.ndjson", import.meta.url), "utf8")
+    .split("\n")
+    .filter((line) => line.trim() !== "")
+    .map((line) => JSON.parse(line) as Record<string, unknown>);
+  const settings = raw.find((doc) => doc._id === "siteSettings") as {
+    heroClip?: {
+      mp4?: { _sanityAsset?: string };
+      poster?: { image?: { _sanityAsset?: string }; decorative?: boolean };
+    };
+    showreel?: { url?: string; title?: { ar?: string; en?: string } };
+  };
+  const bytes = (name: string) =>
+    statSync(new URL(`./assets/${name}`, import.meta.url)).size;
+
+  // covers: AC-18
+  it("commits a small silent clip and a wide image", () => {
+    expect(bytes("placeholder-clip.mp4")).toBeLessThan(150 * 1024);
+    expect(bytes("placeholder-wide.jpg")).toBeLessThan(300 * 1024);
+  });
+
+  // covers: AC-18
+  it("sets the hero clip with the wide image as a decorative poster", () => {
+    expect(settings.heroClip?.mp4?._sanityAsset).toBe(
+      "file@file://./assets/placeholder-clip.mp4",
+    );
+    expect(settings.heroClip?.poster?.image?._sanityAsset).toBe(
+      "image@file://./assets/placeholder-wide.jpg",
+    );
+    expect(settings.heroClip?.poster?.decorative).toBe(true);
+  });
+
+  // covers: AC-18
+  it("uses the wide image as the portal work cover", () => {
+    const portal = raw.find((doc) => doc._id === "seed.work.portal");
+    expect(JSON.stringify(portal)).toContain("placeholder-wide.jpg");
+  });
+
+  // covers: AC-18
+  it("sets a showreel with a readable URL and test titles", () => {
+    expect(parseYouTubeId(settings.showreel?.url)).not.toBeNull();
+    expect(settings.showreel?.title?.en).toMatch(/^\[Test\]/);
+    expect(settings.showreel?.title?.ar).toMatch(/^\[تجربة\]/);
   });
 });
 

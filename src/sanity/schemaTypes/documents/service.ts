@@ -6,7 +6,11 @@ import {
   showOnHomeField,
   slugField,
 } from "../shared/fields";
-import { maxLocaleLength, requireLocales } from "../shared/validation";
+import {
+  maxLocaleLength,
+  minWidthWarning,
+  requireLocales,
+} from "../shared/validation";
 
 // One service under Built (tech) or Seen (media). Work and FAQ point here.
 export const service = defineType({
@@ -54,6 +58,7 @@ export const service = defineType({
       name: "coverImage",
       title: "Cover image",
       type: "accessibleImage",
+      validation: (rule) => rule.custom(minWidthWarning(1600)).warning(),
     }),
     defineField({ name: "seo", title: "SEO", type: "seo" }),
     showOnHomeField(),

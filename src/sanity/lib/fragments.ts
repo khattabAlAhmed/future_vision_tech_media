@@ -23,8 +23,17 @@ export const marketOrder = `| order(select($market == "sa" && market == "sa" => 
 /** Optional Built or Seen filter on services ($side null means both). */
 export const sideFilter = `($side == null || side == $side)`;
 
-/** Inside an `accessibleImage` projection: the image plus its alt in the page language. */
-export const imageProjection = `"image": image{asset, hotspot, crop}, "alt": select($locale == "ar" => alt.ar, alt.en), decorative`;
+/**
+ * Inside an `accessibleImage` projection: the image, its alt in the page
+ * language, and the tiny blurred preview shown while it loads (spec 0007).
+ */
+export const imageProjection = `"image": image{asset, hotspot, crop}, "alt": select($locale == "ar" => alt.ar, alt.en), decorative, "lqip": image.asset->metadata.lqip`;
+
+/** Inside a `youtubeVideo` projection: what the player needs (spec 0007). */
+export const youtubeVideoProjection = `url, "title": select($locale == "ar" => title.ar, title.en), duration, "poster": poster{ ${imageProjection} }`;
+
+/** Inside an `ambientVideo` projection: the clip files and the poster (spec 0007). */
+export const ambientVideoProjection = `"mp4": mp4.asset->url, "webm": webm.asset->url, "poster": poster{ ${imageProjection} }`;
 
 const seoTitle = `"title": coalesce(
   select($locale == "ar" => seo.title.ar, seo.title.en),
