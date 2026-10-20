@@ -1,4 +1,4 @@
-# Verify: Media delivery · spec 0007 · updated 2026-10-20
+# Verify: Media delivery · spec 0007 · updated 2026-10-20 (AC-9 revised)
 _Steps derived from spec 0007 acceptance criteria. `/check verify` runs these; `/test` locks the durable ones. Run `npm run seed` first; the preview page is `/<edition>/design` (dev and Preview only)._
 
 ## UI / manual
@@ -15,7 +15,9 @@ _Steps derived from spec 0007 acceptance criteria. `/check verify` runs these; `
 - [ ] Press play on the inline player: the button turns busy, "Loading the video…" is announced, then focus lands on the Pause control in the bar below the video → AC-8
 - [ ] In the bar: pause, play, drag and arrow the seek slider (arrows move 5 s; a screen reader reads "0:05 of 2:45"), mute, volume, fullscreen (pressed state follows). Every target is at least 24 × 24 px → AC-8
 - [ ] In `/ar/design`, the seek fill grows from the right and the left arrow seeks forward → AC-8, AC-10
-- [ ] With a captioned video in the showreel, press the captions button: captions in the page language show, the button is pressed; press again to turn them off → AC-9 (see Known gap)
+- [ ] With the captioned seed showreel, press play: the captions button appears with no press, pressed if YouTube already shows captions (then in the page language), else unpressed. Press it: captions in the page language show and the button is pressed; press again: they turn off. No YouTube link, no `[media]` error in the console → AC-9
+- [ ] Point the showreel (in a draft) at a video without captions and press play: no captions button, no error, no YouTube link → AC-9
+- [ ] With captions on, let the video end and play again: captions and the pressed button stay. Open the dialog player, turn captions on, close and reopen it: the button is hidden until YouTube reports again → AC-9
 - [ ] Focus inside the player: K plays and pauses, M mutes, F toggles fullscreen, Space and arrows act only off a button or slider. Focus outside the player: K and M do nothing → AC-10
 - [ ] Press play on the dialog mode player: a wide dialog titled with the video opens and plays; a click on the backdrop does not close it; Escape (or the close button) closes it, the video stops, focus returns to the play button. In fullscreen, Escape only exits fullscreen → AC-11
 - [ ] Play the inline player, then the dialog player: the inline one pauses. Navigate home: the player is destroyed (no audio continues) → AC-12
@@ -30,7 +32,7 @@ _Steps derived from spec 0007 acceptance criteria. `/check verify` runs these; `
 - [ ] `npm test` → all pass, including the loader, `sanityImageSrc`, `parseYouTubeId`, time, API loader, schema and seed tests → AC-1, AC-2, AC-5, AC-6, AC-7, AC-14, AC-18
 - [ ] `npx playwright test e2e/media-images.spec.ts e2e/media-clip.spec.ts e2e/media-player.spec.ts e2e/media-a11y.spec.ts` → all pass on mobile and desktop → AC-1 to AC-17, AC-19, AC-21
 - [ ] `npx playwright test --config playwright.prod.config.ts --project=vitals --no-deps` → six cases pass: LCP ≤ 2500 ms, CLS ≤ 0.1, no clip bytes at light and still, the clip after load at full, no `/_next/image` → AC-20
-- [ ] `npm run test:e2e:live` → the captions guard on real YouTube (fails today, see Known gap) → AC-9
+- [ ] `npm run test:e2e:live` → the captions guard on real YouTube passes with the captioned seed showreel → AC-9 (pending: blocked until you add a captioned Future Vision video to `siteSettings.showreel`; record the date and result here when it runs)
 - [ ] `ls -l seed/assets/placeholder-clip.mp4 seed/assets/placeholder-wide.jpg` → under 150 KB and under 300 KB; `npm run seed` runs again cleanly → AC-18
 
 ## Value sourcing
@@ -46,15 +48,13 @@ _Steps derived from spec 0007 acceptance criteria. `/check verify` runs these; `
 - [ ] Whether the clip plays: Auto on a weak device (DevTools CPU 6x plus Slow 3G, then reload): level `light`, no clip → `useMotionLevel().level`
 - [ ] Clip start: on a client navigation back to home at full, the clip starts without a new load event → `document.readyState`
 - [ ] Studio file size: the size check reads the asset document, not the file name → `*[_id == $ref][0]{ size, mimeType }`
-
-## Known gap (AC-9)
-On real YouTube, a video with captions reports the captions module on its own, often before any press, and may show its default captions straight away; a video without captions never reports it, so the 3 s rule shows the YouTube fallback and logs an error. The seed showreel has no captions, so `npm run test:e2e:live` fails today. This needs `/architect media delivery` to revise AC-9.
+- [ ] Captions button: it appears only after YouTube reports the module, and starts pressed only when YouTube already shows a track → `onApiChange`, `getOption("captions", "track")`
 
 ## Acceptance-criteria coverage
 - AC-1, AC-2, AC-3, AC-4: UI steps 1 to 5, `media-images.spec.ts`, Vitest loader and image tests
 - AC-5, AC-6, AC-14: Studio steps, schema and validation tests
 - AC-7, AC-8, AC-10, AC-11, AC-12, AC-13, AC-21: player steps, `media-player.spec.ts`
-- AC-9: captions step, stub tests in `media-player.spec.ts`, `@live` guard (Known gap)
+- AC-9: captions steps, stub tests in `media-player.spec.ts`, `@live` guard in `media-player-live.spec.ts`
 - AC-15, AC-16, AC-17: clip steps, `media-clip.spec.ts`
 - AC-18: seed command step, `seed/seed.test.ts`
 - AC-19: `media-a11y.spec.ts`
