@@ -139,7 +139,7 @@ How images and video reach visitors: compressed, sized per screen, light version
   - [x] Accessibility and Web Vitals at every level, plus the Media section in `design.md` (AC-19, AC-20)
 - [ ] Verify it: `/check verify media delivery`
 - [ ] Test it: `/test media delivery`
-spec [0007](../specs/0007-media-delivery/index.md)
+spec [0007](../specs/0007-media-delivery/index.md) · code in `src/components/media/`, `src/lib/media/`, `src/sanity/lib/image-loader.ts`, `src/sanity/lib/image.ts`, `src/sanity/schemaTypes/objects/ambient-video.ts`, `e2e/media-*.spec.ts`
 
 ## Slice 1: Service page
 
