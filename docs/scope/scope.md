@@ -21,7 +21,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 6 | Motion and adaptive performance | Foundation | done |
 | 7 | SEO and AI readability foundation | Foundation | in-progress |
 | 8 | Media delivery | Foundation | in-progress |
-| 9 | Service page | Slice 1 | planned |
+| 9 | Service page | Slice 1 | in-progress |
 | 10 | Site shell | Slice 2 | planned |
 | 11 | Built and Seen overview pages | Slice 3 | planned |
 | 12 | Work listing and filter | Slice 4 | planned |
@@ -144,10 +144,19 @@ spec [0007](../specs/0007-media-delivery/index.md) · code in `src/components/me
 
 ## Slice 1: Service page
 
-### 9. Service page · needs a decision
+### 9. Service page · in-progress
 The thinnest real thread through the whole stack: one service, entered in the dashboard, shown as its own page in both languages with SEO, sitemap entry and refresh on publish. It sets the page pattern for every later page.
 **Done when:** a service published in the dashboard appears at its Arabic and English URLs, with metadata and structured data, in the sitemap, and updates after an edit without a redeploy; hiding it removes the page and the sitemap entry.
-- [ ] Design it (spec): `/architect service page`
+- [x] Design it (spec): `/architect service page`
+- [ ] Build it: `/develop service page`
+  - [ ] Thin thread: gate proof (real 308, `draftMode()` outside Suspense), the route with the `_none` sentinel, split image hero, `RichText` overview, the WhatsApp and email quote block, metadata, Service and Breadcrumb JSON-LD, the registry entry, sitemap and `llms.txt`, refresh checks in four editions (AC-1 to AC-4, AC-6, AC-11, AC-13 to AC-15)
+  - [ ] Heroes and preview: `serviceHero`, the full bleed and oversized layouts, clip and video media, Presentation locations, the draft gate or preview route (AC-5, AC-16, AC-17)
+  - [ ] Story blocks: the eight shared block objects, their components, the showcase seed, checks per block at each level (AC-7, AC-8, AC-17, AC-18)
+  - [ ] Related parts: related work cards, FAQ with FAQPage, other services, through the published id (AC-9, AC-10, AC-12, AC-14)
+  - [ ] Quality bar and sign off: axe and Web Vitals at every level, `design.md` and the preview page, your review on a Vercel preview (AC-19 to AC-21)
+- [ ] Verify it: `/check verify service page`
+- [ ] Test it: `/test service page`
+spec [0008](../specs/0008-service-page/index.md)
 
 ## Slice 2: Site shell
 
