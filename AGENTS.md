@@ -103,6 +103,7 @@ MCP servers: Sanity (recommended), Neon (recommended), PostHog (recommended), Zo
 - [src/sanity/AGENTS.md](src/sanity/AGENTS.md) (Sanity reads, tags and cache, TypeGen, Studio config)
 - [src/lib/i18n/AGENTS.md](src/lib/i18n/AGENTS.md): editions, paths, switches, the proxy and server rendered 404s
 - [src/lib/motion/AGENTS.md](src/lib/motion/AGENTS.md): motion levels, the head script, tokens and the lazy GSAP and Lenis layer
+- [src/lib/seo/AGENTS.md](src/lib/seo/AGENTS.md): page metadata, structured data, the route registry, sitemap, robots, `llms.txt` and redirects
 - Design system: build all UI to `design.md` (art direction and the maximalist product bar); token values live in CSS.
 
 ## Rules every change must keep

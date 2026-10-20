@@ -9,8 +9,7 @@ The site has four editions, each a language paired with a market: `/ar` (Arabic,
 | File | Owns |
 |---|---|
 | `editions.ts` | The one table pairing language, market, direction, hreflang and OG locale. No server imports (the Studio schemas import it) |
-| `paths.ts` | Pure path helpers: `editionPath`, `swapEdition`, `notFoundPath`, `classifyPath` (what the proxy does), `marketsFor` |
-| `alternates.ts` | Canonical and hreflang for the page being rendered |
+| `paths.ts` | Pure path helpers: `editionPath`, `swapEdition`, `notFoundPath`, `classifyPath` (what the proxy does), `marketsFor`, `buildAlternates` (canonical and hreflang, used by `src/lib/seo/metadata.ts`) |
 | `current.ts` | `getEdition()`, the edition from the root param (server components only) |
 | `dictionary.ts`, `dictionaries/` | All UI text, one file per language checked against one shape |
 | `accept-language.ts` | The small `Accept-Language` matcher the proxy uses |
