@@ -148,10 +148,12 @@ describe("seoRoutesQuery", () => {
   // covers: AC-6 (a hidden item never feeds lastmod)
   it("takes the newest visible item of a listing type, never a hidden one", async () => {
     const dataset = loadSeed().map((doc) => {
-      if (doc._id === "seed.service.web")
+      if (doc._id === "seed-service-web")
         return { ...doc, _updatedAt: "2026-04-01T00:00:00Z" };
-      if (doc._id === "seed.service.video")
+      if (doc._id === "seed-service-video")
         return { ...doc, visible: false, _updatedAt: "2026-09-01T00:00:00Z" };
+      if (doc._id === "seed-service-ksa")
+        return { ...doc, _updatedAt: "2026-01-01T00:00:00Z" };
       return doc;
     });
     expect((await run(dataset, ["service"])).listings).toBe(
@@ -160,10 +162,58 @@ describe("seoRoutesQuery", () => {
   });
 });
 
+// Spec 0008, AC-15: the registry's service entry over the real query.
+describe("service pages in the sitemap", () => {
+  async function seedData(dataset = loadSeed()) {
+    const params = { ...seoRoutesParams(seoRoutes), types: [], locale: "en" };
+    const tree = parse(seoRoutesQuery, { params });
+    return (await (
+      await evaluate(tree, { dataset, params })
+    ).get()) as SeoRoutesData;
+  }
+  const urls = (data: SeoRoutesData) =>
+    buildSitemap(seoRoutes, data, origin)
+      .map((entry) => entry.url)
+      .filter((url) => url.includes("/services/"));
+
+  // covers: AC-15 (spec 0008)
+  it("lists each visible service once per edition where its market fits", async () => {
+    expect(urls(await seedData())).toEqual([
+      `${origin}/ar/services/test-web-development`,
+      `${origin}/en/services/test-web-development`,
+      `${origin}/sa/services/test-web-development`,
+      `${origin}/sa-en/services/test-web-development`,
+      `${origin}/ar/services/test-video-production`,
+      `${origin}/en/services/test-video-production`,
+      `${origin}/sa/services/test-video-production`,
+      `${origin}/sa-en/services/test-video-production`,
+      `${origin}/sa/services/test-cloud-hosting`,
+      `${origin}/sa-en/services/test-cloud-hosting`,
+    ]);
+  });
+
+  // covers: AC-4, AC-15 (spec 0008)
+  it("drops a hidden service, and takes lastmod from _updatedAt", async () => {
+    const dataset = loadSeed().map((doc) => {
+      if (doc._id === "seed-service-video") return { ...doc, visible: false };
+      if (doc._id === "seed-service-web")
+        return { ...doc, _updatedAt: "2026-10-01T00:00:00Z" };
+      return doc;
+    });
+    const data = await seedData(dataset);
+    expect(urls(data).some((url) => url.includes("video"))).toBe(false);
+    const web = buildSitemap(seoRoutes, data, origin).find((entry) =>
+      entry.url.endsWith("/en/services/test-web-development"),
+    );
+    expect(web?.lastModified).toBe("2026-10-01T00:00:00Z");
+  });
+});
+
 describe("seoRouteTags", () => {
   // covers: AC-7
   it("tags site settings plus every registered and listing type", () => {
-    expect(seoRouteTags(seoRoutes)).toEqual(["siteSettings"]);
+    expect(seoRouteTags(seoRoutes)).toEqual(["siteSettings", "service"]);
+    // A type named twice is tagged once.
     expect(seoRouteTags([...seoRoutes, services])).toEqual([
       "siteSettings",
       "service",

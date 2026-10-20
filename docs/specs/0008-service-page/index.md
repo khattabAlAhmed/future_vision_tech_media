@@ -1,7 +1,7 @@
 # 0008. Service page: a fixed spine with editor composed story blocks
 
 **Date**: 2026-10-20
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 

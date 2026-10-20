@@ -1,3 +1,5 @@
+import { stegaClean } from "next-sanity";
+
 import { dictionaryFor } from "@/lib/i18n/dictionary";
 import { buildLlmsTxt } from "@/lib/seo/llms";
 import { seoRouteTags, seoRoutes, seoRoutesParams } from "@/lib/seo/routes";
@@ -20,13 +22,14 @@ async function readFacts(locale: "ar" | "en") {
   return facts;
 }
 
-function readRoutes(locale: "ar" | "en") {
-  return fetchSanity({
+async function readRoutes(locale: "ar" | "en") {
+  const data = await fetchSanity({
     query: seoRoutesQuery,
     params: { ...seoRoutesParams(seoRoutes), locale },
     tags: seoRouteTags(seoRoutes),
     ...published,
   });
+  return stegaClean(data);
 }
 
 export async function GET(): Promise<Response> {

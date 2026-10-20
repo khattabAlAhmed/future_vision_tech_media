@@ -156,7 +156,7 @@ The thinnest real thread through the whole stack: one service, entered in the da
   - [ ] Quality bar and sign off: axe and Web Vitals at every level, `design.md` and the preview page, your review on a Vercel preview (AC-19 to AC-21)
 - [ ] Verify it: `/check verify service page`
 - [ ] Test it: `/test service page`
-spec [0008](../specs/0008-service-page/index.md)
+spec [0008](../specs/0008-service-page/index.md) · code in `src/app/(site)/[edition]/(pages)/services/[slug]/`, `src/components/service/`, `src/components/content/rich-text.tsx`, `src/lib/contact.ts`, `src/lib/static-params.ts`, `e2e/service-page.spec.ts`
 
 ## Slice 2: Site shell
 

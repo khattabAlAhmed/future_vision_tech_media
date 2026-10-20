@@ -43,6 +43,15 @@ export const seoRoutes: readonly SeoRoute[] = [
     lastModifiedIds: ["siteSettings"],
     llmsLabel: "home",
   },
+  {
+    kind: "content",
+    page: "services/[slug]/page.tsx",
+    type: "service",
+    titleField: "title",
+    summaryField: "summary",
+    path: (slug) => `/services/${slug}`,
+    llmsSection: "services",
+  },
 ];
 
 /** The `$ids` and `$types` params of `seoRoutesQuery`, from the registry. */

@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { stegaClean } from "next-sanity";
 
 import { seoRouteTags, seoRoutes, seoRoutesParams } from "@/lib/seo/routes";
 import { buildSitemap } from "@/lib/seo/sitemap";
@@ -17,5 +18,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     perspective: "published",
     stega: false,
   });
-  return buildSitemap(seoRoutes, data, getSiteUrl().origin);
+  return buildSitemap(seoRoutes, stegaClean(data), getSiteUrl().origin);
 }

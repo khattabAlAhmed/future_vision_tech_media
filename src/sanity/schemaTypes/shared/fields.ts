@@ -46,7 +46,7 @@ export function showOnHomeField() {
   });
 }
 
-const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** Lowercase Latin letters, digits and single hyphens. */
 export function slugify(input: string): string {

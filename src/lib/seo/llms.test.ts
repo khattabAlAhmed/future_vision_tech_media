@@ -55,15 +55,7 @@ const facts: LlmsInput["facts"] = {
   },
 };
 
-const services: SeoRoute = {
-  kind: "content",
-  page: "services/[slug]/page.tsx",
-  type: "service",
-  titleField: "title",
-  summaryField: "summary",
-  path: (slug) => `/services/${slug}`,
-  llmsSection: "services",
-};
+// The service entry comes from the registry itself (spec 0008).
 const work: SeoRoute = {
   kind: "content",
   page: "work/[slug]/page.tsx",
@@ -119,7 +111,7 @@ function routesData(locale: "ar" | "en"): SeoRoutesData {
 
 const input: LlmsInput = {
   origin,
-  routes: [...seoRoutes, services, work],
+  routes: [...seoRoutes, work],
   facts,
   data: { ar: routesData("ar"), en: routesData("en") },
   dictionaries: { ar, en },

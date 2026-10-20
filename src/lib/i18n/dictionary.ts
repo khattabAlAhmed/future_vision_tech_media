@@ -98,6 +98,26 @@ export interface Dictionary {
     };
     /** The hero clip toggle (spec 0007). */
     heroClip: { pause: string; play: string };
+    /** Fixed wording on a service page (spec 0008). Never a price. */
+    service: {
+      relatedWork: string;
+      faq: string;
+      /** The other services heading, by the service's side. */
+      moreServices: { built: string; seen: string };
+      /** Beside a testimonial shown in the other language. */
+      translated: string;
+      /** The "request a quote" block. */
+      cta: {
+        heading: string;
+        text: string;
+        whatsapp: string;
+        email: string;
+        /** The prefilled WhatsApp text and email subject. */
+        message: (title: string) => string;
+      };
+    };
+    /** Side tags on work cards. */
+    side: { built: string; seen: string };
   };
 }
 

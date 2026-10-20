@@ -79,5 +79,22 @@ export const en = {
       pause: "Pause background video",
       play: "Play background video",
     },
+    service: {
+      relatedWork: "Selected work",
+      faq: "Common questions",
+      moreServices: {
+        built: "More technology services",
+        seen: "More media services",
+      },
+      translated: "Translated",
+      cta: {
+        heading: "Request a quote",
+        text: "Tell us what you need, and we will reply with a quote made for your project.",
+        whatsapp: "Message us on WhatsApp",
+        email: "Send us an email",
+        message: (title) => `Hello, I would like a quote for ${title}.`,
+      },
+    },
+    side: { built: "Tech", seen: "Media" },
   },
 } satisfies Dictionary;

@@ -80,5 +80,22 @@ export const ar = {
       watchOnYouTube: "شاهده على يوتيوب",
     },
     heroClip: { pause: "إيقاف فيديو الخلفية", play: "تشغيل فيديو الخلفية" },
+    service: {
+      relatedWork: "أعمال مختارة",
+      faq: "أسئلة شائعة",
+      moreServices: {
+        built: "خدمات تقنية أخرى",
+        seen: "خدمات إعلامية أخرى",
+      },
+      translated: "مترجم",
+      cta: {
+        heading: "اطلب عرض سعر",
+        text: "أخبرنا بما تحتاجه، وسنعود إليك بعرض سعر مُعدّ لمشروعك.",
+        whatsapp: "راسلنا على واتساب",
+        email: "راسلنا بالبريد الإلكتروني",
+        message: (title) => `مرحبًا، أودّ الحصول على عرض سعر لخدمة ${title}.`,
+      },
+    },
+    side: { built: "تقنية", seen: "إعلام" },
   },
 } satisfies Dictionary;

@@ -326,6 +326,17 @@ describe("work", () => {
   });
 });
 
+describe("service", () => {
+  // covers: AC-17 (spec 0008)
+  it("needs a cover image", () => {
+    const [rule] = rulesOf(field(service, "coverImage")).customs;
+    expect(rule?.({ image: {} })).toBe("Image is required.");
+    expect(
+      rule?.({ image: { asset: { _ref: "image-a-2400x1350-jpg" } } }),
+    ).toBe(true);
+  });
+});
+
 describe("testimonial", () => {
   // covers: AC-14
   it("cannot be published without a client", () => {

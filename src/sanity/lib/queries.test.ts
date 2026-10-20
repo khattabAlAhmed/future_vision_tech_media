@@ -8,6 +8,8 @@ import {
 } from "../../../seed/load-seed";
 import type {
   OrganizationQueryResult,
+  ServicePageQueryResult,
+  ServiceSlugsQueryResult,
   ServicesListQueryResult,
   SiteSettingsQueryResult,
   TestimonialsListQueryResult,
@@ -16,6 +18,8 @@ import type {
 import { listParams } from "./params";
 import {
   organizationQuery,
+  servicePageQuery,
+  serviceSlugsQuery,
   servicesListQuery,
   siteSettingsQuery,
   testimonialsListQuery,
@@ -50,13 +54,14 @@ function edit(
 
 describe("servicesListQuery", () => {
   // covers: AC-4
-  it("on ye returns only items for all or ye (the sa video service is left out)", async () => {
+  it("on ye returns only items for all or ye (the sa cloud service is left out)", async () => {
     const result = await run<ServicesListQueryResult>(
       servicesListQuery,
       services,
     );
     expect(result.map((service) => service.title)).toEqual([
       "[Test] Web development",
+      "[Test] Video production",
     ]);
   });
 
@@ -68,17 +73,17 @@ describe("servicesListQuery", () => {
       market: "sa",
     });
     expect(result.map((service) => service.slug)).toEqual([
-      "test-video-production",
+      "test-cloud-hosting",
       "test-web-development",
+      "test-video-production",
     ]);
   });
 
   it("follows the drag order within the same market group", async () => {
-    const dataset = edit("seed.service.video", { market: "all" });
     const result = await run<ServicesListQueryResult>(
       servicesListQuery,
       services,
-      edit("seed.service.web", { orderRank: "0|300000:" }, dataset),
+      edit("seed-service-web", { orderRank: "0|300000:" }),
     );
     expect(result.map((service) => service.slug)).toEqual([
       "test-video-production",
@@ -93,7 +98,10 @@ describe("servicesListQuery", () => {
       market: "sa",
       side: "built",
     });
-    expect(built.map((service) => service.side)).toEqual(["built"]);
+    expect(built.map((service) => service.slug)).toEqual([
+      "test-cloud-hosting",
+      "test-web-development",
+    ]);
 
     const both = await run<ServicesListQueryResult>(servicesListQuery, {
       ...services,
@@ -101,13 +109,18 @@ describe("servicesListQuery", () => {
     });
     expect(both.map((service) => service.side).sort()).toEqual([
       "built",
+      "built",
       "seen",
     ]);
   });
 
   // covers: AC-5
   it("leaves out hidden items unless includeHidden is on", async () => {
-    const dataset = edit("seed.service.web", { visible: false });
+    const dataset = edit(
+      "seed-service-video",
+      { visible: false },
+      edit("seed-service-web", { visible: false }),
+    );
     const hidden = await run<ServicesListQueryResult>(
       servicesListQuery,
       services,
@@ -120,7 +133,7 @@ describe("servicesListQuery", () => {
       { ...services, includeHidden: true },
       dataset,
     );
-    expect(draft).toHaveLength(1);
+    expect(draft).toHaveLength(2);
   });
 
   it("picks every text field in the page language", async () => {
@@ -154,7 +167,7 @@ describe("servicesListQuery", () => {
   // covers: AC-2 (spec 0006)
   it("keeps the share image hotspot and crop, and skips an emptied image field", async () => {
     const hotspot = { x: 0.3, y: 0.4, height: 0.5, width: 0.5 };
-    const withHotspot = edit("seed.service.web", {
+    const withHotspot = edit("seed-service-web", {
       seo: {
         shareImage: {
           asset: { _type: "reference", _ref: "image-share" },
@@ -173,7 +186,7 @@ describe("servicesListQuery", () => {
       crop: null,
     });
 
-    const emptied = edit("seed.service.web", {
+    const emptied = edit("seed-service-web", {
       seo: { shareImage: { _type: "image" } },
     });
     const [skipped] = await run<ServicesListQueryResult>(
@@ -186,7 +199,7 @@ describe("servicesListQuery", () => {
 
   // covers: AC-6
   it("prefers the item's own SEO when it is filled", async () => {
-    const dataset = edit("seed.service.web", {
+    const dataset = edit("seed-service-web", {
       seo: {
         title: { ar: "عنوان", en: "SEO title" },
         description: { ar: "وصف", en: "SEO description" },
@@ -211,7 +224,7 @@ describe("servicesListQuery", () => {
 
   // covers: AC-6
   it("uses the site default description when the item has no summary", async () => {
-    const dataset = edit("seed.service.web", { summary: undefined });
+    const dataset = edit("seed-service-web", { summary: undefined });
     const [service] = await run<ServicesListQueryResult>(
       servicesListQuery,
       services,
@@ -240,7 +253,7 @@ describe("workListQuery", () => {
 
   // covers: AC-12
   it("drops a side when its only service is hidden", async () => {
-    const dataset = edit("seed.service.video", { visible: false });
+    const dataset = edit("seed-service-video", { visible: false });
     const [item] = await run<WorkListQueryResult>(workListQuery, base, dataset);
     expect(item?.sides).toEqual(["built"]);
   });
@@ -272,7 +285,7 @@ describe("workListQuery", () => {
 
   // covers: AC-15, AC-16
   it("returns the logo once approved, with the client name as alt in the page language", async () => {
-    const dataset = edit("seed.client.acme", { logoApproved: true });
+    const dataset = edit("seed-client-acme", { logoApproved: true });
     const [item] = await run<WorkListQueryResult>(
       workListQuery,
       { ...base, locale: "ar" },
@@ -336,7 +349,7 @@ describe("siteSettingsQuery", () => {
     });
     expect(result?.headline).toBe("[Test] Saudi version headline");
     expect(result?.phone).toBe("+966500000000");
-    expect(result?.whatsapp).toBe("+967700000001");
+    expect(result?.whatsapp).toBe("+966500000001");
     expect(result?.supportingLine).toBe(
       "[Test] Supporting line for testing only.",
     );
@@ -419,7 +432,7 @@ describe("organizationQuery", () => {
       foundedYear: 2021,
       phone: "+967700000000",
       saPhone: "+966500000000",
-      saWhatsapp: null,
+      saWhatsapp: "+966500000001",
       sameAs: ["https://www.instagram.com/example"],
       address: { locality: "Sanaa", postalCode: null },
     });
@@ -448,5 +461,93 @@ describe("listParams", () => {
   it("shows hidden items in draft mode", () => {
     expect(listParams("en", "sa", "drafts").includeHidden).toBe(true);
     expect(listParams("en", "sa", ["drafts"]).includeHidden).toBe(true);
+  });
+});
+
+// Spec 0008: the service page gate and its static params.
+describe("serviceSlugsQuery", () => {
+  // covers: AC-3 (spec 0008)
+  it("lists the visible services whose market fits, Saudi first on sa", async () => {
+    expect(
+      await run<ServiceSlugsQueryResult>(serviceSlugsQuery, { market: "ye" }),
+    ).toEqual(["test-web-development", "test-video-production"]);
+    expect(
+      await run<ServiceSlugsQueryResult>(serviceSlugsQuery, { market: "sa" }),
+    ).toEqual([
+      "test-cloud-hosting",
+      "test-web-development",
+      "test-video-production",
+    ]);
+  });
+
+  // covers: AC-3, AC-4 (spec 0008)
+  it("leaves out a hidden service, and is empty when none is left", async () => {
+    const dataset = edit("seed-service-web", { visible: false });
+    expect(
+      await run<ServiceSlugsQueryResult>(
+        serviceSlugsQuery,
+        { market: "ye" },
+        dataset,
+      ),
+    ).toEqual(["test-video-production"]);
+    const none = edit("seed-service-video", { visible: false }, dataset);
+    expect(
+      await run<ServiceSlugsQueryResult>(
+        serviceSlugsQuery,
+        { market: "ye" },
+        none,
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe("servicePageQuery", () => {
+  const page = (params: Params, dataset?: SeedDocument[]) =>
+    run<ServicePageQueryResult>(
+      servicePageQuery,
+      { ...base, ...params },
+      dataset,
+    );
+
+  // covers: AC-1 (spec 0008)
+  it("returns the service in the page language", async () => {
+    const service = await page({ locale: "ar", slug: "test-web-development" });
+    expect(service?.title).toBe("[تجربة] تطوير المواقع");
+    expect(service?.summary).toBe("[تجربة] مواقع سريعة ثنائية اللغة.");
+    expect(service?.side).toBe("built");
+    expect(service?.body?.[0]?._type).toBe("block");
+    expect(service?.coverImage?.image?.asset?._ref).toBe(placeholderAssetRef);
+  });
+
+  // covers: AC-2 (spec 0008)
+  it("is null for an unknown slug, a hidden service, or one out of market", async () => {
+    expect(await page({ slug: "test-old-web" })).toBeNull();
+    expect(
+      await page(
+        { slug: "test-web-development" },
+        edit("seed-service-web", { visible: false }),
+      ),
+    ).toBeNull();
+    expect(await page({ slug: "test-cloud-hosting" })).toBeNull();
+    expect(
+      (await page({ market: "sa", slug: "test-cloud-hosting" }))?.title,
+    ).toBe("[Test] Cloud hosting");
+  });
+
+  // covers: AC-16 (spec 0008)
+  it("returns a hidden service only with includeHidden (draft mode)", async () => {
+    const service = await page(
+      { slug: "test-web-development", includeHidden: true },
+      edit("seed-service-web", { visible: false }),
+    );
+    expect(service?.slug).toBe("test-web-development");
+  });
+
+  // covers: AC-13 (spec 0008)
+  it("falls back to the title, summary and cover for SEO", async () => {
+    const service = await page({ slug: "test-web-development" });
+    expect(service?.seo.title).toBe("[Test] Web development");
+    expect(service?.seo.description).toBe("[Test] Fast bilingual websites.");
+    expect(service?.seo.image?.asset?._ref).toBe(placeholderAssetRef);
   });
 });

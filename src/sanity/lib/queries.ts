@@ -91,6 +91,32 @@ export const servicesListQuery = defineQuery(`*[
   ${seoProjectionCoverImage}
 }`);
 
+// Params: $market. Published, visible services whose market fits the
+// edition, for `generateStaticParams` (spec 0008, AC-3).
+// Tags: service.
+export const serviceSlugsQuery = defineQuery(`*[
+  _type == "service" && visible == true && ${marketFilter} && defined(slug.current)
+] ${marketOrder}.slug.current`);
+
+// Params: $locale, $market, $includeHidden, $slug. One service page (spec
+// 0008): null when the slug has no service, it is hidden, or its market does
+// not fit the edition.
+// Tags: service, siteSettings.
+export const servicePageQuery = defineQuery(`*[
+  _type == "service" && slug.current == $slug && ${visibleFilter} && ${marketFilter}
+][0]{
+  _id,
+  "slug": slug.current,
+  side,
+  market,
+  _updatedAt,
+  "title": select($locale == "ar" => title.ar, title.en),
+  "summary": select($locale == "ar" => summary.ar, summary.en),
+  "body": select($locale == "ar" => body.ar, body.en),
+  "coverImage": coverImage{ ${imageProjection} },
+  ${seoProjectionCoverImage}
+}`);
+
 // Params: $locale, $market, $includeHidden. No market filter: every visible
 // case study shows on both versions, Saudi work first on /sa.
 // Tags: work, service, sector, client.
@@ -129,11 +155,20 @@ export const testimonialsListQuery = defineQuery(`*[
 // 0006): the singletons behind fixed pages, and the newest visible document
 // of listing types, for `lastmod`. Each content entry in the SEO route
 // registry adds its own `"<type>"` list here, ordered by orderRank, with the
-// `select($locale == "ar" => x.ar, x.en)` spelling. Today there is none.
+// `select($locale == "ar" => x.ar, x.en)` spelling.
 // Tags: `seoRouteTags()` in src/lib/seo/routes.ts.
 export const seoRoutesQuery = defineQuery(`{
   "fixed": *[_id in $ids]{ _id, _updatedAt },
-  "listings": *[_type in $types && visible == true] | order(_updatedAt desc)[0]._updatedAt
+  "listings": *[_type in $types && visible == true] | order(_updatedAt desc)[0]._updatedAt,
+  "items": {
+    "service": *[_type == "service" && visible == true && defined(slug.current)] | order(orderRank asc){
+      "slug": slug.current,
+      market,
+      _updatedAt,
+      "title": select($locale == "ar" => title.ar, title.en),
+      "summary": select($locale == "ar" => summary.ar, summary.en)
+    }
+  }
 }`);
 
 // No params. Every redirect, checked only when a path would otherwise 404

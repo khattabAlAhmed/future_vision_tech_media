@@ -20,10 +20,11 @@ describe("seed set", () => {
   const docs = loadSeed();
 
   // covers: AC-18
-  // Ten from spec 0002, plus the two redirects from spec 0006 (AC-14).
-  it("holds the twelve documents the verify steps expect", () => {
-    expect(docs).toHaveLength(12);
-    expect(new Set(docs.map((doc) => doc._id)).size).toBe(12);
+  // Ten from spec 0002, the two redirects from spec 0006 (AC-14), and the
+  // Saudi only service and the renamed service redirect from spec 0008.
+  it("holds the fourteen documents the verify steps expect", () => {
+    expect(docs).toHaveLength(14);
+    expect(new Set(docs.map((doc) => doc._id)).size).toBe(14);
   });
 
   // covers: AC-18
@@ -48,17 +49,19 @@ describe("seed set", () => {
     expect(redirects).toEqual([
       { from: "/old-home", exact: false, to: "/", permanent: true },
       { from: "/about-us", exact: true, to: "/ar", permanent: true },
+      {
+        from: "/services/test-old-web",
+        exact: false,
+        to: "/services/test-web-development",
+        permanent: true,
+      },
     ]);
   });
 
   // Sanity hides ids with a dot from anonymous reads, and the site reads
-  // published content without a token, so a redirect id has no dot.
-  it("gives the redirects ids the public site can read", () => {
-    const ids = docs
-      .filter((doc) => doc._type === "redirect")
-      .map((doc) => doc._id);
-    expect(ids.length).toBeGreaterThan(0);
-    for (const id of ids) expect(id).not.toContain(".");
+  // published content without a token, so no seed id has a dot.
+  it("gives every document an id the public site can read", () => {
+    for (const doc of docs) expect(doc._id).not.toContain(".");
   });
 
   it("keeps site settings on its fixed id", () => {
@@ -111,7 +114,7 @@ describe("seed media", () => {
 
   // covers: AC-18
   it("uses the wide image as the portal work cover", () => {
-    const portal = raw.find((doc) => doc._id === "seed.work.portal");
+    const portal = raw.find((doc) => doc._id === "seed-work-portal");
     expect(JSON.stringify(portal)).toContain("placeholder-wide.jpg");
   });
 

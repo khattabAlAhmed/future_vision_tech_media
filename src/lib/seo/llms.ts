@@ -1,3 +1,4 @@
+import { whatsappHref } from "@/lib/contact";
 import type { Dictionary } from "@/lib/i18n/dictionary";
 import {
   editionFor,
@@ -142,8 +143,6 @@ function contactSection(input: LlmsInput): string[] {
   const { dictionaries } = input;
   const facts = input.facts.en;
   const saudi = both(dictionaries, (dictionary) => dictionary.market.sa);
-  const whatsapp = (number: string) =>
-    `https://wa.me/${number.replace(/\D/g, "")}`;
   const lines = [
     filled(facts.email)
       ? link(
@@ -154,7 +153,7 @@ function contactSection(input: LlmsInput): string[] {
     filled(facts.whatsapp)
       ? link(
           both(dictionaries, (d) => d.seo.llms.whatsapp),
-          whatsapp(facts.whatsapp),
+          whatsappHref(facts.whatsapp),
         )
       : null,
     filled(facts.phone)
@@ -166,7 +165,7 @@ function contactSection(input: LlmsInput): string[] {
     filled(facts.saWhatsapp)
       ? link(
           `${both(dictionaries, (d) => d.seo.llms.whatsapp)} · ${saudi}`,
-          whatsapp(facts.saWhatsapp),
+          whatsappHref(facts.saWhatsapp),
         )
       : null,
     filled(facts.saPhone)

@@ -9,6 +9,7 @@ import {
 import {
   maxLocaleLength,
   minWidthWarning,
+  requireImage,
   requireLocales,
 } from "../shared/validation";
 
@@ -58,7 +59,10 @@ export const service = defineType({
       name: "coverImage",
       title: "Cover image",
       type: "accessibleImage",
-      validation: (rule) => rule.custom(minWidthWarning(1600)).warning(),
+      validation: (rule) => [
+        rule.custom(requireImage),
+        rule.custom(minWidthWarning(1600)).warning(),
+      ],
     }),
     defineField({ name: "seo", title: "SEO", type: "seo" }),
     showOnHomeField(),
