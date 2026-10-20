@@ -30,7 +30,19 @@ interface Stub {
   autoplayBlocked?: boolean;
   captions?: "ok" | "throw" | "silent";
   captionsPreloaded?: boolean;
+  captionsShown?: boolean | string;
+  trackValue?: "object" | "undefined";
+  reportBeforeReady?: boolean;
+  dropOnUnload?: boolean;
   tracks?: { languageCode: string }[];
+}
+
+/** The fixture's window.__ytControl, acting on the newest stub player. */
+interface Control {
+  report(): void;
+  addModule(): void;
+  showTrack(code: string | null): void;
+  end(): void;
 }
 
 interface Call {
@@ -62,6 +74,20 @@ const calls = (page: Page) =>
 
 const callNames = async (page: Page) =>
   (await calls(page)).map((call) => call.name);
+
+const control = (
+  page: Page,
+  method: keyof Control,
+  arg: string | null = null,
+) =>
+  page.evaluate(
+    ([name, value]) => {
+      const stub = (window as unknown as { __ytControl: Control }).__ytControl;
+      if (name === "showTrack") stub.showTrack(value);
+      else stub[name]();
+    },
+    [method, arg] as const,
+  );
 
 const inline = (page: Page) => page.locator("#media-showreel-inline");
 const dialogPlayer = (page: Page) => page.locator("#media-showreel-dialog");
@@ -406,39 +432,43 @@ test.describe("right to left", () => {
 });
 
 test.describe("captions", () => {
+  const button = (scope: Locator) =>
+    scope.getByRole("button", { name: /^Turn (on|off) captions$/ });
+  const captionsCalls = async (page: Page, name: string) =>
+    (await calls(page)).filter((call) => call.name === name);
+
+  function recordMediaErrors(page: Page) {
+    const errors: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "error" && message.text().includes("[media]")) {
+        errors.push(message.text());
+      }
+    });
+    return errors;
+  }
+
   // covers: AC-9
-  test("picks the page language track and turns off again", async ({
+  test("shows once YouTube reports, then turns on and off on press", async ({
     page,
   }) => {
     await useStub(page);
     await openPreview(page);
     await startInline(page);
-    const button = inline(page).getByRole("button", {
-      name: text.en.captionsOn,
-    });
-    await expect(button).toHaveAttribute("aria-pressed", "false");
-    await button.click();
+    const on = inline(page).getByRole("button", { name: text.en.captionsOn });
+    await expect(on).toHaveAttribute("aria-pressed", "false");
+    expect(await captionsCalls(page, "loadModule")).toHaveLength(0);
+
+    await on.click();
     const off = inline(page).getByRole("button", { name: text.en.captionsOff });
     await expect(off).toHaveAttribute("aria-pressed", "true");
-    const set = (await calls(page)).find((call) => call.name === "setOption");
-    expect(set?.args).toEqual(["captions", "track", { languageCode: "en" }]);
-    await off.click();
-    expect(await callNames(page)).toContain("unloadModule");
-  });
+    expect(await captionsCalls(page, "loadModule")).toHaveLength(1);
+    expect((await captionsCalls(page, "setOption")).map((c) => c.args)).toEqual(
+      [["captions", "track", { languageCode: "en" }]],
+    );
 
-  // covers: AC-9
-  test("turns on at once when YouTube reported the module before the press", async ({
-    page,
-  }) => {
-    await useStub(page, { captions: "silent", captionsPreloaded: true });
-    await openPreview(page);
-    await startInline(page);
-    await inline(page)
-      .getByRole("button", { name: text.en.captionsOn })
-      .click();
-    await expect(
-      inline(page).getByRole("button", { name: text.en.captionsOff }),
-    ).toHaveAttribute("aria-pressed", "true");
+    await off.click();
+    await expect(on).toHaveAttribute("aria-pressed", "false");
+    expect(await captionsCalls(page, "unloadModule")).toHaveLength(1);
   });
 
   // covers: AC-9
@@ -453,61 +483,248 @@ test.describe("captions", () => {
     await inline(page)
       .getByRole("button", { name: text.en.captionsOn })
       .click();
-    await expect
-      .poll(
-        async () =>
-          (await calls(page)).find((call) => call.name === "setOption")?.args,
-      )
-      .toEqual(["captions", "track", { languageCode: "fr" }]);
+    await expect(
+      inline(page).getByRole("button", { name: text.en.captionsOff }),
+    ).toBeVisible();
+    expect((await captionsCalls(page, "setOption")).at(-1)?.args).toEqual([
+      "captions",
+      "track",
+      { languageCode: "fr" },
+    ]);
   });
 
   // covers: AC-9
-  test("hides quietly when the video has no captions", async ({ page }) => {
-    const errors: string[] = [];
-    page.on("console", (message) => {
-      if (message.type() === "error") errors.push(message.text());
+  test("starts pressed when YouTube already shows the page language", async ({
+    page,
+  }) => {
+    await useStub(page, { captionsShown: "en" });
+    await openPreview(page);
+    await startInline(page);
+    await expect(
+      inline(page).getByRole("button", { name: text.en.captionsOff }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(await captionsCalls(page, "setOption")).toHaveLength(0);
+  });
+
+  // covers: AC-9
+  test("switches a track shown in another language to the page language", async ({
+    page,
+  }) => {
+    await useStub(page, {
+      captionsShown: "ar-SA",
+      tracks: [{ languageCode: "ar-SA" }, { languageCode: "en-US" }],
     });
-    await useStub(page, { tracks: [] });
+    await openPreview(page);
+    await startInline(page);
+    await expect(
+      inline(page).getByRole("button", { name: text.en.captionsOff }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect((await captionsCalls(page, "setOption")).map((c) => c.args)).toEqual(
+      [["captions", "track", { languageCode: "en-US" }]],
+    );
+  });
+
+  for (const [label, stub] of [
+    ["YouTube never reports the module", { captionsPreloaded: false }],
+    ["the tracklist is empty", { tracks: [] }],
+  ] satisfies [string, Stub][]) {
+    // covers: AC-9
+    test(`no button, error or link when ${label}`, async ({ page }) => {
+      const errors = recordMediaErrors(page);
+      await useStub(page, stub);
+      await openPreview(page);
+      await startInline(page);
+      // Give a late report time to arrive.
+      await page.waitForTimeout(500);
+      await expect(button(inline(page))).toHaveCount(0);
+      await expect(
+        inline(page).getByRole("link", { name: text.en.youtube }),
+      ).toHaveCount(0);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  // covers: AC-9
+  test("falls back to a YouTube link when a captions call throws", async ({
+    page,
+  }) => {
+    const errors = recordMediaErrors(page);
+    await useStub(page, { captions: "throw" });
     await openPreview(page);
     await startInline(page);
     await inline(page)
       .getByRole("button", { name: text.en.captionsOn })
       .click();
     await expect(
-      inline(page).getByRole("button", { name: text.en.captionsOn }),
-    ).toHaveCount(0);
-    await expect(
       inline(page).getByRole("link", { name: text.en.youtube }),
-    ).toHaveCount(0);
-    expect(errors.filter((error) => error.includes("[media]"))).toEqual([]);
+    ).toBeVisible();
+    await expect(button(inline(page))).toHaveCount(0);
+    expect(errors.some((error) => error.includes("[media] Captions"))).toBe(
+      true,
+    );
   });
 
-  for (const captions of ["throw", "silent"] as const) {
-    // covers: AC-9
-    test(`falls back to a YouTube link when the captions calls ${captions === "throw" ? "throw" : "never report"}`, async ({
-      page,
-    }) => {
-      const errors: string[] = [];
-      page.on("console", (message) => {
-        if (message.type() === "error") errors.push(message.text());
-      });
-      await useStub(page, { captions });
-      await openPreview(page);
-      await startInline(page);
-      await inline(page)
-        .getByRole("button", { name: text.en.captionsOn })
-        .click();
-      await expect(
-        inline(page).getByRole("link", { name: text.en.youtube }),
-      ).toBeVisible({ timeout: 5_000 });
-      await expect(
-        inline(page).getByRole("button", { name: text.en.captionsOn }),
-      ).toHaveCount(0);
-      expect(errors.some((error) => error.includes("[media] Captions"))).toBe(
-        true,
-      );
+  // covers: AC-9
+  test("falls back when a press to turn on gets no report within 3 s", async ({
+    page,
+  }) => {
+    const errors = recordMediaErrors(page);
+    await page.clock.install();
+    // Shown at start, then dropped on unload, so the next press must wait
+    // for a report that never comes.
+    await useStub(page, {
+      captionsShown: "en",
+      dropOnUnload: true,
+      captions: "silent",
     });
-  }
+    await openPreview(page);
+    await startInline(page);
+    await inline(page)
+      .getByRole("button", { name: text.en.captionsOff })
+      .click();
+    const on = inline(page).getByRole("button", { name: text.en.captionsOn });
+    await expect(on).toHaveAttribute("aria-pressed", "false");
+    await on.click();
+    // Presses are ignored while one is pending.
+    await on.click();
+    expect(await captionsCalls(page, "loadModule")).toHaveLength(1);
+    await page.clock.fastForward(3_500);
+    await expect(
+      inline(page).getByRole("link", { name: text.en.youtube }),
+    ).toBeVisible();
+    await expect(button(inline(page))).toHaveCount(0);
+    expect(errors.some((error) => error.includes("[media] Captions"))).toBe(
+      true,
+    );
+  });
+
+  // covers: AC-9
+  test("a repeated report changes nothing", async ({ page }) => {
+    await useStub(page);
+    await openPreview(page);
+    await startInline(page);
+    await inline(page)
+      .getByRole("button", { name: text.en.captionsOn })
+      .click();
+    const off = inline(page).getByRole("button", { name: text.en.captionsOff });
+    await expect(off).toBeVisible();
+    const before = (await captionsCalls(page, "setOption")).length;
+    await control(page, "report");
+    await control(page, "report");
+    await expect(off).toHaveAttribute("aria-pressed", "true");
+    expect(await captionsCalls(page, "setOption")).toHaveLength(before);
+  });
+
+  // covers: AC-9
+  test("a report fired before onReady still shows the button", async ({
+    page,
+  }) => {
+    await useStub(page, { reportBeforeReady: true });
+    await openPreview(page);
+    await startInline(page);
+    await expect(
+      inline(page).getByRole("button", { name: text.en.captionsOn }),
+    ).toHaveAttribute("aria-pressed", "false");
+  });
+
+  // covers: AC-9
+  test("a track that reads undefined starts unpressed", async ({ page }) => {
+    await useStub(page, { trackValue: "undefined" });
+    await openPreview(page);
+    await startInline(page);
+    await expect(
+      inline(page).getByRole("button", { name: text.en.captionsOn }),
+    ).toHaveAttribute("aria-pressed", "false");
+  });
+
+  // covers: AC-9
+  test("the button stays when YouTube drops the module on unload", async ({
+    page,
+  }) => {
+    await useStub(page, { captionsShown: "en", dropOnUnload: true });
+    await openPreview(page);
+    await startInline(page);
+    await inline(page)
+      .getByRole("button", { name: text.en.captionsOff })
+      .click();
+    // Let the report without the module arrive.
+    await page.waitForTimeout(300);
+    const on = inline(page).getByRole("button", { name: text.en.captionsOn });
+    await expect(on).toHaveAttribute("aria-pressed", "false");
+    // A later press waits for the new report, then turns captions on.
+    await on.click();
+    await expect(
+      inline(page).getByRole("button", { name: text.en.captionsOff }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+
+  // covers: AC-9
+  test("a viewer track change re-syncs without a second switch", async ({
+    page,
+  }) => {
+    await useStub(page, { captionsShown: "en" });
+    await openPreview(page);
+    await startInline(page);
+    const toggle = button(inline(page));
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await control(page, "showTrack", "ar");
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await control(page, "showTrack", null);
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    expect(await captionsCalls(page, "setOption")).toHaveLength(0);
+  });
+
+  // covers: AC-9
+  test("the state is kept when the video ends and plays again", async ({
+    page,
+  }) => {
+    await useStub(page);
+    await openPreview(page);
+    await startInline(page);
+    await inline(page)
+      .getByRole("button", { name: text.en.captionsOn })
+      .click();
+    const off = inline(page).getByRole("button", { name: text.en.captionsOff });
+    await expect(off).toBeVisible();
+    await control(page, "end");
+    await inline(page).getByRole("button", { name: text.en.play }).click();
+    await expect(
+      inline(page).getByRole("button", { name: text.en.pause }),
+    ).toBeVisible();
+    await expect(off).toHaveAttribute("aria-pressed", "true");
+  });
+
+  // covers: AC-9
+  test("a reopened dialog waits for its own report", async ({ page }) => {
+    await useStub(page);
+    await openPreview(page);
+    const play = dialogPlayer(page).getByRole("button", { name: text.en.play });
+    await play.scrollIntoViewIfNeeded();
+    await play.click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: text.en.captionsOn }).click();
+    await expect(
+      dialog.getByRole("button", { name: text.en.captionsOff }),
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+
+    // The next player models a video whose report has not come yet.
+    await page.evaluate(() => {
+      (
+        window as unknown as { __ytStub: { captionsPreloaded: boolean } }
+      ).__ytStub.captionsPreloaded = false;
+    });
+    await play.click();
+    await expect(
+      dialog.getByRole("button", { name: text.en.pause }),
+    ).toBeVisible({ timeout: 5_000 });
+    await expect(button(dialog)).toHaveCount(0);
+    await control(page, "addModule");
+    await expect(
+      dialog.getByRole("button", { name: text.en.captionsOn }),
+    ).toHaveAttribute("aria-pressed", "false");
+  });
 });
 
 test.describe("dialog mode", () => {

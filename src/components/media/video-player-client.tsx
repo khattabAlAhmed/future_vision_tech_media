@@ -86,11 +86,25 @@ export const videoPlayEvent = "fv:video-play";
 const controlClass =
   "flex size-11 shrink-0 cursor-pointer items-center justify-center text-ink transition-colors duration-150 hover:bg-surface aria-pressed:bg-surface aria-pressed:text-highlight";
 
-function isTrack(value: unknown): value is { languageCode: string } {
+interface Track {
+  languageCode: string;
+}
+
+// YouTube's captions values are undocumented, so only a non empty
+// `languageCode` counts as a track (AC-9).
+function isTrack(value: unknown): value is Track {
+  if (typeof value !== "object" || value === null) return false;
+  const code = (value as { languageCode?: unknown }).languageCode;
+  return typeof code === "string" && code !== "";
+}
+
+const primaryTag = (code: string) => code.toLowerCase().split("-")[0];
+
+/** The page language track: exact first, then the primary subtag. */
+function pageTrack(tracks: Track[], locale: Locale): Track | undefined {
   return (
-    typeof value === "object" &&
-    value !== null &&
-    typeof (value as { languageCode?: unknown }).languageCode === "string"
+    tracks.find((track) => track.languageCode.toLowerCase() === locale) ??
+    tracks.find((track) => primaryTag(track.languageCode) === locale)
   );
 }
 
@@ -142,7 +156,7 @@ export function VideoPlayerClient({
   const [scrub, setScrub] = useState<number | null>(null);
   const [muted, setMuted] = useState(false);
   const [volume, setVolume] = useState(100);
-  const [captions, setCaptions] = useState<Captions>("off");
+  const [captions, setCaptions] = useState<Captions>("hidden");
   const [captionsFailed, setCaptionsFailed] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [announce, setAnnounce] = useState("");
@@ -159,7 +173,14 @@ export function VideoPlayerClient({
     captions: undefined as ReturnType<typeof setTimeout> | undefined,
     poll: undefined as ReturnType<typeof setInterval> | undefined,
   });
-  const captionsPending = useRef(false);
+  // Captions sync state for the current player (AC-9), reset on destroy.
+  const captionsSync = useRef({
+    ready: false,
+    shown: false,
+    switched: false,
+    pending: false,
+    failed: false,
+  });
   const focusOnPlay = useRef(false);
 
   const stopPoll = useCallback(() => {
@@ -177,7 +198,15 @@ export function VideoPlayerClient({
 
   const destroyPlayer = useCallback(() => {
     clearTimers();
-    captionsPending.current = false;
+    captionsSync.current = {
+      ready: false,
+      shown: false,
+      switched: false,
+      pending: false,
+      failed: false,
+    };
+    setCaptions("hidden");
+    setCaptionsFailed(false);
     const player = playerRef.current;
     playerRef.current = null;
     try {
@@ -209,37 +238,60 @@ export function VideoPlayerClient({
   }, [stopPoll]);
 
   const failCaptions = useCallback((reason: unknown) => {
-    captionsPending.current = false;
+    const sync = captionsSync.current;
+    sync.pending = false;
+    sync.failed = true;
     clearTimeout(timers.current.captions);
     console.error("[media] Captions are not available here:", reason);
     setCaptions("hidden");
     setCaptionsFailed(true);
   }, []);
 
-  // The captions module reported in: pick the page language track (AC-9).
-  const onApiChange = useCallback(() => {
+  // One idempotent sync with YouTube's captions module, run on every
+  // onApiChange report, on onReady, on state changes and after a press
+  // (AC-9). The button shows only once YouTube reports the module with a
+  // non empty tracklist; after that it only follows the shown track.
+  const syncCaptions = useCallback(() => {
+    const sync = captionsSync.current;
     const player = playerRef.current;
-    if (!captionsPending.current || !player) return;
+    if (!player || !sync.ready || sync.failed) return;
     try {
-      if (!player.getOptions().includes("captions")) return;
-      captionsPending.current = false;
-      clearTimeout(timers.current.captions);
+      const options: unknown = player.getOptions();
+      if (!Array.isArray(options) || !options.includes("captions")) return;
       const list = player.getOption("captions", "tracklist");
       const tracks = Array.isArray(list) ? list.filter(isTrack) : [];
-      const track =
-        tracks.find((item) => item.languageCode.split("-")[0] === locale) ??
-        tracks[0];
-      if (!track) {
-        player.unloadModule("captions");
-        setCaptions("hidden");
+      if (tracks.length === 0 && !sync.shown) return;
+      const shownTrack = player.getOption("captions", "track");
+      const matched = pageTrack(tracks, locale);
+
+      if (sync.pending) {
+        const pick = matched ?? tracks[0];
+        if (!pick) return;
+        player.setOption("captions", "track", {
+          languageCode: pick.languageCode,
+        });
+        sync.pending = false;
+        clearTimeout(timers.current.captions);
+        setCaptions("on");
         return;
       }
-      player.setOption("captions", "track", {
-        languageCode: track.languageCode,
-      });
-      setCaptions("on");
+
+      const on = isTrack(shownTrack);
+      if (!sync.shown && !sync.switched) {
+        // YouTube may already show a track in another language; switch it
+        // to the page language once, when the button first shows.
+        if (on && matched && pageTrack([shownTrack], locale) === undefined) {
+          player.setOption("captions", "track", {
+            languageCode: matched.languageCode,
+          });
+        }
+        sync.switched = true;
+      }
+      sync.shown = true;
+      setCaptions(on ? "on" : "off");
     } catch (error) {
-      failCaptions(error);
+      // Before the button ever showed, a throw means "not yet".
+      if (sync.shown) failCaptions(error);
     }
   }, [failCaptions, locale]);
 
@@ -279,6 +331,10 @@ export function VideoPlayerClient({
               setTotal(player.getDuration());
               setMuted(player.isMuted());
               setVolume(player.getVolume());
+              // Reports before onReady are ignored, so sync once here in
+              // case the captions report came first (AC-9).
+              captionsSync.current.ready = true;
+              syncCaptions();
               player.playVideo();
               timers.current.autoplay = setTimeout(() => {
                 if (player.getPlayerState() !== YouTubeState.playing) {
@@ -288,6 +344,7 @@ export function VideoPlayerClient({
               }, autoplayCheckMs);
             },
             onStateChange: ({ data }) => {
+              syncCaptions();
               if (data === YouTubeState.playing) {
                 clearTimeout(timers.current.autoplay);
                 setAnnounce("");
@@ -309,7 +366,7 @@ export function VideoPlayerClient({
               }
             },
             onError: ({ data }) => fail(`YouTube error ${data}`),
-            onApiChange,
+            onApiChange: syncCaptions,
           },
         });
         playerRef.current = player;
@@ -331,7 +388,7 @@ export function VideoPlayerClient({
     fail,
     startPoll,
     stopPoll,
-    onApiChange,
+    syncCaptions,
   ]);
 
   // Focus moves to the play and pause control once playback starts (AC-8).
@@ -396,8 +453,6 @@ export function VideoPlayerClient({
       fullscreenEnabled: document.fullscreenEnabled,
       ios: isIos(),
     });
-    setCaptions("off");
-    setCaptionsFailed(false);
     setCurrent(0);
     setAnnounce(text.loading);
     setStatus("loading");
@@ -450,26 +505,27 @@ export function VideoPlayerClient({
 
   const toggleCaptions = () => {
     const player = playerRef.current;
-    if (!player) return;
+    const sync = captionsSync.current;
+    if (!player || sync.pending) return;
     try {
       if (captions === "on") {
         player.unloadModule("captions");
         setCaptions("off");
         return;
       }
-      captionsPending.current = true;
+      sync.pending = true;
       player.loadModule("captions");
     } catch (error) {
       failCaptions(error);
       return;
     }
-    // Real YouTube reports the module on its own for a video with captions,
-    // often before the press; then there is no new report to wait for.
-    onApiChange();
-    if (!captionsPending.current) return;
+    // The module usually stays loaded, so the sync right after the press
+    // answers it; the 3 s check runs only when it does not (AC-9).
+    syncCaptions();
+    if (!sync.pending) return;
     clearTimeout(timers.current.captions);
     timers.current.captions = setTimeout(() => {
-      if (captionsPending.current) {
+      if (captionsSync.current.pending) {
         failCaptions(
           new Error(`No captions module within ${captionsCheckMs / 1000} s`),
         );

@@ -6,8 +6,9 @@ test.beforeEach(() => {
   test.skip(isProd(), "The preview page is a 404 on Production.");
 });
 
-// Spec 0007, AC-9. The captions toggle relies on IFrame API calls YouTube
-// does not document. This one test runs them against real YouTube, so it is
+// Spec 0007, AC-9. The captions toggle relies on IFrame API calls and an
+// onApiChange report YouTube does not document. This one test runs them
+// against real YouTube on the captioned seed showreel (AC-18), so it is
 // tagged @live and left out of normal runs. Run it by hand before launch
 // and after any reported YouTube player change: `npm run test:e2e:live`.
 
@@ -34,21 +35,27 @@ test("captions work on real YouTube @live", async ({ page }) => {
     timeout: 15_000,
   });
 
-  await player.getByRole("button", { name: "Turn on captions" }).click();
-  // Either captions turn on, or the video has none and the button hides
-  // quietly. The fallback link means the undocumented calls broke.
-  await expect
-    .poll(
-      async () =>
-        (await player
-          .getByRole("button", { name: "Turn off captions" })
-          .count()) +
-        (await player
-          .getByRole("button", { name: "Turn on captions" })
-          .count()),
-      { timeout: 5_000 },
-    )
-    .not.toBe(1);
+  // YouTube reports the captions module on its own: the button appears
+  // with no press, pressed or not depending on what YouTube shows.
+  const toggle = player.getByRole("button", {
+    name: /^Turn (on|off) captions$/,
+  });
+  await expect(toggle).toBeVisible({ timeout: 10_000 });
+  if ((await toggle.getAttribute("aria-pressed")) === "true") {
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  }
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true", {
+    timeout: 5_000,
+  });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true", {
+    timeout: 5_000,
+  });
+
   await expect(
     player.getByRole("link", { name: "Watch on YouTube" }),
   ).toHaveCount(0);
