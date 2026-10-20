@@ -15,7 +15,8 @@ Everything the site needs to read managed content from Sanity, plus the config t
 | `lib/queries.ts` | Every GROQ query, written with `defineQuery` |
 | `lib/fragments.ts` | Shared GROQ pieces (visibility, market, order, image, SEO fallback) interpolated into the queries |
 | `lib/params.ts` | `listParams()`, the params every list query declares |
-| `lib/image.ts` | `urlFor()` image URL builder |
+| `lib/image.ts` | `urlFor()` image URL builder, `ImageProjection`, and `sanityImageSrc()` (the cropped base URL, capped at `maxImageWidth`) |
+| `lib/image-loader.ts` | The `next/image` loader set in `next.config.ts`; see `src/lib/media/AGENTS.md` |
 | `schemaTypes/` | One file per document or object type; `index.ts` exports them all |
 | `schemaTypes/shared/` | Field builders (market, visible, order, show on home, slug), paired language fields and validation rules every type reuses |
 | `structure.ts` | Studio desk structure (singletons and grouped lists) |
