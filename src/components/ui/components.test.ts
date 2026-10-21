@@ -12,12 +12,6 @@ vi.mock("@/lib/i18n/current", () => ({
   getEdition: async () => ({ edition: "en", locale: "en", market: "ye" }),
 }));
 
-const getSiteSettings = vi.fn();
-vi.mock("@/sanity/lib/site-settings", () => ({ getSiteSettings }));
-const published = { perspective: "published", stega: false };
-const getDynamicFetchOptions = vi.fn(async () => published);
-vi.mock("@/sanity/lib/live", () => ({ getDynamicFetchOptions }));
-
 const { Button } = await import("./button");
 const { TextLink } = await import("./text-link");
 const { Wordmark } = await import("./wordmark");
@@ -25,7 +19,6 @@ const { Wordmark } = await import("./wordmark");
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
-  getSiteSettings.mockReset();
 });
 
 describe("hrefKind", () => {
@@ -101,31 +94,20 @@ describe("components never render empty or fake content", () => {
   });
 
   // covers: AC-10
-  it("Wordmark shows the trimmed brand for the page's language and market", async () => {
-    getSiteSettings.mockResolvedValue({ brandShort: "  Future Vision  " });
-    const mark = await Wordmark({});
-    expect(getSiteSettings).toHaveBeenCalledWith("en", "ye", published);
+  it("Wordmark shows the trimmed brand it is given", () => {
+    const mark = Wordmark({ brand: "  Future Vision  " });
     expect(renderToStaticMarkup(mark ?? createElement("i"))).toMatch(
       />Future Vision<\/span>$/,
     );
   });
 
-  it("Wordmark follows the editor's draft in draft mode", async () => {
-    const drafts = { perspective: "drafts", stega: true };
-    getDynamicFetchOptions.mockResolvedValueOnce(drafts);
-    getSiteSettings.mockResolvedValue({ brandShort: "" });
-    expect(await Wordmark({})).toBeNull();
-    expect(getSiteSettings).toHaveBeenCalledWith("en", "ye", drafts);
-  });
-
   // covers: AC-10
   it.each([
-    ["the read fails", null],
-    ["brandShort is missing", {}],
-    ["brandShort is only spaces", { brandShort: "   " }],
-  ])("Wordmark renders nothing when %s", async (_, settings) => {
-    getSiteSettings.mockResolvedValue(settings);
-    expect(await Wordmark({})).toBeNull();
+    ["the read failed", null],
+    ["brandShort is missing", undefined],
+    ["brandShort is only spaces", "   "],
+  ])("Wordmark renders nothing when %s", (_, brand) => {
+    expect(Wordmark({ brand })).toBeNull();
   });
 
   it("MediaFrame renders nothing without media", () => {

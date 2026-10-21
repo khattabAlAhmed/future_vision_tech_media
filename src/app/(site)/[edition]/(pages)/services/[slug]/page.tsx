@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { stegaClean } from "next-sanity";
-import { Suspense } from "react";
 
 import { RichText } from "@/components/content/rich-text";
 import { QuoteBlock } from "@/components/service/quote-block";
@@ -23,8 +22,12 @@ import { pageMetadata } from "@/lib/seo/metadata";
 import { redirectOrNotFound } from "@/lib/seo/redirects";
 import { getSiteUrl } from "@/lib/site-url";
 import { slugParams } from "@/lib/static-params";
+import { DraftSwap } from "@/sanity/lib/draft-swap";
 import { fetchSanity } from "@/sanity/lib/fetch";
-import { getDynamicFetchOptions } from "@/sanity/lib/live";
+import {
+  getDynamicFetchOptions,
+  type DynamicFetchOptions,
+} from "@/sanity/lib/live";
 import { listParams } from "@/sanity/lib/params";
 import { serviceSlugsQuery, servicePageQuery } from "@/sanity/lib/queries";
 import { getSiteSettings } from "@/sanity/lib/site-settings";
@@ -103,7 +106,7 @@ export async function generateMetadata({
   });
 }
 
-// Published content only, outside the draft mode Suspense, so it is in the
+// Published content only, outside DraftSwap, so it is in the
 // prerendered HTML (spec 0008, AC-14). No price, offer, rating or review.
 function ServiceJsonLd({
   service,
@@ -144,29 +147,37 @@ function ServiceJsonLd({
   );
 }
 
-// Request time (draft mode), so it sits under <Suspense>. Outside draft mode
-// it reuses the published read; editors get drafts with live updates.
-async function ServiceContent({
-  published,
-  slug,
+/** The editor's draft (stega encoded), read only in DraftSwap's draft branch. */
+function readDraftService(
+  locale: Locale,
+  market: Market,
+  slug: string,
+  options: DynamicFetchOptions,
+) {
+  return fetchSanity({
+    query: servicePageQuery,
+    params: { ...listParams(locale, market, options.perspective), slug },
+    tags: serviceTags,
+    ...options,
+  });
+}
+
+type ServiceView =
+  Service | NonNullable<Awaited<ReturnType<typeof readDraftService>>>;
+
+type Contact = { whatsapp?: string | null; email?: string | null };
+
+// Pure body (spec 0010, R-3): takes its data, does no draft aware reads, so
+// the published and the draft branch render the same markup.
+function ServiceBody({
+  service,
+  contact,
+  locale,
 }: {
-  published: Service;
-  slug: string;
+  service: ServiceView;
+  contact: Contact;
+  locale: Locale;
 }) {
-  const { locale, market } = await getEdition();
-  const options = await getDynamicFetchOptions();
-  const draft =
-    options.perspective === "published"
-      ? null
-      : await fetchSanity({
-          query: servicePageQuery,
-          params: { ...listParams(locale, market, options.perspective), slug },
-          tags: serviceTags,
-          ...options,
-        });
-  const service = draft ?? published;
-  // The quote block always uses published settings, in draft mode too.
-  const settings = await getSiteSettings(locale, market);
   const { ui } = dictionaryFor(locale);
   // Draft reads carry stega characters; a value the CSS matches must not.
   const side = stegaClean(service.side) ?? "built";
@@ -190,15 +201,42 @@ async function ServiceContent({
       <QuoteBlock
         title={title}
         side={side}
-        whatsapp={settings?.whatsapp}
-        email={settings?.email}
+        whatsapp={contact.whatsapp}
+        email={contact.email}
         text={ui.service.cta}
       />
     </>
   );
 }
 
-// The gate runs here, outside any <Suspense>, so a missing, hidden or out of
+// The draft branch of DraftSwap: only rendered in draft mode, so its
+// cookies() read never runs for visitors or the prerender. When the
+// perspective resolves to published it reuses the published read.
+async function DraftServiceBody({
+  slug,
+  published,
+  contact,
+}: {
+  slug: string;
+  published: Service;
+  contact: Contact;
+}) {
+  const { locale, market } = await getEdition();
+  const options = await getDynamicFetchOptions();
+  const draft =
+    options.perspective === "published"
+      ? null
+      : await readDraftService(locale, market, slug, options);
+  return (
+    <ServiceBody
+      service={draft ?? published}
+      contact={contact}
+      locale={locale}
+    />
+  );
+}
+
+// The gate runs here, before DraftSwap and with no <Suspense>, so a missing, hidden or out of
 // market service is a real 404, or a 307/308 when a redirect matches (spec
 // 0008, AC-2). The header and footer come from the edition layout.
 export default async function Page({
@@ -210,14 +248,26 @@ export default async function Page({
   if (!service) {
     return redirectOrNotFound(editionPath(edition, servicePath(slug)));
   }
+  // The quote block always uses published settings, in draft mode too.
+  const settings = await getSiteSettings(locale, market);
+  const contact = { whatsapp: settings?.whatsapp, email: settings?.email };
 
   return (
     <>
       <ServiceJsonLd service={service} edition={edition} locale={locale} />
       <main id="main" tabIndex={-1} className="focus:outline-none">
-        <Suspense>
-          <ServiceContent published={service} slug={slug} />
-        </Suspense>
+        <DraftSwap
+          published={
+            <ServiceBody service={service} contact={contact} locale={locale} />
+          }
+          draft={
+            <DraftServiceBody
+              slug={slug}
+              published={service}
+              contact={contact}
+            />
+          }
+        />
       </main>
     </>
   );

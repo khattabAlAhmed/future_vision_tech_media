@@ -27,8 +27,9 @@ export interface DynamicFetchOptions {
   stega: boolean;
 }
 
-// Reads request time values, so call it outside any 'use cache' scope
-// (in a small component under <Suspense>) and pass the result in.
+// Reads request time values (cookies() in draft mode), so call it only from
+// a component passed as DraftSwap's `draft` element (spec 0010, R-2), or from
+// DraftModeTools, and pass the result in.
 export async function getDynamicFetchOptions(): Promise<DynamicFetchOptions> {
   const { isEnabled } = await draftMode();
   if (!isEnabled) {

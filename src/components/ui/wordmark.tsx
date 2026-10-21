@@ -1,19 +1,19 @@
 import { cn } from "@/lib/cn";
-import { getEdition } from "@/lib/i18n/current";
-import { getDynamicFetchOptions } from "@/sanity/lib/live";
-import { getSiteSettings } from "@/sanity/lib/site-settings";
 
 /**
- * The brand name as text, from site settings in the page's language, until
- * the logo redraw. Renders nothing when it is missing or the read fails.
- * Follows drafts in draft mode. Wrap it in `<Suspense fallback={null}>`.
+ * The brand name as text until the logo redraw. Pure (spec 0010, R-3): the
+ * caller passes the published or draft `brandShort` from its own read.
+ * Renders nothing when it is empty after trimming.
  */
-export async function Wordmark({ className }: { className?: string }) {
-  const { locale, market } = await getEdition();
-  const options = await getDynamicFetchOptions();
-  const settings = await getSiteSettings(locale, market, options);
-  const brand = settings?.brandShort?.trim();
-  if (!brand) return null;
+export function Wordmark({
+  brand,
+  className,
+}: {
+  brand: string | null | undefined;
+  className?: string;
+}) {
+  const name = brand?.trim();
+  if (!name) return null;
 
   return (
     <span
@@ -22,7 +22,7 @@ export async function Wordmark({ className }: { className?: string }) {
         className,
       )}
     >
-      {brand}
+      {name}
     </span>
   );
 }

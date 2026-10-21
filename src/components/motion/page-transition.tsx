@@ -13,10 +13,11 @@ import { useLevel, useMounted } from "./use-motion-level";
  * pages in the edition layout.
  *
  * Keyed by pathname, so only a page change (the old page exits, the new one
- * enters) animates. An update inside the page, such as a Suspense reveal,
- * never does: React would crossfade the whole page for it, and its focus
- * restore after the async swap would undo a Tab pressed meanwhile. "none"
- * until mounted too, so streamed reveals on first load are never held back.
+ * enters) animates. An update inside the page, such as the draft body
+ * streaming in, never does: React would crossfade the whole page for it, and
+ * its focus restore after the async swap would undo a Tab pressed meanwhile.
+ * "none" until mounted too, so a first load is never held back. Visitors get
+ * page bodies with no Suspense at all (spec 0010).
  */
 export function PageTransition({ children }: { children: ReactNode }) {
   const pathname = usePathname();

@@ -13,10 +13,9 @@ const publishedOptions: DynamicFetchOptions = {
 
 /**
  * Site settings for one language and market, cached and refreshed by the
- * `siteSettings` tag. Published by default; pass `getDynamicFetchOptions()`
- * so editors see their drafts in draft mode. Returns `null` when the read
- * fails, so a caller such as the Wordmark renders nothing instead of
- * breaking the page.
+ * `siteSettings` tag. Published by default; only a `DraftSwap` draft branch
+ * passes `getDynamicFetchOptions()` (spec 0010, R-2). Returns `null` when the
+ * read fails, so a caller renders nothing instead of breaking the page.
  */
 export async function getSiteSettings(
   locale: Locale,
