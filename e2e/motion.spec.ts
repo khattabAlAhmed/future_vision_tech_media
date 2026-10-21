@@ -101,7 +101,9 @@ for (const { edition, labels, autoFull } of editions) {
       expect(await fullLayerRequested(page)).toBe(true);
       // Hydration never reset the attribute.
       expect(await motionAttribute(page)).toBe("full");
-      await expect(page.getByText(autoFull)).toBeVisible();
+      await expect(
+        page.getByRole("contentinfo").getByText(autoFull),
+      ).toBeVisible();
     });
 
     // covers: AC-2, AC-6

@@ -306,15 +306,20 @@ test.describe("missing path 404", () => {
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(
         item.title,
       );
-      for (const [name, href] of [
-        item.home,
-        item.other,
-        item.language,
-        item.market,
-      ]) {
+      for (const [name, href] of [item.home, item.other]) {
         await expect(
-          page.getByRole("link", { name, exact: true }),
+          page.getByRole("main").getByRole("link", { name, exact: true }),
         ).toHaveAttribute("href", href);
+      }
+      // The footer switches find the missing alternate when they are about
+      // to be used, and go to that edition's home (spec 0009, AC-8).
+      const footer = page.getByRole("contentinfo");
+      for (const [name, href] of [item.language, item.market]) {
+        await hoverUntilHref(
+          page,
+          footer.getByRole("link", { name, exact: true }),
+          href,
+        );
       }
       await expect(page).toHaveTitle(withBrandSuffix(item.title));
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
@@ -420,12 +425,16 @@ test.describe("switches", () => {
     page,
   }) => {
     await page.goto("/sa-en");
-    const language = page.getByRole("link", { name: "العربية" });
+    const language = page
+      .getByRole("contentinfo")
+      .getByRole("link", { name: "العربية" });
     await expect(language).toHaveAttribute("href", "/sa");
     await expect(language).toHaveAttribute("lang", "ar");
     await expect(language).toHaveAttribute("hreflang", "ar-SA");
 
-    const market = page.getByRole("navigation", { name: "Site version" });
+    const market = page
+      .getByRole("contentinfo")
+      .getByRole("navigation", { name: "Site version" });
     await expect(market.getByText("Saudi Arabia")).toHaveAttribute(
       "aria-current",
       "true",
@@ -442,7 +451,9 @@ test.describe("switches", () => {
     context,
   }) => {
     await page.goto("/ar?utm_source=wa#top");
-    const english = page.getByRole("link", { name: "English" });
+    const english = page
+      .getByRole("contentinfo")
+      .getByRole("link", { name: "English" });
     await hoverUntilHref(page, english, "/en?utm_source=wa#top");
     await english.click();
     await expect(page).toHaveURL(/\/en\?utm_source=wa#top$/);
@@ -461,7 +472,9 @@ test.describe("switches", () => {
     // apart: the same page link keeps it, the home fallback drops it.
     await page.goto("/en?x=1");
     await expect(page.locator('link[hreflang="en-SA"]')).toHaveCount(1);
-    const market = page.getByRole("link", { name: "Saudi Arabia" });
+    const market = page
+      .getByRole("contentinfo")
+      .getByRole("link", { name: "Saudi Arabia" });
     await hoverUntilHref(page, market, "/sa-en?x=1");
 
     // Stand in for a Yemen only page: drop the Saudi alternates.
@@ -482,7 +495,9 @@ test.describe("switch details", () => {
     page,
   }) => {
     await page.goto("/ar");
-    const market = page.getByRole("navigation", { name: "نسخة الموقع" });
+    const market = page
+      .getByRole("contentinfo")
+      .getByRole("navigation", { name: "نسخة الموقع" });
     await expect(market.getByText("اليمن")).toHaveAttribute(
       "aria-current",
       "true",
@@ -490,7 +505,9 @@ test.describe("switch details", () => {
     await expect(
       market.getByRole("link", { name: "السعودية" }),
     ).toHaveAttribute("href", "/sa");
-    const language = page.getByRole("link", { name: "English" });
+    const language = page
+      .getByRole("contentinfo")
+      .getByRole("link", { name: "English" });
     await expect(language).toHaveAttribute("lang", "en");
     await expect(language).toHaveAttribute("hreflang", "en");
   });
@@ -500,7 +517,9 @@ test.describe("switch details", () => {
     page,
   }) => {
     await page.goto("/sa?x=1");
-    const market = page.getByRole("link", { name: "اليمن" });
+    const market = page
+      .getByRole("contentinfo")
+      .getByRole("link", { name: "اليمن" });
     await expect(async () => {
       await market.blur();
       await market.focus();
@@ -516,7 +535,9 @@ test.describe("switch details", () => {
     context,
   }) => {
     await page.goto("/en");
-    const market = page.getByRole("link", { name: "Saudi Arabia" });
+    const market = page
+      .getByRole("contentinfo")
+      .getByRole("link", { name: "Saudi Arabia" });
     await hoverUntilHref(page, market, "/sa-en");
     const opened = context.waitForEvent("page");
     await market.click({ button: "middle" });
@@ -544,7 +565,10 @@ test.describe("switch details", () => {
     await expect(page).toHaveURL(/\/en$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(
-      page.getByRole("navigation", { name: "Site version" }).getByText("Yemen"),
+      page
+        .getByRole("contentinfo")
+        .getByRole("navigation", { name: "Site version" })
+        .getByText("Yemen"),
     ).toHaveAttribute("aria-current", "true");
   });
 
@@ -559,15 +583,16 @@ test.describe("switch details", () => {
     });
     const page = await context.newPage();
     await page.goto("/sa-en");
-    await expect(page.getByRole("link", { name: "العربية" })).toHaveAttribute(
-      "href",
-      "/sa",
-    );
-    await expect(page.getByRole("link", { name: "Yemen" })).toHaveAttribute(
-      "href",
-      "/en",
-    );
-    await page.getByRole("link", { name: "العربية" }).click();
+    await expect(
+      page.getByRole("contentinfo").getByRole("link", { name: "العربية" }),
+    ).toHaveAttribute("href", "/sa");
+    await expect(
+      page.getByRole("contentinfo").getByRole("link", { name: "Yemen" }),
+    ).toHaveAttribute("href", "/en");
+    await page
+      .getByRole("contentinfo")
+      .getByRole("link", { name: "العربية" })
+      .click();
     await expect(page).toHaveURL(/\/sa$/);
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await context.close();

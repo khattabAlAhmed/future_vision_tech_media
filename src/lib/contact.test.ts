@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { mailtoHref, whatsappHref } from "./contact";
+import { mailtoHref, telHref, whatsappHref } from "./contact";
 
 describe("whatsappHref", () => {
   // covers: AC-11 (spec 0008)
@@ -40,5 +40,14 @@ describe("mailtoHref", () => {
     expect(mailtoHref(" test@example.com ", "A quote for Web & apps")).toBe(
       "mailto:test@example.com?subject=A%20quote%20for%20Web%20%26%20apps",
     );
+  });
+});
+
+describe("telHref", () => {
+  // covers: AC-13 (spec 0009)
+  it("keeps the digits and one leading plus", () => {
+    expect(telHref("+967 700-000-000")).toBe("tel:+967700000000");
+    expect(telHref(" 0177 000 ")).toBe("tel:0177000");
+    expect(telHref("++967")).toBe("tel:+967");
   });
 });

@@ -194,12 +194,15 @@ test.describe("service page", () => {
     page,
   }) => {
     await page.goto(path("en", web));
-    await page.getByRole("link", { name: "العربية" }).click();
+    const footer = page.getByRole("contentinfo");
+    await footer.getByRole("link", { name: "العربية" }).click();
     await expect(page).toHaveURL(new RegExp(`/ar${web}$`));
 
     // The switch checks the page's hreflang links when it is used.
     await page.goto(path("sa", ksa));
-    const marketSwitch = page.getByRole("navigation", { name: "نسخة الموقع" });
+    const marketSwitch = page
+      .getByRole("contentinfo")
+      .getByRole("navigation", { name: "نسخة الموقع" });
     await marketSwitch.getByRole("link", { name: "اليمن" }).click();
     await expect(page).toHaveURL(/\/ar$/);
   });

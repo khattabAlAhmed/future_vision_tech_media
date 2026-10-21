@@ -12,15 +12,10 @@ import { editionPath } from "@/lib/i18n/paths";
 import { EditionLink } from "./edition-link";
 
 // One link to the same page in the other language of the same market,
-// labeled in that language's own script. No flags. `toHome` (not found
-// pages) links to the other language's home instead.
-export async function LanguageSwitch({
-  className,
-  toHome = false,
-}: {
-  className?: string;
-  toHome?: boolean;
-}) {
+// labeled in that language's own script. No flags. A page with no version in
+// that language (the not found pages) links to its home (spec 0009, AC-8).
+// The fallback is the home link, so the shared layout stays prerendered.
+export async function LanguageSwitch({ className }: { className?: string }) {
   const { locale, market } = await getEdition();
   const targetLocale = otherLocale(locale);
   const target = editionFor(targetLocale, market);
@@ -41,7 +36,7 @@ export async function LanguageSwitch({
     >
       <EditionLink
         target={target}
-        toHome={toHome}
+        checkAlternate
         lang={targetLocale}
         className={className}
       >

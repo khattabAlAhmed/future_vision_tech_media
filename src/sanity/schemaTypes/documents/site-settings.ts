@@ -3,6 +3,7 @@ import { defineArrayMember, defineField, defineType } from "sanity";
 import {
   bothOrNeither,
   internationalPhone,
+  maxLocaleLength,
   requireLocales,
   squareImage,
   yearsMatchFounding,
@@ -79,6 +80,28 @@ const addressField = defineField({
   validation: (rule) => rule.required(),
 });
 
+// The intro line each door shows when it opens in the menu (spec 0009,
+// AC-17). Required only blocks publishing, so the singleton stays editable
+// until both lines are filled.
+const doorIntro = (name: "built" | "seen", title: string) =>
+  defineField({
+    name,
+    title,
+    type: "object",
+    fields: [
+      defineField({
+        name: "intro",
+        title: "Intro line",
+        type: "localeText",
+        description: "One line shown when the door opens in the menu",
+        validation: (rule) => [
+          rule.custom(requireLocales),
+          rule.custom(maxLocaleLength(140)),
+        ],
+      }),
+    ],
+  });
+
 // One document with the fixed id `siteSettings`, registered as a singleton
 // in sanity.config.ts.
 export const siteSettings = defineType({
@@ -87,6 +110,7 @@ export const siteSettings = defineType({
   type: "document",
   groups: [
     { name: "brand", title: "Brand", default: true },
+    { name: "doors", title: "Doors" },
     { name: "company", title: "Company" },
     { name: "contact", title: "Contact" },
     { name: "stats", title: "Numbers" },
@@ -122,6 +146,17 @@ export const siteSettings = defineType({
       type: "localeText",
       group: "brand",
       validation: (rule) => rule.custom(requireLocales),
+    }),
+    defineField({
+      name: "doors",
+      title: "Doors",
+      type: "object",
+      group: "doors",
+      description: "The Built and Seen doors in the site menu.",
+      fields: [
+        doorIntro("built", "Built (tech)"),
+        doorIntro("seen", "Seen (media)"),
+      ],
     }),
     defineField({
       name: "foundedYear",

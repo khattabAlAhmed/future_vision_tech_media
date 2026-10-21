@@ -7,6 +7,7 @@ import {
   type SeedDocument,
 } from "../../../seed/load-seed";
 import type {
+  NavServicesQueryResult,
   OrganizationQueryResult,
   ServicePageQueryResult,
   ServiceSlugsQueryResult,
@@ -17,6 +18,7 @@ import type {
 } from "../types";
 import { listParams } from "./params";
 import {
+  navServicesQuery,
   organizationQuery,
   servicePageQuery,
   serviceSlugsQuery,
@@ -405,6 +407,42 @@ describe("siteSettingsQuery", () => {
     expect(result?.brandShort).toBe("Future Vision | Tech & Media");
   });
 
+  // covers: AC-16 (spec 0009)
+  it("returns the door intros, the logo and the city in the page language", async () => {
+    const ar = await run<SiteSettingsQueryResult>(siteSettingsQuery, {
+      locale: "ar",
+      market: "sa",
+    });
+    expect(ar?.doors).toEqual({
+      built: "[تجربة] مواقع وتطبيقات وأنظمة تُبنى لتعمل.",
+      seen: "[تجربة] أفلام وهوية ومحتوى صُنع ليُرى.",
+    });
+    expect(ar?.city).toBe("صنعاء");
+    expect(ar?.logo?.asset?._ref).toBe(placeholderAssetRef);
+
+    const en = await run<SiteSettingsQueryResult>(siteSettingsQuery, {
+      locale: "en",
+      market: "ye",
+    });
+    expect(en?.doors.built).toBe(
+      "[Test] Sites, apps and systems built to work.",
+    );
+    expect(en?.city).toBe("Sanaa");
+  });
+
+  // covers: AC-16 (spec 0009)
+  it("gives a null door intro on an older document without doors", async () => {
+    const [settings, ...rest] = loadSeed();
+    const older: SeedDocument = { ...settings! };
+    delete older.doors;
+    const result = await run<SiteSettingsQueryResult>(
+      siteSettingsQuery,
+      { locale: "en", market: "ye" },
+      [older, ...rest],
+    );
+    expect(result?.doors).toEqual({ built: null, seen: null });
+  });
+
   it("reads only the document with the fixed siteSettings id", async () => {
     const [settings, ...rest] = loadSeed();
     const dataset = [{ ...settings!, _id: "drafts.other" }, ...rest];
@@ -414,6 +452,69 @@ describe("siteSettingsQuery", () => {
       dataset,
     );
     expect(result).toBeNull();
+  });
+});
+
+describe("navServicesQuery", () => {
+  const nav = { locale: "en", market: "ye" };
+
+  // covers: AC-16 (spec 0009)
+  it("projects only what the shell needs", async () => {
+    const [first] = await run<NavServicesQueryResult>(navServicesQuery, nav);
+    expect(Object.keys(first ?? {}).sort()).toEqual([
+      "coverImage",
+      "side",
+      "slug",
+      "summary",
+      "title",
+    ]);
+    expect(first?.title).toBe("[Test] Web development");
+  });
+
+  // covers: AC-16 (spec 0009)
+  it("filters by market and puts Saudi items first on sa", async () => {
+    const ye = await run<NavServicesQueryResult>(navServicesQuery, nav);
+    expect(ye.map((service) => service.slug)).toEqual([
+      "test-web-development",
+      "test-video-production",
+    ]);
+    const sa = await run<NavServicesQueryResult>(navServicesQuery, {
+      ...nav,
+      market: "sa",
+    });
+    expect(sa.map((service) => service.slug)).toEqual([
+      "test-cloud-hosting",
+      "test-web-development",
+      "test-video-production",
+    ]);
+  });
+
+  // covers: AC-6, AC-16 (spec 0009)
+  it("leaves out hidden services and services with no side", async () => {
+    const dataset = edit(
+      "seed-service-video",
+      { visible: false },
+      edit("seed-service-web", { side: null }),
+    );
+    const result = await run<NavServicesQueryResult>(
+      navServicesQuery,
+      nav,
+      dataset,
+    );
+    expect(result).toEqual([]);
+  });
+
+  // covers: AC-16 (spec 0009)
+  it("follows the drag order", async () => {
+    const result = await run<NavServicesQueryResult>(
+      navServicesQuery,
+      nav,
+      edit("seed-service-web", { orderRank: "0|300000:" }),
+    );
+    expect(result.map((service) => service.slug)).toEqual([
+      "test-video-production",
+      "test-web-development",
+    ]);
   });
 });
 

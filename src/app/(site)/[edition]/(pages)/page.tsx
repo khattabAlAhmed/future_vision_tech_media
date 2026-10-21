@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { EditionBar } from "@/components/i18n/edition-bar";
 import { AmbientVideo } from "@/components/media/ambient-video";
-import { MotionSwitch } from "@/components/motion/motion-switch";
-import { motionSwitchText } from "@/components/motion/motion-switch-text";
 import { Reveal } from "@/components/motion/reveal";
 import { Container } from "@/components/ui/container";
 import { Heading } from "@/components/ui/heading";
@@ -16,6 +13,7 @@ import { getEdition } from "@/lib/i18n/current";
 import { dictionaryFor, getDictionary } from "@/lib/i18n/dictionary";
 import { graph, organizationNode, websiteNode } from "@/lib/seo/json-ld";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { buildStats } from "@/lib/stats";
 import { getSiteUrl } from "@/lib/site-url";
 import { fetchSanity } from "@/sanity/lib/fetch";
 import { getDynamicFetchOptions } from "@/sanity/lib/live";
@@ -73,17 +71,7 @@ async function Placeholder() {
     ...options,
   });
 
-  const stats = settings?.stats;
-  const numbers =
-    stats?.projects != null &&
-    stats.yearsExperience != null &&
-    stats.clients != null
-      ? {
-          projects: stats.projects,
-          years: stats.yearsExperience,
-          clients: stats.clients,
-        }
-      : null;
+  const numbers = buildStats(settings?.stats);
   const title = settings?.headline ?? settings?.brandShort;
 
   return (
@@ -124,18 +112,15 @@ async function Placeholder() {
         facet
         locale={locale}
       />
-      <MotionSwitch text={motionSwitchText(dictionary.ui.motion)} />
     </div>
   );
 }
 
-// Scaffold placeholder reading site settings. The home page is feature 16;
-// the switches move into the header with feature 10.
+// Scaffold placeholder reading site settings. The home page is feature 16.
 export default function Page() {
   return (
     <>
       <HomeJsonLd />
-      <EditionBar />
       <main id="main" tabIndex={-1} className="focus:outline-none">
         <Section door="built" className="flex min-h-[80dvh] items-center">
           <Container>

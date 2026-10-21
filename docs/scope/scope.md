@@ -22,7 +22,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 7 | SEO and AI readability foundation | Foundation | in-progress |
 | 8 | Media delivery | Foundation | in-progress |
 | 9 | Service page | Slice 1 | in-progress |
-| 10 | Site shell | Slice 2 | planned |
+| 10 | Site shell | Slice 2 | in-progress |
 | 11 | Built and Seen overview pages | Slice 3 | planned |
 | 12 | Work listing and filter | Slice 4 | planned |
 | 13 | Case study page | Slice 4 | planned |
@@ -160,10 +160,19 @@ spec [0008](../specs/0008-service-page/index.md) · code in `src/app/(site)/[edi
 
 ## Slice 2: Site shell
 
-### 10. Site shell
+### 10. Site shell · in-progress
 Header, footer and navigation around every page, with the language switch, the market switch, and contact channels read from site settings.
 **Done when:** navigation shows Built and Seen as the two main doors; the language and market switches keep you on the same page; footer contact links are real (no `#`), and the shared numbers come from the one central source.
+- [x] Design it (spec): `/architect site shell`
 - [ ] Build it: `/develop site shell`
+  - [x] Thin thread: `doors` in site settings, `navServicesQuery`, the nav list and its guard, `buildStats`, `SiteHeader` and `SiteFooter` in the edition layout replacing `EditionBar`, header offset, links checked in four editions (AC-1 to AC-8, AC-10, AC-13, AC-14, AC-16, AC-17)
+  - [ ] Published first render (spec 0010): the `DraftSwap` spike as a hard gate, home and service bodies moved to it, `Wordmark` made pure, remaining Suspense fallbacks checked, `e2e/render-pattern.spec.ts` with the shell byte budget and the draft mode check (R-1 to R-7)
+  - [ ] Doors, states and the sheet: light scroll states, door mega panels with the CSS preview, the market menu, the `<details>` menu with the on demand sheet (AC-3 to AC-5, AC-7, AC-8, AC-9, AC-12, AC-14)
+  - [ ] The island and the footer moment: the Flip facet island at `full` with chips and the progress rule, the signature line and its reveal (AC-9, AC-11, AC-13, AC-15)
+  - [ ] Quality bar and sign off: axe, contrast and Web Vitals at every level, `design.md` Shell section and the preview page, your review on a Vercel preview (AC-18 to AC-20)
+- [ ] Verify it: `/check verify site shell`
+- [ ] Test it: `/test site shell`
+spec [0009](../specs/0009-site-shell/index.md) · standard [0010](../specs/0010-published-first-page-render.md) · code in `src/components/shell/`, `src/lib/nav/`, `src/lib/stats.ts`, `e2e/site-shell.spec.ts`
 
 ## Slice 3: Built and Seen
 

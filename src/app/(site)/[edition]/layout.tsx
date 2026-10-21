@@ -8,6 +8,8 @@ import { Suspense } from "react";
 
 import { MotionRuntime } from "@/components/motion/motion-runtime";
 import { PageTransition } from "@/components/motion/page-transition";
+import { SiteFooter } from "@/components/shell/site-footer";
+import { SiteHeader } from "@/components/shell/site-header";
 import { SkipLink } from "@/components/ui/skip-link";
 import { UiProvider } from "@/components/ui/ui-provider";
 import { getEdition } from "@/lib/i18n/current";
@@ -104,7 +106,9 @@ export default async function EditionLayout({
           locale={numberLocales[locale]}
           text={{ close: ui.close, required: ui.required, menu: ui.menu }}
         >
+          <SiteHeader />
           <PageTransition>{children}</PageTransition>
+          <SiteFooter />
           <MotionRuntime />
         </UiProvider>
         <Suspense>

@@ -96,5 +96,33 @@ export const en = {
       },
     },
     side: { built: "Tech", seen: "Media" },
+    shell: {
+      home: "Home",
+      mainNav: "Main navigation",
+      sheetNav: "Site menu",
+      footerNav: "Site links",
+      nav: {},
+      door: {
+        built: { name: "Built", hint: "Tech" },
+        seen: { name: "Seen", hint: "Media" },
+        open: (name) => `Open the ${name} menu`,
+        viewAll: (name) => `All ${name} services`,
+        chip: (name) => `${name}: services`,
+      },
+      columns: {
+        built: "Tech services",
+        seen: "Media services",
+        company: "Company",
+        contact: "Contact",
+      },
+      cta: {
+        label: "Request a quote",
+        message:
+          "Hello Future Vision, I'd like to request a quote for a project.",
+      },
+      contact: { email: "Email", phone: "Phone", whatsapp: "WhatsApp" },
+      country: { ye: "Yemen" },
+      progress: "Reading progress",
+    },
   },
 } satisfies Dictionary;

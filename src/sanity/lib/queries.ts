@@ -47,6 +47,12 @@ export const siteSettingsQuery = defineQuery(`${siteSettingsDoc}{
     "image": defaultSeo.shareImage{asset, hotspot, crop}
   },
   foundedYear,
+  "doors": {
+    "built": select($locale == "ar" => doors.built.intro.ar, doors.built.intro.en),
+    "seen": select($locale == "ar" => doors.seen.intro.ar, doors.seen.intro.en)
+  },
+  "logo": logo{asset, hotspot, crop},
+  "city": select($locale == "ar" => address.locality.ar, address.locality.en),
   "heroClip": heroClip{ ${ambientVideoProjection} },
   "showreel": showreel{ ${youtubeVideoProjection} }
 }`);
@@ -89,6 +95,20 @@ export const servicesListQuery = defineQuery(`*[
   "coverImage": coverImage{ ${imageProjection} },
   showOnHome,
   ${seoProjectionCoverImage}
+}`);
+
+// Params: $locale, $market. The slim list the site shell needs (spec 0009,
+// AC-16): published, visible services whose market fits, with a side, in
+// the doors' order. Never hidden ones, even in draft mode.
+// Tags: service.
+export const navServicesQuery = defineQuery(`*[
+  _type == "service" && visible == true && ${marketFilter} && defined(side) && defined(slug.current)
+] ${marketOrder} {
+  "slug": slug.current,
+  side,
+  "title": select($locale == "ar" => title.ar, title.en),
+  "summary": select($locale == "ar" => summary.ar, summary.en),
+  "coverImage": coverImage{ ${imageProjection} }
 }`);
 
 // Params: $market. Published, visible services whose market fits the

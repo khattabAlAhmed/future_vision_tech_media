@@ -10,10 +10,11 @@ const cookieMaxAge = 60 * 60 * 24 * 365;
 
 interface EditionLinkProps {
   target: Edition;
-  /** Market switch: go to the target home when this page has no version there. */
+  /**
+   * Go to the target home when this page has no version there (its hreflang
+   * alternate is missing, as on the not found pages).
+   */
   checkAlternate?: boolean;
-  /** Not found pages: always the target home, so server and browser agree. */
-  toHome?: boolean;
   lang?: string;
   className?: string;
   children: ReactNode;
@@ -33,16 +34,14 @@ function hasAlternate(target: Edition): boolean {
 export function EditionLink({
   target,
   checkAlternate = false,
-  toHome = false,
   lang,
   className,
   children,
 }: EditionLinkProps) {
   const pathname = usePathname();
-  const href = toHome ? editionPath(target) : swapEdition(pathname, target);
+  const href = swapEdition(pathname, target);
 
   function prepare(event: SyntheticEvent<HTMLAnchorElement>) {
-    if (toHome) return;
     event.currentTarget.href =
       checkAlternate && !hasAlternate(target)
         ? editionPath(target)
@@ -54,9 +53,13 @@ export function EditionLink({
     document.cookie = `fv_edition=${target}; Max-Age=${cookieMaxAge}; Path=/; SameSite=Lax; Secure`;
   }
 
+  // On a not found page the server renders the rewritten path (`/ar/not-found`)
+  // and the browser sees the real one (`/ar/nope`), so the href may differ at
+  // hydration. prepare() sets the right one before the link is used.
   return (
     <a
       href={href}
+      suppressHydrationWarning
       lang={lang}
       hrefLang={editions[target].hreflang}
       className={className}

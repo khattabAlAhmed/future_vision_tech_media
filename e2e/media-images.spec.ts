@@ -75,8 +75,11 @@ for (const edition of ["ar", "en", "sa", "sa-en"]) {
       await expect(image).toHaveAttribute("alt", "");
       await expect(image).toHaveAttribute("loading", "lazy");
       const html = await (await page.request.get(`/${edition}/design`)).text();
+      // The first Sanity image inside the section (the header logo comes
+      // earlier in the page).
+      const section = html.slice(html.indexOf('id="media-images"'));
       const tag =
-        /<img[^>]*cdn\.sanity\.io\/images[^>]*>/.exec(html)?.[0] ?? "";
+        /<img[^>]*cdn\.sanity\.io\/images[^>]*>/.exec(section)?.[0] ?? "";
       expect(tag).toContain("data:image/svg+xml");
       expect(tag).toContain("data:image/jpeg;base64");
     });

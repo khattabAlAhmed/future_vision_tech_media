@@ -97,5 +97,32 @@ export const ar = {
       },
     },
     side: { built: "تقنية", seen: "إعلام" },
+    shell: {
+      home: "الرئيسية",
+      mainNav: "التنقل الرئيسي",
+      sheetNav: "قائمة الموقع",
+      footerNav: "روابط الموقع",
+      nav: {},
+      door: {
+        built: { name: "ما يُبنى", hint: "التقنية" },
+        seen: { name: "ما يُرى", hint: "الإعلام" },
+        open: (name) => `افتح قائمة ${name}`,
+        viewAll: (name) => `كل خدمات ${name}`,
+        chip: (name) => `${name}: الخدمات`,
+      },
+      columns: {
+        built: "خدمات التقنية",
+        seen: "خدمات الإعلام",
+        company: "الشركة",
+        contact: "تواصل معنا",
+      },
+      cta: {
+        label: "اطلب عرض سعر",
+        message: "مرحباً فيوتشر فيجن، أود طلب عرض سعر لمشروع.",
+      },
+      contact: { email: "البريد", phone: "الهاتف", whatsapp: "واتساب" },
+      country: { ye: "اليمن" },
+      progress: "تقدّم القراءة",
+    },
   },
 } satisfies Dictionary;

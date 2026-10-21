@@ -118,6 +118,40 @@ export interface Dictionary {
     };
     /** Side tags on work cards. */
     side: { built: string; seen: string };
+    /** The site header, menu and footer (spec 0009). Never a price. */
+    shell: {
+      /** The brand link's name when site settings are missing. */
+      home: string;
+      mainNav: string;
+      sheetNav: string;
+      footerNav: string;
+      /** Labels of fixed pages, keyed by the nav item's `label` (src/lib/nav/items.ts). */
+      nav: Record<string, string>;
+      door: {
+        built: { name: string; hint: string };
+        seen: { name: string; hint: string };
+        /** The toggle's name once the door name is a link (AC-5). */
+        open: (name: string) => string;
+        viewAll: (name: string) => string;
+        /** An island chip's name. */
+        chip: (name: string) => string;
+      };
+      columns: {
+        built: string;
+        seen: string;
+        company: string;
+        contact: string;
+      };
+      cta: {
+        label: string;
+        /** The prefilled WhatsApp text: no price, figure or promise. */
+        message: string;
+      };
+      contact: { email: string; phone: string; whatsapp: string };
+      country: { ye: string };
+      /** The island's progress rule (hidden, kept for tests). */
+      progress: string;
+    };
   };
 }
 

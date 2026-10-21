@@ -61,7 +61,10 @@ for (const { edition, lang, dir, brand, headline, proof, stats } of pages) {
       await expect(
         page.getByRole("heading", { level: 1, name: headline }),
       ).toBeVisible();
-      await expect(page.getByText(proof, { exact: true })).toBeVisible();
+      // The footer repeats the proof line (spec 0009, AC-13).
+      await expect(
+        page.getByRole("main").getByText(proof, { exact: true }),
+      ).toBeVisible();
       await expect(page.locator("main#main")).toBeVisible();
     });
 

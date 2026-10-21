@@ -148,6 +148,9 @@
   --facet-sm: 0.5rem;
   --facet-lg: 2rem;
 
+  /* The site header's height (spec 0009, AC-10); the bar is built to it. */
+  --header-h: 4rem;
+
   /*
    * Motion tokens (spec 0005, AC-13). Mirrors src/lib/motion/tokens.ts;
    * tokens.test.ts fails if the two differ.
@@ -161,6 +164,12 @@
   --motion-stagger: 60ms;
   --motion-travel-reveal: 24px;
   --motion-travel-page: 16px;
+}
+
+@media (width >= 64rem) {
+  :root {
+    --header-h: 4.5rem;
+  }
 }
 
 /* Motion along the inline axis: the inline end is right in LTR, left in RTL. */
@@ -309,6 +318,8 @@
 @layer base {
   html {
     background-color: var(--surface);
+    /* A focused element or anchor target is never under the header (2.4.11). */
+    scroll-padding-block-start: var(--header-h);
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
@@ -345,6 +356,37 @@
 
   [id] {
     scroll-margin-block-start: 1.5rem;
+  }
+
+  /* Nothing sits under the header at scroll 0, whatever the first child. */
+  main {
+    padding-block-start: var(--header-h);
+  }
+}
+
+/*
+ * The site shell (spec 0009). Without JavaScript (no data-motion) the header
+ * sits over the first section and scrolls away with the page; once the
+ * motion head script has run it is fixed. A hero that runs under the header
+ * sets data-hero="bleed": its media goes edge to edge, its text stays clear
+ * (it sets --hero-pad-start instead of its own block start padding).
+ */
+@layer components {
+  .site-header {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 0;
+    z-index: 40;
+    height: var(--header-h);
+  }
+
+  html[data-motion] .site-header {
+    position: fixed;
+  }
+
+  [data-hero="bleed"] {
+    margin-block-start: calc(var(--header-h) * -1);
+    padding-block-start: calc(var(--hero-pad-start, 0px) + var(--header-h));
   }
 }
 

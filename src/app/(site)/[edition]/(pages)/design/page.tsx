@@ -6,7 +6,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { EditionBar } from "@/components/i18n/edition-bar";
 import { Magnetic } from "@/components/motion/magnetic";
 import { MediaCursor } from "@/components/motion/media-cursor";
 import { MotionLevelReadout } from "@/components/motion/motion-level-readout";
@@ -614,7 +613,6 @@ export default async function DesignPreviewPage() {
 
   return (
     <>
-      <EditionBar />
       <main id="main" tabIndex={-1} className="focus:outline-none">
         <Section door="built">
           <Container className="flex flex-col gap-8">

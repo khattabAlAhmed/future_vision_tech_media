@@ -171,12 +171,15 @@ for (const { edition, pause, play, light, full } of editions) {
       await showClip(page);
       await expect.poll(() => isPlaying(page), { timeout: 10_000 }).toBe(true);
 
-      const group = page.getByRole("radiogroup").first();
+      // The motion switch sits in the footer (spec 0009), so bring the clip
+      // back into view: it pauses offscreen.
+      const group = page.getByRole("contentinfo").getByRole("radiogroup");
       await group.locator("label").filter({ hasText: light }).click();
       await expect(page.locator("main video")).toHaveCount(0);
       await expect(page.getByRole("button", { name: pause })).toHaveCount(0);
 
       await group.locator("label").filter({ hasText: full }).click();
+      await showClip(page);
       await expect.poll(() => isPlaying(page), { timeout: 5_000 }).toBe(true);
     });
   });

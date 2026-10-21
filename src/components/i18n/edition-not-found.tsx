@@ -8,12 +8,11 @@ import { dictionaryFor } from "@/lib/i18n/dictionary";
 import { editionFor, editions, otherLocale } from "@/lib/i18n/editions";
 import { editionPath } from "@/lib/i18n/paths";
 
-import { EditionBar } from "./edition-bar";
-
-// A missing page under a valid edition, in that edition's language. The
-// switches go to edition homes: the rendered path (the reserved page) and the
-// browser path (the missing one) differ, so a same path link would mismatch.
-// Plain links: a 404 needs no prefetch.
+// A missing page under a valid edition, in that edition's language. Its links
+// go to edition homes: the rendered path (the reserved page) and the browser
+// path (the missing one) differ, so a same path link would mismatch. The
+// header switches reach the same homes through `checkAlternate`, since this
+// page has no alternates. Plain links: a 404 needs no prefetch.
 export async function EditionNotFound() {
   const { edition, locale, market } = await getEdition();
   const { notFound } = dictionaryFor(locale);
@@ -22,7 +21,6 @@ export async function EditionNotFound() {
 
   return (
     <>
-      <EditionBar toHome />
       <main id="main" tabIndex={-1} className="focus:outline-none">
         <Section className="flex min-h-[70dvh] items-center">
           <Container className="flex flex-col gap-8">

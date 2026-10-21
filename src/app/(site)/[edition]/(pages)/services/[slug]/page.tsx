@@ -3,7 +3,6 @@ import { stegaClean } from "next-sanity";
 import { Suspense } from "react";
 
 import { RichText } from "@/components/content/rich-text";
-import { EditionBar } from "@/components/i18n/edition-bar";
 import { QuoteBlock } from "@/components/service/quote-block";
 import { ServiceHero } from "@/components/service/service-hero";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -201,7 +200,7 @@ async function ServiceContent({
 
 // The gate runs here, outside any <Suspense>, so a missing, hidden or out of
 // market service is a real 404, or a 307/308 when a redirect matches (spec
-// 0008, AC-2). The EditionBar moves into the header with feature 10.
+// 0008, AC-2). The header and footer come from the edition layout.
 export default async function Page({
   params,
 }: PageProps<"/[edition]/services/[slug]">) {
@@ -215,7 +214,6 @@ export default async function Page({
   return (
     <>
       <ServiceJsonLd service={service} edition={edition} locale={locale} />
-      <EditionBar />
       <main id="main" tabIndex={-1} className="focus:outline-none">
         <Suspense>
           <ServiceContent published={service} slug={slug} />
