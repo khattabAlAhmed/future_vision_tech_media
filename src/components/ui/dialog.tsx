@@ -17,7 +17,10 @@ import { useUiText } from "./ui-provider";
 
 export interface DialogProps {
   /** A <TriggerButton>: overlays need a React Aria button to open them. */
-  trigger: ReactElement;
+  trigger?: ReactElement;
+  /** Controlled mode, for an owner that opens it itself (the site menu sheet). */
+  isOpen?: boolean;
+  onOpenChange?: (isOpen: boolean) => void;
   title: string;
   /** `sheet` is pinned to the inline end edge (the left edge in RTL). */
   variant?: "modal" | "sheet";
@@ -44,55 +47,64 @@ const closeButtonClass =
  */
 export function Dialog({
   trigger,
+  isOpen,
+  onOpenChange,
   title,
   variant = "modal",
   children,
 }: DialogProps) {
   const { close: closeLabel } = useUiText();
 
-  return (
-    <DialogTrigger>
-      {trigger}
-      <ModalOverlay
-        isDismissable
+  const overlay = (
+    <ModalOverlay
+      {...(trigger ? {} : { isOpen, onOpenChange })}
+      isDismissable
+      className={cn(
+        "ui-overlay fixed inset-0 z-50 bg-(--scrim)",
+        variant === "modal" && "flex items-center justify-center p-4",
+      )}
+    >
+      <Modal
         className={cn(
-          "ui-overlay fixed inset-0 z-50 bg-(--scrim)",
-          variant === "modal" && "flex items-center justify-center p-4",
+          "border-line-subtle bg-surface-raised text-ink outline-none",
+          variant === "modal"
+            ? "ui-modal max-h-[calc(100dvh-2rem)] w-full max-w-(--container-prose) overflow-y-auto border"
+            : "ui-sheet fixed inset-y-0 end-0 h-dvh w-[min(24rem,100vw)] overflow-y-auto border-s max-[480px]:w-full",
         )}
       >
-        <Modal
-          className={cn(
-            "border-line-subtle bg-surface-raised text-ink outline-none",
-            variant === "modal"
-              ? "ui-modal max-h-[calc(100dvh-2rem)] w-full max-w-(--container-prose) overflow-y-auto border"
-              : "ui-sheet fixed inset-y-0 end-0 h-dvh w-[min(24rem,100vw)] overflow-y-auto border-s max-[480px]:w-full",
+        <AriaDialog className="flex flex-col gap-6 p-6 outline-none md:p-8">
+          {({ close }) => (
+            <>
+              <div className="flex items-start justify-between gap-6">
+                <Heading
+                  slot="title"
+                  className="font-display text-heading-2 text-balance"
+                >
+                  {title}
+                </Heading>
+                <Button
+                  onPress={close}
+                  aria-label={closeLabel}
+                  className={closeButtonClass}
+                >
+                  <XIcon size={20} aria-hidden="true" />
+                </Button>
+              </div>
+              <div className="text-body text-ink-muted">{children}</div>
+            </>
           )}
-        >
-          <AriaDialog className="flex flex-col gap-6 p-6 outline-none md:p-8">
-            {({ close }) => (
-              <>
-                <div className="flex items-start justify-between gap-6">
-                  <Heading
-                    slot="title"
-                    className="font-display text-heading-2 text-balance"
-                  >
-                    {title}
-                  </Heading>
-                  <Button
-                    onPress={close}
-                    aria-label={closeLabel}
-                    className={closeButtonClass}
-                  >
-                    <XIcon size={20} aria-hidden="true" />
-                  </Button>
-                </div>
-                <div className="text-body text-ink-muted">{children}</div>
-              </>
-            )}
-          </AriaDialog>
-        </Modal>
-      </ModalOverlay>
+        </AriaDialog>
+      </Modal>
+    </ModalOverlay>
+  );
+
+  return trigger ? (
+    <DialogTrigger>
+      {trigger}
+      {overlay}
     </DialogTrigger>
+  ) : (
+    overlay
   );
 }
 

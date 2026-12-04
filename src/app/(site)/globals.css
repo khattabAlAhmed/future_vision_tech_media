@@ -425,6 +425,121 @@
     position: fixed;
   }
 
+  /*
+   * Header states (spec 0009, AC-9). At scroll 0 the bar is transparent over
+   * the first section, with a scrim that keeps its text readable over any
+   * hero. After 48px (data-scrolled, set by HeaderState) it turns solid. A
+   * light first section, or a browser without :has(), gets solid at once.
+   */
+  .site-header-bar {
+    position: relative;
+    height: 100%;
+    border-block-end: 1px solid transparent;
+    transition:
+      background-color var(--motion-duration-fast) var(--motion-ease-out),
+      border-color var(--motion-duration-fast) var(--motion-ease-out);
+  }
+
+  .site-header-bar::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 0;
+    block-size: calc(var(--header-h) * 1.6);
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--surface) 70%, transparent),
+      transparent
+    );
+    pointer-events: none;
+    transition: opacity var(--motion-duration-fast) var(--motion-ease-out);
+  }
+
+  .site-header[data-scrolled] .site-header-bar,
+  .site-header:has(details[open]) .site-header-bar,
+  body:has(main > section:first-child[data-tone="light"]) .site-header-bar {
+    background-color: var(--surface-raised);
+    border-block-end-color: var(--line-subtle);
+  }
+
+  .site-header[data-scrolled] .site-header-bar::before,
+  .site-header:has(details[open]) .site-header-bar::before {
+    opacity: 0;
+  }
+
+  @supports not selector(:has(*)) {
+    .site-header-bar {
+      background-color: var(--surface-raised);
+      border-block-end-color: var(--line-subtle);
+    }
+  }
+
+  /* Hidden on scroll down at light (and at full until the island lands). */
+  .site-header {
+    transition: translate var(--motion-duration-fast) var(--motion-ease-out);
+  }
+
+  .site-header[data-hidden] {
+    translate: 0 -100%;
+  }
+
+  /*
+   * The open door's preview (spec 0009, AC-3): CSS alone shows the preview
+   * of the service under the pointer or keyboard focus, the first one when
+   * none is. Previews are stacked in one grid cell.
+   */
+  .door-preview-item {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--motion-duration-fast) var(--motion-ease-out),
+      visibility 0s linear var(--motion-duration-fast);
+  }
+
+  .door-panel:not(
+      :has(
+        li:is(
+            [data-i="0"],
+            [data-i="1"],
+            [data-i="2"],
+            [data-i="3"],
+            [data-i="4"],
+            [data-i="5"],
+            [data-i="6"],
+            [data-i="7"]
+          )
+          a:is(:hover, :focus-visible)
+      )
+    )
+    .door-preview-item[data-i="0"],
+  .door-panel:has(li[data-i="0"] a:is(:hover, :focus-visible))
+    .door-preview-item[data-i="0"],
+  .door-panel:has(li[data-i="1"] a:is(:hover, :focus-visible))
+    .door-preview-item[data-i="1"],
+  .door-panel:has(li[data-i="2"] a:is(:hover, :focus-visible))
+    .door-preview-item[data-i="2"],
+  .door-panel:has(li[data-i="3"] a:is(:hover, :focus-visible))
+    .door-preview-item[data-i="3"],
+  .door-panel:has(li[data-i="4"] a:is(:hover, :focus-visible))
+    .door-preview-item[data-i="4"],
+  .door-panel:has(li[data-i="5"] a:is(:hover, :focus-visible))
+    .door-preview-item[data-i="5"],
+  .door-panel:has(li[data-i="6"] a:is(:hover, :focus-visible))
+    .door-preview-item[data-i="6"],
+  .door-panel:has(li[data-i="7"] a:is(:hover, :focus-visible))
+    .door-preview-item[data-i="7"] {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity var(--motion-duration-fast) var(--motion-ease-out),
+      visibility 0s;
+  }
+
+  /* The panel opens with a short drop at light and full; at once at still. */
+  .door[open] > .door-panel {
+    animation: door-open var(--motion-duration-fast) var(--motion-ease-out);
+  }
+
   [data-hero="bleed"] {
     margin-block-start: calc(var(--header-h) * -1);
     padding-block-start: calc(var(--hero-pad-start, 0px) + var(--header-h));
@@ -632,6 +747,13 @@ html[data-motion="full"]::view-transition-new(.fv-page) {
   animation:
     motion-fade var(--motion-duration-page) var(--motion-ease-out) both,
     motion-page-slide var(--motion-duration-page) var(--motion-ease-out) both;
+}
+
+@keyframes door-open {
+  from {
+    opacity: 0;
+    translate: 0 -0.5rem;
+  }
 }
 
 /*
