@@ -44,6 +44,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 29 | Blog | Phase 3 | planned |
 | 30 | Reports and guides | Phase 3 | planned |
 | 31 | Saudi search content | Phase 3 | planned |
+| 32 | Color theme (dark and light) | Foundation | in-progress |
 
 ## Foundations
 
@@ -141,6 +142,15 @@ How images and video reach visitors: compressed, sized per screen, light version
 - [ ] Verify it: `/check verify media delivery`
 - [ ] Test it: `/test media delivery`
 spec [0007](../specs/0007-media-delivery/index.md) · code in `src/components/media/`, `src/lib/media/`, `src/sanity/lib/image-loader.ts`, `src/sanity/lib/image.ts`, `src/sanity/schemaTypes/objects/ambient-video.ts`, `e2e/media-*.spec.ts`
+
+### 32. Color theme (dark and light) · in-progress
+Dark stays the brand and every first visit's theme; the visitor can switch to light, and the choice is remembered. Asked for by the owner on 2026-12-04, after the design system shipped dark only.
+**Done when:** a first visit is dark; a saved light choice paints light from the first frame; the toggle works by keyboard in both languages; both themes pass contrast and axe; pages stay prerendered.
+- [x] Design it (spec): decided by the owner, recorded in spec 0011
+- [x] Build it: `/develop color theme`
+- [ ] Verify it: `/check verify color theme`
+- [ ] Test it: `/test color theme`
+spec [0011](../specs/0011-color-theme.md) · code in `src/lib/theme/`, `src/components/ui/theme-toggle.tsx`, `src/app/(site)/globals.css`
 
 ## Slice 1: Service page
 

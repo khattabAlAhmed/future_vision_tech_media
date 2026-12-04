@@ -9,6 +9,7 @@ import { Container } from "@/components/ui/container";
 import { FacetDivider } from "@/components/ui/facet-divider";
 import { StatRow } from "@/components/ui/stat-row";
 import { textLinkStyles } from "@/components/ui/text-link";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { VisuallyHidden } from "@/components/ui/visually-hidden";
 import { cn } from "@/lib/cn";
 import { mailtoHref, telHref, whatsappHref } from "@/lib/contact";
@@ -70,7 +71,10 @@ export async function SiteFooter() {
   const hasColumns = serviceColumns.length > 0 || company.length > 0;
 
   return (
-    <footer className="border-t border-line-subtle bg-surface text-ink">
+    <footer
+      data-tone="dark"
+      className="border-t border-line-subtle bg-surface text-ink"
+    >
       <Container className="flex flex-col gap-16 py-section">
         {parts ? (
           <div className="flex flex-col gap-6">
@@ -214,6 +218,7 @@ export async function SiteFooter() {
               )}
             />
             <MarketSwitch />
+            <ThemeToggle text={ui.theme} showLabel />
           </div>
           <MotionSwitch text={motionSwitchText(ui.motion)} />
           {legal.length > 0 ? (

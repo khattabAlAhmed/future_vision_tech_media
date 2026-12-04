@@ -38,6 +38,11 @@ export const en = {
     opensInNewTab: "(opens in a new tab)",
     required: "required",
     menu: "Menu",
+    theme: {
+      label: "Theme",
+      toLight: "Switch to the light theme",
+      toDark: "Switch to the dark theme",
+    },
     stats: {
       projects: "Projects",
       years: "Years of experience",

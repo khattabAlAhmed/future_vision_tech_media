@@ -8,6 +8,7 @@ import { motionSwitchText } from "@/components/motion/motion-switch-text";
 import { Container } from "@/components/ui/container";
 import { Icon } from "@/components/ui/icon";
 import { textLinkStyles } from "@/components/ui/text-link";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { cn } from "@/lib/cn";
 import type { Dictionary } from "@/lib/i18n/dictionary";
 import type { Edition } from "@/lib/i18n/editions";
@@ -86,6 +87,7 @@ export function SiteMenu({
                 )}
               />
               <MarketSwitch />
+              <ThemeToggle text={ui.theme} showLabel />
             </div>
             <MotionSwitch text={motionSwitchText(ui.motion)} />
           </nav>

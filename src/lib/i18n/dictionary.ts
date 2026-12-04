@@ -58,6 +58,12 @@ export interface Dictionary {
     /** Read by screen readers beside the visible `*`. */
     required: string;
     menu: string;
+    /** The theme toggle (spec 0011): its name says what a press does. */
+    theme: {
+      label: string;
+      toLight: string;
+      toDark: string;
+    };
     stats: Record<keyof ProofNumbers, string>;
     /** The motion switch and pieces (spec 0005). */
     motion: {

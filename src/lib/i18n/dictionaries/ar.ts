@@ -42,6 +42,11 @@ export const ar = {
     opensInNewTab: "(يفتح في تبويب جديد)",
     required: "مطلوب",
     menu: "القائمة",
+    theme: {
+      label: "المظهر",
+      toLight: "التبديل إلى المظهر الفاتح",
+      toDark: "التبديل إلى المظهر الداكن",
+    },
     stats: {
       projects: "المشاريع",
       years: "سنوات الخبرة",

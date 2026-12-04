@@ -112,14 +112,22 @@
 @custom-variant motion-full (&:where(html[data-motion="full"] *));
 @custom-variant motion-light (&:where(html:not([data-motion]) *, html[data-motion="light"] *));
 @custom-variant motion-still (&:where(html[data-motion="still"] *));
+/* The visitor's light theme (spec 0011), whatever region the element sits in. */
+@custom-variant theme-light (&:where(html[data-theme="light"] *));
 
 /*
  * Tones. The site is dark first: :root holds the dark values. A light section
  * (Section tone="light") and the Seen door (Section door="seen") remap them.
  * Every value names a primitive, so nested regions never inherit a stale
  * computed color.
+ *
+ * Themes (spec 0011): the visitor's light theme is `data-theme="light"` on
+ * <html>, set by the head script from the `fv_theme` cookie. It takes the
+ * light tone values on :root. A `data-tone="dark"` region (the footer) stays
+ * dark in both themes; each rule matches only the element carrying it.
  */
-:root {
+:root,
+[data-tone="dark"] {
   color-scheme: dark;
   --surface: var(--color-ink-950);
   --surface-raised: var(--color-ink-900);
@@ -129,6 +137,13 @@
   --line-subtle: var(--color-ink-800);
   --link: var(--color-turquoise-400);
   --focus: var(--color-turquoise-400);
+  --highlight: var(--color-turquoise-400);
+  --highlight-rule: var(--color-turquoise-400);
+  --danger: var(--color-red-300);
+  --accent-edge: var(--accent);
+}
+
+:root {
   /*
    * The accent, locked to amber on 2026-10-18 (spec 0004, AC-14). To switch
    * to coral, change only this line to var(--color-coral-400): every other
@@ -136,12 +151,11 @@
    */
   --accent: var(--color-amber-400);
   --on-accent: var(--color-ink-950);
-  --highlight: var(--color-turquoise-400);
-  --danger: var(--color-red-300);
-  /* Edge of an accent fill: the fill itself on dark, an ink line on light. */
-  --accent-edge: var(--accent);
-  /* The angle line beside an eyebrow: decoration, follows the door. */
-  --highlight-rule: var(--color-turquoise-400);
+  /*
+   * Set per tone above: --accent-edge (the edge of an accent fill: the fill
+   * itself on dark, an ink line on light) and --highlight-rule (the angle
+   * line beside an eyebrow: decoration, follows the door).
+   */
   /* Dialog backdrop. */
   --scrim: color-mix(in srgb, var(--color-ink-950) 70%, transparent);
 
@@ -181,6 +195,7 @@
   --motion-dir: -1;
 }
 
+:root[data-theme="light"],
 [data-tone="light"] {
   color-scheme: light;
   --surface: var(--color-paper-50);
@@ -223,12 +238,38 @@
   --highlight-rule: var(--accent);
 }
 
+/* The light theme: the doors take their light tone highlights... */
+:root[data-theme="light"] [data-door="built"] {
+  --highlight: var(--color-teal-700);
+  --highlight-rule: var(--color-teal-700);
+}
+
+:root[data-theme="light"] [data-door="seen"] {
+  --highlight: var(--color-ink-950);
+  --highlight-rule: var(--accent);
+}
+
+/* ...except inside a region kept dark. */
+:root [data-tone="dark"] [data-door="built"],
+:root [data-tone="dark"][data-door="built"] {
+  --highlight: var(--color-turquoise-400);
+  --highlight-rule: var(--color-turquoise-400);
+}
+
+:root [data-tone="dark"] [data-door="seen"],
+:root [data-tone="dark"][data-door="seen"] {
+  --highlight: var(--accent);
+  --highlight-rule: var(--accent);
+}
+
 @media (prefers-contrast: more) {
-  :root {
+  :root,
+  [data-tone="dark"] {
     --ink-muted: var(--color-slate-300);
     --line: var(--color-slate-500);
   }
 
+  :root[data-theme="light"],
   [data-tone="light"] {
     --ink-muted: var(--color-slate-900);
     --line: var(--color-slate-800);
@@ -591,6 +632,28 @@ html[data-motion="full"]::view-transition-new(.fv-page) {
   animation:
     motion-fade var(--motion-duration-page) var(--motion-ease-out) both,
     motion-page-slide var(--motion-duration-page) var(--motion-ease-out) both;
+}
+
+/*
+ * The theme switch (spec 0011): the new theme opens in a circle from the
+ * toggle. Only while `data-theme-switch` is set, so page changes keep their
+ * own crossfade. Never at still (the toggle skips the transition there).
+ */
+html[data-theme-switch]::view-transition-old(root) {
+  animation: none;
+}
+
+html[data-theme-switch]::view-transition-new(root) {
+  animation: theme-reveal 560ms var(--motion-ease-in-out) both;
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--theme-x, 50%) var(--theme-y, 0));
+  }
+  to {
+    clip-path: circle(150vmax at var(--theme-x, 50%) var(--theme-y, 0));
+  }
 }
 
 /* Lenis (the full level, fine pointers only). React Aria owns overflow. */

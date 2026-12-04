@@ -148,10 +148,12 @@ Everything that uses the accent (buttons, Seen tags, Seen highlights, eyebrow li
 
 ## Tones and doors
 
-- The site is dark: `:root` sets `color-scheme: dark`, whatever the visitor's system theme. There is no theme toggle.
+- The site is dark first: `:root` sets `color-scheme: dark` for every first visit, whatever the visitor's system theme.
+- **Light theme** ([spec 0011](docs/specs/0011-color-theme.md)): the visitor can switch with `ThemeToggle` (header, small screen menu, footer); the choice is saved in `fv_theme`. The head script sets `data-theme="light"` on `<html>` before the first paint, and `:root[data-theme="light"]` takes exactly the light tone values, so every light contrast pair below covers it. Style for it with the `theme-light:` variant, never by reading the cookie.
+- `data-tone="dark"` keeps a region dark in both themes (the footer). Use it for regions that are dark by design, not for long reading.
 - `<Section tone="light">` sets `data-tone="light"`: every token inside remaps, `color-scheme` turns light, and the same components work unchanged.
 - `<Section door="built">` makes `highlight` turquoise (deep teal on light). `<Section door="seen">` makes it the accent on dark; on light, highlighted text is `ink`, a Seen `Tag` is an accent fill with an ink edge, and an eyebrow is ink text with an accent angle line beside it.
-- Popovers (Select, Menu) render at the end of the page, so they copy the tone of the section their trigger sits in when they open. Dialogs always use the dark tone.
+- Popovers (Select, Menu) render at the end of the page, so they copy the tone of the region their trigger sits in (a light section, or a dark region on the light theme) when they open. Dialogs follow the page theme.
 
 ## Spacing and layout
 
@@ -203,6 +205,8 @@ Links: an internal path (starts with `/`) uses `next/link`; anything else a plai
 **VisuallyHidden** (server). Text for screen readers only. Prop: `as?`.
 
 **SkipLink** (server). Rendered first in `<body>` by the edition layout; `ui.skipToContent`, visible on focus, jumps to `<main id="main">`. Every page has `<main id="main" tabIndex={-1}>`.
+
+**ThemeToggle** (client). Props: `text` (`ui.theme`), `showLabel?` (visible action text beside the icon, for menus and the footer). A `<button>` named by what a press does; no React state, so it never mismatches the server HTML. The new theme opens in a circle from the button (a view transition), at once at `still`.
 
 **Wordmark** (server, async). The brand name as text (`brandShort` from site settings, in the page's language) until the logo redraw. Renders nothing when it is missing or the read fails. Wrap it in `<Suspense fallback={null}>`.
 

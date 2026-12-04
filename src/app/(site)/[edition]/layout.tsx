@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {
   Alexandria,
   IBM_Plex_Sans,
@@ -19,6 +19,7 @@ import { numberLocales } from "@/lib/i18n/format";
 import { motionHeadScript } from "@/lib/motion/head-script";
 import { isIndexable, noindexRobots } from "@/lib/seo/indexable";
 import { getSiteUrl } from "@/lib/site-url";
+import { themeColors, themeHeadScript } from "@/lib/theme/theme";
 import { getSiteSettings } from "@/sanity/lib/site-settings";
 
 import { DraftModeTools } from "../draft-mode-tools";
@@ -57,6 +58,13 @@ const fontVariables = [alexandria, plexArabic, plexLatin]
   .map((font) => font.variable)
   .join(" ");
 
+// The browser chrome follows the theme: dark here, and the head script (or
+// the toggle) swaps it for the light color (spec 0011).
+export const viewport: Viewport = {
+  themeColor: themeColors.dark,
+  colorScheme: "dark light",
+};
+
 export async function generateStaticParams() {
   return editionKeys.map((edition) => ({ edition }));
 }
@@ -88,8 +96,9 @@ export default async function EditionLayout({
   const { locale, dir } = await getEdition();
   const { ui } = dictionaryFor(locale);
 
-  // The head script sets data-motion before the first paint (spec 0005,
-  // AC-1); React never renders it, so suppressHydrationWarning on <html>.
+  // The head scripts set data-motion (spec 0005, AC-1) and data-theme (spec
+  // 0011) before the first paint; React never renders either, so
+  // suppressHydrationWarning on <html>.
   return (
     <html
       lang={locale}
@@ -99,6 +108,7 @@ export default async function EditionLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: motionHeadScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeHeadScript }} />
       </head>
       <body>
         <SkipLink />

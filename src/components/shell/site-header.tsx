@@ -1,6 +1,7 @@
 import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { Container } from "@/components/ui/container";
 import { textLinkStyles } from "@/components/ui/text-link";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { cn } from "@/lib/cn";
 import { getEdition } from "@/lib/i18n/current";
 import { dictionaryFor } from "@/lib/i18n/dictionary";
@@ -89,6 +90,7 @@ export async function SiteHeader() {
               "hidden min-h-11 items-center px-2 lg:inline-flex",
             )}
           />
+          <ThemeToggle text={ui.theme} />
           {cta ? (
             <>
               <QuoteButton
