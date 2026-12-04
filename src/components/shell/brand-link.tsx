@@ -17,8 +17,11 @@ export function BrandLink({
   edition,
   settings,
   homeLabel,
+  compact = false,
   className,
 }: {
+  /** The island's mark: the logo, or the short name before ` | `. */
+  compact?: boolean;
   edition: Edition;
   settings: ShellSettings;
   homeLabel: string;
@@ -47,6 +50,13 @@ export function BrandLink({
             />
           </span>
           <span className="sr-only">{name}</span>
+        </>
+      ) : brand && compact ? (
+        <>
+          <span aria-hidden="true" className="px-2">
+            {compactBrand(brand)}
+          </span>
+          <span className="sr-only">{brand}</span>
         </>
       ) : brand ? (
         <>

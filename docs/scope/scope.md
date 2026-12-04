@@ -179,7 +179,7 @@ Header, footer and navigation around every page, with the language switch, the m
   - [x] Published first render (spec 0010): the `DraftSwap` spike as a hard gate, home and service bodies moved to it, `Wordmark` made pure, remaining Suspense fallbacks checked, `e2e/render-pattern.spec.ts` with the shell byte budget and the draft mode check (R-1 to R-7)
     - deferred: the not found row of the route table is `fixme`. A detail page data miss answers 404 with an empty HTML body (decision owed: `/architect`)
   - [x] Doors, states and the sheet: light scroll states, door mega panels with the CSS preview, the market menu, the `<details>` menu with the on demand sheet (AC-3 to AC-5, AC-7, AC-8, AC-9, AC-12, AC-14)
-  - [ ] The island and the footer moment: the Flip facet island at `full` with chips and the progress rule, the signature line and its reveal (AC-9, AC-11, AC-13, AC-15)
+  - [x] The island and the footer moment: the Flip facet island at `full` with chips and the progress rule, the signature line and its reveal (AC-9, AC-11, AC-13, AC-15)
   - [ ] Quality bar and sign off: axe, contrast and Web Vitals at every level, `design.md` Shell section and the preview page, your review on a Vercel preview (AC-18 to AC-20)
 - [ ] Verify it: `/check verify site shell`
 - [ ] Test it: `/test site shell`

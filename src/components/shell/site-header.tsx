@@ -1,5 +1,9 @@
+import { ListIcon } from "@phosphor-icons/react/ssr";
+
 import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { Container } from "@/components/ui/container";
+import { FacetLayer } from "@/components/ui/facet-layer";
+import { Icon } from "@/components/ui/icon";
 import { textLinkStyles } from "@/components/ui/text-link";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { cn } from "@/lib/cn";
@@ -9,7 +13,7 @@ import { editionPath } from "@/lib/i18n/paths";
 import { ctaTarget, doorItem, sides } from "@/lib/nav/nav";
 
 import { BrandLink } from "./brand-link";
-import { HeaderDoor, type DoorData } from "./header-door";
+import { doorIcons, HeaderDoor, type DoorData } from "./header-door";
 import { MarketMenu } from "./market-menu";
 import { QuoteButton, QuoteIconButton } from "./quote-cta";
 import { getShellData } from "./shell-data";
@@ -121,6 +125,7 @@ export async function SiteHeader() {
               </>
             ) : null}
             <SiteMenu
+              data-site-menu
               doors={doors}
               edition={edition}
               locale={locale}
@@ -138,6 +143,58 @@ export async function SiteHeader() {
             />
           </div>
         </Container>
+      </div>
+      {/*
+       * The facet island (AC-11): rendered here, hidden until the full layer
+       * sets data-header="island". Never adds or removes nodes.
+       */}
+      <div className="site-island">
+        <span className="site-island-box facet facet-lg absolute inset-0 [--facet-border:var(--line-subtle)] [--facet-fill:var(--surface-raised)]">
+          <FacetLayer />
+        </span>
+        <div className="site-island-controls relative flex items-center gap-1 p-1.5">
+          <BrandLink
+            edition={edition}
+            settings={settings}
+            homeLabel={ui.shell.home}
+            compact
+          />
+          {doors.map(({ side, text }) => (
+            <button
+              key={side}
+              type="button"
+              data-island-door={side}
+              data-door={side}
+              aria-label={ui.shell.door.chip(text.name)}
+              className="island-chip relative hidden size-11 cursor-pointer items-center justify-center text-highlight hover:bg-surface lg:flex"
+            >
+              <Icon icon={doorIcons[side]} />
+              <span aria-hidden="true" className="island-chip-label">
+                {text.name}
+              </span>
+            </button>
+          ))}
+          {cta ? (
+            <QuoteIconButton
+              target={cta}
+              label={ui.shell.cta.label}
+              newTabLabel={ui.opensInNewTab}
+              className="lg:hidden"
+            />
+          ) : null}
+          <button
+            type="button"
+            data-island-menu
+            aria-label={ui.menu}
+            className="island-chip relative flex size-11 cursor-pointer items-center justify-center text-ink hover:bg-surface"
+          >
+            <Icon icon={ListIcon} size="lg" />
+            <span aria-hidden="true" className="island-chip-label">
+              {ui.menu}
+            </span>
+          </button>
+        </div>
+        <span aria-hidden="true" className="site-island-progress" />
       </div>
       <ShellEnhance headerId={headerId} />
     </header>

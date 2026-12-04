@@ -6,6 +6,7 @@ import { MarketSwitch } from "@/components/i18n/market-switch";
 import { MotionSwitch } from "@/components/motion/motion-switch";
 import { motionSwitchText } from "@/components/motion/motion-switch-text";
 import { Container } from "@/components/ui/container";
+import { Reveal } from "@/components/motion/reveal";
 import { FacetDivider } from "@/components/ui/facet-divider";
 import { StatRow } from "@/components/ui/stat-row";
 import { textLinkStyles } from "@/components/ui/text-link";
@@ -77,22 +78,28 @@ export async function SiteFooter() {
     >
       <Container className="flex flex-col gap-16 py-section">
         {parts ? (
-          <div className="flex flex-col gap-6">
-            <p className="font-display text-display-2 wrap-break-word">
+          <div className="flex flex-col gap-8">
+            <Reveal
+              as="p"
+              stagger
+              className="font-display text-display-1 wrap-break-word"
+            >
               {parts.length === 2 ? (
                 <>
-                  <span data-door="built" className="text-highlight">
+                  <span data-door="built" className="block text-highlight">
                     {parts[0]}
                   </span>{" "}
-                  <span data-door="seen" className="text-highlight">
+                  <span data-door="seen" className="block text-highlight">
                     {parts[1]}
                   </span>
                 </>
               ) : (
-                parts[0]
+                <span className="block">{parts[0]}</span>
               )}
-            </p>
-            <FacetDivider />
+            </Reveal>
+            <Reveal draw>
+              <FacetDivider />
+            </Reveal>
           </div>
         ) : null}
 

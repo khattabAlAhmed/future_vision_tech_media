@@ -30,14 +30,30 @@ export interface RevealOptions {
    * RTL). Never from the end: that overflow would widen a phone's page.
    */
   axis?: "block" | "inline";
+  /** Draw the element in along the inline axis (scaleX from the inline start). */
+  draw?: boolean;
 }
 
 /** A staggered entry when the element scrolls into view. */
 export function animateReveal(
   element: HTMLElement,
-  { stagger = false, axis = "block" }: RevealOptions = {},
+  { stagger = false, axis = "block", draw = false }: RevealOptions = {},
 ): Cleanup {
   if (isInViewport(element)) return noop;
+  if (draw) {
+    const context = gsap.context(() => {
+      gsap.from(element, {
+        scaleX: 0,
+        transformOrigin:
+          inlineDirection() === 1 ? "left center" : "right center",
+        duration: seconds(duration.headline),
+        ease: ease.inOut,
+        clearProps: "transform",
+        scrollTrigger: entryTrigger(element),
+      });
+    });
+    return track(() => context.revert());
+  }
   const targets = stagger ? Array.from(element.children) : [element];
   const context = gsap.context(() => {
     gsap.from(targets, {

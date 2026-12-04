@@ -7,6 +7,7 @@ import { cleanups, ScrollTrigger, track } from "./shared";
 // stopFull() runs all of them at once when the level leaves full (AC-4).
 
 export type { Cleanup } from "./shared";
+export { islandHeader } from "./header";
 export {
   animateReveal,
   animateSplit,

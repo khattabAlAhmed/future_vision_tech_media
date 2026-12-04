@@ -484,6 +484,84 @@
   }
 
   /*
+   * The facet island (spec 0009, AC-11), at full only: the bar fades out and
+   * the island sits in the inline end, block start corner. The full layer
+   * animates its box from the bar's size (header.ts).
+   */
+  .site-island {
+    display: none;
+    position: absolute;
+    inset-block-start: 0.75rem;
+    inset-inline-end: var(--spacing-gutter);
+  }
+
+  .site-header[data-header="island"] {
+    pointer-events: none;
+  }
+
+  .site-header[data-header="island"] .site-island {
+    display: block;
+    pointer-events: auto;
+  }
+
+  .site-header[data-header="island"] .site-header-bar {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--motion-duration-fast) var(--motion-ease-out),
+      visibility 0s linear var(--motion-duration-fast);
+  }
+
+  .site-header[data-header] .site-header-bar {
+    transition:
+      opacity var(--motion-duration-fast) var(--motion-ease-out),
+      background-color var(--motion-duration-fast) var(--motion-ease-out),
+      border-color var(--motion-duration-fast) var(--motion-ease-out);
+  }
+
+  .site-island-progress {
+    position: absolute;
+    inset-inline: var(--facet-lg) 0;
+    inset-block-end: 0;
+    block-size: 2px;
+    background-color: var(--focus);
+    transform-origin: left center;
+    scale: 1 1;
+  }
+
+  [dir="rtl"] .site-island-progress {
+    transform-origin: right center;
+  }
+
+  /* A chip's name shows below it on hover or focus, as plain CSS. */
+  .island-chip-label {
+    position: absolute;
+    inset-block-start: calc(100% + 0.75rem);
+    inset-inline-start: 50%;
+    translate: calc(-50% * var(--motion-dir)) 0;
+    padding: 0.25rem 0.625rem;
+    white-space: nowrap;
+    font-size: var(--text-caption);
+    font-weight: 600;
+    color: var(--ink);
+    background-color: var(--surface-raised);
+    border: 1px solid var(--line-subtle);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--motion-duration-fast) var(--motion-ease-out);
+  }
+
+  .island-chip:is(:hover, :focus-visible) .island-chip-label {
+    opacity: 1;
+  }
+
+  @media (forced-colors: active) {
+    .site-island-box {
+      border: 1px solid CanvasText;
+    }
+  }
+
+  /*
    * The open door's preview (spec 0009, AC-3): CSS alone shows the preview
    * of the service under the pointer or keyboard focus, the first one when
    * none is. Previews are stacked in one grid cell.

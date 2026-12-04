@@ -37,7 +37,9 @@ export function SiteMenu({
   dictionary,
   cta,
   className,
+  "data-site-menu": siteMenu,
 }: {
+  "data-site-menu"?: boolean;
   doors: DoorData[];
   edition: Edition;
   locale: Locale;
@@ -85,6 +87,7 @@ export function SiteMenu({
       doors={sheetDoors}
       extras={extras}
       className={className}
+      data-site-menu={siteMenu}
     >
       <details className="group/menu">
         <summary className="flex size-11 cursor-pointer list-none items-center justify-center text-ink [&::-webkit-details-marker]:hidden">

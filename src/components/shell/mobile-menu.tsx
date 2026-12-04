@@ -31,7 +31,9 @@ export function MobileMenu({
   extras,
   className,
   children,
+  "data-site-menu": siteMenu,
 }: {
+  "data-site-menu"?: boolean;
   title: string;
   doors: SheetDoor[];
   /** The CTA and the switches, rendered by the server. */
@@ -80,7 +82,12 @@ export function MobileMenu({
   };
 
   return (
-    <div ref={wrapper} onClickCapture={onClickCapture} className={className}>
+    <div
+      ref={wrapper}
+      onClickCapture={onClickCapture}
+      className={className}
+      data-site-menu={siteMenu ? "" : undefined}
+    >
       {children}
       {ready ? (
         <MobileSheet

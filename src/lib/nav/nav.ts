@@ -107,13 +107,15 @@ export function ctaTarget({
 }
 
 /**
- * The footer signature split at its first ellipsis (AC-13): the first part
- * keeps the ellipsis and takes the Built tint, the second the Seen tint. No
- * ellipsis, or nothing after it, returns the whole line.
+ * The footer signature split in its two halves (AC-13): at the first
+ * ellipsis, or else at the first sentence end (". "), the way the English
+ * message is written. The first part keeps its punctuation and takes the
+ * Built tint, the second the Seen tint. No break, or nothing after it,
+ * returns the whole line.
  */
 export function splitHeadline(text: string): [string, string] | [string] {
   const whole = text.trim();
-  const match = /…|\.\.\./.exec(whole);
+  const match = /…|\.\.\./.exec(whole) ?? /[.!?](?=\s)/.exec(whole);
   if (!match) return [whole];
   const end = match.index + match[0].length;
   const first = whole.slice(0, end).trim();

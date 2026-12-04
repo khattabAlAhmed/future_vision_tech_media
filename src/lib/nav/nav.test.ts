@@ -146,9 +146,17 @@ describe("splitHeadline", () => {
   });
 
   // covers: AC-13
-  it("returns the whole line with no ellipsis, or nothing after it", () => {
+  it("splits at the first sentence end when there is no ellipsis", () => {
     expect(splitHeadline("Built to work. Made to be seen.")).toEqual([
-      "Built to work. Made to be seen.",
+      "Built to work.",
+      "Made to be seen.",
+    ]);
+  });
+
+  // covers: AC-13
+  it("returns the whole line with no break, or nothing after it", () => {
+    expect(splitHeadline("Built to work and made to be seen.")).toEqual([
+      "Built to work and made to be seen.",
     ]);
     expect(splitHeadline("Wait…")).toEqual(["Wait…"]);
   });

@@ -10,6 +10,8 @@ export interface RevealProps {
   stagger?: boolean;
   /** Travel up (block) or from the inline start side (inline, mirrored in RTL). */
   axis?: "block" | "inline";
+  /** Draw in along the inline axis instead (a rule or divider). */
+  draw?: boolean;
   className?: string;
   children: ReactNode;
 }
@@ -23,6 +25,7 @@ export function Reveal({
   as: Tag = "div",
   stagger = false,
   axis = "block",
+  draw = false,
   className,
   children,
 }: RevealProps) {
@@ -31,8 +34,8 @@ export function Reveal({
 
   useEffect(() => {
     if (!full || !element) return;
-    return full.animateReveal(element, { stagger, axis });
-  }, [full, element, stagger, axis]);
+    return full.animateReveal(element, { stagger, axis, draw });
+  }, [full, element, stagger, axis, draw]);
 
   return (
     <Tag
