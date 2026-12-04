@@ -4,7 +4,11 @@ import { ratioValue, type MediaRatio } from "@/lib/media/ratio";
 
 import { maxImageWidth, sanityImageSrc } from "./image";
 
-vi.mock("@/sanity/env", () => ({ projectId: "p1", dataset: "development" }));
+vi.mock("@/sanity/env", () => ({
+  projectId: "p1",
+  dataset: "development",
+  offlineApiHost: undefined,
+}));
 
 // Spec 0007, AC-2.
 

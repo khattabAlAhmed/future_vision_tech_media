@@ -9,6 +9,10 @@
 // crop stays the same. Any other source is returned as it is.
 
 const sanityImagePrefix = "https://cdn.sanity.io/images/";
+// Local development without a Sanity project (scripts/offline-sanity.mjs).
+const offlineImagePrefix = process.env.NEXT_PUBLIC_SANITY_API_HOST
+  ? `${process.env.NEXT_PUBLIC_SANITY_API_HOST}/images/`
+  : null;
 
 export default function sanityImageLoader({
   src,
@@ -18,7 +22,10 @@ export default function sanityImageLoader({
   width: number;
   quality?: number;
 }): string {
-  if (!src.startsWith(sanityImagePrefix)) return src;
+  const isSanity =
+    src.startsWith(sanityImagePrefix) ||
+    (offlineImagePrefix !== null && src.startsWith(offlineImagePrefix));
+  if (!isSanity) return src;
 
   const url = new URL(src);
   const baseWidth = Number(url.searchParams.get("w"));

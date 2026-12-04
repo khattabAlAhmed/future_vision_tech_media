@@ -52,6 +52,12 @@ npm run seed      # replace the `development` dataset with seed/seed.ndjson
 - `sanity.cli.ts` loads env with `loadEnvConfig` from `@next/env`; the Sanity CLI does not see `.env.local` on its own.
 - The publish webhook is registered on `production` only. On Preview (the `development` dataset) changes show through draft mode Live or a redeploy.
 
+## Offline content (local development only)
+
+- With no Sanity project connected, `scripts/offline-sanity.mjs` stands in for the Sanity API and CDN: it answers GROQ with `groq-js` over a seed file and serves its images (crop, resize, WebP and AVIF through `sharp`) and files. Set `NEXT_PUBLIC_SANITY_API_HOST=http://localhost:3333` (and any project id) in `.env.local`; `client.ts`, `image.ts` and `image-loader.ts` switch to it. Unset on Vercel.
+- `npm run offline:content` serves the test seed (`seed/seed.ndjson`, what the e2e checks expect). `npm run dev:offline` serves `seed/showcase.ndjson`: realistic bilingual services from `prd.md` with generated V facet cover art (`npm run seed:showcase` rebuilds both). The showcase holds no clients, work, testimonials or numbers, since those must be real, and its contact details are placeholders.
+- Restart `next dev` after switching seeds: `"use cache"` keeps the old reads in memory.
+
 ## Agent skills
 
 - [sanity-best-practices](../../.agents/skills/sanity-best-practices/): `sanity-io/agent-toolkit`, schemas, GROQ, TypeGen, Visual Editing, Next.js integration

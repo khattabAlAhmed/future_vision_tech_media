@@ -7,6 +7,8 @@
   },
   "scripts": {
     "dev": "next dev",
+    "dev:offline": "node scripts/offline-sanity.mjs --seed showcase",
+    "offline:content": "node scripts/offline-sanity.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -20,6 +22,7 @@
     "prepare": "husky",
     "typegen": "sanity schema extract --path=schema.json --force && sanity typegen generate",
     "seed": "sanity dataset import seed/seed.ndjson --dataset development --replace",
+    "seed:showcase": "node scripts/generate-art.mjs && node scripts/build-showcase.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate"
   },

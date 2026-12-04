@@ -1,0 +1,609 @@
+// Builds seed/showcase.ndjson: realistic bilingual content for local design
+// work with the offline content server. Services, door intros and the message
+// come from prd.md. It holds no clients, testimonials, work or numbers, since
+// those must be real (the honesty rules), and its contact details are
+// placeholders. The test seed (seed/seed.ndjson) stays as it is.
+//
+//   node scripts/build-showcase.mjs
+
+import { writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+const ls = (ar, en) => ({ _type: "localeString", ar, en });
+const lt = (ar, en) => ({ _type: "localeText", ar, en });
+const image = (file) => ({
+  _type: "image",
+  _sanityAsset: `image@file://./assets/${file}`,
+});
+
+let keySeq = 0;
+const key = () => `k${(keySeq += 1).toString(36)}`;
+const block = (text, style = "normal", listItem) => ({
+  _key: key(),
+  _type: "block",
+  style,
+  markDefs: [],
+  ...(listItem ? { listItem, level: 1 } : {}),
+  children: [{ _key: key(), _type: "span", marks: [], text }],
+});
+
+function body(lang, { lead, why, gets }) {
+  const heading = lang === "ar" ? "ما تحصل عليه" : "What you get";
+  const how = lang === "ar" ? "كيف نعمل" : "How we work";
+  const process =
+    lang === "ar"
+      ? "نبدأ بجلسة نفهم فيها هدفك وجمهورك، ثم نرسل نطاق عمل مكتوب وجدولاً زمنياً واضحاً قبل أي التزام. يتابعك مسؤول مشروع واحد من البداية للتسليم، وتملك كل الملفات المصدرية عند الانتهاء."
+      : "We start with a session to understand your goal and your audience, then send a written scope and a clear timeline before you commit to anything. One project lead stays with you from the first call to delivery, and you own every source file at the end.";
+  return [
+    block(lead),
+    block(why),
+    block(heading, "h2"),
+    ...gets.map((item) => block(item, "normal", "bullet")),
+    block(how, "h2"),
+    block(process),
+  ];
+}
+
+// [slug, side, art, title, summary, lead, why, gets] per language.
+const services = [
+  {
+    slug: "web-development",
+    side: "built",
+    art: "web",
+    title: ["تطوير المواقع", "Web development"],
+    summary: [
+      "مواقع سريعة ثنائية اللغة تُدار من لوحة تحكم، مبنية لتظهر في البحث وتحوّل الزائر إلى عميل.",
+      "Fast bilingual websites you manage yourself, built to rank in search and turn visitors into clients.",
+    ],
+    lead: [
+      "موقعك هو أول اجتماع مع عميلك، وغالباً يحصل وأنت غير موجود. نبني مواقع عربية وإنجليزية تُحمَّل بسرعة على الجوال، وتشرح ما تقدمه بوضوح، وتقود الزائر لخطوة واضحة.",
+      "Your website is the first meeting with a client, and it usually happens without you. We build Arabic and English sites that load fast on a phone, explain what you do clearly, and lead each visitor to one clear next step.",
+    ],
+    why: [
+      "كل محتوى الموقع يُدار من لوحة تحكم بسيطة، فتضيف وتعدّل وتخفي بدون مطوّر.",
+      "Every part of the site is managed from a simple dashboard, so you add, edit and hide content without a developer.",
+    ],
+    gets: [
+      [
+        "تصميم مخصص للعربية والإنجليزية، لا ترجمة لقالب جاهز",
+        "A custom design for Arabic and English, not a translated template",
+      ],
+      [
+        "أداء ممتاز على الجوال وتجهيز كامل لمحركات البحث",
+        "Excellent mobile performance and full search engine setup",
+      ],
+      [
+        "لوحة تحكم لإدارة كل المحتوى",
+        "A dashboard to manage all of your content",
+      ],
+      [
+        "تدريب لفريقك وتسليم كل الملفات",
+        "Training for your team and every file handed over",
+      ],
+    ],
+  },
+  {
+    slug: "mobile-apps",
+    side: "built",
+    art: "mobile",
+    title: ["تطبيقات الجوال", "Mobile apps"],
+    summary: [
+      "تطبيقات iOS وAndroid من كود واحد، بتجربة سلسة وتحديثات منتظمة بعد الإطلاق.",
+      "iOS and Android apps from one codebase, with a smooth experience and regular updates after launch.",
+    ],
+    lead: [
+      "نصمم ونبني تطبيقات تخدم عملاءك أو فريقك يومياً: حجوزات، طلبات، ولاء، أو أدوات داخلية. من الفكرة إلى النشر في المتاجر.",
+      "We design and build apps your clients or your team use every day: bookings, orders, loyalty, or internal tools. From the idea to the store listing.",
+    ],
+    why: [
+      "نختبر على أجهزة حقيقية متوسطة الإمكانيات، لأن عملاءك لا يملكون كلهم أحدث جوال.",
+      "We test on real mid range devices, because not all of your clients own the latest phone.",
+    ],
+    gets: [
+      [
+        "تطبيق واحد يعمل على iOS وAndroid",
+        "One app that runs on iOS and Android",
+      ],
+      [
+        "تصميم واجهات يدعم العربية من اليمين لليسار",
+        "Interface design that supports right to left Arabic",
+      ],
+      [
+        "ربط بأنظمتك ولوحة إدارة",
+        "Connection to your systems and an admin panel",
+      ],
+      [
+        "النشر في المتاجر ومتابعة ما بعد الإطلاق",
+        "Store publishing and follow up after launch",
+      ],
+    ],
+  },
+  {
+    slug: "online-stores",
+    side: "built",
+    art: "commerce",
+    title: ["المتاجر الإلكترونية", "Online stores"],
+    summary: [
+      "متاجر تبيع فعلاً: دفع محلي ودولي، شحن، وتجربة شراء سهلة على الجوال.",
+      "Stores that actually sell: local and international payment, shipping, and an easy checkout on mobile.",
+    ],
+    lead: [
+      "نبني متاجر إلكترونية تناسب حجم عملك اليوم وتكبر معك، مع بوابات دفع يعرفها عملاؤك وربط بالشحن والمخزون.",
+      "We build online stores that fit your business today and grow with it, with payment methods your clients know and links to shipping and stock.",
+    ],
+    why: [
+      "نركّز على كل خطوة بين دخول العميل وإتمام الطلب، لأن كل خطوة زائدة طلب ضائع.",
+      "We focus on every step between a visitor arriving and an order being placed, because every extra step is a lost sale.",
+    ],
+    gets: [
+      [
+        "متجر ثنائي اللغة بتصميم مخصص",
+        "A bilingual store with a custom design",
+      ],
+      ["بوابات دفع محلية ودولية", "Local and international payment gateways"],
+      [
+        "إدارة المنتجات والطلبات والمخزون",
+        "Product, order and stock management",
+      ],
+      ["تقارير مبيعات واضحة", "Clear sales reports"],
+    ],
+  },
+  {
+    slug: "ai-agents",
+    side: "built",
+    art: "ai-agents",
+    title: ["وكلاء الذكاء الاصطناعي", "AI agents"],
+    summary: [
+      "وكلاء ذكاء اصطناعي يردّون على عملائك ويخدمون فريقك بالعربية والإنجليزية، مربوطين ببياناتك.",
+      "AI agents that answer your clients and help your team in Arabic and English, connected to your own data.",
+    ],
+    lead: [
+      "نبني وكلاء ذكاء اصطناعي يعملون على موقعك أو واتساب أو أنظمتك الداخلية: يجيبون الأسئلة المتكررة، يجمعون الطلبات، ويحوّلون الحالات المهمة لفريقك.",
+      "We build AI agents that work on your website, WhatsApp or internal systems: they answer common questions, collect requests, and pass the important cases to your team.",
+    ],
+    why: [
+      "الوكيل يتعلم من محتواك أنت، ويوضح للعميل دائماً أنه يتحدث مع ذكاء اصطناعي.",
+      "The agent learns from your own content, and always tells the client they are talking to AI.",
+    ],
+    gets: [
+      [
+        "وكيل يفهم العربية واللهجات الخليجية واليمنية",
+        "An agent that understands Arabic, including Gulf and Yemeni dialects",
+      ],
+      ["ربط بمحتواك وأنظمتك", "Connection to your content and systems"],
+      ["تحويل سلس لموظف بشري", "A smooth handover to a person"],
+      ["تقارير عن الأسئلة والطلبات", "Reports on questions and requests"],
+    ],
+  },
+  {
+    slug: "custom-systems",
+    side: "built",
+    art: "systems",
+    title: ["أنظمة ولوحات تحكم مخصصة", "Custom systems and dashboards"],
+    summary: [
+      "أنظمة إدارة داخلية، CRM، وحجوزات مبنية على طريقة عملك أنت، لا العكس.",
+      "Internal management systems, CRM and bookings built around the way you work, not the other way round.",
+    ],
+    lead: [
+      "عندما لا يناسبك أي برنامج جاهز، نبني نظاماً على مقاس عملك: إدارة العملاء، الحجوزات، الطلبات، أو لوحات متابعة لحظية للإدارة.",
+      "When no ready made software fits, we build a system to the shape of your business: client management, bookings, orders, or live dashboards for management.",
+    ],
+    why: [
+      "نبدأ بمراقبة كيف يعمل فريقك فعلاً، ثم نبني أقل ما يحل المشكلة ونطوّره معك.",
+      "We start by watching how your team really works, then build the least that solves the problem, and grow it with you.",
+    ],
+    gets: [
+      ["نظام مبني على سير عملك", "A system built around your workflow"],
+      ["صلاحيات للمستخدمين والأدوار", "Permissions for users and roles"],
+      ["لوحات وتقارير لحظية", "Live dashboards and reports"],
+      ["توثيق وتدريب للفريق", "Documentation and team training"],
+    ],
+  },
+  {
+    slug: "integrations",
+    side: "built",
+    art: "integrations",
+    title: ["التكاملات وربط الأنظمة", "Integrations"],
+    summary: [
+      "ربط موقعك وأنظمتك ببوابات الدفع وواتساب API والأنظمة الخارجية، لتعمل كلها كنظام واحد.",
+      "Connecting your site and systems to payment gateways, the WhatsApp API and outside platforms, so they work as one.",
+    ],
+    lead: [
+      "البيانات المكررة والنسخ اليدوي بين الأنظمة تضيّع وقت فريقك. نربط أدواتك ببعضها لتنتقل المعلومة تلقائياً وبأمان.",
+      "Duplicate data and copying by hand between systems waste your team's time. We connect your tools so information moves on its own, safely.",
+    ],
+    why: [
+      "نوثّق كل تكامل ونراقبه، فتعرف متى يتعطل شيء قبل أن يلاحظه عميلك.",
+      "We document and monitor every integration, so you know when something breaks before a client notices.",
+    ],
+    gets: [
+      ["ربط بوابات الدفع", "Payment gateway integration"],
+      [
+        "واتساب API للإشعارات والمحادثات",
+        "The WhatsApp API for notifications and chats",
+      ],
+      [
+        "ربط بالأنظمة المحاسبية والخارجية",
+        "Links to accounting and outside systems",
+      ],
+      ["مراقبة وتنبيهات", "Monitoring and alerts"],
+    ],
+  },
+  {
+    slug: "ui-ux-design",
+    side: "built",
+    art: "ux",
+    title: ["تصميم UI/UX", "UI and UX design"],
+    summary: [
+      "تجارب استخدام واضحة ومقنعة، تُختبر مع مستخدمين حقيقيين قبل سطر برمجة واحد.",
+      "Clear, persuasive product experiences, tested with real users before a single line of code.",
+    ],
+    lead: [
+      "نصمم واجهات المواقع والتطبيقات والأنظمة من رحلة المستخدم إلى آخر تفصيلة بصرية، بنظام تصميم يحافظ على اتساق منتجك.",
+      "We design the interfaces of sites, apps and systems, from the user journey down to the last visual detail, with a design system that keeps your product consistent.",
+    ],
+    why: [
+      "نصمم للعربية أولاً لا كترجمة، لأن القراءة من اليمين تغيّر كل شيء في الواجهة.",
+      "We design for Arabic first, not as a translation, because reading right to left changes everything in an interface.",
+    ],
+    gets: [
+      ["بحث ورحلات مستخدم", "Research and user journeys"],
+      ["نماذج تفاعلية قابلة للاختبار", "Clickable prototypes you can test"],
+      ["نظام تصميم ومكتبة مكونات", "A design system and component library"],
+      ["ملفات تسليم جاهزة للمطورين", "Developer ready handoff files"],
+    ],
+  },
+  {
+    slug: "technical-seo",
+    side: "built",
+    art: "seo",
+    title: ["SEO تقني", "Technical SEO"],
+    summary: [
+      "نجهّز موقعك تقنياً ليفهمه جوجل ومحركات الذكاء الاصطناعي، ويظهر لمن يبحث عنك.",
+      "We set your site up so Google and AI search can understand it, and it shows up for the people looking for you.",
+    ],
+    lead: [
+      "نراجع سرعة موقعك وبنيته وبياناته المنظمة وروابطه بين اللغات، ثم نصلح ما يمنعه من الظهور.",
+      "We review your site's speed, structure, structured data and links between languages, then fix what keeps it from showing up.",
+    ],
+    why: [
+      "نقيس قبل وبعد بأرقام من أدوات جوجل نفسها، لا بوعود.",
+      "We measure before and after with numbers from Google's own tools, not promises.",
+    ],
+    gets: [
+      ["تدقيق تقني شامل", "A full technical audit"],
+      ["تحسين سرعة الصفحات على الجوال", "Faster pages on mobile"],
+      [
+        "بيانات منظمة وروابط بين اللغات",
+        "Structured data and links between languages",
+      ],
+      ["تقرير متابعة شهري", "A monthly follow up report"],
+    ],
+  },
+  {
+    slug: "hosting-and-domains",
+    side: "built",
+    art: "hosting",
+    title: ["الاستضافة وإدارة النطاقات", "Hosting and domains"],
+    summary: [
+      "استضافة سريعة وآمنة، ونطاقات وبريد مُدار، بدون أن تحمل همّ التفاصيل التقنية.",
+      "Fast, secure hosting, plus managed domains and email, without you carrying the technical details.",
+    ],
+    lead: [
+      "نتولى استضافة موقعك ونطاقك وشهادات الأمان والنسخ الاحتياطي، ونراقب الموقع على مدار الساعة.",
+      "We look after your site's hosting, domain, security certificates and backups, and watch the site around the clock.",
+    ],
+    why: [
+      "تملك نطاقك وحساباتك باسمك دائماً، ونحن نديرها نيابة عنك.",
+      "Your domain and accounts are always in your name; we manage them for you.",
+    ],
+    gets: [
+      ["استضافة على بنية سريعة عالمياً", "Hosting on a fast global network"],
+      ["إدارة النطاق والبريد", "Domain and email management"],
+      ["نسخ احتياطي ومراقبة", "Backups and monitoring"],
+      [
+        "شهادات أمان وتجديد تلقائي",
+        "Security certificates with automatic renewal",
+      ],
+    ],
+  },
+  {
+    slug: "support-and-maintenance",
+    side: "built",
+    art: "support",
+    title: ["عقود الدعم والصيانة", "Support and maintenance"],
+    summary: [
+      "عقد شهري يبقي موقعك وأنظمتك محدّثة وآمنة، مع وقت رد مكتوب.",
+      "A monthly contract that keeps your site and systems updated and secure, with a written reply time.",
+    ],
+    lead: [
+      "بعد الإطلاق يبدأ العمل الحقيقي: تحديثات، إصلاحات، وتحسينات صغيرة مستمرة. عقد الصيانة يجعل ذلك منتظماً ومتوقعاً.",
+      "After launch the real work starts: updates, fixes, and steady small improvements. A maintenance contract makes that regular and predictable.",
+    ],
+    why: [
+      "وقت الرد مكتوب في العقد، وتعرف دائماً من تكلّم.",
+      "The reply time is written into the contract, and you always know who to call.",
+    ],
+    gets: [
+      ["تحديثات أمان دورية", "Regular security updates"],
+      [
+        "ساعات تطوير شهرية للتحسينات",
+        "Monthly development hours for improvements",
+      ],
+      ["وقت رد محدد في العقد", "A reply time set in the contract"],
+      ["تقرير شهري بما تم", "A monthly report of what was done"],
+    ],
+  },
+  {
+    slug: "brand-identity",
+    side: "seen",
+    art: "identity",
+    title: ["الهوية البصرية والبراندنج", "Brand identity"],
+    summary: [
+      "هوية بصرية تعبّر عنك وتبقى متسقة في كل مكان: الشعار، الألوان، الخطوط، ودليل الاستخدام.",
+      "A visual identity that says who you are and stays consistent everywhere: logo, colors, type and a usage guide.",
+    ],
+    lead: [
+      "نبدأ بفهم من أنت ومن تخاطب، ثم نبني هوية تعمل على الشاشة والمطبوعات واللافتات، بالعربية والإنجليزية.",
+      "We start by understanding who you are and who you speak to, then build an identity that works on screen, in print and on signs, in Arabic and English.",
+    ],
+    why: [
+      "نصمم الشعار والخط العربي معاً، لا نضيف العربية في النهاية.",
+      "We design the Arabic and Latin forms together, never adding the Arabic at the end.",
+    ],
+    gets: [
+      [
+        "شعار بنسخ متعددة للأحجام والألوان",
+        "A logo in versions for every size and color",
+      ],
+      [
+        "لوحة ألوان وخطوط عربية وإنجليزية",
+        "A color palette and Arabic and Latin type",
+      ],
+      ["دليل استخدام الهوية", "A brand guidelines document"],
+      [
+        "تطبيقات أساسية: بطاقات، قوالب، وسائل تواصل",
+        "Core applications: cards, templates, social media",
+      ],
+    ],
+  },
+  {
+    slug: "video-production",
+    side: "seen",
+    art: "video",
+    title: ["التصوير وإنتاج الفيديو", "Photography and video production"],
+    summary: [
+      "أفلام تعريفية وإعلانية وتصوير منتجات وفعاليات، من الفكرة والسيناريو إلى المونتاج النهائي.",
+      "Brand films, ads, product and event photography, from the idea and script to the final edit.",
+    ],
+    lead: [
+      "نكتب ونصوّر ونخرج أفلاماً تحكي قصتك في دقائق، ونصوّر منتجاتك وفريقك ومكانك بصور تليق بك.",
+      "We write, shoot and direct films that tell your story in minutes, and photograph your products, team and space in a way that does you justice.",
+    ],
+    why: [
+      "نخطط كل لقطة قبل يوم التصوير، فيكون اليوم قصيراً والنتيجة أفضل.",
+      "We plan every shot before the shoot day, so the day is shorter and the result is better.",
+    ],
+    gets: [
+      ["فكرة وسيناريو ولوحة قصة", "Concept, script and storyboard"],
+      ["تصوير بمعدات احترافية", "A shoot with professional equipment"],
+      ["مونتاج وتلوين وصوت", "Editing, color and sound"],
+      ["نسخ لكل منصة ومقاس", "Versions for every platform and size"],
+    ],
+  },
+  {
+    slug: "motion-graphics",
+    side: "seen",
+    art: "motion",
+    title: ["الموشن جرافيك", "Motion graphics"],
+    summary: [
+      "فيديوهات موشن تشرح خدمتك أو منتجك ببساطة، وتلفت الانتباه في أول ثلاث ثوانٍ.",
+      "Motion videos that explain your service or product simply, and catch attention in the first three seconds.",
+    ],
+    lead: [
+      "الأفكار المعقدة تصل أسرع بالحركة. نصمم فيديوهات موشن قصيرة للشرح والإعلان والمنصات الاجتماعية.",
+      "Complex ideas land faster in motion. We make short motion videos for explainers, ads and social platforms.",
+    ],
+    why: [
+      "نبني الحركة على هويتك البصرية، فتبدو كل قطعة جزءاً من علامتك.",
+      "We build the motion on your visual identity, so every piece feels like part of your brand.",
+    ],
+    gets: [
+      ["سيناريو وتعليق صوتي", "Script and voice over"],
+      ["رسوم وتحريك على هويتك", "Illustration and animation in your identity"],
+      ["نسخ عربية وإنجليزية", "Arabic and English versions"],
+      ["مقاسات لكل منصة", "Sizes for every platform"],
+    ],
+  },
+  {
+    slug: "social-media-management",
+    side: "seen",
+    art: "social",
+    title: ["إدارة حسابات التواصل", "Social media management"],
+    summary: [
+      "خطة محتوى شهرية، تصميم ونشر وردود، وتقرير يوضح ما نجح وما سنغيّره.",
+      "A monthly content plan, design, posting and replies, and a report on what worked and what we will change.",
+    ],
+    lead: [
+      "نتولى حساباتك بالكامل أو بجانب فريقك: نخطط، ننتج، ننشر، ونتابع التفاعل بنبرة تشبهك.",
+      "We run your accounts fully or alongside your team: we plan, produce, post and follow engagement in a voice that sounds like you.",
+    ],
+    why: [
+      "كل شهر يبدأ بخطة توافق عليها، وينتهي بتقرير بأرقام حقيقية.",
+      "Every month starts with a plan you approve and ends with a report in real numbers.",
+    ],
+    gets: [
+      ["خطة محتوى شهرية", "A monthly content plan"],
+      ["تصميم وكتابة ونشر", "Design, writing and posting"],
+      ["متابعة الردود والرسائل", "Replies and messages handled"],
+      ["تقرير أداء شهري", "A monthly performance report"],
+    ],
+  },
+  {
+    slug: "paid-ads",
+    side: "seen",
+    art: "ads",
+    title: ["الإعلانات الممولة", "Paid ads"],
+    summary: [
+      "حملات ممولة على المنصات الاجتماعية وجوجل، تستهدف عملاءك الفعليين وتقيس كل ريال.",
+      "Paid campaigns on social platforms and Google that reach your real clients and measure every riyal.",
+    ],
+    lead: [
+      "نخطط الحملة من الهدف إلى الجمهور إلى الإعلان نفسه، ونجرب ونحسّن أسبوعياً بناءً على النتائج.",
+      "We plan each campaign from the goal to the audience to the ad itself, and test and improve it weekly based on results.",
+    ],
+    why: [
+      "نربط الإعلان بما يحدث بعده في موقعك، فتعرف ما الذي جاء بالعملاء فعلاً.",
+      "We connect each ad to what happens next on your site, so you know what really brought clients in.",
+    ],
+    gets: [
+      ["استراتيجية واستهداف", "Strategy and targeting"],
+      ["تصميم وكتابة الإعلانات", "Ad design and copy"],
+      ["تجارب وتحسين مستمر", "Ongoing tests and improvements"],
+      ["تقارير واضحة بالنتائج", "Clear reports on results"],
+    ],
+  },
+  {
+    slug: "content-writing",
+    side: "seen",
+    art: "content",
+    title: ["كتابة المحتوى", "Content writing"],
+    summary: [
+      "نصوص مواقع ومقالات ومحتوى تسويقي بعربية سليمة وإنجليزية طبيعية، يقنع ويظهر في البحث.",
+      "Website copy, articles and marketing content in sound Arabic and natural English that persuades and ranks.",
+    ],
+    lead: [
+      "الكلمات تبيع قبل الصور. نكتب نصوص موقعك ومقالاتك ومحتواك التسويقي بلغة واضحة تشبه عملاءك.",
+      "Words sell before pictures do. We write your website copy, articles and marketing content in clear language your clients recognize.",
+    ],
+    why: [
+      "نكتب بالعربية والإنجليزية مباشرة، ولا نترجم نصاً من لغة لأخرى حرفياً.",
+      "We write directly in Arabic and in English, never translating one word for word into the other.",
+    ],
+    gets: [
+      ["نصوص صفحات الموقع", "Website page copy"],
+      ["مقالات تخدم البحث", "Articles written for search"],
+      ["نصوص إعلانية ومنشورات", "Ad copy and posts"],
+      ["دليل نبرة الصوت", "A tone of voice guide"],
+    ],
+  },
+];
+
+const docs = [];
+
+docs.push({
+  _id: "siteSettings",
+  _type: "siteSettings",
+  brandFull: ls(
+    "فيوتشر فيجن للخدمات التقنية والإعلامية",
+    "Future Vision for Tech & Media Services",
+  ),
+  brandShort: ls("فيوتشر فيجن | تقنية وإعلام", "Future Vision | Tech & Media"),
+  headline: ls("نصنع ما يُبنى… وما يُرى", "Built to work. Made to be seen."),
+  supportingLine: lt(
+    "مواقع وتطبيقات وأنظمة، وهوية ومحتوى وإنتاج، لشركات ومؤسسات في اليمن والخليج، تحت سقف واحد.",
+    "Websites, apps and systems, plus identity, content and production, for companies and organizations in Yemen and the Gulf, under one roof.",
+  ),
+  doors: {
+    built: {
+      intro: lt(
+        "مواقع وتطبيقات وأنظمة تُبنى لتعمل، وتبقى تعمل بعد الإطلاق.",
+        "Websites, apps and systems built to work, and to keep working after launch.",
+      ),
+    },
+    seen: {
+      intro: lt(
+        "هوية وأفلام ومحتوى يُصنع ليُرى، ويُتذكَّر.",
+        "Identity, film and content made to be seen, and remembered.",
+      ),
+    },
+  },
+  foundedYear: 2018,
+  logo: image("logo.png"),
+  address: {
+    locality: ls("صنعاء", "Sanaa"),
+    region: ls("أمانة العاصمة", "Amanat Al Asimah"),
+  },
+  // Placeholders: the real channels live in the real dataset.
+  email: "hello@example.com",
+  phone: "+967700000000",
+  whatsapp: "+967700000001",
+  socialLinks: [
+    {
+      _key: "ig",
+      _type: "socialLink",
+      platform: "instagram",
+      url: "https://www.instagram.com/example",
+    },
+    {
+      _key: "li",
+      _type: "socialLink",
+      platform: "linkedin",
+      url: "https://www.linkedin.com/company/example",
+    },
+    {
+      _key: "x",
+      _type: "socialLink",
+      platform: "x",
+      url: "https://x.com/example",
+    },
+  ],
+  defaultSeo: {
+    description: lt(
+      "فيوتشر فيجن: استوديو تقنية وإعلام للشركات والمؤسسات في اليمن والخليج. مواقع وتطبيقات وأنظمة، وهوية وأفلام ومحتوى.",
+      "Future Vision is a tech and media studio for companies and organizations in Yemen and the Gulf: websites, apps and systems, plus identity, film and content.",
+    ),
+    shareImage: image("showcase/share.jpg"),
+  },
+  sa: {
+    supportingLine: lt(
+      "مواهب يمنية، بمعايير خليجية: مواقع وتطبيقات وأنظمة، وهوية ومحتوى وإنتاج، تحت سقف واحد.",
+      "Yemeni talent, Gulf standards: websites, apps and systems, plus identity, content and production, under one roof.",
+    ),
+  },
+});
+
+services.forEach((service, index) => {
+  const [arTitle, enTitle] = service.title;
+  docs.push({
+    _id: `showcase-service-${service.slug}`,
+    _type: "service",
+    title: ls(arTitle, enTitle),
+    slug: { _type: "slug", current: service.slug },
+    side: service.side,
+    summary: lt(...service.summary),
+    body: {
+      _type: "localeBlockContent",
+      ar: body("ar", {
+        lead: service.lead[0],
+        why: service.why[0],
+        gets: service.gets.map((g) => g[0]),
+      }),
+      en: body("en", {
+        lead: service.lead[1],
+        why: service.why[1],
+        gets: service.gets.map((g) => g[1]),
+      }),
+    },
+    coverImage: {
+      _type: "accessibleImage",
+      image: image(`showcase/${service.art}.jpg`),
+      alt: ls(
+        `تكوين بصري بحرف V لخدمة ${arTitle}`,
+        `An abstract V composition for ${enTitle}`,
+      ),
+      decorative: false,
+    },
+    showOnHome: index % 3 === 0,
+    market: "all",
+    visible: true,
+    orderRank: `0|${String(100000 + index * 1000).padStart(6, "0")}:`,
+  });
+});
+
+const out = join(root, "seed", "showcase.ndjson");
+writeFileSync(out, `${docs.map((d) => JSON.stringify(d)).join("\n")}\n`);
+console.log(`wrote ${docs.length} documents to ${out}`);

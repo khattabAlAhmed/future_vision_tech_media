@@ -27,3 +27,11 @@ export const studioUrl = assertValue(
   process.env.NEXT_PUBLIC_SANITY_STUDIO_URL,
   "NEXT_PUBLIC_SANITY_STUDIO_URL",
 );
+
+/**
+ * Local development only: the offline content server
+ * (`scripts/offline-sanity.mjs`) when no Sanity project is connected. Unset
+ * everywhere else, so the site talks to Sanity's own API and CDN.
+ */
+export const offlineApiHost: string | undefined =
+  process.env.NEXT_PUBLIC_SANITY_API_HOST || undefined;

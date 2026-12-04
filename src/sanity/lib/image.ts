@@ -5,9 +5,13 @@ import {
 
 import { imageRefSize } from "@/lib/media/asset-ref";
 import { ratioValue, type MediaRatio } from "@/lib/media/ratio";
-import { dataset, projectId } from "@/sanity/env";
+import { dataset, offlineApiHost, projectId } from "@/sanity/env";
 
-const builder = createImageUrlBuilder({ projectId, dataset });
+const builder = createImageUrlBuilder({
+  projectId,
+  dataset,
+  ...(offlineApiHost ? { baseUrl: offlineApiHost } : {}),
+});
 
 export function urlFor(source: SanityImageSource) {
   return builder.image(source);
