@@ -31,16 +31,17 @@ const empty: SeoRoutesData = { fixed: [], listings: null };
 
 describe("buildSitemap", () => {
   // covers: AC-6
-  it("lists the home page once per edition today", () => {
+  it("lists every fixed page once per edition, in registry order", () => {
     const urls = buildSitemap(seoRoutes, empty, origin).map(
       (entry) => entry.url,
     );
-    expect(urls).toEqual([
-      `${origin}/ar`,
-      `${origin}/en`,
-      `${origin}/sa`,
-      `${origin}/sa-en`,
-    ]);
+    expect(urls).toEqual(
+      ["", "/built", "/seen"].flatMap((path) =>
+        ["ar", "en", "sa", "sa-en"].map(
+          (edition) => `${origin}/${edition}${path}`,
+        ),
+      ),
+    );
   });
 
   // covers: AC-6 (the same buildAlternates output the page uses, made absolute)

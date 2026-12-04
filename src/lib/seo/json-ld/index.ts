@@ -8,4 +8,5 @@ export {
   websiteNode,
   type OrganizationFacts,
 } from "./organization";
+export { itemListNode, type ListEntry } from "./item-list";
 export { serviceNode, type ServiceFacts } from "./service";

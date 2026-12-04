@@ -23,7 +23,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 8 | Media delivery | Foundation | in-progress |
 | 9 | Service page | Slice 1 | in-progress |
 | 10 | Site shell | Slice 2 | in-progress |
-| 11 | Built and Seen overview pages | Slice 3 | planned |
+| 11 | Built and Seen overview pages | Slice 3 | in-progress |
 | 12 | Work listing and filter | Slice 4 | planned |
 | 13 | Case study page | Slice 4 | planned |
 | 14 | About page | Slice 5 | planned |
@@ -190,7 +190,9 @@ spec [0009](../specs/0009-site-shell/index.md) · standard [0010](../specs/0010-
 ### 11. Built and Seen overview pages
 The two halves of the message: Built (tech) and Seen (media), each an overview linking to its service pages.
 **Done when:** both overview pages list their visible services in dashboard order, in both languages, and only services marked ready appear.
-- [ ] Build it: `/develop Built and Seen overview pages`
+- [x] Build it: `/develop Built and Seen overview pages` (`/built` and `/seen` in all four editions, door labels in the header now link to them, sitemap, `llms.txt`, breadcrumb and ItemList structured data)
+- [ ] Verify: `/check verify`
+- [ ] Test: `/test`
 
 ## Slice 4: Work
 

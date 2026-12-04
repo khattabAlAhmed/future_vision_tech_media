@@ -152,6 +152,8 @@ describe("buildLlmsTxt", () => {
         "## English",
         "",
         `- [Home](${origin}/en)`,
+        `- [Built: technology services](${origin}/en/built)`,
+        `- [Seen: media services](${origin}/en/seen)`,
         "",
         "### Services",
         "",

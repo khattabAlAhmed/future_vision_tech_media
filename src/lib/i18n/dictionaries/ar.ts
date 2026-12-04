@@ -21,7 +21,11 @@ export const ar = {
     home: "الرئيسية",
     side: { built: "الخدمات التقنية", seen: "الخدمات الإعلامية" },
     llms: {
-      pages: { home: "الرئيسية" },
+      pages: {
+        home: "الرئيسية",
+        built: "ما يُبنى: الخدمات التقنية",
+        seen: "ما يُرى: الخدمات الإعلامية",
+      },
       sections: { services: "الخدمات", work: "الأعمال" },
       founded: ({ name, year, city }) =>
         `تأسست ${name} عام ${year} في ${city}، اليمن.`,
@@ -101,13 +105,46 @@ export const ar = {
         message: (title) => `مرحبًا، أودّ الحصول على عرض سعر لخدمة ${title}.`,
       },
     },
+    overview: {
+      title: {
+        built: "ما يُبنى: الخدمات التقنية",
+        seen: "ما يُرى: الخدمات الإعلامية",
+      },
+      description: {
+        built:
+          "مواقع وتطبيقات ومتاجر إلكترونية ووكلاء ذكاء اصطناعي وأنظمة مخصّصة، تُبنى لتعمل من اليوم الأول وتستمر.",
+        seen: "هوية بصرية وفيديو وموشن جرافيك وإدارة منصات وإعلانات، تُصنع لتُرى ممن يهمّك أن يراها.",
+      },
+      // Arabic plural forms: one, two, three to ten, eleven and up.
+      count: (count) => {
+        const n = number(count);
+        if (count === 1) return "خدمة واحدة";
+        if (count === 2) return "خدمتان";
+        if (count >= 3 && count <= 10) return `${n} خدمات`;
+        return `${n} خدمة`;
+      },
+      countNoun: (count) => (count >= 3 && count <= 10 ? "خدمات" : "خدمة"),
+      servicesHeading: {
+        built: "كل الخدمات التقنية",
+        seen: "كل الخدمات الإعلامية",
+      },
+      otherDoor: "النصف الآخر من العمل",
+      visit: {
+        built: "اكتشف ما نبنيه",
+        seen: "اكتشف ما نصنعه ليُرى",
+      },
+      quoteMessage: {
+        built: "مرحبًا فيوتشر فيجن، أودّ الحصول على عرض سعر لمشروع تقني.",
+        seen: "مرحبًا فيوتشر فيجن، أودّ الحصول على عرض سعر لمشروع إعلامي.",
+      },
+    },
     side: { built: "تقنية", seen: "إعلام" },
     shell: {
       home: "الرئيسية",
       mainNav: "التنقل الرئيسي",
       sheetNav: "قائمة الموقع",
       footerNav: "روابط الموقع",
-      nav: {},
+      nav: { built: "ما يُبنى", seen: "ما يُرى" },
       door: {
         built: { name: "ما يُبنى", hint: "التقنية" },
         seen: { name: "ما يُرى", hint: "الإعلام" },

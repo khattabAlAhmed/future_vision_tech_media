@@ -29,5 +29,24 @@ export type NavItem =
 
 export type NavGroup = NavItem["group"];
 
-// Empty until features 11 to 20 ship their pages. The brand link is home.
-export const navItems: readonly NavItem[] = [];
+// Grows as features 12 to 20 ship their pages. The brand link is home.
+export const navItems: readonly NavItem[] = [
+  {
+    id: "built",
+    label: "built",
+    page: "built/page.tsx",
+    path: "/built",
+    placement: "header",
+    group: "door",
+    side: "built",
+  },
+  {
+    id: "seen",
+    label: "seen",
+    page: "seen/page.tsx",
+    path: "/seen",
+    placement: "header",
+    group: "door",
+    side: "seen",
+  },
+];

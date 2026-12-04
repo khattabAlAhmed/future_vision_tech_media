@@ -18,7 +18,11 @@ export const en = {
     home: "Home",
     side: { built: "Technology services", seen: "Media services" },
     llms: {
-      pages: { home: "Home" },
+      pages: {
+        home: "Home",
+        built: "Built: technology services",
+        seen: "Seen: media services",
+      },
       sections: { services: "Services", work: "Work" },
       founded: ({ name, year, city }) =>
         `${name} was founded in ${year} in ${city}, Yemen.`,
@@ -100,13 +104,41 @@ export const en = {
         message: (title) => `Hello, I would like a quote for ${title}.`,
       },
     },
+    overview: {
+      title: {
+        built: "Built: technology services",
+        seen: "Seen: media services",
+      },
+      description: {
+        built:
+          "Websites, apps, online stores, AI agents and custom systems, built to work from the first day and to keep working.",
+        seen: "Brand identity, video, motion, social media and ads, made to be seen by the people who matter to you.",
+      },
+      count: (count) =>
+        `${number(count)} ${count === 1 ? "service" : "services"}`,
+      countNoun: (count) => (count === 1 ? "service" : "services"),
+      servicesHeading: {
+        built: "Every technology service",
+        seen: "Every media service",
+      },
+      otherDoor: "The other half of the work",
+      visit: {
+        built: "Explore what we build",
+        seen: "Explore what we make seen",
+      },
+      quoteMessage: {
+        built:
+          "Hello Future Vision, I'd like a quote for a technology project.",
+        seen: "Hello Future Vision, I'd like a quote for a media project.",
+      },
+    },
     side: { built: "Tech", seen: "Media" },
     shell: {
       home: "Home",
       mainNav: "Main navigation",
       sheetNav: "Site menu",
       footerNav: "Site links",
-      nav: {},
+      nav: { built: "Built", seen: "Seen" },
       door: {
         built: { name: "Built", hint: "Tech" },
         seen: { name: "Seen", hint: "Media" },

@@ -35,7 +35,7 @@ export interface Dictionary {
     /** Fixed wording in llms.txt. */
     llms: {
       /** Link labels of fixed pages, keyed by the registry's `llmsLabel`. */
-      pages: { home: string };
+      pages: { home: string; built: string; seen: string };
       /** `###` headings, keyed by the registry's `llmsSection`. */
       sections: { services: string; work: string };
       founded: (facts: { name: string; year: number; city: string }) => string;
@@ -121,6 +121,25 @@ export interface Dictionary {
         /** The prefilled WhatsApp text and email subject. */
         message: (title: string) => string;
       };
+    };
+    /** The Built and Seen overview pages (feature 11). Never a price. */
+    overview: {
+      /** The page title, by door: names the door and what it holds. */
+      title: { built: string; seen: string };
+      /** The description when the door has no intro in site settings. */
+      description: { built: string; seen: string };
+      /** The count as read aloud, for example "10 services". */
+      count: (count: number) => string;
+      /** The word shown beside the large number, agreeing with it. */
+      countNoun: (count: number) => string;
+      /** The services list heading, by door. */
+      servicesHeading: { built: string; seen: string };
+      /** Above the link to the other door. */
+      otherDoor: string;
+      /** The other door's link text, by the other door's side. */
+      visit: { built: string; seen: string };
+      /** The prefilled quote message, by door. */
+      quoteMessage: { built: string; seen: string };
     };
     /** Side tags on work cards. */
     side: { built: string; seen: string };

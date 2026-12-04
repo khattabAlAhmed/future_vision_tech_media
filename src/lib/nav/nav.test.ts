@@ -80,7 +80,8 @@ describe("doorItem", () => {
   it("finds the door's overview page item, if any", () => {
     expect(doorItem("built", "ye", items)).toBe(builtDoor);
     expect(doorItem("seen", "ye", items)).toBeUndefined();
-    expect(doorItem("built", "ye")).toBeUndefined();
+    expect(doorItem("built", "ye")?.path).toBe("/built");
+    expect(doorItem("seen", "sa")?.path).toBe("/seen");
   });
 });
 

@@ -13,7 +13,7 @@ Search and AI reader basics, built once and reused by every page. Governed by [s
 | `indexable.ts` | `isIndexable()` (true only when `VERCEL_ENV === "production"`, read on call) and `noindexRobots` |
 | `routes.ts` | The SEO route registry: every indexable page, feeding `sitemap.xml` and `llms.txt` |
 | `sitemap.ts`, `llms.ts` | Pure builders behind `src/app/sitemap.ts` and `src/app/llms.txt/route.ts` |
-| `json-ld/` | Pure structured data builders (Organization, WebSite, Breadcrumb, Service, FAQPage), typed with `schema-dts`, exported from `index.ts` |
+| `json-ld/` | Pure structured data builders (Organization, WebSite, Breadcrumb, Service, FAQPage, ItemList), typed with `schema-dts`, exported from `index.ts` |
 | `redirect-match.ts` | `matchRedirect()`, pure matching shared by the proxy and the server |
 | `redirects.ts` | `getRedirects()` (cached, `redirect` tag) and `redirectOrNotFound()` for dynamic pages whose item is missing. `server-only` |
 | `../../components/seo/json-ld.tsx` | `<JsonLd>`, the only way structured data reaches a page (escapes `<`) |

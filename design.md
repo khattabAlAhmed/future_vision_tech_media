@@ -222,6 +222,8 @@ Links: an internal path (starts with `/`) uses `next/link`; anything else a plai
 
 **FacetDivider** (server). The angled rule; decoration, hidden from screen readers.
 
+**DoorOverview** (server, `src/components/overview/`). The Built and Seen overview body: a type only hero (the hint as eyebrow, the door name at `display-1` in the door highlight, the intro, and the service count at `display-2` under a rule, with the door icon drawn thin and faint at the inline end from `lg`), then every visible service as a `Card` with a 4/3 facet cover on a two column grid whose second column sits lower, then the other door as one large link, then the quote block. The hero holds no media, so the H1 is the LCP element.
+
 **Disclosure** and **DisclosureGroup** (server). The browser's own `<details>` and `<summary>`: no script, the answer is always in the HTML, find in page opens it, Enter and Space toggle it, and the open state is announced natively. Props: `title`, `defaultOpen?`, `name?`. `DisclosureGroup` (`id` required, `exclusive?`) gives every item the same `name`, so opening one closes the others.
 
 ### Forms (client, React Aria)

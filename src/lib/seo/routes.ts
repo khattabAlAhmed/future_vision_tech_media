@@ -44,6 +44,22 @@ export const seoRoutes: readonly SeoRoute[] = [
     llmsLabel: "home",
   },
   {
+    kind: "fixed",
+    page: "built/page.tsx",
+    path: "/built",
+    lastModifiedIds: ["siteSettings"],
+    lastModifiedTypes: ["service"],
+    llmsLabel: "built",
+  },
+  {
+    kind: "fixed",
+    page: "seen/page.tsx",
+    path: "/seen",
+    lastModifiedIds: ["siteSettings"],
+    lastModifiedTypes: ["service"],
+    llmsLabel: "seen",
+  },
+  {
     kind: "content",
     page: "services/[slug]/page.tsx",
     type: "service",

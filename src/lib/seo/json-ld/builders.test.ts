@@ -10,6 +10,7 @@ const {
   breadcrumbNode,
   faqPageNode,
   graph,
+  itemListNode,
   organizationNode,
   serviceNode,
   websiteNode,
@@ -127,6 +128,33 @@ function keysIn(value: unknown): string[] {
   ]);
 }
 
+describe("itemListNode", () => {
+  it("lists the entries in order, each with its full edition URL", () => {
+    const node = itemListNode(
+      "Seen",
+      [
+        { name: "Video", path: "/services/video" },
+        { name: "Ads", path: "/services/ads" },
+      ],
+      "sa",
+      origin,
+    );
+    expect(node).toMatchObject({
+      "@type": "ItemList",
+      name: "Seen",
+      numberOfItems: 2,
+      itemListElement: [
+        {
+          position: 1,
+          name: "Video",
+          url: `${origin}/sa/services/video`,
+        },
+        { position: 2, name: "Ads", url: `${origin}/sa/services/ads` },
+      ],
+    });
+  });
+});
+
 describe("forbidden keys", () => {
   const facts = {
     brandShort: "Future Vision | Tech & Media",
@@ -178,6 +206,12 @@ describe("forbidden keys", () => {
       en,
     ),
     faqPageNode: faqPageNode([{ question: "Q?", answer: "A." }]),
+    itemListNode: itemListNode(
+      "Built: technology services",
+      [{ name: "Web", path: "/services/web" }],
+      "en",
+      origin,
+    ),
   };
 
   // covers: AC-9
