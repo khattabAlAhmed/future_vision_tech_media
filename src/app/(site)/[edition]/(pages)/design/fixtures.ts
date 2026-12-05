@@ -63,6 +63,14 @@ export interface PreviewCopy {
     showreelInline: string;
     showreelDialog: string;
   };
+  /** The V hero (spec 0012). */
+  hero: {
+    heading: string;
+    intro: string;
+    eyebrow: string;
+    title: string;
+    body: string;
+  };
   sections: {
     colors: string;
     contrast: string;
@@ -196,6 +204,14 @@ export const previewCopy: Record<Locale, PreviewCopy> = {
       heroClip: "مقطع الواجهة",
       showreelInline: "الفيديو داخل الصفحة",
       showreelDialog: "الفيديو في نافذة",
+    },
+    hero: {
+      heading: "الواجهة",
+      intro:
+        "الجميع يرى الصورة الثابتة وحرف V المسطّح. في مستوى الحركة الكامل تتجمّع أوجه V من العمق بعد تحميل الصفحة، وتميل قليلًا مع مؤشر الفأرة، وتنفتح عند التمرير لتكشف ما خلفها. غيّر المستوى من مفتاح الحركة أدناه لترى الفرق.",
+      eyebrow: "فيوتشر فيجن",
+      title: "نصنع ما يُبنى… وما يُرى",
+      body: "تقنية وإعلام لشركات ومؤسسات اليمن والخليج، من الفكرة حتى الإطلاق.",
     },
     sections: {
       colors: "الألوان",
@@ -331,6 +347,14 @@ export const previewCopy: Record<Locale, PreviewCopy> = {
       heroClip: "Hero clip",
       showreelInline: "Video in the page",
       showreelDialog: "Video in a dialog",
+    },
+    hero: {
+      heading: "Hero",
+      intro:
+        "Everyone sees the still image and the flat V. At the full motion level, once the page has loaded, the V's facets assemble from depth, tilt a little with a mouse, and open apart as you scroll to reveal what is behind them. Change the level with the motion switch below to compare.",
+      eyebrow: "Future Vision",
+      title: "Built to work. Made to be seen.",
+      body: "Tech and media for companies and organizations in Yemen and the Gulf, from the first idea to launch.",
     },
     sections: {
       colors: "Color",
