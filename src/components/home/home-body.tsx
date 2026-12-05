@@ -79,8 +79,8 @@ export function HomeBody({
     <>
       <Section spacing="none" className="relative">
         <VHero
-          className="flex min-h-[min(92svh,60rem)] flex-col justify-end"
-          markClassName="bottom-[42%] lg:start-[48%] lg:bottom-0"
+          className="flex min-h-[min(92svh,60rem)] flex-col"
+          markClassName="bottom-auto h-[min(54svh,30rem)] lg:start-[48%] lg:bottom-0 lg:h-auto"
           poster={
             <div className="relative">
               {clip ? (
@@ -99,7 +99,9 @@ export function HomeBody({
             </div>
           }
         >
-          <Container className="pt-40 pb-14 md:pb-20">
+          {/* Anchored from the top, so a font swap that changes the text's
+              height never moves the headline (no layout shift). */}
+          <Container className="pt-[min(54svh,30rem)] pb-14 md:pb-20 lg:pt-[max(9rem,22svh)]">
             <div className="pointer-events-auto flex max-w-5xl flex-col gap-8 lg:max-w-[48%]">
               {title ? (
                 <Heading
