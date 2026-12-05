@@ -13,7 +13,7 @@ Search and AI reader basics, built once and reused by every page. Governed by [s
 | `indexable.ts` | `isIndexable()` (true only when `VERCEL_ENV === "production"`, read on call) and `noindexRobots` |
 | `routes.ts` | The SEO route registry: every indexable page, feeding `sitemap.xml` and `llms.txt` |
 | `sitemap.ts`, `llms.ts` | Pure builders behind `src/app/sitemap.ts` and `src/app/llms.txt/route.ts` |
-| `json-ld/` | Pure structured data builders (Organization, WebSite, Breadcrumb, Service, FAQPage, ItemList), typed with `schema-dts`, exported from `index.ts` |
+| `json-ld/` | Pure structured data builders (Organization, WebSite, Breadcrumb, Service, FAQPage, ItemList, CreativeWork), typed with `schema-dts`, exported from `index.ts` |
 | `redirect-match.ts` | `matchRedirect()`, pure matching shared by the proxy and the server |
 | `redirects.ts` | `getRedirects()` (cached, `redirect` tag) and `redirectOrNotFound()` for dynamic pages whose item is missing. `server-only` |
 | `../../components/seo/json-ld.tsx` | `<JsonLd>`, the only way structured data reaches a page (escapes `<`) |
@@ -25,6 +25,7 @@ Search and AI reader basics, built once and reused by every page. Governed by [s
 - Every page under `(pages)` calls `pageMetadata(` in `generateMetadata` and has exactly one entry in `routes.ts`, or sits on the noindex allowlist in `seo-contract.test.ts` and sets `robots: { index: false }`. The Vitest guard fails otherwise.
 - Structured data goes through the `json-ld/` builders and `<JsonLd>`, never a hand written script tag. No builder may emit price, offer, rating or review keys (`builders.test.ts`).
 - A new content type with pages adds a `content` entry to `routes.ts`; its sitemap and `llms.txt` lines then follow on their own.
+- A fixed listing that must not exist while its content is empty sets `requires: "<type>"` (for example `/work`); `fixedRouteLive()` then leaves it out of the sitemap and `llms.txt`, the page answers 404, and its nav item sets the same `requires`.
 - Redirects are checked only on a path that would otherwise 404 (proxy not found branch, `[...missing]` route, `redirectOrNotFound()`). A live page is never redirected. One hop, 2 second timeout, then a normal 404.
 - Fixed words in `llms.txt` and breadcrumbs come from the dictionaries (`dictionary.seo`), never inline strings.
 - Origins come from `getSiteUrl()` (`NEXT_PUBLIC_SITE_URL`); deploy Production from git only, since a promoted Preview build stays `noindex`.

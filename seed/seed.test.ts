@@ -20,11 +20,12 @@ describe("seed set", () => {
   const docs = loadSeed();
 
   // covers: AC-18
-  // Ten from spec 0002, the two redirects from spec 0006 (AC-14), and the
-  // Saudi only service and the renamed service redirect from spec 0008.
-  it("holds the fourteen documents the verify steps expect", () => {
-    expect(docs).toHaveLength(14);
-    expect(new Set(docs.map((doc) => doc._id)).size).toBe(14);
+  // Ten from spec 0002, the two redirects from spec 0006 (AC-14), the
+  // Saudi only service and the renamed service redirect from spec 0008, and
+  // a visible sector, a media case study and a hidden one from spec 0013.
+  it("holds the seventeen documents the verify steps expect", () => {
+    expect(docs).toHaveLength(17);
+    expect(new Set(docs.map((doc) => doc._id)).size).toBe(17);
   });
 
   // covers: AC-18

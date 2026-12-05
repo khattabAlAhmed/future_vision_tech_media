@@ -20,7 +20,15 @@ interface NavItemBase {
   /** Omitted means both markets. */
   markets?: readonly Market[];
   placement: NavPlacement;
+  /**
+   * A content type the page lists: the item shows only while at least one
+   * published, visible item of it exists (spec 0013, AC-5).
+   */
+  requires?: ContentType;
 }
+
+/** Content types a nav item can depend on. */
+export type ContentType = "work";
 
 export type NavItem =
   | (NavItemBase & { group: "company" | "legal" })
@@ -48,5 +56,14 @@ export const navItems: readonly NavItem[] = [
     placement: "header",
     group: "door",
     side: "seen",
+  },
+  {
+    id: "work",
+    label: "work",
+    page: "work/page.tsx",
+    path: "/work",
+    placement: "both",
+    group: "company",
+    requires: "work",
   },
 ];

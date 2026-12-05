@@ -9,7 +9,7 @@ import {
 import { editionPath } from "@/lib/i18n/paths";
 
 import type { OrganizationFacts } from "./json-ld";
-import type { SeoRoute } from "./routes";
+import { fixedRouteLive, type SeoRoute } from "./routes";
 import type { SeoRouteItem, SeoRoutesData } from "./sitemap";
 
 export interface LlmsInput {
@@ -87,7 +87,9 @@ function languageSection(input: LlmsInput, locale: Locale): string[] {
   const url = (path: string) => `${origin}${editionPath(edition, path)}`;
 
   const fixed = routes.flatMap((route) =>
-    route.kind === "fixed" && (route.markets ?? ["ye"]).includes("ye")
+    route.kind === "fixed" &&
+    (route.markets ?? ["ye"]).includes("ye") &&
+    fixedRouteLive(route, data[locale].items)
       ? [link(dictionary.seo.llms.pages[route.llmsLabel], url(route.path))]
       : [],
   );

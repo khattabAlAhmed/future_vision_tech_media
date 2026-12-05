@@ -4,7 +4,7 @@ import { ar } from "@/lib/i18n/dictionaries/ar";
 import { en } from "@/lib/i18n/dictionaries/en";
 
 import { buildLlmsTxt, type LlmsInput } from "./llms";
-import { seoRoutes, type SeoRoute } from "./routes";
+import { seoRoutes } from "./routes";
 import type { SeoRoutesData } from "./sitemap";
 
 // Spec 0006, AC-11.
@@ -55,16 +55,7 @@ const facts: LlmsInput["facts"] = {
   },
 };
 
-// The service entry comes from the registry itself (spec 0008).
-const work: SeoRoute = {
-  kind: "content",
-  page: "work/[slug]/page.tsx",
-  type: "work",
-  titleField: "title",
-  summaryField: "summary",
-  path: (slug) => `/work/${slug}`,
-  llmsSection: "work",
-};
+// The service and work entries come from the registry itself (specs 0008, 0013).
 
 function routesData(locale: "ar" | "en"): SeoRoutesData {
   const t = (arText: string, enText: string) =>
@@ -111,7 +102,7 @@ function routesData(locale: "ar" | "en"): SeoRoutesData {
 
 const input: LlmsInput = {
   origin,
-  routes: [...seoRoutes, work],
+  routes: seoRoutes,
   facts,
   data: { ar: routesData("ar"), en: routesData("en") },
   dictionaries: { ar, en },
@@ -154,6 +145,7 @@ describe("buildLlmsTxt", () => {
         `- [Home](${origin}/en)`,
         `- [Built: technology services](${origin}/en/built)`,
         `- [Seen: media services](${origin}/en/seen)`,
+        `- [Work](${origin}/en/work)`,
         "",
         "### Services",
         "",

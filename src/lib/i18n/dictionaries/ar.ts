@@ -25,6 +25,7 @@ export const ar = {
         home: "الرئيسية",
         built: "ما يُبنى: الخدمات التقنية",
         seen: "ما يُرى: الخدمات الإعلامية",
+        work: "أعمالنا",
       },
       sections: { services: "الخدمات", work: "الأعمال" },
       founded: ({ name, year, city }) =>
@@ -105,6 +106,44 @@ export const ar = {
         message: (title) => `مرحبًا، أودّ الحصول على عرض سعر لخدمة ${title}.`,
       },
     },
+    work: {
+      title: "أعمالنا",
+      description:
+        "دراسات حالة من فيوتشر فيجن: التحدي، وما قمنا به، والنتيجة بأرقام حقيقية.",
+      intro: "مشاريع مختارة، لكل منها التحدي وما قمنا به وما الذي تغيّر.",
+      quoteMessage:
+        "مرحبًا فيوتشر فيجن، اطّلعت على أعمالكم وأرغب في عرض سعر لمشروع.",
+      filter: {
+        label: "تصفية المشاريع",
+        all: "الكل",
+        sideLabel: "النوع",
+        sectorLabel: "القطاع",
+        // Arabic plural forms: one, two, three to ten, eleven and up.
+        count: (count) => {
+          if (count === 0) return "لا توجد مشاريع";
+          if (count === 1) return "مشروع واحد";
+          if (count === 2) return "مشروعان";
+          if (count >= 3 && count <= 10) return `${number(count)} مشاريع`;
+          return `${number(count)} مشروعًا`;
+        },
+        empty: "لا يوجد مشروع يطابق هذا الاختيار حتى الآن.",
+        showAll: "عرض كل المشاريع",
+      },
+      caseStudy: {
+        client: "العميل",
+        year: "السنة",
+        sectors: "القطاع",
+        challenge: "التحدي",
+        approach: "ما قمنا به",
+        result: "النتيجة",
+        metrics: "النتائج بالأرقام",
+        gallery: "معرض الصور",
+        services: "الخدمات في هذا المشروع",
+        next: "المشروع التالي",
+        quoteMessage: (title) =>
+          `مرحبًا فيوتشر فيجن، اطّلعت على مشروع ${title} وأودّ الحصول على عرض سعر لمشروع مشابه.`,
+      },
+    },
     overview: {
       title: {
         built: "ما يُبنى: الخدمات التقنية",
@@ -144,7 +183,7 @@ export const ar = {
       mainNav: "التنقل الرئيسي",
       sheetNav: "قائمة الموقع",
       footerNav: "روابط الموقع",
-      nav: { built: "ما يُبنى", seen: "ما يُرى" },
+      nav: { built: "ما يُبنى", seen: "ما يُرى", work: "أعمالنا" },
       door: {
         built: { name: "ما يُبنى", hint: "التقنية" },
         seen: { name: "ما يُرى", hint: "الإعلام" },

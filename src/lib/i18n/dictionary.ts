@@ -35,7 +35,7 @@ export interface Dictionary {
     /** Fixed wording in llms.txt. */
     llms: {
       /** Link labels of fixed pages, keyed by the registry's `llmsLabel`. */
-      pages: { home: string; built: string; seen: string };
+      pages: { home: string; built: string; seen: string; work: string };
       /** `###` headings, keyed by the registry's `llmsSection`. */
       sections: { services: string; work: string };
       founded: (facts: { name: string; year: number; city: string }) => string;
@@ -120,6 +120,40 @@ export interface Dictionary {
         email: string;
         /** The prefilled WhatsApp text and email subject. */
         message: (title: string) => string;
+      };
+    };
+    /** The work listing and case studies (spec 0013). Never a price. */
+    work: {
+      title: string;
+      /** The listing's description when site settings has none. */
+      description: string;
+      intro: string;
+      /** The listing's prefilled quote message. */
+      quoteMessage: string;
+      filter: {
+        /** The filter's accessible name. */
+        label: string;
+        all: string;
+        sideLabel: string;
+        sectorLabel: string;
+        /** The live count, for example "3 projects". */
+        count: (count: number) => string;
+        empty: string;
+        showAll: string;
+      };
+      caseStudy: {
+        client: string;
+        year: string;
+        sectors: string;
+        challenge: string;
+        approach: string;
+        result: string;
+        metrics: string;
+        gallery: string;
+        services: string;
+        next: string;
+        /** The prefilled quote message, naming the project. */
+        quoteMessage: (title: string) => string;
       };
     };
     /** The Built and Seen overview pages (feature 11). Never a price. */

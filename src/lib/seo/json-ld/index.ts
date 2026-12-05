@@ -1,6 +1,7 @@
-// Structured data builders (spec 0006). Features 13 and 29 add
-// `creativeWorkNode` and `articleNode`; each joins the forbidden keys test.
+// Structured data builders (spec 0006). Feature 29 adds `articleNode`; it
+// joins the forbidden keys test like every builder here.
 export { breadcrumbNode, type Crumb } from "./breadcrumb";
+export { creativeWorkNode, type CreativeWorkFacts } from "./creative-work";
 export { faqPageNode, type FaqItem } from "./faq-page";
 export { country, graph, orgId, orgRef } from "./ids";
 export {

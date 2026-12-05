@@ -10,7 +10,9 @@ import { cn } from "@/lib/cn";
 import { getEdition } from "@/lib/i18n/current";
 import { dictionaryFor } from "@/lib/i18n/dictionary";
 import { editionPath } from "@/lib/i18n/paths";
-import { ctaTarget, doorItem, sides } from "@/lib/nav/nav";
+import Link from "next/link";
+
+import { available, ctaTarget, doorItem, navFor, sides } from "@/lib/nav/nav";
 
 import { BrandLink } from "./brand-link";
 import { doorIcons, HeaderDoor, type DoorData } from "./header-door";
@@ -34,7 +36,7 @@ export async function SiteHeader() {
   const { edition, locale, market } = await getEdition();
   const dictionary = dictionaryFor(locale);
   const { ui } = dictionary;
-  const { settings, services } = await getShellData(locale, market);
+  const { settings, services, present } = await getShellData(locale, market);
 
   // A door with no services for this edition renders nowhere (AC-6).
   const doors: DoorData[] = services
@@ -60,6 +62,16 @@ export async function SiteHeader() {
         })
     : [];
 
+  // Fixed pages beside the doors (the nav list, spec 0009 AC-2), only when
+  // their content exists (spec 0013, AC-5).
+  const links = navFor("header", "company", market, available(present)).map(
+    (item) => ({
+      id: item.id,
+      href: editionPath(edition, item.path),
+      label: ui.shell.nav[item.label] ?? item.label,
+    }),
+  );
+
   const cta = ctaTarget({
     whatsapp: settings?.whatsapp,
     edition,
@@ -80,7 +92,7 @@ export async function SiteHeader() {
             settings={settings}
             homeLabel={ui.shell.home}
           />
-          {doors.length > 0 ? (
+          {doors.length > 0 || links.length > 0 ? (
             <nav
               aria-label={ui.shell.mainNav}
               className="hidden items-center gap-1 lg:flex"
@@ -92,6 +104,15 @@ export async function SiteHeader() {
                   edition={edition}
                   locale={locale}
                 />
+              ))}
+              {links.map((link) => (
+                <Link
+                  key={link.id}
+                  href={link.href}
+                  className="flex min-h-11 items-center px-3 font-display text-body font-semibold text-ink hover:text-highlight"
+                >
+                  {link.label}
+                </Link>
               ))}
             </nav>
           ) : null}
@@ -127,6 +148,7 @@ export async function SiteHeader() {
             <SiteMenu
               data-site-menu
               doors={doors}
+              links={links}
               edition={edition}
               locale={locale}
               dictionary={dictionary}

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { NavItem } from "./items";
 import {
+  available,
   compactBrand,
   ctaTarget,
   doorItem,
@@ -70,8 +71,13 @@ describe("navFor", () => {
     expect(navFor("header", "company", "sa", items)).toEqual([about, gulf]);
   });
 
-  it("is empty with the real list as it ships", () => {
-    expect(navFor("footer", "company", "ye")).toEqual([]);
+  it("holds only items whose content is present, with the real list", () => {
+    expect(navFor("footer", "company", "ye", available({}))).toEqual([]);
+    expect(
+      navFor("footer", "company", "ye", available({ work: true })).map(
+        (item) => item.id,
+      ),
+    ).toEqual(["work"]);
   });
 });
 
@@ -169,5 +175,23 @@ describe("compactBrand", () => {
     expect(compactBrand("فيوتشر فيجن | تقنية وإعلام")).toBe("فيوتشر فيجن");
     expect(compactBrand("Future Vision | Tech & Media")).toBe("Future Vision");
     expect(compactBrand("Future Vision")).toBe("Future Vision");
+  });
+});
+
+describe("available", () => {
+  // covers: spec 0013, AC-5
+  it("drops an item whose required content is missing", () => {
+    const work: NavItem = {
+      id: "work",
+      label: "work",
+      page: "work/page.tsx",
+      path: "/work",
+      placement: "both",
+      group: "company",
+      requires: "work",
+    };
+    expect(available({}, [about, work])).toEqual([about]);
+    expect(available({ work: false }, [about, work])).toEqual([about]);
+    expect(available({ work: true }, [about, work])).toEqual([about, work]);
   });
 });

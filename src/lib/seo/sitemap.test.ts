@@ -213,11 +213,16 @@ describe("service pages in the sitemap", () => {
 describe("seoRouteTags", () => {
   // covers: AC-7
   it("tags site settings plus every registered and listing type", () => {
-    expect(seoRouteTags(seoRoutes)).toEqual(["siteSettings", "service"]);
+    expect(seoRouteTags(seoRoutes)).toEqual([
+      "siteSettings",
+      "service",
+      "work",
+    ]);
     // A type named twice is tagged once.
     expect(seoRouteTags([...seoRoutes, services])).toEqual([
       "siteSettings",
       "service",
+      "work",
     ]);
   });
 });

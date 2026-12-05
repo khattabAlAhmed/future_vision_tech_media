@@ -244,6 +244,7 @@ describe("workListQuery", () => {
     const result = await run<WorkListQueryResult>(workListQuery, base);
     expect(result.map((item) => item.slug)).toEqual([
       "test-portal-and-launch-film",
+      "test-charity-campaign-film",
     ]);
   });
 

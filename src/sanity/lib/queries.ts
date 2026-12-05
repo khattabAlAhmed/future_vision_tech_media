@@ -154,6 +154,68 @@ export const workListQuery = defineQuery(`*[
   ${clientProjection}
 }`);
 
+// Params: $locale, $market, $includeHidden, $slug. One case study (spec
+// 0013): null when the slug has no work or it is hidden. No market filter.
+// `next` is the following case study in dashboard order, else the first.
+// Tags: work, service, sector, client, siteSettings.
+export const workPageQuery = defineQuery(`*[
+  _type == "work" && slug.current == $slug && ${visibleFilter}
+][0]{
+  _id,
+  "slug": slug.current,
+  market,
+  year,
+  _updatedAt,
+  "title": select($locale == "ar" => title.ar, title.en),
+  "summary": select($locale == "ar" => summary.ar, summary.en),
+  "challenge": select($locale == "ar" => challenge.ar, challenge.en),
+  "approach": select($locale == "ar" => approach.ar, approach.en),
+  "result": select($locale == "ar" => result.ar, result.en),
+  "metrics": metrics[]{
+    _key,
+    value,
+    "label": select($locale == "ar" => label.ar, label.en)
+  },
+  "coverImage": coverImage{ ${imageProjection} },
+  "heroVideo": heroVideo{ ${youtubeVideoProjection} },
+  "gallery": gallery[]{
+    _key,
+    _type,
+    _type == "accessibleImage" => { ${imageProjection} },
+    _type == "youtubeVideo" => { ${youtubeVideoProjection} }
+  },
+  "services": (services[]->)[${visibleFilter} && defined(slug.current)]{
+    "slug": slug.current,
+    side,
+    "title": select($locale == "ar" => title.ar, title.en)
+  },
+  ${sidesProjection},
+  ${sectorsProjection},
+  ${clientProjection},
+  "next": coalesce(
+    *[_type == "work" && visible == true && defined(slug.current) && orderRank > ^.orderRank] | order(orderRank asc)[0],
+    *[_type == "work" && visible == true && defined(slug.current) && _id != ^._id] | order(orderRank asc)[0]
+  ){
+    "slug": slug.current,
+    "title": select($locale == "ar" => title.ar, title.en),
+    "coverImage": coverImage{ ${imageProjection} }
+  },
+  ${seoProjectionCoverImage}
+}`);
+
+// No params. Published, visible case study slugs, for `generateStaticParams`.
+// Tags: work.
+export const workSlugsQuery = defineQuery(
+  `*[_type == "work" && visible == true && defined(slug.current)].slug.current`,
+);
+
+// No params. How many case studies are published and visible: the listing
+// and its nav link exist only when this is above 0 (spec 0013, AC-5).
+// Tags: work.
+export const workCountQuery = defineQuery(
+  `count(*[_type == "work" && visible == true && defined(slug.current)])`,
+);
+
 // Params: $locale, $market, $includeHidden. The quote always shows in the
 // page language; `isTranslated` only drives a "translated" label.
 // Tags: testimonial, client.
@@ -182,6 +244,13 @@ export const seoRoutesQuery = defineQuery(`{
   "listings": *[_type in $types && visible == true] | order(_updatedAt desc)[0]._updatedAt,
   "items": {
     "service": *[_type == "service" && visible == true && defined(slug.current)] | order(orderRank asc){
+      "slug": slug.current,
+      market,
+      _updatedAt,
+      "title": select($locale == "ar" => title.ar, title.en),
+      "summary": select($locale == "ar" => summary.ar, summary.en)
+    },
+    "work": *[_type == "work" && visible == true && defined(slug.current)] | order(orderRank asc){
       "slug": slug.current,
       market,
       _updatedAt,

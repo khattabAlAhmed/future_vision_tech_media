@@ -8,6 +8,7 @@ process.env.NEXT_PUBLIC_SANITY_STUDIO_URL = "/studio";
 
 const {
   breadcrumbNode,
+  creativeWorkNode,
   faqPageNode,
   graph,
   itemListNode,
@@ -128,6 +129,48 @@ function keysIn(value: unknown): string[] {
   ]);
 }
 
+describe("creativeWorkNode", () => {
+  it("names the company as creator by @id and links the services", () => {
+    const node = creativeWorkNode(
+      {
+        name: "Film",
+        description: "A film.",
+        path: "/work/film",
+        year: 2024,
+        services: [{ name: "Video", path: "/services/video" }],
+      },
+      "ar",
+      origin,
+    );
+    expect(node).toEqual({
+      "@type": "CreativeWork",
+      name: "Film",
+      description: "A film.",
+      url: `${origin}/ar/work/film`,
+      dateCreated: "2024",
+      creator: { "@id": `${origin}/#organization` },
+      about: [
+        {
+          "@type": "Service",
+          name: "Video",
+          url: `${origin}/ar/services/video`,
+        },
+      ],
+    });
+  });
+
+  it("leaves out the image, year and services it does not have", () => {
+    const node = creativeWorkNode(
+      { name: "X", description: "", path: "/work/x", services: [] },
+      "en",
+      origin,
+    );
+    expect(Object.keys(node).sort()).toEqual(
+      ["@type", "creator", "description", "name", "url"].sort(),
+    );
+  });
+});
+
 describe("itemListNode", () => {
   it("lists the entries in order, each with its full edition URL", () => {
     const node = itemListNode(
@@ -206,6 +249,18 @@ describe("forbidden keys", () => {
       en,
     ),
     faqPageNode: faqPageNode([{ question: "Q?", answer: "A." }]),
+    creativeWorkNode: creativeWorkNode(
+      {
+        name: "Portal",
+        description: "A portal.",
+        path: "/work/portal",
+        image: "https://example.com/cover.jpg",
+        year: 2025,
+        services: [{ name: "Web", path: "/services/web" }],
+      },
+      "en",
+      origin,
+    ),
     itemListNode: itemListNode(
       "Built: technology services",
       [{ name: "Web", path: "/services/web" }],
@@ -227,7 +282,11 @@ describe("forbidden keys", () => {
 
   // covers: AC-9 (only the Organization carries the company's facts)
   it("refers to the company only by @id outside the Organization", () => {
-    for (const node of [outputs.websiteNode, outputs.serviceNode]) {
+    for (const node of [
+      outputs.websiteNode,
+      outputs.serviceNode,
+      outputs.creativeWorkNode,
+    ]) {
       const refs = keysIn(node).filter(
         (key) => key === "legalName" || key === "address",
       );

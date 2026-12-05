@@ -20,6 +20,11 @@ export type SeoRoute =
       /** Listing pages: the newest visible document of these types. */
       lastModifiedTypes?: readonly string[];
       llmsLabel: keyof Dictionary["seo"]["llms"]["pages"];
+      /**
+       * A content `_type` the page lists: with no published, visible item of
+       * it, the page does not exist (404) and is left out (spec 0013, AC-5).
+       */
+      requires?: string;
     }
   | {
       kind: "content";
@@ -60,6 +65,15 @@ export const seoRoutes: readonly SeoRoute[] = [
     llmsLabel: "seen",
   },
   {
+    kind: "fixed",
+    page: "work/page.tsx",
+    path: "/work",
+    lastModifiedIds: ["siteSettings"],
+    lastModifiedTypes: ["work"],
+    llmsLabel: "work",
+    requires: "work",
+  },
+  {
     kind: "content",
     page: "services/[slug]/page.tsx",
     type: "service",
@@ -68,7 +82,26 @@ export const seoRoutes: readonly SeoRoute[] = [
     path: (slug) => `/services/${slug}`,
     llmsSection: "services",
   },
+  {
+    kind: "content",
+    page: "work/[slug]/page.tsx",
+    type: "work",
+    titleField: "title",
+    summaryField: "summary",
+    path: (slug) => `/work/${slug}`,
+    llmsSection: "work",
+  },
 ];
+
+/** Whether a fixed page exists: always, or while its required type has items. */
+export function fixedRouteLive(
+  route: Extract<SeoRoute, { kind: "fixed" }>,
+  items: Readonly<Record<string, readonly unknown[] | undefined>> | undefined,
+): boolean {
+  return (
+    route.requires === undefined || (items?.[route.requires]?.length ?? 0) > 0
+  );
+}
 
 /** The `$ids` and `$types` params of `seoRoutesQuery`, from the registry. */
 export function seoRoutesParams(routes: readonly SeoRoute[]): {

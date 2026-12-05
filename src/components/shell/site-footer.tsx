@@ -17,7 +17,7 @@ import { mailtoHref, telHref, whatsappHref } from "@/lib/contact";
 import { getEdition } from "@/lib/i18n/current";
 import { dictionaryFor } from "@/lib/i18n/dictionary";
 import { editionPath } from "@/lib/i18n/paths";
-import { navFor, sides, splitHeadline } from "@/lib/nav/nav";
+import { available, navFor, sides, splitHeadline } from "@/lib/nav/nav";
 import { buildStats } from "@/lib/stats";
 
 import { servicePath } from "./header-door";
@@ -49,7 +49,7 @@ export async function SiteFooter() {
   const { edition, locale, market } = await getEdition();
   const dictionary = dictionaryFor(locale);
   const { ui } = dictionary;
-  const { settings, services } = await getShellData(locale, market);
+  const { settings, services, present } = await getShellData(locale, market);
   const year = await copyrightYear();
 
   const headline = settings?.headline?.trim();
@@ -59,8 +59,9 @@ export async function SiteFooter() {
   const serviceColumns = services
     ? sides.filter((side) => services[side].length > 0)
     : [];
-  const company = navFor("footer", "company", market);
-  const legal = navFor("footer", "legal", market);
+  const items = available(present);
+  const company = navFor("footer", "company", market, items);
+  const legal = navFor("footer", "legal", market, items);
 
   const email = settings?.email?.trim();
   const phone = settings?.phone?.trim();

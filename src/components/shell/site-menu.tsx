@@ -1,4 +1,5 @@
 import { CaretDownIcon, ListIcon } from "@phosphor-icons/react/ssr";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { LanguageSwitch } from "@/components/i18n/language-switch";
@@ -32,6 +33,7 @@ import type { SheetDoor } from "./mobile-sheet";
  */
 export function SiteMenu({
   doors,
+  links = [],
   edition,
   locale,
   dictionary,
@@ -41,6 +43,8 @@ export function SiteMenu({
 }: {
   "data-site-menu"?: boolean;
   doors: DoorData[];
+  /** Fixed pages from the nav list, already filtered and labelled. */
+  links?: readonly { id: string; href: string; label: string }[];
   edition: Edition;
   locale: Locale;
   dictionary: Dictionary;
@@ -51,6 +55,20 @@ export function SiteMenu({
 
   const extras = (
     <>
+      {links.length > 0 ? (
+        <ul className="-mt-4 border-b border-line-subtle">
+          {links.map((link) => (
+            <li key={link.id}>
+              <Link
+                href={link.href}
+                className="flex min-h-14 items-center py-3 font-display text-heading-4 font-semibold text-ink hover:text-highlight"
+              >
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {cta}
       <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
         <LanguageSwitch

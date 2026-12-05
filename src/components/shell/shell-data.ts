@@ -3,9 +3,9 @@ import "server-only";
 import { cacheLife } from "next/cache";
 
 import type { Locale, Market } from "@/lib/i18n/editions";
-import { groupBySide } from "@/lib/nav/nav";
+import { groupBySide, type ContentPresence } from "@/lib/nav/nav";
 import { fetchSanity } from "@/sanity/lib/fetch";
-import { navServicesQuery } from "@/sanity/lib/queries";
+import { navServicesQuery, workCountQuery } from "@/sanity/lib/queries";
 import { getSiteSettings } from "@/sanity/lib/site-settings";
 
 // What the header and footer read (spec 0009, AC-16): published content
@@ -37,12 +37,32 @@ export type NavServices = NonNullable<
   Awaited<ReturnType<typeof getNavServices>>
 >;
 
+/**
+ * Which listing pages have content, so a nav item with `requires` shows only
+ * when its page exists (spec 0013, AC-5). A failed read hides those items.
+ */
+export async function getContentPresence(): Promise<ContentPresence> {
+  try {
+    const work = await fetchSanity({
+      query: workCountQuery,
+      tags: ["work"],
+      perspective: "published",
+      stega: false,
+    });
+    return { work: work > 0 };
+  } catch (error) {
+    console.error("Reading which listings have content failed.", error);
+    return {};
+  }
+}
+
 export async function getShellData(locale: Locale, market: Market) {
-  const [settings, services] = await Promise.all([
+  const [settings, services, present] = await Promise.all([
     getSiteSettings(locale, market),
     getNavServices(locale, market),
+    getContentPresence(),
   ]);
-  return { settings, services };
+  return { settings, services, present };
 }
 
 export type ShellSettings = Awaited<ReturnType<typeof getSiteSettings>>;

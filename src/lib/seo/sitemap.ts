@@ -8,7 +8,7 @@ import {
 } from "@/lib/i18n/editions";
 import { buildAlternates, editionPath, marketsFor } from "@/lib/i18n/paths";
 
-import type { SeoRoute } from "./routes";
+import { fixedRouteLive, type SeoRoute } from "./routes";
 
 /** One published, visible item of a content type, as `seoRoutesQuery` returns it. */
 export interface SeoRouteItem {
@@ -87,6 +87,7 @@ export function buildSitemap(
 ): MetadataRoute.Sitemap {
   return routes.flatMap((route) => {
     if (route.kind === "fixed") {
+      if (!fixedRouteLive(route, data.items)) return [];
       return entriesFor(
         route.path,
         route.markets ?? allMarkets,

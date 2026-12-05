@@ -4,6 +4,7 @@ import { whatsappHref } from "@/lib/contact";
 
 import {
   navItems,
+  type ContentType,
   type NavGroup,
   type NavItem,
   type NavPlacement,
@@ -15,6 +16,19 @@ import {
 /** The two doors, in reading order: Built, then Seen. */
 export const sides = ["built", "seen"] as const;
 export type Side = (typeof sides)[number];
+
+/** Which content types have at least one published, visible item. */
+export type ContentPresence = Partial<Record<ContentType, boolean>>;
+
+/** The items whose required content exists (spec 0013, AC-5). */
+export function available(
+  present: ContentPresence,
+  items: readonly NavItem[] = navItems,
+): NavItem[] {
+  return items.filter(
+    (item) => item.requires === undefined || present[item.requires] === true,
+  );
+}
 
 /** The nav items for one placement and group that fit the edition's market. */
 export function navFor(

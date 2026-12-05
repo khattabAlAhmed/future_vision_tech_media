@@ -196,15 +196,23 @@ The two halves of the message: Built (tech) and Seen (media), each an overview l
 
 ## Slice 4: Work
 
-### 12. Work listing and filter · needs a decision
+### 12. Work listing and filter
 Big image and video led listing of projects (the Pentagram reference), filtered by tech, media, or sector.
 **Done when:** the filter works and the URL reflects it; the listing renders as plain HTML before any script runs; empty and filtered states render cleanly.
-- [ ] Design it (spec): `/architect work listing and filter`
+- [x] Design it (spec): agent decided, open to the owner's revision
+- [x] Build it: `/work` in all four editions, a client filter over the prerendered list (`?side=`, `?sector=`), 404 and a hidden nav link with no visible work, ItemList structured data
+- [ ] Verify: `/check verify`
+- [x] Test: `src/components/work/*.test.ts`, `e2e/work.spec.ts`
+spec [0013](../specs/0013-work-and-case-studies.md) · code in `src/components/work/`, `src/app/(site)/[edition]/(pages)/work/`
 
-### 13. Case study page · needs a decision
+### 13. Case study page
 A case study per major project: the challenge, what was done, and the result in real numbers.
 **Done when:** each case study shows challenge, work and result, large media, and links to the related services; it carries work structured data.
-- [ ] Design it (spec): `/architect case study page`
+- [x] Design it (spec): agent decided in spec 0013, with feature 12
+- [x] Build it: `/work/<slug>` with the story, metrics, gallery, services, next case study and quote; CreativeWork structured data
+- [ ] Verify: `/check verify`
+- [x] Test: `e2e/work.spec.ts`
+spec [0013](../specs/0013-work-and-case-studies.md)
 
 ## Slice 5: About
 

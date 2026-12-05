@@ -22,6 +22,7 @@ export const en = {
         home: "Home",
         built: "Built: technology services",
         seen: "Seen: media services",
+        work: "Work",
       },
       sections: { services: "Services", work: "Work" },
       founded: ({ name, year, city }) =>
@@ -104,6 +105,39 @@ export const en = {
         message: (title) => `Hello, I would like a quote for ${title}.`,
       },
     },
+    work: {
+      title: "Work",
+      description:
+        "Case studies from Future Vision: the challenge, what we did, and the result in real numbers.",
+      intro:
+        "Selected projects, each with the challenge, what we did, and what changed.",
+      quoteMessage:
+        "Hello Future Vision, I saw your work and I'd like a quote for a project.",
+      filter: {
+        label: "Filter projects",
+        all: "All",
+        sideLabel: "Type",
+        sectorLabel: "Sector",
+        count: (count) =>
+          `${number(count)} ${count === 1 ? "project" : "projects"}`,
+        empty: "No project matches this filter yet.",
+        showAll: "Show all projects",
+      },
+      caseStudy: {
+        client: "Client",
+        year: "Year",
+        sectors: "Sector",
+        challenge: "The challenge",
+        approach: "What we did",
+        result: "The result",
+        metrics: "Results in numbers",
+        gallery: "Gallery",
+        services: "Services in this project",
+        next: "Next project",
+        quoteMessage: (title) =>
+          `Hello Future Vision, I saw ${title} and I'd like a quote for a similar project.`,
+      },
+    },
     overview: {
       title: {
         built: "Built: technology services",
@@ -138,7 +172,7 @@ export const en = {
       mainNav: "Main navigation",
       sheetNav: "Site menu",
       footerNav: "Site links",
-      nav: { built: "Built", seen: "Seen" },
+      nav: { built: "Built", seen: "Seen", work: "Work" },
       door: {
         built: { name: "Built", hint: "Tech" },
         seen: { name: "Seen", hint: "Media" },
