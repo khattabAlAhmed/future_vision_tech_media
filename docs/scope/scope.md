@@ -29,7 +29,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 14 | About page | Slice 5 | planned |
 | 15 | Contact form and lead inbox | Slice 6 | planned |
 | 16 | Home page | Slice 7 | planned |
-| 17 | 3D V hero with light fallback | Slice 7 | planned |
+| 17 | 3D V hero with light fallback | Slice 7 | in-progress |
 | 18 | Saudi market version (/sa) | Slice 8 | planned |
 | 19 | Working with Gulf clients page | Slice 8 | planned |
 | 20 | Legal and FAQ pages | Slice 9 | planned |
@@ -227,10 +227,14 @@ The front door: showreel, the message in its three layers, the two doors (Built 
 **Done when:** every home block reads from the dashboard (including "show on home" and order); the proof line uses the shared numbers; the page stays "good" on mobile Core Web Vitals with the showreel present.
 - [ ] Design it (spec): `/architect home page`
 
-### 17. 3D V hero with light fallback · needs a decision
+### 17. 3D V hero with light fallback · in-progress
 The one strong first moment: the V facets form in 3D and open onto the video, only on capable devices, with a static image for everyone else.
 **Done when:** strong devices on good connections see the 3D moment; weak devices, slow connections and reduced motion users get the static version; the hero never blocks the main text from loading.
-- [ ] Design it (spec): `/architect 3D V hero with light fallback`
+- [x] Design it (spec): decided in the owner's brief, recorded in spec 0012 (hand written WebGL2 instead of React Three Fiber, for the spec 0005 budget)
+- [x] Build it: `/develop 3D V hero with light fallback` (`VHero` with the flat V, the 3D island at `full` only, shown on the design preview page; the home page places it in feature 16)
+- [ ] Verify it: `/check verify 3D V hero with light fallback`
+- [ ] Test it: `/test 3D V hero with light fallback`
+spec [0012](../specs/0012-3d-v-hero.md) · code in `src/components/hero/`, `src/components/motion/when-idle.ts`, `e2e/v-hero.spec.ts`
 
 ## Slice 8: Saudi market
 
