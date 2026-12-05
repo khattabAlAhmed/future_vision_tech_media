@@ -66,5 +66,10 @@ export async function readHomeBlocks(
         ]
       : [],
   );
-  return { services, work, testimonials };
+  // The Gulf clients invite: the Saudi version only, while the page exists.
+  const gulfInvite =
+    market === "sa" && data.gulf?.ready && data.gulf.intro?.trim()
+      ? { intro: data.gulf.intro }
+      : null;
+  return { services, work, testimonials, gulfInvite };
 }

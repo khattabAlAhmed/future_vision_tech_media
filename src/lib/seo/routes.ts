@@ -90,6 +90,14 @@ export const seoRoutes: readonly SeoRoute[] = [
     llmsLabel: "contact",
   },
   {
+    kind: "fixed",
+    page: "gulf-clients/page.tsx",
+    path: "/gulf-clients",
+    lastModifiedIds: ["siteSettings"],
+    llmsLabel: "gulf",
+    requires: "gulf",
+  },
+  {
     kind: "content",
     page: "services/[slug]/page.tsx",
     type: "service",

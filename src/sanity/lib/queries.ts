@@ -2,6 +2,7 @@ import { defineQuery } from "next-sanity";
 
 import {
   ambientVideoProjection,
+  gulfReady,
   clientProjection,
   imageProjection,
   marketFilter,
@@ -36,6 +37,10 @@ export const siteSettingsQuery = defineQuery(`${siteSettingsDoc}{
       select($locale == "ar" => supportingLine.ar, supportingLine.en)
     ),
     select($locale == "ar" => supportingLine.ar, supportingLine.en)
+  ),
+  "tagline": select(
+    $market == "sa" => select($locale == "ar" => sa.tagline.ar, sa.tagline.en),
+    null
   ),
   email,
   "phone": select($market == "sa" => coalesce(sa.phone, phone), phone),
@@ -215,7 +220,22 @@ export const workSlugsQuery = defineQuery(
 // Tags: work, siteSettings.
 export const contentPresenceQuery = defineQuery(`{
   "work": count(*[_type == "work" && visible == true && defined(slug.current)]) > 0,
-  "about": count(*[_id == "siteSettings" && count(about.story.ar) > 0 && count(about.story.en) > 0]) > 0
+  "about": count(*[_id == "siteSettings" && count(about.story.ar) > 0 && count(about.story.en) > 0]) > 0,
+  "gulf": count(*[_id == "siteSettings" && ${gulfReady}]) > 0
+}`);
+
+// Params: $locale, $market, $includeHidden. The Working with Gulf clients
+// page (spec 0018): the intro and the complete topics, in dashboard order.
+// Tags: siteSettings.
+export const gulfPageQuery = defineQuery(`${siteSettingsDoc}{
+  "ready": ${gulfReady},
+  "intro": select($locale == "ar" => gulf.intro.ar, gulf.intro.en),
+  "topics": gulf.topics[defined(topic)]{
+    _key,
+    topic,
+    "title": select($locale == "ar" => title.ar, title.en),
+    "text": select($locale == "ar" => text.ar, text.en)
+  }
 }`);
 
 // Params: $locale, $market, $includeHidden. The About page (spec 0014): the
@@ -270,9 +290,14 @@ export const testimonialsListQuery = defineQuery(`*[
 
 // Params: $locale, $market, $includeHidden. The home blocks (spec 0015): the
 // services, case studies and testimonials marked "show on home", in
-// dashboard order. Work has no market filter (Saudi first on /sa).
+// dashboard order. Work has no market filter (Saudi first on /sa). The
+// Gulf clients invite (spec 0018) shows on the Saudi version only.
 // Tags: service, work, sector, client, testimonial.
 export const homePageQuery = defineQuery(`{
+  "gulf": ${siteSettingsDoc}{
+    "ready": ${gulfReady},
+    "intro": select($locale == "ar" => gulf.intro.ar, gulf.intro.en)
+  },
   "services": *[
     _type == "service" && ${visibleFilter} && ${marketFilter} && showOnHome == true && defined(slug.current)
   ] ${marketOrder} {
@@ -333,7 +358,8 @@ export const seoRoutesQuery = defineQuery(`{
     }
   },
   "present": {
-    "about": count(*[_id == "siteSettings" && count(about.story.ar) > 0 && count(about.story.en) > 0]) > 0
+    "about": count(*[_id == "siteSettings" && count(about.story.ar) > 0 && count(about.story.en) > 0]) > 0,
+    "gulf": count(*[_id == "siteSettings" && ${gulfReady}]) > 0
   }
 }`);
 

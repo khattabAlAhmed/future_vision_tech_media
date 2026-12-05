@@ -30,8 +30,8 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 15 | Contact form and lead inbox | Slice 6 | built, verify pending |
 | 16 | Home page | Slice 7 | built, verify pending |
 | 17 | 3D V hero with light fallback | Slice 7 | in-progress |
-| 18 | Saudi market version (/sa) | Slice 8 | planned |
-| 19 | Working with Gulf clients page | Slice 8 | planned |
+| 18 | Saudi market version (/sa) | Slice 8 | built, verify pending |
+| 19 | Working with Gulf clients page | Slice 8 | built, verify pending |
 | 20 | Legal and FAQ pages | Slice 9 | planned |
 | 21 | Analytics and cookie consent | Slice 9 | planned |
 | 22 | Launch readiness | Slice 10 | planned |
@@ -263,12 +263,20 @@ spec [0012](../specs/0012-3d-v-hero.md) · code in `src/components/hero/`, `src/
 ### 18. Saudi market version (/sa)
 The fixed `/sa` version: Saudi toned message, the +966 number, Saudi and Gulf work first, Gulf testimonials, and the "Yemeni talent, Gulf standards" line. Same services and no different pricing.
 **Done when:** `/sa` pages show market specific content and ordering from the dashboard market setting; all work stays reachable; nothing hints at an office or registration that does not exist.
-- [ ] Build it: `/develop Saudi market version`
+- [x] Design it (spec): agent decided, open to the owner's revision
+- [x] Build it: the Saudi tagline ("Yemeni talent, Gulf standards") from site settings in the home hero and the footer, on the Saudi version only; the number, headline overrides, market filtering and Saudi work first were already in place
+- [ ] Verify: `/check verify`
+- [x] Test: `e2e/gulf-clients.spec.ts` (Saudi version block), with the market checks in `e2e/site-shell.spec.ts`, `e2e/work.spec.ts` and `e2e/home.spec.ts`
+spec [0017](../specs/0017-saudi-version.md) · code in `src/sanity/lib/queries.ts`, `src/components/home/`, `src/components/shell/site-footer.tsx`
 
 ### 19. Working with Gulf clients page
 Answers the Gulf client's worries before they ask: contracts, payment, meeting hours, reply time, remote work.
 **Done when:** the page covers contract, payment, meetings, reply time and remote work from the dashboard; it is prominent in `/sa` and reachable for everyone.
-- [ ] Build it: `/develop working with Gulf clients page`
+- [x] Design it (spec): agent decided, open to the owner's revision
+- [x] Build it: `/gulf-clients` in all four editions from a Gulf clients group in site settings (intro and up to five topics), in the header on the Saudi version and the footer everywhere, an invite on the Saudi home, 404 and no links while empty
+- [ ] Verify: `/check verify`
+- [x] Test: `e2e/gulf-clients.spec.ts`
+spec [0018](../specs/0018-gulf-clients-page.md) · code in `src/components/gulf/`, `src/app/(site)/[edition]/(pages)/gulf-clients/`, `src/lib/nav/`
 
 ## Slice 9: Trust and compliance
 

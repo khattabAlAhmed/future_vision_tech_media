@@ -178,6 +178,88 @@ const aboutField = defineField({
   ],
 });
 
+// The Working with Gulf clients page (spec 0018): the worries a Gulf client
+// has before they ask, one entry per topic. The page exists only while the
+// intro is filled and one topic is complete.
+export const gulfTopics = [
+  { title: "Contracts", value: "contract" },
+  { title: "Payment", value: "payment" },
+  { title: "Meeting hours", value: "meetings" },
+  { title: "Reply time", value: "replyTime" },
+  { title: "Remote work", value: "remote" },
+] as const;
+
+const gulfField = defineField({
+  name: "gulf",
+  title: "Working with Gulf clients page",
+  type: "object",
+  group: "gulf",
+  fields: [
+    defineField({
+      name: "intro",
+      title: "Intro",
+      type: "localeText",
+      description:
+        "The page's lead, a few sentences. The page shows only while this and one topic are filled.",
+      validation: (rule) => [
+        rule.custom(bothOrNeither),
+        rule.custom(maxLocaleLength(400)),
+      ],
+    }),
+    defineField({
+      name: "topics",
+      title: "Topics",
+      type: "array",
+      description:
+        "Contracts, payment, meeting hours, reply time, remote work, at most one each. Payment says how it works (stages, currency, transfer), never an amount.",
+      of: [
+        defineArrayMember({
+          name: "gulfTopic",
+          title: "Topic",
+          type: "object",
+          fields: [
+            defineField({
+              name: "topic",
+              title: "Topic",
+              type: "string",
+              options: { list: [...gulfTopics], layout: "radio" },
+              validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: "title",
+              title: "Title",
+              type: "localeString",
+              validation: (rule) => [
+                rule.custom(requireLocales),
+                rule.custom(maxLocaleLength(80)),
+              ],
+            }),
+            defineField({
+              name: "text",
+              title: "Text",
+              type: "localeText",
+              validation: (rule) => [
+                rule.custom(requireLocales),
+                rule.custom(maxLocaleLength(600)),
+              ],
+            }),
+          ],
+          preview: { select: { title: "title.en", subtitle: "topic" } },
+        }),
+      ],
+      validation: (rule) =>
+        rule.max(5).custom((topics) => {
+          const keys = (topics ?? []).map(
+            (item) => (item as { topic?: string }).topic,
+          );
+          return new Set(keys).size === keys.length
+            ? true
+            : "Each topic can appear once.";
+        }),
+    }),
+  ],
+});
+
 // One document with the fixed id `siteSettings`, registered as a singleton
 // in sanity.config.ts.
 export const siteSettings = defineType({
@@ -191,6 +273,7 @@ export const siteSettings = defineType({
     { name: "contact", title: "Contact" },
     { name: "stats", title: "Numbers" },
     { name: "about", title: "About page" },
+    { name: "gulf", title: "Gulf clients page" },
     { name: "media", title: "Media" },
     { name: "seo", title: "SEO" },
     { name: "sa", title: "Saudi version" },
@@ -292,6 +375,7 @@ export const siteSettings = defineType({
       validation: (rule) => rule.required(),
     }),
     aboutField,
+    gulfField,
     defineField({
       name: "heroClip",
       title: "Hero clip",
@@ -361,6 +445,17 @@ export const siteSettings = defineType({
           title: "Supporting line",
           type: "localeText",
           validation: (rule) => rule.custom(bothOrNeither),
+        }),
+        defineField({
+          name: "tagline",
+          title: "Tagline",
+          type: "localeString",
+          description:
+            'A short line shown only on the Saudi version, for example "Yemeni talent, Gulf standards". Never name a Saudi office or registration.',
+          validation: (rule) => [
+            rule.custom(bothOrNeither),
+            rule.custom(maxLocaleLength(60)),
+          ],
         }),
       ],
     }),

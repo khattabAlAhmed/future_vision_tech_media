@@ -71,6 +71,19 @@ describe("navFor", () => {
     expect(navFor("header", "company", "sa", items)).toEqual([about, gulf]);
   });
 
+  // covers: spec 0018, AC-2
+  it("keeps a header item to its header markets, but not in the footer", () => {
+    const both: NavItem = {
+      ...gulf,
+      markets: undefined,
+      placement: "both",
+      headerMarkets: ["sa"],
+    };
+    expect(navFor("header", "company", "sa", [both])).toEqual([both]);
+    expect(navFor("header", "company", "ye", [both])).toEqual([]);
+    expect(navFor("footer", "company", "ye", [both])).toEqual([both]);
+  });
+
   it("holds only items whose content is present, with the real list", () => {
     const ids = (present: Parameters<typeof available>[0]) =>
       navFor("footer", "company", "ye", available(present)).map(
@@ -78,6 +91,7 @@ describe("navFor", () => {
       );
     expect(ids({})).toEqual(["contact"]);
     expect(ids({ work: true })).toEqual(["work", "contact"]);
+    expect(ids({ gulf: true })).toEqual(["contact", "gulf"]);
   });
 });
 

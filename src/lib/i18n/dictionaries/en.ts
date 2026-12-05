@@ -25,6 +25,7 @@ export const en = {
         work: "Work",
         about: "About",
         contact: "Contact",
+        gulf: "Working with Gulf clients",
       },
       sections: { services: "Services", work: "Work" },
       founded: ({ name, year, city }) =>
@@ -115,6 +116,19 @@ export const en = {
       testimonials: "What clients say",
       showreel: "Showreel",
       quoteMessage: "Hello Future Vision, I'd like a quote for a project.",
+    },
+    gulf: {
+      title: "Working with Gulf clients",
+      description:
+        "How Future Vision works with companies in Saudi Arabia and the Gulf: the agreement, payment in stages, meeting hours, reply time and remote work.",
+      eyebrow: "For Gulf clients",
+      topics: "What to expect",
+      quoteMessage:
+        "Hello Future Vision, I'm in the Gulf and I'd like a quote for a project.",
+      invite: {
+        heading: "Working with us from the Gulf",
+        link: "How we work with Gulf clients",
+      },
     },
     contact: {
       title: "Contact",
@@ -275,6 +289,7 @@ export const en = {
         work: "Work",
         about: "About",
         contact: "Contact",
+        gulf: "Gulf clients",
       },
       door: {
         built: { name: "Built", hint: "Tech" },

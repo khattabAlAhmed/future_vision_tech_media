@@ -21,6 +21,11 @@ interface NavItemBase {
   markets?: readonly Market[];
   placement: NavPlacement;
   /**
+   * With a header placement: the markets whose header shows it. Omitted
+   * means every market the item fits; the footer is not affected.
+   */
+  headerMarkets?: readonly Market[];
+  /**
    * A content type the page lists: the item shows only while at least one
    * published, visible item of it exists (spec 0013, AC-5).
    */
@@ -28,7 +33,7 @@ interface NavItemBase {
 }
 
 /** Content types a nav item can depend on. */
-export type ContentType = "work" | "about";
+export type ContentType = "work" | "about" | "gulf";
 
 export type NavItem =
   | (NavItemBase & { group: "company" | "legal" })
@@ -82,5 +87,15 @@ export const navItems: readonly NavItem[] = [
     path: "/contact",
     placement: "footer",
     group: "company",
+  },
+  {
+    id: "gulf",
+    label: "gulf",
+    page: "gulf-clients/page.tsx",
+    path: "/gulf-clients",
+    placement: "both",
+    headerMarkets: ["sa"],
+    group: "company",
+    requires: "gulf",
   },
 ];

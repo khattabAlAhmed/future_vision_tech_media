@@ -47,6 +47,8 @@ export interface HomeData {
   services: HomeService[];
   work: WorkItem[];
   testimonials: HomeTestimonial[];
+  /** Spec 0018: the invite to the Gulf clients page, on /sa only. */
+  gulfInvite: { intro: string } | null;
 }
 
 const sides = ["built", "seen"] as const;
@@ -67,7 +69,7 @@ export function HomeBody({
 }) {
   const dictionary = dictionaryFor(locale);
   const { ui } = dictionary;
-  const { settings, services, work, testimonials } = data;
+  const { settings, services, work, testimonials, gulfInvite } = data;
   const numbers = buildStats(settings?.stats);
   const title = settings?.headline ?? settings?.brandShort;
   const clip = settings?.heroClip?.poster?.image?.asset
@@ -103,6 +105,9 @@ export function HomeBody({
               height never moves the headline (no layout shift). */}
           <Container className="pt-[min(54svh,30rem)] pb-14 md:pb-20 lg:pt-[max(9rem,22svh)]">
             <div className="pointer-events-auto flex max-w-5xl flex-col gap-8 lg:max-w-[48%]">
+              {settings?.tagline ? (
+                <Eyebrow className="-mb-4">{settings.tagline}</Eyebrow>
+              ) : null}
               {title ? (
                 <Heading
                   level={1}
@@ -318,6 +323,33 @@ export function HomeBody({
                 </Reveal>
               ))}
             </ul>
+          </Container>
+        </Section>
+      ) : null}
+
+      {gulfInvite ? (
+        <Section door="seen" aria-labelledby="home-gulf">
+          <Container>
+            <Reveal className="facet facet-lg relative grid min-w-0 gap-8 p-8 [--facet-border:var(--line)] md:p-12 lg:grid-cols-12 lg:items-end">
+              <FacetLayer />
+              <div className="flex min-w-0 flex-col gap-6 lg:col-span-8">
+                <Heading level={2} size="display-2" id="home-gulf">
+                  {ui.gulf.invite.heading}
+                </Heading>
+                <Text size="body-lg" tone="muted">
+                  {gulfInvite.intro}
+                </Text>
+              </div>
+              <div className="lg:col-span-4 lg:justify-self-end">
+                <Button
+                  href={editionPath(edition, "/gulf-clients")}
+                  variant="secondary"
+                  iconPosition="end"
+                >
+                  {ui.gulf.invite.link}
+                </Button>
+              </div>
+            </Reveal>
           </Container>
         </Section>
       ) : null}

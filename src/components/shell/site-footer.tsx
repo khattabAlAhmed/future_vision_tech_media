@@ -104,8 +104,13 @@ export async function SiteFooter() {
           </div>
         ) : null}
 
-        {settings?.supportingLine || numbers ? (
+        {settings?.supportingLine || settings?.tagline || numbers ? (
           <div className="flex flex-col gap-8">
+            {settings?.tagline ? (
+              <p className="font-display text-heading-3 text-highlight">
+                {settings.tagline}
+              </p>
+            ) : null}
             {settings?.supportingLine ? (
               <p className="max-w-(--container-prose) text-body-lg text-ink-muted">
                 {settings.supportingLine}

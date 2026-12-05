@@ -42,6 +42,7 @@ export interface Dictionary {
         work: string;
         about: string;
         contact: string;
+        gulf: string;
       };
       /** `###` headings, keyed by the registry's `llmsSection`. */
       sections: { services: string; work: string };
@@ -138,6 +139,16 @@ export interface Dictionary {
       testimonials: string;
       showreel: string;
       quoteMessage: string;
+    };
+    /** The Working with Gulf clients page (spec 0018). Never a price. */
+    gulf: {
+      title: string;
+      description: string;
+      eyebrow: string;
+      topics: string;
+      quoteMessage: string;
+      /** The invite on the Saudi home. */
+      invite: { heading: string; link: string };
     };
     /** The contact page and form (spec 0016). Never a price. */
     contact: {

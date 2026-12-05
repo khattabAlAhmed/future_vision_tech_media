@@ -11,6 +11,12 @@
 /** The one site settings document. */
 export const siteSettingsDoc = `*[_type == "siteSettings" && _id == "siteSettings"][0]`;
 
+/**
+ * Inside site settings: the Gulf clients page exists (spec 0018): the intro
+ * in both languages and at least one complete topic.
+ */
+export const gulfReady = `(defined(gulf.intro.ar) && defined(gulf.intro.en) && count(gulf.topics[defined(topic) && defined(title.ar) && defined(title.en) && defined(text.ar) && defined(text.en)]) > 0)`;
+
 /** Hidden items only show in draft mode ($includeHidden). */
 export const visibleFilter = `($includeHidden == true || visible == true)`;
 

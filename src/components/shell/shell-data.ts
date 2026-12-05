@@ -49,7 +49,11 @@ export async function getContentPresence(): Promise<ContentPresence> {
       perspective: "published",
       stega: false,
     });
-    return { work: present.work === true, about: present.about === true };
+    return {
+      work: present.work === true,
+      about: present.about === true,
+      gulf: present.gulf === true,
+    };
   } catch (error) {
     console.error("Reading which listings have content failed.", error);
     return {};

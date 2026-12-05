@@ -41,7 +41,10 @@ export function navFor(
     (item) =>
       (item.placement === placement || item.placement === "both") &&
       item.group === group &&
-      (item.markets === undefined || item.markets.includes(market)),
+      (item.markets === undefined || item.markets.includes(market)) &&
+      (placement !== "header" ||
+        item.headerMarkets === undefined ||
+        item.headerMarkets.includes(market)),
   );
 }
 

@@ -1,4 +1,4 @@
-import type { AboutPage, ContactPage, Person } from "schema-dts";
+import type { AboutPage, ContactPage, Person, WebPage } from "schema-dts";
 
 import type { Edition } from "@/lib/i18n/editions";
 import { editionPath } from "@/lib/i18n/paths";
@@ -57,6 +57,25 @@ export function contactPageNode(
 ): ContactPage {
   return {
     "@type": "ContactPage",
+    name,
+    description,
+    url: `${origin}${editionPath(edition, path)}`,
+    about: orgRef(origin),
+  };
+}
+
+/** A plain page about the company, such as Working with Gulf clients (spec 0018). */
+export function webPageNode(
+  {
+    name,
+    description,
+    path,
+  }: { name: string; description: string; path: string },
+  edition: Edition,
+  origin: string,
+): WebPage {
+  return {
+    "@type": "WebPage",
     name,
     description,
     url: `${origin}${editionPath(edition, path)}`,
