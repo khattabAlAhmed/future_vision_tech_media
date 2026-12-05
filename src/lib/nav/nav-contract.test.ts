@@ -56,8 +56,8 @@ describe("nav list contract", () => {
 
   // covers: AC-2
   it("fails an item whose page file is missing", () => {
-    expect(problems([{ ...home, page: "about/page.tsx" }])).toContain(
-      "home: page file about/page.tsx is missing",
+    expect(problems([{ ...home, page: "no-such-page/page.tsx" }])).toContain(
+      "home: page file no-such-page/page.tsx is missing",
     );
   });
 

@@ -23,6 +23,7 @@ export const en = {
         built: "Built: technology services",
         seen: "Seen: media services",
         work: "Work",
+        about: "About",
       },
       sections: { services: "Services", work: "Work" },
       founded: ({ name, year, city }) =>
@@ -105,6 +106,20 @@ export const en = {
         message: (title) => `Hello, I would like a quote for ${title}.`,
       },
     },
+    about: {
+      title: "About",
+      description:
+        "Future Vision, a tech and media studio from Yemen: our story, how we work, the team, and the commitments we put in writing.",
+      since: (year) => `Since ${year}`,
+      story: "Our story",
+      numbers: "In numbers",
+      process: "How we work",
+      team: "The team",
+      commitments: "Our commitments",
+      commitmentsIntro: "Written promises you can hold us to.",
+      quoteMessage:
+        "Hello Future Vision, I read about you and I'd like a quote for a project.",
+    },
     work: {
       title: "Work",
       description:
@@ -172,7 +187,7 @@ export const en = {
       mainNav: "Main navigation",
       sheetNav: "Site menu",
       footerNav: "Site links",
-      nav: { built: "Built", seen: "Seen", work: "Work" },
+      nav: { built: "Built", seen: "Seen", work: "Work", about: "About" },
       door: {
         built: { name: "Built", hint: "Tech" },
         seen: { name: "Seen", hint: "Media" },

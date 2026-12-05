@@ -5,7 +5,7 @@ import { cacheLife } from "next/cache";
 import type { Locale, Market } from "@/lib/i18n/editions";
 import { groupBySide, type ContentPresence } from "@/lib/nav/nav";
 import { fetchSanity } from "@/sanity/lib/fetch";
-import { navServicesQuery, workCountQuery } from "@/sanity/lib/queries";
+import { navServicesQuery, contentPresenceQuery } from "@/sanity/lib/queries";
 import { getSiteSettings } from "@/sanity/lib/site-settings";
 
 // What the header and footer read (spec 0009, AC-16): published content
@@ -43,13 +43,13 @@ export type NavServices = NonNullable<
  */
 export async function getContentPresence(): Promise<ContentPresence> {
   try {
-    const work = await fetchSanity({
-      query: workCountQuery,
-      tags: ["work"],
+    const present = await fetchSanity({
+      query: contentPresenceQuery,
+      tags: ["work", "siteSettings"],
       perspective: "published",
       stega: false,
     });
-    return { work: work > 0 };
+    return { work: present.work === true, about: present.about === true };
   } catch (error) {
     console.error("Reading which listings have content failed.", error);
     return {};

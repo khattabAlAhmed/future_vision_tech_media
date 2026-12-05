@@ -35,7 +35,13 @@ export interface Dictionary {
     /** Fixed wording in llms.txt. */
     llms: {
       /** Link labels of fixed pages, keyed by the registry's `llmsLabel`. */
-      pages: { home: string; built: string; seen: string; work: string };
+      pages: {
+        home: string;
+        built: string;
+        seen: string;
+        work: string;
+        about: string;
+      };
       /** `###` headings, keyed by the registry's `llmsSection`. */
       sections: { services: string; work: string };
       founded: (facts: { name: string; year: number; city: string }) => string;
@@ -121,6 +127,21 @@ export interface Dictionary {
         /** The prefilled WhatsApp text and email subject. */
         message: (title: string) => string;
       };
+    };
+    /** The About page (spec 0014). Never a price or a slogan. */
+    about: {
+      title: string;
+      /** The page's description when site settings has none. */
+      description: string;
+      /** The eyebrow, from the founding year. */
+      since: (year: number) => string;
+      story: string;
+      numbers: string;
+      process: string;
+      team: string;
+      commitments: string;
+      commitmentsIntro: string;
+      quoteMessage: string;
     };
     /** The work listing and case studies (spec 0013). Never a price. */
     work: {

@@ -8,11 +8,13 @@ process.env.NEXT_PUBLIC_SANITY_STUDIO_URL = "/studio";
 
 const {
   breadcrumbNode,
+  aboutPageNode,
   creativeWorkNode,
   faqPageNode,
   graph,
   itemListNode,
   organizationNode,
+  personNode,
   serviceNode,
   websiteNode,
 } = await import(".");
@@ -171,6 +173,33 @@ describe("creativeWorkNode", () => {
   });
 });
 
+describe("aboutPageNode and personNode", () => {
+  it("is about the company by @id, in the edition", () => {
+    expect(
+      aboutPageNode(
+        { name: "About", description: "Who we are.", path: "/about" },
+        "sa-en",
+        origin,
+      ),
+    ).toEqual({
+      "@type": "AboutPage",
+      name: "About",
+      description: "Who we are.",
+      url: `${origin}/sa-en/about`,
+      about: company,
+    });
+  });
+
+  it("names a team member who works for the company", () => {
+    expect(personNode({ name: "Sara", jobTitle: "Producer" }, origin)).toEqual({
+      "@type": "Person",
+      name: "Sara",
+      jobTitle: "Producer",
+      worksFor: company,
+    });
+  });
+});
+
 describe("itemListNode", () => {
   it("lists the entries in order, each with its full edition URL", () => {
     const node = itemListNode(
@@ -259,6 +288,19 @@ describe("forbidden keys", () => {
         services: [{ name: "Web", path: "/services/web" }],
       },
       "en",
+      origin,
+    ),
+    aboutPageNode: aboutPageNode(
+      { name: "About", description: "Us.", path: "/about" },
+      "en",
+      origin,
+    ),
+    personNode: personNode(
+      {
+        name: "Sara",
+        jobTitle: "Producer",
+        image: "https://example.com/s.jpg",
+      },
       origin,
     ),
     itemListNode: itemListNode(

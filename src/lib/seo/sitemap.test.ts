@@ -217,12 +217,14 @@ describe("seoRouteTags", () => {
       "siteSettings",
       "service",
       "work",
+      "teamMember",
     ]);
     // A type named twice is tagged once.
     expect(seoRouteTags([...seoRoutes, services])).toEqual([
       "siteSettings",
       "service",
       "work",
+      "teamMember",
     ]);
   });
 });

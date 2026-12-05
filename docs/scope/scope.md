@@ -219,7 +219,11 @@ spec [0013](../specs/0013-work-and-case-studies.md)
 ### 14. About page
 The story since 2018, the team with real photos, the way you work, and written commitments (reply time, delivery, client owns the files, support).
 **Done when:** the story, team members and commitments all come from the dashboard; team photos are real; commitments show concrete promises, not slogans.
-- [ ] Build it: `/develop about page`
+- [x] Design it (spec): agent decided, open to the owner's revision
+- [x] Build it: `/about` in all four editions, an About group in site settings (story, how we work, commitments), the team from `teamMember`, AboutPage and Person structured data, 404 and a hidden nav link with no story
+- [ ] Verify: `/check verify`
+- [x] Test: `e2e/about.spec.ts`
+spec [0014](../specs/0014-about-page.md) · code in `src/components/about/`, `src/app/(site)/[edition]/(pages)/about/`
 
 ## Slice 6: Contact
 

@@ -74,6 +74,15 @@ export const seoRoutes: readonly SeoRoute[] = [
     requires: "work",
   },
   {
+    kind: "fixed",
+    page: "about/page.tsx",
+    path: "/about",
+    lastModifiedIds: ["siteSettings"],
+    lastModifiedTypes: ["teamMember"],
+    llmsLabel: "about",
+    requires: "about",
+  },
+  {
     kind: "content",
     page: "services/[slug]/page.tsx",
     type: "service",
@@ -93,13 +102,22 @@ export const seoRoutes: readonly SeoRoute[] = [
   },
 ];
 
-/** Whether a fixed page exists: always, or while its required type has items. */
+/**
+ * Whether a fixed page exists: always, or while what it requires is there,
+ * either a list with items (`items.work`) or a flag (`present.about`).
+ */
 export function fixedRouteLive(
   route: Extract<SeoRoute, { kind: "fixed" }>,
-  items: Readonly<Record<string, readonly unknown[] | undefined>> | undefined,
+  data: {
+    items?: Readonly<Record<string, readonly unknown[] | undefined>>;
+    present?: Readonly<Record<string, boolean | null | undefined>>;
+  },
 ): boolean {
+  const { requires } = route;
+  if (requires === undefined) return true;
   return (
-    route.requires === undefined || (items?.[route.requires]?.length ?? 0) > 0
+    data.present?.[requires] === true ||
+    (data.items?.[requires]?.length ?? 0) > 0
   );
 }
 

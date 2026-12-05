@@ -28,7 +28,7 @@ interface NavItemBase {
 }
 
 /** Content types a nav item can depend on. */
-export type ContentType = "work";
+export type ContentType = "work" | "about";
 
 export type NavItem =
   | (NavItemBase & { group: "company" | "legal" })
@@ -65,5 +65,14 @@ export const navItems: readonly NavItem[] = [
     placement: "both",
     group: "company",
     requires: "work",
+  },
+  {
+    id: "about",
+    label: "about",
+    page: "about/page.tsx",
+    path: "/about",
+    placement: "both",
+    group: "company",
+    requires: "about",
   },
 ];

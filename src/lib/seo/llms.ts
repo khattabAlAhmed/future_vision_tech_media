@@ -89,7 +89,7 @@ function languageSection(input: LlmsInput, locale: Locale): string[] {
   const fixed = routes.flatMap((route) =>
     route.kind === "fixed" &&
     (route.markets ?? ["ye"]).includes("ye") &&
-    fixedRouteLive(route, data[locale].items)
+    fixedRouteLive(route, data[locale])
       ? [link(dictionary.seo.llms.pages[route.llmsLabel], url(route.path))]
       : [],
   );

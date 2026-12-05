@@ -24,6 +24,8 @@ export interface SeoRoutesData {
   listings: string | null;
   /** Content items by `_type`, from each content entry's list in the query. */
   items?: Readonly<Record<string, readonly SeoRouteItem[] | undefined>>;
+  /** Pages whose content is not a list, by name: true when it exists. */
+  present?: Readonly<Record<string, boolean | null | undefined>>;
 }
 
 /** The newest of some ISO timestamps, or undefined when there is none. */
@@ -87,7 +89,7 @@ export function buildSitemap(
 ): MetadataRoute.Sitemap {
   return routes.flatMap((route) => {
     if (route.kind === "fixed") {
-      if (!fixedRouteLive(route, data.items)) return [];
+      if (!fixedRouteLive(route, data)) return [];
       return entriesFor(
         route.path,
         route.markets ?? allMarkets,

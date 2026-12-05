@@ -209,12 +209,47 @@ export const workSlugsQuery = defineQuery(
   `*[_type == "work" && visible == true && defined(slug.current)].slug.current`,
 );
 
-// No params. How many case studies are published and visible: the listing
-// and its nav link exist only when this is above 0 (spec 0013, AC-5).
-// Tags: work.
-export const workCountQuery = defineQuery(
-  `count(*[_type == "work" && visible == true && defined(slug.current)])`,
-);
+// No params. Which pages that need content to exist have it: the work
+// listing (one visible case study) and About (its story in both languages).
+// The nav and the sitemap hide the others (spec 0013, AC-5; spec 0014, AC-4).
+// Tags: work, siteSettings.
+export const contentPresenceQuery = defineQuery(`{
+  "work": count(*[_type == "work" && visible == true && defined(slug.current)]) > 0,
+  "about": count(*[_id == "siteSettings" && count(about.story.ar) > 0 && count(about.story.en) > 0]) > 0
+}`);
+
+// Params: $locale, $market, $includeHidden. The About page (spec 0014): the
+// story, process and commitments from site settings, the shared numbers,
+// and the visible team members whose market fits. Members without a photo
+// are left out, since the photos must be real.
+// Tags: siteSettings, teamMember.
+export const aboutPageQuery = defineQuery(`{
+  "about": ${siteSettingsDoc}{
+    foundedYear,
+    "story": select($locale == "ar" => about.story.ar, about.story.en),
+    "process": about.process[]{
+      _key,
+      "title": select($locale == "ar" => title.ar, title.en),
+      "text": select($locale == "ar" => text.ar, text.en)
+    },
+    "commitments": about.commitments[]{
+      _key,
+      value,
+      "title": select($locale == "ar" => title.ar, title.en),
+      "text": select($locale == "ar" => text.ar, text.en)
+    },
+    "stats": stats{ projects, yearsExperience, clients, markets, teamSize }
+  },
+  "team": *[
+    _type == "teamMember" && ${visibleFilter} && ${marketFilter} && defined(photo.image.asset)
+  ] ${marketOrder} {
+    _id,
+    "name": select($locale == "ar" => name.ar, name.en),
+    "role": select($locale == "ar" => role.ar, role.en),
+    "bio": select($locale == "ar" => bio.ar, bio.en),
+    "photo": photo{ ${imageProjection} }
+  }
+}`);
 
 // Params: $locale, $market, $includeHidden. The quote always shows in the
 // page language; `isTranslated` only drives a "translated" label.
@@ -257,6 +292,9 @@ export const seoRoutesQuery = defineQuery(`{
       "title": select($locale == "ar" => title.ar, title.en),
       "summary": select($locale == "ar" => summary.ar, summary.en)
     }
+  },
+  "present": {
+    "about": count(*[_id == "siteSettings" && count(about.story.ar) > 0 && count(about.story.en) > 0]) > 0
   }
 }`);
 

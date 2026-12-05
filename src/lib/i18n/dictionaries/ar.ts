@@ -26,6 +26,7 @@ export const ar = {
         built: "ما يُبنى: الخدمات التقنية",
         seen: "ما يُرى: الخدمات الإعلامية",
         work: "أعمالنا",
+        about: "من نحن",
       },
       sections: { services: "الخدمات", work: "الأعمال" },
       founded: ({ name, year, city }) =>
@@ -106,6 +107,19 @@ export const ar = {
         message: (title) => `مرحبًا، أودّ الحصول على عرض سعر لخدمة ${title}.`,
       },
     },
+    about: {
+      title: "من نحن",
+      description:
+        "فيوتشر فيجن، استوديو تقنية وإعلام من اليمن: قصتنا، وطريقة عملنا، والفريق، والالتزامات التي نكتبها.",
+      since: (year) => `منذ ${year}`,
+      story: "قصتنا",
+      numbers: "بالأرقام",
+      process: "طريقة عملنا",
+      team: "الفريق",
+      commitments: "التزاماتنا",
+      commitmentsIntro: "وعود مكتوبة يمكنك أن تحاسبنا عليها.",
+      quoteMessage: "مرحبًا فيوتشر فيجن، تعرّفت عليكم وأرغب في عرض سعر لمشروع.",
+    },
     work: {
       title: "أعمالنا",
       description:
@@ -183,7 +197,12 @@ export const ar = {
       mainNav: "التنقل الرئيسي",
       sheetNav: "قائمة الموقع",
       footerNav: "روابط الموقع",
-      nav: { built: "ما يُبنى", seen: "ما يُرى", work: "أعمالنا" },
+      nav: {
+        built: "ما يُبنى",
+        seen: "ما يُرى",
+        work: "أعمالنا",
+        about: "من نحن",
+      },
       door: {
         built: { name: "ما يُبنى", hint: "التقنية" },
         seen: { name: "ما يُرى", hint: "الإعلام" },

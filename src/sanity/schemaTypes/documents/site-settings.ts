@@ -102,6 +102,82 @@ const doorIntro = (name: "built" | "seen", title: string) =>
     ],
   });
 
+// The About page (spec 0014): the story, how the studio works and its
+// written commitments. The page exists only while the story is filled.
+const aboutItem = (name: string, title: string, withValue: boolean) =>
+  defineArrayMember({
+    name,
+    title,
+    type: "object",
+    fields: [
+      defineField({
+        name: "title",
+        title: "Title",
+        type: "localeString",
+        validation: (rule) => [
+          rule.custom(requireLocales),
+          rule.custom(maxLocaleLength(60)),
+        ],
+      }),
+      defineField({
+        name: "text",
+        title: "Text",
+        type: "localeText",
+        validation: (rule) => [
+          rule.custom(requireLocales),
+          rule.custom(maxLocaleLength(280)),
+        ],
+      }),
+      ...(withValue
+        ? [
+            defineField({
+              name: "value",
+              title: "Promise in a few characters",
+              type: "string",
+              description:
+                "Optional, shared by both languages, for example 24h or 100%. A concrete promise, never a slogan.",
+              validation: (rule) => rule.max(8),
+            }),
+          ]
+        : []),
+    ],
+    preview: { select: { title: "title.en", subtitle: "text.en" } },
+  });
+
+const aboutField = defineField({
+  name: "about",
+  title: "About page",
+  type: "object",
+  group: "about",
+  fields: [
+    defineField({
+      name: "story",
+      title: "Story",
+      type: "localeBlockContent",
+      description:
+        "Since the founding year, in a few short paragraphs. The About page shows only while this is filled; its first paragraph is the lead.",
+      validation: (rule) => rule.custom(bothOrNeither),
+    }),
+    defineField({
+      name: "process",
+      title: "How we work",
+      type: "array",
+      description: "Two to six steps, in order.",
+      of: [aboutItem("processStep", "Step", false)],
+      validation: (rule) => rule.max(6),
+    }),
+    defineField({
+      name: "commitments",
+      title: "Commitments",
+      type: "array",
+      description:
+        "Written promises: reply time, delivery, the client owns the files, support.",
+      of: [aboutItem("commitment", "Commitment", true)],
+      validation: (rule) => rule.max(8),
+    }),
+  ],
+});
+
 // One document with the fixed id `siteSettings`, registered as a singleton
 // in sanity.config.ts.
 export const siteSettings = defineType({
@@ -114,6 +190,7 @@ export const siteSettings = defineType({
     { name: "company", title: "Company" },
     { name: "contact", title: "Contact" },
     { name: "stats", title: "Numbers" },
+    { name: "about", title: "About page" },
     { name: "media", title: "Media" },
     { name: "seo", title: "SEO" },
     { name: "sa", title: "Saudi version" },
@@ -214,6 +291,7 @@ export const siteSettings = defineType({
       fields: statFields,
       validation: (rule) => rule.required(),
     }),
+    aboutField,
     defineField({
       name: "heroClip",
       title: "Hero clip",
