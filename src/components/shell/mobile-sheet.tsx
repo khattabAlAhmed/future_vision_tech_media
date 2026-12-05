@@ -78,7 +78,10 @@ export function MobileSheet({
                           onClick={() => onOpenChange(false)}
                           className="flex min-h-11 items-baseline gap-4 py-2 text-ink hover:text-highlight"
                         >
-                          <span className="w-6 shrink-0 text-caption text-highlight tabular-nums">
+                          <span
+                            aria-hidden="true"
+                            className="w-6 shrink-0 text-caption text-highlight tabular-nums"
+                          >
                             {service.index}
                           </span>
                           <span className="text-body-lg">{service.title}</span>

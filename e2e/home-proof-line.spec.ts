@@ -57,7 +57,11 @@ for (const { edition, lang, dir, brand, headline, proof, stats } of pages) {
       await page.goto(`/${edition}`);
       await expect(page.locator("html")).toHaveAttribute("lang", lang);
       await expect(page.locator("html")).toHaveAttribute("dir", dir);
-      await expect(page.getByText(brand, { exact: true })).toBeVisible();
+      // The brand link in the bar (the island's compact copy stays hidden
+      // until the page scrolls).
+      await expect(
+        page.getByRole("link", { name: brand, exact: true }),
+      ).toBeVisible();
       await expect(
         page.getByRole("heading", { level: 1, name: headline }),
       ).toBeVisible();

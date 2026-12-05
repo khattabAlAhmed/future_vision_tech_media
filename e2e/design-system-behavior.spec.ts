@@ -259,7 +259,12 @@ test.describe("fonts", () => {
       page.on("request", (request) => {
         const url = request.url();
         if (/fonts\.(googleapis|gstatic)\.com/.test(url)) google.push(url);
-        if (request.resourceType() === "font") fonts.push(url);
+        // The dev overlay's own font (`/__nextjs_font/`) is not the site's.
+        if (
+          request.resourceType() === "font" &&
+          !url.includes("/__nextjs_font/")
+        )
+          fonts.push(url);
       });
       await page.addInitScript(() => {
         const store = window as unknown as { __shift: number };
@@ -298,8 +303,9 @@ test.describe("without JavaScript", () => {
     const page = await context.newPage();
     await page.goto("/en");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    // The footer repeats the proof line (spec 0009, AC-13).
     await expect(
-      page.getByText("12+ projects", { exact: false }),
+      page.getByRole("main").getByText("12+ projects", { exact: false }),
     ).toBeVisible();
     await context.close();
   });

@@ -294,10 +294,17 @@ test.describe("Lenis", () => {
         location.hash = "#forms";
       });
       await page.waitForTimeout(800);
-      const top = await page
+      // The target lands its own 24px margin below the header, which the
+      // page keeps clear with `scroll-padding` (spec 0009).
+      const { top, header } = await page
         .locator("#forms")
-        .evaluate((element) => element.getBoundingClientRect().top);
-      expect(Math.abs(top - 24)).toBeLessThanOrEqual(4);
+        .evaluate((element) => ({
+          top: element.getBoundingClientRect().top,
+          header: parseFloat(
+            getComputedStyle(document.documentElement).scrollPaddingBlockStart,
+          ),
+        }));
+      expect(Math.abs(top - (header + 24))).toBeLessThanOrEqual(4);
     });
 
     // covers: AC-9

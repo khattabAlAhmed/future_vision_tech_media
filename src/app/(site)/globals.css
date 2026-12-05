@@ -334,8 +334,12 @@
   --ls-display: normal;
   --font-display-stack:
     var(--font-alexandria), "Plex Arabic Fallback", system-ui, sans-serif;
+  /* Plex Sans first: its faces cover Latin only, so Latin, digits and the
+     spaces between Arabic words come from its one variable file, and the
+     Latin faces next/font also declares for Plex Arabic are never fetched
+     (spec 0004, AC-16: at most 5 font files). */
   --font-sans-stack:
-    var(--font-plex-ar), "Plex Arabic Fallback", var(--font-plex-latin),
+    var(--font-plex-latin), var(--font-plex-ar), "Plex Arabic Fallback",
     system-ui, sans-serif;
 }
 

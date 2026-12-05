@@ -96,7 +96,7 @@ export function HeaderDoor({
           {label}
         </Link>
       ) : null}
-      <details name="site-door" className="group/door door">
+      <details name="site-door" data-door={side} className="group/door door">
         <summary
           className={cn(
             "flex min-h-11 cursor-pointer list-none items-center gap-2 text-ink select-none group-open/door:text-highlight [&::-webkit-details-marker]:hidden",
@@ -211,7 +211,10 @@ export function DoorServiceList({
             href={servicePath(edition, service.slug)}
             className="group/link flex min-h-12 items-baseline gap-4 py-3 text-ink"
           >
-            <span className="w-6 shrink-0 text-caption text-highlight tabular-nums">
+            <span
+              aria-hidden="true"
+              className="w-6 shrink-0 text-caption text-highlight tabular-nums"
+            >
               {serviceIndex(locale, index)}
             </span>
             <span className="font-display text-heading-4 transition-colors duration-200 group-hover/link:text-highlight">
