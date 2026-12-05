@@ -226,7 +226,7 @@ export function AboutBody({
                 <Reveal
                   key={item._key}
                   as="li"
-                  className="facet facet-lg relative flex flex-col gap-4 p-8 [--facet-border:var(--line)] md:p-10"
+                  className="facet facet-lg relative flex min-w-0 flex-col gap-4 p-8 [--facet-border:var(--line)] md:p-10"
                 >
                   <FacetLayer />
                   {filled(item.value) ? (
@@ -234,7 +234,7 @@ export function AboutBody({
                       <bdi dir="ltr">{item.value}</bdi>
                     </span>
                   ) : null}
-                  <h3 className="font-display text-heading-2 text-ink">
+                  <h3 className="font-display text-heading-2 wrap-anywhere text-ink">
                     {item.title}
                   </h3>
                   <Text tone="muted">{item.text}</Text>

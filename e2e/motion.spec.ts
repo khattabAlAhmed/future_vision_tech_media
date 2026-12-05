@@ -282,7 +282,10 @@ for (const { edition, labels, autoFull } of editions) {
         const lowest: number[] = [];
         Object.assign(window, { lowestOpacity: lowest });
         const sample = () => {
+          // Only what is on screen: below the fold a reveal may wait.
           for (const element of document.querySelectorAll("[data-reveal]")) {
+            const box = element.getBoundingClientRect();
+            if (box.bottom <= 0 || box.top >= innerHeight) continue;
             lowest.push(Number(getComputedStyle(element).opacity));
           }
           requestAnimationFrame(sample);
@@ -293,8 +296,10 @@ for (const { edition, labels, autoFull } of editions) {
       await settle(page);
       expect(await fullLayerRequested(page)).toBe(true);
       await page.waitForTimeout(1000);
+      // With no reveal on the first screen, nothing was hidden: 1.
       const lowest = await page.evaluate(() =>
         Math.min(
+          1,
           ...(window as unknown as { lowestOpacity: number[] }).lowestOpacity,
         ),
       );

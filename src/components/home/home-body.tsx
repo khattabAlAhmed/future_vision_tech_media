@@ -166,7 +166,7 @@ export function HomeBody({
               return (
                 <Reveal
                   key={side}
-                  className="facet facet-lg relative flex flex-col gap-8 p-8 [--facet-border:var(--line)] md:p-12"
+                  className="facet facet-lg relative flex min-w-0 flex-col gap-8 p-8 [--facet-border:var(--line)] md:p-12"
                 >
                   <div data-door={side} className="contents">
                     <FacetLayer />
@@ -189,7 +189,7 @@ export function HomeBody({
                           <li key={service.slug}>
                             <Link
                               href={servicePath(edition, service.slug)}
-                              className="inline-flex min-h-11 items-center rounded-full border border-line px-4 text-small text-ink transition-colors duration-200 hover:border-highlight hover:text-highlight"
+                              className="inline-flex min-h-11 max-w-full items-center rounded-full border border-line px-4 py-2 text-small wrap-anywhere text-ink transition-colors duration-200 hover:border-highlight hover:text-highlight"
                             >
                               {service.title}
                             </Link>
@@ -220,7 +220,12 @@ export function HomeBody({
         <Section aria-labelledby="home-work" className="pt-0">
           <Container>
             <div className="flex flex-wrap items-end justify-between gap-6 border-t border-line-subtle pt-10">
-              <Heading level={2} size="display-2" id="home-work">
+              <Heading
+                level={2}
+                size="display-2"
+                id="home-work"
+                className="min-w-0"
+              >
                 {ui.home.work}
               </Heading>
               <Link
@@ -280,7 +285,7 @@ export function HomeBody({
                 <Reveal
                   key={item.id}
                   as="li"
-                  className="facet facet-lg relative flex flex-col gap-8 p-8 [--facet-border:var(--line)]"
+                  className="facet facet-lg relative flex min-w-0 flex-col gap-8 p-8 [--facet-border:var(--line)]"
                 >
                   <FacetLayer />
                   <figure className="flex h-full flex-col gap-8">

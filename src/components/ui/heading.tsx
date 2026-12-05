@@ -73,7 +73,7 @@ export function Heading({
       className={cn(
         // A word wider than the screen (big type at 200% zoom) breaks
         // instead of scrolling the page sideways.
-        "text-balance wrap-break-word text-ink",
+        "text-balance wrap-anywhere text-ink",
         sizeClass[size ?? defaultSize[level]],
         !eyebrow && className,
       )}

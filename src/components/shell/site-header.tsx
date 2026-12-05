@@ -85,7 +85,7 @@ export async function SiteHeader() {
 
   return (
     <header id={headerId} className="site-header">
-      <div className="site-header-bar">
+      <div className="site-header-bar @container">
         <Container className="flex h-full items-center gap-4 lg:gap-8">
           <BrandLink
             edition={edition}
@@ -129,7 +129,9 @@ export async function SiteHeader() {
                 "hidden min-h-11 items-center px-2 lg:inline-flex",
               )}
             />
-            <ThemeToggle text={ui.theme} />
+            {/* With very large text on a narrow screen, the toggle and the quote
+                icon step into the menu, which holds both (WCAG 1.4.10). */}
+            <ThemeToggle text={ui.theme} className="@max-[15rem]:hidden" />
             {cta ? (
               <>
                 <QuoteButton
@@ -141,7 +143,7 @@ export async function SiteHeader() {
                   target={cta}
                   label={ui.shell.cta.label}
                   newTabLabel={ui.opensInNewTab}
-                  className="lg:hidden"
+                  className="lg:hidden @max-[15rem]:hidden"
                 />
               </>
             ) : null}
