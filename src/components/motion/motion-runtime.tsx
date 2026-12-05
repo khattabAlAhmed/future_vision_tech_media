@@ -8,23 +8,7 @@ import { readChoice } from "@/lib/motion/level";
 import { setActiveFullLayer, type FullLayer } from "./full-bridge";
 import { applyLevel, resolveNow } from "./motion-store";
 import { useLevel } from "./use-motion-level";
-
-/** Runs `task` on idle after the window load event (AC-7); returns a cancel. */
-function whenIdleAfterLoad(task: () => void): () => void {
-  let idle: number | undefined;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const schedule = () => {
-    if ("requestIdleCallback" in window) idle = requestIdleCallback(task);
-    else timer = setTimeout(task, 2000);
-  };
-  if (document.readyState === "complete") schedule();
-  else window.addEventListener("load", schedule, { once: true });
-  return () => {
-    window.removeEventListener("load", schedule);
-    if (idle !== undefined) cancelIdleCallback(idle);
-    clearTimeout(timer);
-  };
-}
+import { whenIdleAfterLoad } from "./when-idle";
 
 /** The first element in <main> whose top is at or below the viewport top. */
 function firstInView(): { element: Element; top: number } | null {

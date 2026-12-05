@@ -4,6 +4,7 @@ import { PauseIcon, PlayIcon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useMotionLevel } from "@/components/motion/use-motion-level";
+import { whenIdleAfterLoad } from "@/components/motion/when-idle";
 import { FacetLayer } from "@/components/ui/facet-layer";
 import { Icon } from "@/components/ui/icon";
 import { readChoice } from "@/lib/motion/level";
@@ -11,23 +12,6 @@ import { readChoice } from "@/lib/motion/level";
 export interface AmbientVideoText {
   pause: string;
   play: string;
-}
-
-/** Runs `task` once the page has loaded and the browser is idle; returns a cancel. */
-function whenIdleAfterLoad(task: () => void): () => void {
-  let idle: number | undefined;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const schedule = () => {
-    if ("requestIdleCallback" in window) idle = requestIdleCallback(task);
-    else timer = setTimeout(task, 200);
-  };
-  if (document.readyState === "complete") schedule();
-  else window.addEventListener("load", schedule, { once: true });
-  return () => {
-    window.removeEventListener("load", schedule);
-    if (idle !== undefined) cancelIdleCallback(idle);
-    clearTimeout(timer);
-  };
 }
 
 /** The files to try, in order: the WebM copy first when the browser plays it. */
@@ -92,7 +76,7 @@ function FullClip({
 
   useEffect(() => {
     if (armed) return;
-    return whenIdleAfterLoad(() => setArmed(true));
+    return whenIdleAfterLoad(() => setArmed(true), 200);
   }, [armed]);
 
   const mounted = armed && !failed;
