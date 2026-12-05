@@ -29,7 +29,7 @@ The new bilingual company site for Future Vision (فيوتشر فيجن), a tech
 
 Next.js + TypeScript + Tailwind, Sanity for content, GSAP + Lenis + React Three Fiber for motion and 3D, YouTube with a custom player for full videos, Vercel hosting, Cloudflare for DNS only (no proxy in front of Vercel), PostHog for analytics, Sanity MCP server for agent drafted content (publishing needs human approval).
 
-- **Runtime:** Node 22, npm. Next.js 16.4 App Router with `cacheComponents`, one monolith: site, embedded Studio at `/studio`, and route handlers.
+- **Runtime:** Node 22, npm. Next.js 16.5 App Router with `cacheComponents`, one monolith: site, embedded Studio at `/studio`, and route handlers.
 - **Content refresh:** pages are cached by Sanity `_type` tags; a signed publish webhook (`/api/revalidate`) refreshes them. Live updates run only in draft mode for editors.
 - **Private data:** leads go to Neon Postgres (Frankfurt) through Drizzle ORM (`neon-http`), never to Sanity.
 - **Email:** Zoho Mail SMTP through `nodemailer`, Node runtime only.
@@ -143,6 +143,14 @@ Continue the current user request without reporting immediately. Routine debuggi
 
 Retain qualifying friction even if it is later fixed or worked around; record the final outcome during the reporting pass.
 
-Before the final response, run one reporting pass. If candidates remain, from this file's directory run `npx --no-install next internal agent-feedback-instructions` once without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
+Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
