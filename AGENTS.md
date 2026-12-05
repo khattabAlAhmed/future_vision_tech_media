@@ -106,6 +106,7 @@ MCP servers: Sanity (recommended), Neon (recommended), PostHog (recommended), Zo
 - [src/lib/motion/AGENTS.md](src/lib/motion/AGENTS.md): motion levels, the head script, tokens and the lazy GSAP and Lenis layer
 - [src/lib/seo/AGENTS.md](src/lib/seo/AGENTS.md): page metadata, structured data, the route registry, sitemap, robots, `llms.txt` and redirects
 - [src/lib/media/AGENTS.md](src/lib/media/AGENTS.md): Sanity images and the CDN loader, the hero clip, and the custom YouTube player
+- [src/lib/leads/AGENTS.md](src/lib/leads/AGENTS.md): the contact form's private data path (parse, flow, Neon store, team email, server action)
 - Design system: build all UI to `design.md` (art direction and the maximalist product bar); token values live in CSS.
 
 ## Rules every change must keep

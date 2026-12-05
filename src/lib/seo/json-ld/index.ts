@@ -1,6 +1,6 @@
 // Structured data builders (spec 0006). Feature 29 adds `articleNode`; it
 // joins the forbidden keys test like every builder here.
-export { aboutPageNode, personNode } from "./about-page";
+export { aboutPageNode, contactPageNode, personNode } from "./about-page";
 export { breadcrumbNode, type Crumb } from "./breadcrumb";
 export { creativeWorkNode, type CreativeWorkFacts } from "./creative-work";
 export { faqPageNode, type FaqItem } from "./faq-page";

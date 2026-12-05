@@ -146,18 +146,15 @@ for (const edition of editionKeys) {
       ).toHaveCount(market === "sa" ? 1 : 0);
     });
 
-    // covers: AC-7
-    test("the quote button goes to WhatsApp on the market's number", async ({
-      page,
-    }) => {
+    // covers: AC-7 (spec 0016: the contact page exists, so the CTA links to it)
+    test("the quote button goes to the contact page", async ({ page }) => {
       await page.goto(path(edition));
       const header = page.getByRole("banner");
-      const quote = header.locator("a[href^='https://wa.me/']:visible");
+      const quote = header.locator(
+        `a[href='${path(edition, "/contact")}']:visible`,
+      );
       await expect(quote).toHaveCount(1);
-      const href = await quote.getAttribute("href");
-      expect(new URL(href ?? "").pathname).toBe(`/${numbers[market]}`);
-      expect(new URL(href ?? "").searchParams.get("text")).toBeTruthy();
-      await expect(quote).toHaveAttribute("target", "_blank");
+      await expect(quote).not.toHaveAttribute("target", "_blank");
     });
 
     // covers: AC-13

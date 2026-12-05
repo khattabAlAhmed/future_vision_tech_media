@@ -83,6 +83,13 @@ export const seoRoutes: readonly SeoRoute[] = [
     requires: "about",
   },
   {
+    kind: "fixed",
+    page: "contact/page.tsx",
+    path: "/contact",
+    lastModifiedIds: ["siteSettings"],
+    llmsLabel: "contact",
+  },
+  {
     kind: "content",
     page: "services/[slug]/page.tsx",
     type: "service",

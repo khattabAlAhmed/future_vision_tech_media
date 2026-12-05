@@ -1,0 +1,168 @@
+import {
+  ArrowUpRightIcon,
+  EnvelopeSimpleIcon,
+  WhatsappLogoIcon,
+} from "@phosphor-icons/react/ssr";
+
+import { Container } from "@/components/ui/container";
+import { FacetLayer } from "@/components/ui/facet-layer";
+import { Eyebrow, Heading } from "@/components/ui/heading";
+import { Section } from "@/components/ui/section";
+import { VisuallyHidden } from "@/components/ui/visually-hidden";
+import { mailtoHref, whatsappHref } from "@/lib/contact";
+import { dictionaryFor } from "@/lib/i18n/dictionary";
+import type { Edition, Locale } from "@/lib/i18n/editions";
+import { editionPath } from "@/lib/i18n/paths";
+
+import { ContactForm } from "./contact-form";
+
+const filled = (value: string | null | undefined): value is string =>
+  typeof value === "string" && value.trim() !== "";
+
+/**
+ * The contact page body (spec 0016): a type led hero, the direct channels
+ * as two large faceted cards (each only when set), then the form.
+ */
+export function ContactBody({
+  edition,
+  locale,
+  contact,
+}: {
+  edition: Edition;
+  locale: Locale;
+  contact: { whatsapp?: string | null; email?: string | null };
+}) {
+  const { ui } = dictionaryFor(locale);
+  const text = ui.contact;
+  const whatsapp = filled(contact.whatsapp)
+    ? whatsappHref(contact.whatsapp, text.whatsappMessage)
+    : null;
+  const email = filled(contact.email) ? mailtoHref(contact.email) : null;
+  const channels = [
+    whatsapp
+      ? {
+          key: "whatsapp",
+          href: whatsapp,
+          external: true,
+          icon: WhatsappLogoIcon,
+          label: text.whatsapp,
+          hint: text.whatsappHint,
+          value: contact.whatsapp,
+        }
+      : null,
+    email
+      ? {
+          key: "email",
+          href: email,
+          external: false,
+          icon: EnvelopeSimpleIcon,
+          label: text.email,
+          hint: text.emailHint,
+          value: contact.email,
+        }
+      : null,
+  ].filter((channel) => channel !== null);
+
+  return (
+    <>
+      <Section className="pt-16 md:pt-28">
+        <Container className="flex flex-col gap-6">
+          <Eyebrow>{text.eyebrow}</Eyebrow>
+          <Heading level={1} size="display-1" className="latin:leading-[0.9]">
+            {text.title}
+          </Heading>
+          <p className="max-w-[46rem] font-display text-heading-2 text-ink-muted">
+            {text.intro}
+          </p>
+        </Container>
+      </Section>
+
+      <Section className="pt-0">
+        <Container>
+          <div className="grid gap-16 border-t border-line-subtle pt-10 lg:grid-cols-12 lg:gap-16">
+            {channels.length > 0 ? (
+              <div
+                aria-labelledby="contact-channels"
+                role="group"
+                className="flex min-w-0 flex-col gap-6 lg:sticky lg:top-28 lg:col-span-5 lg:self-start"
+              >
+                <h2
+                  id="contact-channels"
+                  className="text-caption tracking-wide text-ink-muted uppercase"
+                >
+                  {text.channels}
+                </h2>
+                <ul className="flex flex-col gap-4">
+                  {channels.map((channel) => (
+                    <li key={channel.key}>
+                      <a
+                        href={channel.href}
+                        {...(channel.external
+                          ? { target: "_blank", rel: "noopener noreferrer" }
+                          : {})}
+                        data-door={
+                          channel.key === "whatsapp" ? "seen" : "built"
+                        }
+                        className="facet group relative isolate flex items-center gap-4 p-5 text-ink transition-colors duration-150 [--facet-border:var(--line)] hover:[--facet-border:var(--ink)] hover:[--facet-fill:var(--surface-raised)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus focus-visible:outline-solid md:p-8"
+                      >
+                        <FacetLayer />
+                        <channel.icon
+                          size={40}
+                          aria-hidden="true"
+                          className="shrink-0 text-highlight"
+                        />
+                        <span className="flex min-w-0 flex-1 flex-col gap-1">
+                          <span className="font-display text-heading-3 wrap-anywhere">
+                            {channel.label}
+                          </span>
+                          <bdi
+                            dir="ltr"
+                            className="text-start text-body wrap-anywhere text-ink"
+                          >
+                            {channel.value}
+                          </bdi>
+                          <span className="text-small text-ink-muted">
+                            {channel.hint}
+                          </span>
+                        </span>
+                        <ArrowUpRightIcon
+                          size={24}
+                          aria-hidden="true"
+                          className="shrink-0 text-ink-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 max-sm:hidden rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
+                        />
+                        {channel.external ? (
+                          <VisuallyHidden>{ui.opensInNewTab}</VisuallyHidden>
+                        ) : null}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+
+            <div
+              className={
+                channels.length > 0
+                  ? "flex min-w-0 flex-col gap-8 lg:col-span-7"
+                  : "flex min-w-0 flex-col gap-8 lg:col-span-8"
+              }
+            >
+              <h2
+                id="contact-form"
+                className="font-display text-heading-1 text-ink"
+              >
+                {channels.length > 0 ? text.form : text.eyebrow}
+              </h2>
+              <ContactForm
+                edition={edition}
+                text={text}
+                channels={{ whatsapp, email }}
+                resetHref={editionPath(edition, "/contact")}
+              />
+            </div>
+          </div>
+        </Container>
+      </Section>
+    </>
+  );
+}

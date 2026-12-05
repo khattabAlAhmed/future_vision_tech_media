@@ -24,11 +24,11 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 9 | Service page | Slice 1 | in-progress |
 | 10 | Site shell | Slice 2 | in-progress |
 | 11 | Built and Seen overview pages | Slice 3 | in-progress |
-| 12 | Work listing and filter | Slice 4 | planned |
-| 13 | Case study page | Slice 4 | planned |
-| 14 | About page | Slice 5 | planned |
-| 15 | Contact form and lead inbox | Slice 6 | planned |
-| 16 | Home page | Slice 7 | planned |
+| 12 | Work listing and filter | Slice 4 | built, verify pending |
+| 13 | Case study page | Slice 4 | built, verify pending |
+| 14 | About page | Slice 5 | built, verify pending |
+| 15 | Contact form and lead inbox | Slice 6 | built, verify pending |
+| 16 | Home page | Slice 7 | built, verify pending |
 | 17 | 3D V hero with light fallback | Slice 7 | in-progress |
 | 18 | Saudi market version (/sa) | Slice 8 | planned |
 | 19 | Working with Gulf clients page | Slice 8 | planned |
@@ -230,7 +230,13 @@ spec [0014](../specs/0014-about-page.md) · code in `src/components/about/`, `sr
 ### 15. Contact form and lead inbox · needs a decision · GA
 The regular contact form plus WhatsApp and email, with every request landing in one private place and the team notified. This carries personal data, so it gets the full rigor.
 **Done when:** a visitor can send the form in either language and sees a confirmation; the request is stored privately (never in a public content store) and the team is notified; WhatsApp and email links are real; spam is held back.
-- [ ] Design it (spec): `/architect contact form and lead inbox`
+- [x] Design it (spec): agent decided, open to the owner's revision
+- [x] Build it: `/contact` in all four editions, the direct channels, the form as a server action that works without JavaScript, `leads` in Neon through Drizzle (migration `drizzle/0000_leads.sql`), the team email through Zoho, the honeypot, fill time and hourly limit, ContactPage structured data, the header CTA now links here
+- [ ] Verify: `/check verify` (storing and mailing need the Neon and Zoho credentials)
+- [ ] Review: `/check review` (GA)
+- [x] Test: `src/lib/leads/*.test.ts`, `src/lib/email/lead-email.test.ts`, `e2e/contact.spec.ts`
+- [ ] Document: `/document` (GA)
+spec [0016](../specs/0016-contact-and-leads.md) · code in `src/lib/leads/`, `src/lib/email/`, `src/db/`, `src/components/contact/`, `src/app/(site)/[edition]/(pages)/contact/`
 
 ## Slice 7: Home
 

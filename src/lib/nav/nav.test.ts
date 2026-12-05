@@ -72,12 +72,12 @@ describe("navFor", () => {
   });
 
   it("holds only items whose content is present, with the real list", () => {
-    expect(navFor("footer", "company", "ye", available({}))).toEqual([]);
-    expect(
-      navFor("footer", "company", "ye", available({ work: true })).map(
+    const ids = (present: Parameters<typeof available>[0]) =>
+      navFor("footer", "company", "ye", available(present)).map(
         (item) => item.id,
-      ),
-    ).toEqual(["work"]);
+      );
+    expect(ids({})).toEqual(["contact"]);
+    expect(ids({ work: true })).toEqual(["work", "contact"]);
   });
 });
 

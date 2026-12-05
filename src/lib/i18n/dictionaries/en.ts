@@ -24,6 +24,7 @@ export const en = {
         seen: "Seen: media services",
         work: "Work",
         about: "About",
+        contact: "Contact",
       },
       sections: { services: "Services", work: "Work" },
       founded: ({ name, year, city }) =>
@@ -115,6 +116,78 @@ export const en = {
       showreel: "Showreel",
       quoteMessage: "Hello Future Vision, I'd like a quote for a project.",
     },
+    contact: {
+      title: "Contact",
+      description:
+        "Talk to Future Vision about a tech or media project: WhatsApp, email, or a short form. We reply with a quote made for your project.",
+      eyebrow: "Request a quote",
+      intro:
+        "Tell us what you are building or what you want people to see. A person from the team reads every request and replies.",
+      channels: "Talk to us directly",
+      whatsapp: "WhatsApp",
+      whatsappHint: "The fastest way to reach us.",
+      email: "Email",
+      emailHint: "For details, files and longer briefs.",
+      whatsappMessage: "Hello Future Vision, I'd like to talk about a project.",
+      form: "Or send a request",
+      formIntro: "Fields marked with * are required.",
+      fields: {
+        name: "Your name",
+        email: "Email",
+        phone: "Phone or WhatsApp",
+        phoneHint: "With the country code, for example +967 or +966.",
+        contactHint: "Give an email or a phone number, or both.",
+        company: "Company or organization",
+        optional: "optional",
+        interest: "What do you need?",
+        message: "Tell us about the project",
+        messageHint: "What it is, who it is for, and when you need it.",
+        consent:
+          "I agree that Future Vision contacts me about this request. We use these details for this request only.",
+      },
+      interests: {
+        built: "Tech",
+        seen: "Media",
+        both: "Tech and media",
+        unsure: "Not sure yet",
+      },
+      errors: {
+        name: {
+          required: "Enter your name.",
+          tooShort: "Enter at least 2 characters.",
+          tooLong: "Keep your name under 80 characters.",
+        },
+        contact: "Enter an email or a phone number so we can reply.",
+        email: "Enter an email like name@example.com.",
+        phone: "Enter a phone number with its country code, 8 to 15 digits.",
+        company: "Keep the name under 120 characters.",
+        interest: "Choose what you need.",
+        message: {
+          required: "Tell us a little about the project.",
+          tooShort:
+            "Write at least 20 characters so we understand the project.",
+          tooLong: "Keep the message under 2000 characters.",
+        },
+        consent: "Agree to be contacted so we can reply.",
+        summary:
+          "Some fields need your attention. Check the messages below each one.",
+      },
+      submit: "Send request",
+      sending: "Sending…",
+      sent: {
+        title: "Thank you, your request is with us.",
+        text: "A person from the team will reply soon, by email or WhatsApp.",
+        reference: "Your reference",
+        again: "Send another request",
+      },
+      failed: {
+        limit:
+          "We received several requests from this connection in the last hour. Please reach us on WhatsApp or by email instead.",
+        unavailable:
+          "Your request could not be sent right now. Please reach us on WhatsApp or by email instead; nothing you wrote was lost.",
+      },
+      honeypot: "Leave this field empty",
+    },
     about: {
       title: "About",
       description:
@@ -196,7 +269,13 @@ export const en = {
       mainNav: "Main navigation",
       sheetNav: "Site menu",
       footerNav: "Site links",
-      nav: { built: "Built", seen: "Seen", work: "Work", about: "About" },
+      nav: {
+        built: "Built",
+        seen: "Seen",
+        work: "Work",
+        about: "About",
+        contact: "Contact",
+      },
       door: {
         built: { name: "Built", hint: "Tech" },
         seen: { name: "Seen", hint: "Media" },

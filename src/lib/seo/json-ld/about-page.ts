@@ -1,4 +1,4 @@
-import type { AboutPage, Person } from "schema-dts";
+import type { AboutPage, ContactPage, Person } from "schema-dts";
 
 import type { Edition } from "@/lib/i18n/editions";
 import { editionPath } from "@/lib/i18n/paths";
@@ -42,5 +42,24 @@ export function personNode(
     ...(jobTitle ? { jobTitle } : {}),
     ...(image ? { image } : {}),
     worksFor: orgRef(origin),
+  };
+}
+
+/** The contact page (spec 0016): how to reach the company, by `@id` only. */
+export function contactPageNode(
+  {
+    name,
+    description,
+    path,
+  }: { name: string; description: string; path: string },
+  edition: Edition,
+  origin: string,
+): ContactPage {
+  return {
+    "@type": "ContactPage",
+    name,
+    description,
+    url: `${origin}${editionPath(edition, path)}`,
+    about: orgRef(origin),
   };
 }

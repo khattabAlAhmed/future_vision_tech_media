@@ -75,4 +75,12 @@ export const navItems: readonly NavItem[] = [
     group: "company",
     requires: "about",
   },
+  {
+    id: "contact",
+    label: "contact",
+    page: "contact/page.tsx",
+    path: "/contact",
+    placement: "footer",
+    group: "company",
+  },
 ];

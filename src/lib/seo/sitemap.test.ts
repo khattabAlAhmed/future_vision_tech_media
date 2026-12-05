@@ -36,7 +36,7 @@ describe("buildSitemap", () => {
       (entry) => entry.url,
     );
     expect(urls).toEqual(
-      ["", "/built", "/seen"].flatMap((path) =>
+      ["", "/built", "/seen", "/contact"].flatMap((path) =>
         ["ar", "en", "sa", "sa-en"].map(
           (edition) => `${origin}/${edition}${path}`,
         ),

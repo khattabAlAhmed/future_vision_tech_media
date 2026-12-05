@@ -41,6 +41,7 @@ export interface Dictionary {
         seen: string;
         work: string;
         about: string;
+        contact: string;
       };
       /** `###` headings, keyed by the registry's `llmsSection`. */
       sections: { services: string; work: string };
@@ -137,6 +138,58 @@ export interface Dictionary {
       testimonials: string;
       showreel: string;
       quoteMessage: string;
+    };
+    /** The contact page and form (spec 0016). Never a price. */
+    contact: {
+      title: string;
+      description: string;
+      eyebrow: string;
+      intro: string;
+      channels: string;
+      whatsapp: string;
+      whatsappHint: string;
+      email: string;
+      emailHint: string;
+      whatsappMessage: string;
+      form: string;
+      formIntro: string;
+      fields: {
+        name: string;
+        email: string;
+        phone: string;
+        phoneHint: string;
+        contactHint: string;
+        company: string;
+        optional: string;
+        interest: string;
+        message: string;
+        messageHint: string;
+        consent: string;
+      };
+      interests: { built: string; seen: string; both: string; unsure: string };
+      errors: {
+        name: { required: string; tooShort: string; tooLong: string };
+        contact: string;
+        email: string;
+        phone: string;
+        company: string;
+        interest: string;
+        message: { required: string; tooShort: string; tooLong: string };
+        consent: string;
+        /** Above the form when a send had invalid fields. */
+        summary: string;
+      };
+      submit: string;
+      sending: string;
+      sent: {
+        title: string;
+        text: string;
+        reference: string;
+        again: string;
+      };
+      failed: { limit: string; unavailable: string };
+      /** Hidden from people: the field only automated senders fill. */
+      honeypot: string;
     };
     /** The About page (spec 0014). Never a price or a slogan. */
     about: {
