@@ -59,6 +59,30 @@ _Every step needs a production build: `npm run test:e2e:prod`, or `npm run build
 - A detail page data miss (`/<edition>/services/__missing__`, `_none`) answers 404 with an empty HTML body: Next 16.4 sends an empty error shell for an on demand `notFound()`, and the not found text only arrives in the RSC payload. It was already so before this milestone. The route table row is `fixme`; the decision is owed to `/architect`.
 - Draft mode requests log "Unexpected cache miss after cache warming phase" on the server (5 lines for home plus a service). The pages still answer 200 with the draft body, and the last commit before this milestone logs the same.
 
+## Milestones: doors, states, sheet, island and footer moment (2026-12)
+_Dev server with `npm run offline:content` (the test seed) unless noted. Lighthouse on `next build` plus `next start -p 3100` with the showcase seed._
+
+### UI / manual
+- [x] At 1440px, open each door → the band shows the door name, intro, numbered services and (from `lg`) a preview of the service under the pointer or focus → AC-3
+- [x] With `/built` and `/seen` in the nav list, the door label is a link to the overview and the panel ends with "All … services" → AC-5
+- [x] Scroll to 100px → the bar turns solid; scroll down past twice its height → hidden at `light`, the island at `full`; scroll up → the bar again; Escape closes an open door and focuses its summary → AC-9, AC-11
+- [x] At `full`, press the Built chip → the bar comes back with Built open and focus on its summary → AC-11
+- [x] At 390px in Arabic, open the menu → the sheet slides from the inline end with both doors as disclosures → AC-12
+- [x] The footer signature splits the headline in two lines, Built half then Seen half, in their door colors, in the dark tone on both themes → AC-13
+- [ ] The visual review on a Vercel preview (both languages, mobile and desktop, `full` and `light`) → AC-20 (needs the Sanity project and a preview deploy)
+
+### Commands
+- [x] `npm test` → 620 passed
+- [x] `npx playwright test e2e/site-shell.spec.ts` → 92 passed (mobile and desktop)
+- [x] Full e2e run on the test seed: everything passes except the checks that match `cdn.sanity.io` URLs (`media-images`, `media-clip`), which only a real Sanity project serves. The offline content server answers on `localhost:3333`.
+- [x] Lighthouse mobile (production build, showcase seed): Accessibility, Best Practices and SEO 100 on `/en`, `/ar`, `/en/built`, `/ar/seen` and a service page; Performance 92 to 95, CLS at most 0.006 → AC-19 (Core Web Vitals part)
+
+### Deviations from the spec text
+- **AC-11, expand triggers.** The island expands on scroll up, on a chip or the menu button, and when focus enters the bar's own controls. It does not expand when the pointer or focus merely enters the island: that would turn the island back into the bar under the pointer before a chip could be pressed. Recorded in `shell-enhance.tsx`.
+- **AC-11, morph.** The morph animates the island box from the bar's rect with a GSAP transform (no Flip plugin), then fades the controls in; it still animates `transform` and `opacity` only and never adds DOM nodes.
+- **AC-13, signature split.** `splitHeadline` splits at the first ellipsis, else at the first sentence end (`.`, `!` or `?` before a space), so the English headline "Built to work. Made to be seen." splits in two like the Arabic one.
+- **Island brand.** The island holds a second, compact brand link; it is `display: none` in bar mode, so it is out of the accessibility tree there.
+
 ## Acceptance-criteria coverage
 - AC-1 … header and footer steps, site-shell e2e · AC-2 … nav guard test · AC-3, AC-4 … door steps · AC-6 … market and empty door steps · AC-7 … quote button step · AC-8 … switch steps · AC-9, AC-12 (no JavaScript part) … JavaScript off step · AC-10 … offset step · AC-13 … footer steps · AC-14 … logo step · AC-16 … refresh and failure steps · AC-17 … typecheck and query tests
 - Later milestones: AC-5, AC-9 (scroll states), AC-11, AC-12 (sheet), AC-15, AC-18 to AC-20

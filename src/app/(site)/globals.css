@@ -344,6 +344,14 @@
 }
 
 /*
+ * A lone Arabic word on an English page (the language switch) uses the
+ * system Arabic face, so English pages never fetch a Plex Arabic file for it.
+ */
+html:lang(en) [lang="ar"] {
+  font-family: "Plex Arabic Fallback", system-ui, sans-serif;
+}
+
+/*
  * Size matched local fallback for IBM Plex Sans Arabic (next/font's automatic
  * one is tuned for Latin). Arabic code points only, so Latin text in an
  * Arabic page still falls through to Plex Sans. Tuned against Segoe UI for

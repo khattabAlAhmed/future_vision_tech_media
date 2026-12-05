@@ -54,7 +54,8 @@ export interface DoorOverviewProps {
  *
  * - The hero is type only: the door's name at display size, its hint and
  *   intro, and how many services it holds, counted from the list itself.
- *   The H1 is the LCP element; no media loads above the fold.
+ *   On a phone the first card's cover can be the LCP, so it loads eagerly
+ *   and the first row is never revealed.
  * - Every visible service as an image led card, in dashboard order, on a
  *   staggered two column grid (the second column sits lower).
  * - The other door as one large link, then "request a quote". No price.
@@ -137,13 +138,11 @@ export function DoorOverview({
             >
               {ui.overview.servicesHeading[side]}
             </Heading>
-            <Reveal
-              as="ol"
-              stagger
-              className="mt-12 grid gap-x-10 gap-y-16 md:grid-cols-2 md:pb-28 lg:gap-x-16"
-            >
-              {services.map((service, index) => (
-                <li key={service.slug} className="md:even:translate-y-28">
+            {/* The first row can be the page's LCP on a phone: it loads
+                eagerly and is never revealed (spec 0005, AC-8). */}
+            <ol className="mt-12 grid gap-x-10 gap-y-16 md:grid-cols-2 md:pb-28 lg:gap-x-16">
+              {services.map((service, index) => {
+                const card = (
                   <Card
                     href={servicePath(edition, service.slug)}
                     eyebrow={serviceIndex(locale, index)}
@@ -156,6 +155,7 @@ export function DoorOverview({
                             ratio="4/3"
                             sizes="(min-width: 88rem) 38rem, (min-width: 48rem) 45vw, 100vw"
                             alt=""
+                            lcp={index === 0}
                             className="motion-full:transition-[scale] motion-full:duration-700 motion-full:ease-out motion-full:group-hover:scale-[1.03]"
                           />
                         </MediaFrame>
@@ -166,9 +166,19 @@ export function DoorOverview({
                       <p className="max-w-[34rem]">{service.summary}</p>
                     ) : null}
                   </Card>
-                </li>
-              ))}
-            </Reveal>
+                );
+                const itemClass = "md:even:translate-y-28";
+                return index < 2 ? (
+                  <li key={service.slug} className={itemClass}>
+                    {card}
+                  </li>
+                ) : (
+                  <Reveal key={service.slug} as="li" className={itemClass}>
+                    {card}
+                  </Reveal>
+                );
+              })}
+            </ol>
           </Container>
         </Section>
       ) : null}

@@ -26,13 +26,13 @@ All three are self hosted through `next/font/google` in `src/app/(site)/[edition
 | IBM Plex Sans Arabic | Arabic body and UI text | 400, 600 | `--font-plex-ar` |
 | IBM Plex Sans | Latin body and UI text | 400, 600 (variable axis) | `--font-plex-latin` |
 
-Utilities: `font-display` and `font-sans`. The stack follows the language of the text: under `:lang(ar)` the body stack is Plex Sans Arabic, then Plex Sans; under `:lang(en)` it is Plex Sans, then Plex Sans Arabic. Every stack ends with `system-ui, sans-serif`.
+Utilities: `font-display` and `font-sans`. The body stack is Plex Sans, then Plex Sans Arabic, in both languages: Plex Sans covers Latin only, so Arabic letters fall through to Plex Sans Arabic while Latin, digits and the spaces between Arabic words come from the one Plex Sans file. Every stack ends with `system-ui, sans-serif`.
 
 **Arabic rules**
 
 - Never `letter-spacing` on Arabic text; it breaks the joins between letters. The tracking rules below are Latin only, through the `latin:` variant.
 - Arabic line height is at least 1.7 for body text (Latin at least 1.5). The type scale sets this for you.
-- Arabic inside an English page (a language switch, a quote) carries `lang="ar"` and picks up the Arabic stack on its own. English inside an Arabic page uses Plex Sans Arabic, whose Latin letters are Plex Sans, so no extra file loads.
+- Arabic inside an English page (a language switch, a quote) carries `lang="ar"`. It is set in the system Arabic face (`Plex Arabic Fallback`), so an English page never fetches a Plex Arabic file for one word.
 - Digits are Latin (0 to 9) in both languages. Format every number with `formatNumber(locale, value)` from `src/lib/i18n/dictionary.ts`.
 - Numbers with a sign, percentages, phone numbers, emails and URLs inside Arabic text sit in a left to right isolate: `<bdi dir="ltr">+40%</bdi>` in JSX, or `isolateLtr()` inside a plain string. Email, phone and URL inputs are always `dir="ltr"`.
 
@@ -40,7 +40,7 @@ Utilities: `font-display` and `font-sans`. The stack follows the language of the
 
 The first view of a page loads at most 5 font files, all `woff2` with `font-display: swap`, and the swap shifts layout by 0.1 or less on a 360px screen. Only Alexandria is preloaded (next/font preloads per file, not per edition). Plex Sans Arabic has a hand tuned fallback, `Plex Arabic Fallback` in `globals.css` (Segoe UI, Geeza Pro or Tahoma, limited to Arabic letters); the Latin faces use next/font's automatic fallback.
 
-Watch for: semibold Arabic text with spaces in the first view loads one more file (the space comes from the Latin part of the 600 weight). The skip link is regular weight for this reason. Adding a weight or a face needs the same budget check (`e2e/design-system-behavior.spec.ts`).
+Today: Alexandria (Arabic and Latin, both preloaded), Plex Sans Arabic 400 and 600 (Arabic letters only) and Plex Sans (one variable file) on Arabic pages; English pages skip Plex Sans Arabic. Adding a weight or a face needs the same budget check (`e2e/design-system-behavior.spec.ts`).
 
 ## Type scale
 
@@ -222,7 +222,7 @@ Links: an internal path (starts with `/`) uses `next/link`; anything else a plai
 
 **FacetDivider** (server). The angled rule; decoration, hidden from screen readers.
 
-**DoorOverview** (server, `src/components/overview/`). The Built and Seen overview body: a type only hero (the hint as eyebrow, the door name at `display-1` in the door highlight, the intro, and the service count at `display-2` under a rule, with the door icon drawn thin and faint at the inline end from `lg`), then every visible service as a `Card` with a 4/3 facet cover on a two column grid whose second column sits lower, then the other door as one large link, then the quote block. The hero holds no media, so the H1 is the LCP element.
+**DoorOverview** (server, `src/components/overview/`). The Built and Seen overview body: a type only hero (the hint as eyebrow, the door name at `display-1` in the door highlight, the intro, and the service count at `display-2` under a rule, with the door icon drawn thin and faint at the inline end from `lg`), then every visible service as a `Card` with a 4/3 facet cover on a two column grid whose second column sits lower, then the other door as one large link, then the quote block. The hero holds no media; on a phone the first card's cover is the largest thing in the first view, so it carries `lcp` and the first row is never revealed.
 
 **Disclosure** and **DisclosureGroup** (server). The browser's own `<details>` and `<summary>`: no script, the answer is always in the HTML, find in page opens it, Enter and Space toggle it, and the open state is announced natively. Props: `title`, `defaultOpen?`, `name?`. `DisclosureGroup` (`id` required, `exclusive?`) gives every item the same `name`, so opening one closes the others.
 
@@ -347,6 +347,17 @@ ffmpeg -i in.mov -vf scale=-2:720 -c:v libx264 -crf 28 -preset slow -an -t 12 -m
 ```
 
 - The poster is the clip's light version and its first paint: pick a frame that works as a still, and mark it decorative when it adds nothing to the text.
+
+## Shell
+
+The header, the menu sheet and the footer ([spec 0009](docs/specs/0009-site-shell/index.md)), in `src/components/shell/`. The server HTML is final; `ShellEnhance` only writes `data-scrolled`, `data-hidden`, `data-header` and the `open` state of the disclosures.
+
+- **Header states, by level.** At the top the bar is see through over a scrim, and solid once the page scrolls 48px, a door is open, or the first section is light. Past twice the bar's height, scrolling down hides it at `light`, turns it into the island at `full`, and does nothing at `still`. Scrolling up brings the bar back. It never hides while focus is in it, a door or the market menu is open, or the sheet is open. Without JavaScript it is `absolute` and scrolls away.
+- **The island** (`full` only). A `surface-raised` box with the `facet-lg` cut at the inline end, block start corner: the compact brand, a chip per door (`Cube`, `Eye`, label on hover or focus, from `lg`), the quote icon (below `lg`) and the menu button, with a 2px reading progress rule in the `focus` color along its block end edge. The box grows from the bar's rect with a transform. A chip brings the bar back and opens its door.
+- **Door panels.** Each door is a `<details name="site-door">`, so one is open at a time with or without JavaScript. Open, it is a band across the page: the door name at `display-2` with its intro and the link to the overview, the numbered services (two columns from `xl` when long), and from `lg` a preview of the service under the pointer or focus, picked by `:has()` in CSS alone (first 8). The door label links to the overview page; the caret beside it toggles the panel.
+- **The sheet** (below `lg`). The menu is a `<details>` that works without JavaScript; with it, the press loads `MobileSheet` on demand and opens it as a `Dialog` sheet from the inline end: both doors as disclosures, then the quote button, language, market, theme and motion switches.
+- **The footer**, always in the dark tone: the headline signature in two lines (the Built half then the Seen half, in their door colors, revealed in turn), a drawn `FacetDivider`, the supporting line, the service columns by door, company links and contact, then the bottom bar (copyright, switches).
+- **The nav list.** Fixed pages join the header or footer only through `src/lib/nav/items.ts`, once their page exists (`nav-contract.test.ts`). Services never go there; the doors and columns read them from Sanity.
 
 ## Usage rules
 

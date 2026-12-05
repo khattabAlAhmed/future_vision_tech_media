@@ -180,7 +180,7 @@ Header, footer and navigation around every page, with the language switch, the m
     - deferred: the not found row of the route table is `fixme`. A detail page data miss answers 404 with an empty HTML body (decision owed: `/architect`)
   - [x] Doors, states and the sheet: light scroll states, door mega panels with the CSS preview, the market menu, the `<details>` menu with the on demand sheet (AC-3 to AC-5, AC-7, AC-8, AC-9, AC-12, AC-14)
   - [x] The island and the footer moment: the Flip facet island at `full` with chips and the progress rule, the signature line and its reveal (AC-9, AC-11, AC-13, AC-15)
-  - [ ] Quality bar and sign off: axe, contrast and Web Vitals at every level, `design.md` Shell section and the preview page, your review on a Vercel preview (AC-18 to AC-20)
+  - [ ] Quality bar and sign off: axe, contrast and Web Vitals at every level, `design.md` Shell section and the preview page, your review on a Vercel preview (AC-18 to AC-20). Done so far: the `design.md` Shell section, axe and Lighthouse on a local production build (see `verify.md`); open: the preview page, your review on a Vercel preview
 - [ ] Verify it: `/check verify site shell`
 - [ ] Test it: `/test site shell`
 spec [0009](../specs/0009-site-shell/index.md) · standard [0010](../specs/0010-published-first-page-render.md) · code in `src/components/shell/`, `src/lib/nav/`, `src/lib/stats.ts`, `e2e/site-shell.spec.ts`
