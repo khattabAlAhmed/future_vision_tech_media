@@ -128,6 +128,16 @@ export interface Dictionary {
         message: (title: string) => string;
       };
     };
+    /** The home page blocks (spec 0015). Never a price. */
+    home: {
+      doors: string;
+      doorServices: (door: string) => string;
+      work: string;
+      allWork: string;
+      testimonials: string;
+      showreel: string;
+      quoteMessage: string;
+    };
     /** The About page (spec 0014). Never a price or a slogan. */
     about: {
       title: string;

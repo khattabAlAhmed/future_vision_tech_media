@@ -14,6 +14,12 @@ export interface VHeroProps {
   poster: ReactNode;
   /** Sizes and lays out the hero box (height, padding, grid). */
   className?: string;
+  /**
+   * Places the V layer inside the box (it fills the box by default), so the
+   * V can sit beside or above the text instead of under it. The V centers
+   * in this layer and sizes to its shorter side.
+   */
+  markClassName?: string;
   /** The hero text: the page's h1 and first lines, painted above the V. */
   children: ReactNode;
 }
@@ -27,7 +33,12 @@ export interface VHeroProps {
  * fills the V layer, which already exists, so nothing shifts, and it is
  * never the LCP element.
  */
-export function VHero({ poster, className, children }: VHeroProps) {
+export function VHero({
+  poster,
+  className,
+  markClassName,
+  children,
+}: VHeroProps) {
   return (
     <div className={cn("group/vhero relative isolate", className)}>
       <div className="absolute inset-0 *:size-full *:object-cover">
@@ -35,12 +46,18 @@ export function VHero({ poster, className, children }: VHeroProps) {
       </div>
       <div
         aria-hidden="true"
-        className="[container-type:size] pointer-events-none absolute inset-0 grid place-items-center overflow-hidden"
+        className={cn(
+          "[container-type:size] pointer-events-none absolute inset-0 grid place-items-center overflow-hidden",
+          markClassName,
+        )}
       >
         <VMark className="w-[min(72cqw,72cqh)] transition-opacity duration-(--motion-duration-reveal) ease-(--motion-ease-out) group-has-[[data-v3d=live]]/vhero:opacity-0 group-has-[[data-v3d=live]]/vhero:delay-[900ms]" />
         <VHeroCanvas />
       </div>
-      <div className="relative">{children}</div>
+      {/* Lets pointer events through to the poster (a clip's pause
+          control), except where the text opts back in with
+          `pointer-events-auto`. */}
+      <div className="pointer-events-none relative">{children}</div>
     </div>
   );
 }

@@ -234,10 +234,14 @@ The regular contact form plus WhatsApp and email, with every request landing in 
 
 ## Slice 7: Home
 
-### 16. Home page · needs a decision
+### 16. Home page
 The front door: showreel, the message in its three layers, the two doors (Built and Seen), selected work, testimonials, and a slot for the vision tool invite later.
 **Done when:** every home block reads from the dashboard (including "show on home" and order); the proof line uses the shared numbers; the page stays "good" on mobile Core Web Vitals with the showreel present.
-- [ ] Design it (spec): `/architect home page`
+- [x] Design it (spec): agent decided, open to the owner's revision
+- [x] Build it: the 3D V hero with the message and proof line, the stat row, the two doors with their services marked for home, selected work, the showreel, testimonials and the quote block; every block absent when the dashboard gives it nothing
+- [ ] Verify: `/check verify`
+- [x] Test: `e2e/home.spec.ts`
+spec [0015](../specs/0015-home-page.md) · code in `src/components/home/`, `src/app/(site)/[edition]/(pages)/page.tsx`
 
 ### 17. 3D V hero with light fallback · in-progress
 The one strong first moment: the V facets form in 3D and open onto the video, only on capable devices, with a static image for everyone else.

@@ -268,6 +268,45 @@ export const testimonialsListQuery = defineQuery(`*[
   ${clientProjection}
 }`);
 
+// Params: $locale, $market, $includeHidden. The home blocks (spec 0015): the
+// services, case studies and testimonials marked "show on home", in
+// dashboard order. Work has no market filter (Saudi first on /sa).
+// Tags: service, work, sector, client, testimonial.
+export const homePageQuery = defineQuery(`{
+  "services": *[
+    _type == "service" && ${visibleFilter} && ${marketFilter} && showOnHome == true && defined(slug.current)
+  ] ${marketOrder} {
+    _id,
+    "slug": slug.current,
+    side,
+    "title": select($locale == "ar" => title.ar, title.en)
+  },
+  "work": *[
+    _type == "work" && ${visibleFilter} && showOnHome == true && defined(slug.current)
+  ] ${marketOrder} [0...4] {
+    _id,
+    "slug": slug.current,
+    "title": select($locale == "ar" => title.ar, title.en),
+    "summary": select($locale == "ar" => summary.ar, summary.en),
+    year,
+    "coverImage": coverImage{ ${imageProjection} },
+    ${sidesProjection},
+    ${sectorsProjection},
+    ${clientProjection}
+  },
+  "testimonials": *[
+    _type == "testimonial" && ${visibleFilter} && ${marketFilter} && showOnHome == true
+  ] ${marketOrder} [0...3] {
+    _id,
+    "quote": select($locale == "ar" => quote.ar, quote.en),
+    "isTranslated": originalLanguage != $locale,
+    "personName": select($locale == "ar" => personName.ar, personName.en),
+    "personRole": select($locale == "ar" => personRole.ar, personRole.en),
+    "photo": photo{ ${imageProjection} },
+    ${clientProjection}
+  }
+}`);
+
 // Params: $ids, $types, $locale. What the sitemap and llms.txt list (spec
 // 0006): the singletons behind fixed pages, and the newest visible document
 // of listing types, for `lastmod`. Each content entry in the SEO route

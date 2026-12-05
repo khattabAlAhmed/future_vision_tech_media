@@ -38,11 +38,12 @@ Feature 17 asks for a 3D V that forms and opens onto the video, only on capable 
 
 ## Component API
 
-`VHero({ poster, className, children })` in `src/components/hero/v-hero.tsx` (server):
+`VHero({ poster, className, markClassName, children })` in `src/components/hero/v-hero.tsx` (server):
 
 - `poster`: a server rendered ReactNode filling the hero (a `SanityImage`, an `AmbientVideo`, or a decorative box). Direct children get `size-full object-cover`. It should not carry its own V: `VHero` draws it.
 - `className`: sizes and lays out the box (height, flex or grid, border).
-- `children`: the hero text, painted above the V. On a page, this holds the page's h1. Give the text its own scrim if it sits over the V.
+- `markClassName`: places the V layer inside the box (it fills the box by default), so the V can sit beside or above the text; the V centers in that layer and sizes to its shorter side. Added with the home page (spec 0015).
+- `children`: the hero text, painted above the V. On a page, this holds the page's h1. Give the text its own scrim if it sits over the V. The text layer lets pointer events through to the poster (a clip's pause control); the text opts back in with `pointer-events-auto`.
 
 ## Code area
 

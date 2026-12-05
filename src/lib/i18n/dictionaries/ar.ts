@@ -107,6 +107,15 @@ export const ar = {
         message: (title) => `مرحبًا، أودّ الحصول على عرض سعر لخدمة ${title}.`,
       },
     },
+    home: {
+      doors: "بابان، واستوديو واحد",
+      doorServices: (door) => `خدمات ${door}`,
+      work: "أعمال مختارة",
+      allWork: "شاهد كل أعمالنا",
+      testimonials: "ماذا يقول عملاؤنا",
+      showreel: "الشريط التعريفي",
+      quoteMessage: "مرحبًا فيوتشر فيجن، أرغب في عرض سعر لمشروع.",
+    },
     about: {
       title: "من نحن",
       description:

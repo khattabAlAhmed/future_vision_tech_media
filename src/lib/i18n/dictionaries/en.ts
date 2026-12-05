@@ -106,6 +106,15 @@ export const en = {
         message: (title) => `Hello, I would like a quote for ${title}.`,
       },
     },
+    home: {
+      doors: "Two doors, one studio",
+      doorServices: (door) => `${door} services`,
+      work: "Selected work",
+      allWork: "See all our work",
+      testimonials: "What clients say",
+      showreel: "Showreel",
+      quoteMessage: "Hello Future Vision, I'd like a quote for a project.",
+    },
     about: {
       title: "About",
       description:
