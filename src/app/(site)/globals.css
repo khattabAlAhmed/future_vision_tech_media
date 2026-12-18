@@ -1131,6 +1131,87 @@ html[data-motion="full"]::view-transition-new(.fv-page) {
 }
 
 /*
+ * The door crossings (spec 0019, AC-5), at full only: PageTransition gives
+ * the entering page `fv-door-built` or `fv-door-seen` when the visitor enters
+ * a door from outside it. The pseudo elements sit outside every [data-door],
+ * so each repeats its door's tokens (tokens.test.ts keeps them in step).
+ * The new page is in the DOM at once; only its snapshot is masked.
+ */
+::view-transition-new(.fv-door-built) {
+  --door-duration-base: 320ms;
+  --door-duration-draw: 1400ms;
+  --door-ease: cubic-bezier(0.7, 0, 0.3, 1);
+  --door-stagger: 40ms;
+  /* The four V facets (from vFacets, set on <html> by the layout), then a
+     fill that opens from the center once the V has assembled. */
+  mask-image:
+    var(--door-facet-1), var(--door-facet-2), var(--door-facet-3),
+    var(--door-facet-4), linear-gradient(#000 0 0);
+  mask-repeat: no-repeat;
+  animation: door-v-assemble calc(var(--door-duration-base) * 2)
+    var(--door-ease) both;
+}
+
+/* The facets come in from their own side (the V is never mirrored). */
+@keyframes door-v-assemble {
+  from {
+    mask-size:
+      36vmin auto,
+      36vmin auto,
+      36vmin auto,
+      36vmin auto,
+      0 0;
+    mask-position:
+      calc(50% - 60vw) calc(50% + 30vh),
+      calc(50% - 25vw) calc(50% + 60vh),
+      calc(50% + 25vw) calc(50% + 60vh),
+      calc(50% + 60vw) calc(50% + 30vh),
+      50% 50%;
+  }
+  55% {
+    mask-size:
+      36vmin auto,
+      36vmin auto,
+      36vmin auto,
+      36vmin auto,
+      0 0;
+    mask-position: 50% 50%;
+  }
+  to {
+    mask-size:
+      400vmax auto,
+      400vmax auto,
+      400vmax auto,
+      400vmax auto,
+      100% 100%;
+    mask-position: 50% 50%;
+  }
+}
+
+::view-transition-new(.fv-door-seen) {
+  --door-duration-base: 900ms;
+  --door-duration-draw: 2400ms;
+  --door-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --door-stagger: 120ms;
+  /* The iris sits on the end side, as on the Seen hero. */
+  --door-iris-x: 80%;
+  animation: door-iris var(--door-duration-base) var(--door-ease) both;
+}
+
+html[dir="rtl"]::view-transition-new(.fv-door-seen) {
+  --door-iris-x: 20%;
+}
+
+@keyframes door-iris {
+  from {
+    clip-path: circle(0 at var(--door-iris-x) 40%);
+  }
+  to {
+    clip-path: circle(150vmax at var(--door-iris-x) 40%);
+  }
+}
+
+/*
  * The theme switch (spec 0011): the new theme opens in a circle from the
  * toggle. Only while `data-theme-switch` is set, so page changes keep their
  * own crossfade. Never at still (the toggle skips the transition there).

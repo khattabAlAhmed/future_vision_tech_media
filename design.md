@@ -155,6 +155,67 @@ Everything that uses the accent (buttons, Seen tags, Seen highlights, eyebrow li
 - `<Section door="built">` makes `highlight` turquoise (deep teal on light). `<Section door="seen">` makes it the accent on dark; on light, highlighted text is `ink`, a Seen `Tag` is an accent fill with an ink edge, and an eyebrow is ink text with an accent angle line beside it.
 - Popovers (Select, Menu) render at the end of the page, so they copy the tone of the region their trigger sits in (a light section, or a dark region on the light theme) when they open. Dialogs follow the page theme.
 
+## The worlds
+
+Governed by [spec 0019](docs/specs/0019-built-seen-worlds/index.md). The two doors look like two studios. Built (ما يُبنى) is a live schematic: precise, measured, quick. Seen (ما يُرى) is a screening room: cinematic, dark, slow. Shared pages (home, work, about, contact) stay as they are. Every page of a door sets `data-world` on its `<main>`, outside any draft swap.
+
+### Accent by world
+
+- Amber stays the site accent on `:root` and on every shared page, including shared sections marked `data-door="seen"` (the home testimonials).
+- Coral is the accent inside `main[data-world="seen"]`, on the header of a Seen page (`body:has(main[data-world="seen"]) .site-header`), and on `.seen-accent` (the Seen panel on home). Coral is never text on the light tone.
+- The contrast test checks every world pair (`tokens.contrast.ts`).
+
+### World tokens
+
+| Token | Dark | Light | Role |
+|---|---|---|---|
+| `--drawing-line` | turquoise | ink 950 | blueprint lines, rules, grid |
+| `--drawing-face` | teal | teal 700 | blueprint faces |
+| `--drawing-label` | turquoise | teal 700 | mono labels and indexes |
+| `--iris-scrim` | ink 950 at 86% | same | the dark layer under Seen hero text |
+| `--iris-ring` | turquoise | same | the iris ring |
+| `--letterbox` | black | same | letterbox bars |
+
+### Type
+
+IBM Plex Mono 500, Latin only, is the Built label face. It loads only where it is used (`preload: false`) and is used only through `.label-mono` inside `main[data-world="built"]`. In Arabic, `.label-mono` falls back to Plex Arabic at 600 with normal letter spacing. Seen labels use the body face in the highlight color, with tabular numbers.
+
+### Indexes
+
+S-01 (a Built service), Chapter 01 (a Seen service) and D-01 (a deliverable) come from the order of the edition's own list (`src/components/worlds/indexes.ts`). Never store them in content.
+
+### Components (`src/components/worlds/`)
+
+| Piece | World | What it is |
+|---|---|---|
+| `BlueprintV` | Built | The V as a measured drawing: facet outlines, corners A to F with coordinates, dimension lines. Always LTR; draws itself at full |
+| `Ruler`, `MeasuredRule`, `CropPlate`, `.measured-grid` | Built | The ruler strip, the measured rule under a title, an image plate with crop marks, the drawing grid |
+| `LayerGrid`, `BuiltSteps`, `AsideIndex`, `TitleBlock` | Built | Services by layer (interfaces, logic, ground) with S indexes, numbered steps, the section index at the inline start, the drawing's title block in the closing |
+| `Iris`, `Letterbox` | Seen | The iris over the Seen still (or the drawn eye when there is none), the letterbox bars around a frame |
+| `ChapterReel`, `ReelButtons` | Seen | A horizontal reel with scroll snap; the buttons show only when it overflows and follow the reading direction. A reel without links takes focus itself |
+| `Credits` | Seen | Steps or deliverables as film credits, centered |
+| `DoorMark` | both | The door's own mark (facets or eye), drawn in `currentColor`; stands in for the service glyphs until they ship |
+| `WorldClosing`, `ServiceFaq`, `DoorPanelWorld` | both | The closing band with the quote and WhatsApp buttons, the FAQ block, the small world on a home door panel |
+
+**BuiltOverview**: a measured hero (ruler, sheet row, the door name, the measured rule, the motto, the quote button, the drawn V), the system as layer rows, the steps, two work plates, then the closing with the title block. **BuiltService**: a sheet of the same drawing: hero with the sheet index and a crop plate, then overview, spec sheet, deliverables, steps, related work, FAQ, quote block, other services, each left out when empty. Never the Seen only fields.
+
+**SeenOverview**: a dark letterboxed hero with the iris and the showreel in the dialog player, the chapters reel, now showing (the first film wide at 2.39/1), the steps as dark credits, then the closing. **SeenService**: a chapter: a dark letterboxed cover at 2.39/1 with the chapter index and the reel button, then overview, stills reel, credits, related films, steps as credits, FAQ, quote block, other chapters, each left out when empty. The hero, the stills and the steps are pinned dark; text sits only on the scrim.
+
+### Motion
+
+Each door has its own tokens under `[data-door]`, kept in step with `motionTokens.door` in `tokens.ts`:
+
+| Variable | Built | Seen |
+|---|---|---|
+| `--door-duration-base` | 320ms | 900ms |
+| `--door-duration-draw` | 1400ms | 2400ms |
+| `--door-ease` | `cubic-bezier(0.7, 0, 0.3, 1)` | `cubic-bezier(0.22, 1, 0.36, 1)` |
+| `--door-stagger` | 40ms | 120ms |
+
+- At full, the blueprint V draws on load and on hover or focus of a `.door-world`; the iris opens the same way. At light and still they sit finished.
+- Door crossings (`PageTransition`, at full only): entering Built from outside it, the V's four facets fly in from their own side, assemble, and open the new page (four mask layers from `vFacets`, set on `<html>` as `--door-facet-1` to `--door-facet-4`). Entering Seen from outside it, an iris opens at 80% of the inline size and 40% of the height (20% in RTL). Between pages of the same door and into shared pages, the usual crossfade and slide. The door of a page comes from its path or the `slugDoors` map; no request is made.
+- The crossings only mask the new page's snapshot; the page itself is in the DOM at once.
+
 ## Spacing and layout
 
 | Token | Value | Utility |
@@ -224,7 +285,7 @@ Links: an internal path (starts with `/`) uses `next/link`; anything else a plai
 
 **FacetDivider** (server). The angled rule; decoration, hidden from screen readers.
 
-**DoorOverview** (server, `src/components/overview/`). The Built and Seen overview body: a type only hero (the hint as eyebrow, the door name at `display-1` in the door highlight, the intro, and the service count at `display-2` under a rule, with the door icon drawn thin and faint at the inline end from `lg`), then every visible service as a `Card` with a 4/3 facet cover on a two column grid whose second column sits lower, then the other door as one large link, then the quote block. The hero holds no media; on a phone the first card's cover is the largest thing in the first view, so it carries `lcp` and the first row is never revealed.
+**BuiltOverview, SeenOverview, BuiltService, SeenService** (server, `src/components/worlds/`). The door pages and the service pages are two worlds, not one template; see The worlds below.
 
 **Disclosure** and **DisclosureGroup** (server). The browser's own `<details>` and `<summary>`: no script, the answer is always in the HTML, find in page opens it, Enter and Space toggle it, and the open state is announced natively. Props: `title`, `defaultOpen?`, `name?`. `DisclosureGroup` (`id` required, `exclusive?`) gives every item the same `name`, so opening one closes the others.
 
@@ -234,7 +295,7 @@ Links: an internal path (starts with `/`) uses `next/link`; anything else a plai
 
 **VHero** (server, `src/components/hero/`, [spec 0012](docs/specs/0012-3d-v-hero.md)). The home hero's one strong moment. Props: `poster` (a server rendered image, clip or decorative box; it fills the box, so give it no V of its own), `className` (height and layout), `children` (the hero text with the page's h1, painted on top; give it its own scrim where it covers the V). Everyone gets the poster, the flat logo (`VMark`: the eye and the V's four facets as two `LogoMark` layers, `min(72cqw, 72cqh)` wide, centered) and the text in the server HTML. At `full` only, after load and idle, a 5 KB WebGL2 chunk draws the same four facets on an `aria-hidden` canvas over the flat logo: they fly in from depth around the eye (about 1.6 s), tilt toward a mouse, and open apart as the hero scrolls away; the flat facets fade out once they land, and the eye stays. At `light` and `still`, or without WebGL2, nothing downloads and the flat V stays. The V is a logo and is never mirrored in RTL.
 
-**HomeBody** (`src/components/home/`). The front door: `VHero` at up to 92svh with the hero clip (or a decorative brand gradient) under a bottom-up surface scrim, the V placed at the inline end from `lg` (`markClassName`) and above the text on phones, the text bottom aligned (headline `display-1`, supporting line, the two overview pages as primary and secondary buttons, the proof line), then the stat row, the two doors as large faceted panels (door name at `display-2` in its highlight, intro, its home services as pill links, the overview link with a round arrow), selected work (`WorkCard`, first across the row), the showreel in the dialog player, testimonials as faceted quote cards, then the quote block.
+**HomeBody** (`src/components/home/`). The front door: `VHero` at up to 92svh with the hero clip (or a decorative brand gradient) under a bottom-up surface scrim, the V placed at the inline end from `lg` (`markClassName`) and above the text on phones, the text bottom aligned (headline `display-1`, supporting line, the two overview pages as primary and secondary buttons, the proof line), then the stat row, the two doors as large faceted panels (a small world on top: the measured grid and the blueprint V for Built, a small letterbox with the Seen still or the drawn eye behind a small iris for Seen; then the door name at `display-2` in its highlight, intro, its home services as pill links, the overview link with a round arrow), selected work (`WorkCard`, first across the row), the showreel in the dialog player, testimonials as faceted quote cards, then the quote block.
 
 **ContactBody** (`src/components/contact/`). A type led hero (eyebrow "Request a quote", the title at `display-1`, the intro as a `heading-2` lead), then under a rule the direct channels as large faceted link cards (WhatsApp in the Seen highlight, email in the Built highlight; the value left to right, a hint, an outward arrow), sticky from `lg`, beside the form. The form: two columns from `md` for name, company, email and phone; the interest as native radio chips (filled ink when chosen); the message; a native consent checkbox; the primary button at `lg`. Errors sit under each field in `danger` with a summary above the form; the confirmation replaces the form (a check icon, the heading, the reference in mono at `heading-3`). The radios and checkbox are native so the form works before hydration.
 
@@ -304,7 +365,7 @@ Governed by [spec 0005](docs/specs/0005-motion-adaptive-performance/index.md). M
 | `PinSection` | A short row of cards | Pins and moves the cards along the inline axis (mirrored in RTL) | Cards stack |
 | `Magnetic` | Wrap one `Button` or link | A pull toward the pointer, at most 8px, fine pointers only | Nothing |
 | `MediaCursor` | Wrap one `MediaFrame`; label from `ui.motion.cursorView` or `ui.motion.cursorPlay` | A pill label follows the pointer; the native cursor stays | Nothing |
-| `PageTransition` | Once, in the edition layout | Crossfade plus a 16px slide from the inline end | Crossfade at light, nothing at still |
+| `PageTransition` | Once, in the edition layout; give it `slugDoors` | Crossfade plus a 16px slide from the inline end; entering a door from outside it plays that door's crossing (The worlds, Motion) | Crossfade at light, nothing at still |
 
 ### Tokens
 

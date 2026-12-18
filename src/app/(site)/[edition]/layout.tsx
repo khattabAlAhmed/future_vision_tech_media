@@ -9,6 +9,8 @@ import { Suspense } from "react";
 
 import { MotionRuntime } from "@/components/motion/motion-runtime";
 import { PageTransition } from "@/components/motion/page-transition";
+import { getNavServices } from "@/components/shell/shell-data";
+import { doorFacetMasks, slugDoorsOf } from "@/lib/motion/door-crossing";
 import { SiteFooter } from "@/components/shell/site-footer";
 import { SiteHeader } from "@/components/shell/site-header";
 import { SkipLink } from "@/components/ui/skip-link";
@@ -105,8 +107,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function EditionLayout({
   children,
 }: LayoutProps<"/[edition]">) {
-  const { locale, dir } = await getEdition();
+  const { locale, market, dir } = await getEdition();
   const { ui } = dictionaryFor(locale);
+  // The door of every service page, for the door crossings (spec 0019, AC-5).
+  // The same cached read as the header's; a failed read means no crossings.
+  const services = await getNavServices(locale, market);
+  const slugDoors = services ? slugDoorsOf(services) : {};
 
   // The head scripts set data-motion (spec 0005, AC-1) and data-theme (spec
   // 0011) before the first paint; React never renders either, so
@@ -116,6 +122,7 @@ export default async function EditionLayout({
       lang={locale}
       dir={dir}
       className={fontVariables}
+      style={doorFacetMasks()}
       suppressHydrationWarning
     >
       <head>
@@ -129,7 +136,7 @@ export default async function EditionLayout({
           text={{ close: ui.close, required: ui.required, menu: ui.menu }}
         >
           <SiteHeader />
-          <PageTransition>{children}</PageTransition>
+          <PageTransition slugDoors={slugDoors}>{children}</PageTransition>
           <SiteFooter />
           <MotionRuntime />
         </UiProvider>

@@ -76,6 +76,31 @@ describe("motion tokens", () => {
     },
   );
 
+  // covers: AC-5 (spec 0019)
+  it.each(["built", "seen"] as const)(
+    "the %s door crossing repeats the door's tokens",
+    (door) => {
+      const block = new RegExp(
+        `::view-transition-new\\(\\.fv-door-${door}\\)\\s*\\{([^}]*)\\}`,
+      ).exec(globalsCss);
+      expect(block, `no crossing block for ${door}`).not.toBeNull();
+      const declared = Object.fromEntries(
+        [
+          ...(block?.[1] ?? "").matchAll(
+            /(--door-(?:duration|ease|stagger)[a-z-]*):\s*([^;]+);/g,
+          ),
+        ].map((m) => [m[1], normalize(m[2] ?? "")]),
+      );
+      const expected = Object.fromEntries(
+        Object.entries(doorCssVariables(door)).map(([k, v]) => [
+          k,
+          normalize(v),
+        ]),
+      );
+      expect(declared).toEqual(expected);
+    },
+  );
+
   it("keeps Built quicker than Seen", () => {
     const { built, seen } = motionTokens.door;
     expect(built.duration.base).toBe(320);
