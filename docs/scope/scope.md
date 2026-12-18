@@ -173,12 +173,12 @@ code in `src/components/brand/`, `src/components/hero/`, `src/components/shell/b
 Built (tech) and Seen (media) become two distinct experiences inside one brand: each door has its own visual and motion language, while the shell, the logo and the tokens stay shared.
 **Done when:** a visitor can tell a Built page from a Seen page with the color hidden (layout, type, motion and media treatment differ); both stay within the font and Web Vitals budgets, in both languages and at every motion level; the shared shell still reads as one company.
 - [x] Design it (spec): `/architect Built and Seen worlds`, umbrella spec [0019](../specs/0019-built-seen-worlds/index.md) with its part [0019.1 door pages](../specs/0019-built-seen-worlds/0001-door-pages.md); Built A "Live schematic" and Seen A "Screening room" approved on the design canvas
-- [ ] Build it: `/develop Built and Seen worlds`
-  - [ ] Shared foundation: coral on Seen pages, door motion tokens, Plex Mono on Built, world color tokens, the spec 0008 note (AC-1 to AC-4, AC-8)
-  - [ ] Schema, seed and reads: the new service and door fields, stand in fields, typegen, the extended queries and tags (AC-6, AC-7)
-  - [ ] Overviews: the Built overview as the thin thread, then the Seen overview, with axe, motion levels and Web Vitals (AC-9, AC-10, AC-D1 to AC-D10)
-  - [ ] Service templates and home panels: the Built and Seen service pages with the reel player, the mini worlds (AC-D11 to AC-D17)
-  - [ ] Door crossings in `PageTransition` and `design.md` for the worlds (AC-5)
+- [x] Build it: `/develop Built and Seen worlds`
+  - [x] Shared foundation: coral on Seen pages, door motion tokens, Plex Mono on Built, world color tokens, the spec 0008 note (AC-1 to AC-4, AC-8)
+  - [x] Schema, seed and reads: the new service and door fields, stand in fields, typegen, the extended queries and tags (AC-6, AC-7)
+  - [x] Overviews: the Built overview as the thin thread, then the Seen overview, with axe, motion levels and Web Vitals (AC-9, AC-10, AC-D1 to AC-D10)
+  - [x] Service templates and home panels: the Built and Seen service pages with the reel player, the mini worlds (AC-D11 to AC-D17)
+  - [x] Door crossings in `PageTransition` and `design.md` for the worlds (AC-5)
 - [ ] Verify it: `/check verify Built and Seen worlds`
 - [ ] Test it: `/test Built and Seen worlds`
 spec [0019](../specs/0019-built-seen-worlds/index.md) · code in `src/components/worlds/`, `src/app/(site)/[edition]/(pages)/built`, `seen`, `services/[slug]`
