@@ -1,12 +1,11 @@
-import { ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
 import { cva, type VariantProps } from "class-variance-authority";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { Glyph } from "@/components/brand/glyph";
 import { cn } from "@/lib/cn";
 import { getDictionary } from "@/lib/i18n/dictionary";
 
-import { Icon } from "./icon";
 import { hrefKind, reportInvalidHref } from "./link-href";
 import { VisuallyHidden } from "./visually-hidden";
 
@@ -65,9 +64,8 @@ export async function TextLink({
         className={classes}
       >
         {children}
-        <Icon
-          icon={ArrowUpRightIcon}
-          directional
+        <Glyph
+          name="arrow-out"
           size="sm"
           className="ms-1 inline-block align-[-0.125em]"
         />

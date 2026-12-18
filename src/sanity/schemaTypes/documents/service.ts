@@ -1,5 +1,7 @@
+import { createElement } from "react";
 import { defineArrayMember, defineField, defineType } from "sanity";
 
+import { ServiceGlyph } from "@/components/brand/glyph";
 import {
   builtServiceGlyphs,
   seenServiceGlyphs,
@@ -229,5 +231,27 @@ export const service = defineType({
     showOnHomeField(),
     ...commonFields("service"),
   ],
-  preview: listPreview(),
+  // The list shows each service's glyph (spec 0019.2, AC-G4); a service with
+  // none shows its door mark, as on the site.
+  preview: {
+    select: { ...listPreview().select, side: "side", glyph: "glyph" },
+    prepare: ({
+      side,
+      glyph,
+      ...rest
+    }: {
+      ar?: string;
+      en?: string;
+      market?: string;
+      visible?: boolean;
+      side?: string;
+      glyph?: string;
+    }) => ({
+      ...listPreview().prepare(rest),
+      media:
+        side === "built" || side === "seen"
+          ? createElement(ServiceGlyph, { glyph, side, size: "lg" })
+          : undefined,
+    }),
+  },
 });

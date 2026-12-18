@@ -1,9 +1,10 @@
 "use client";
 
-import { CaretDownIcon, CubeIcon, EyeIcon } from "@phosphor-icons/react";
+import { CaretDownIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { Glyph } from "@/components/brand/glyph";
 import { Dialog } from "@/components/ui/dialog";
 import { Icon } from "@/components/ui/icon";
 
@@ -16,8 +17,6 @@ export interface SheetDoor {
   overview: { href: string; label: string } | null;
   services: { href: string; title: string; index: string }[];
 }
-
-const icons = { built: CubeIcon, seen: EyeIcon } as const;
 
 /**
  * The menu sheet (spec 0009, AC-12): the existing `Dialog` sheet at the
@@ -55,7 +54,7 @@ export function MobileSheet({
                 className="group/door border-b border-line-subtle"
               >
                 <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 py-3 [&::-webkit-details-marker]:hidden">
-                  <Icon icon={icons[door.side]} className="text-highlight" />
+                  <Glyph name={door.side} className="text-highlight" />
                   <span className="font-display text-heading-2 font-semibold">
                     {door.name}
                   </span>

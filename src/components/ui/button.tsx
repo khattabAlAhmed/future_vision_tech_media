@@ -1,7 +1,7 @@
-import { ArrowRightIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import type { ReactElement, ReactNode } from "react";
 
+import { Glyph } from "@/components/brand/glyph";
 import { cn } from "@/lib/cn";
 import { getDictionary } from "@/lib/i18n/dictionary";
 
@@ -11,14 +11,13 @@ import {
   type ButtonVariant,
 } from "./button-styles";
 import { FacetLayer } from "./facet-layer";
-import { Icon } from "./icon";
 import { hrefKind, reportInvalidHref } from "./link-href";
 import { VisuallyHidden } from "./visually-hidden";
 
 interface BaseProps {
   variant?: ButtonVariant;
   size?: ButtonSize;
-  /** An <Icon /> element. With `iconPosition="end"` and no icon, an arrow. */
+  /** An <Icon /> or <Glyph /> element. With `iconPosition="end"` and no icon, the brand arrow. */
   icon?: ReactElement;
   iconPosition?: "start" | "end";
   className?: string;
@@ -53,10 +52,7 @@ export async function Button(props: ButtonProps) {
   } = props;
 
   const glyph =
-    icon ??
-    (iconPosition === "end" ? (
-      <Icon icon={ArrowRightIcon} directional size="sm" />
-    ) : null);
+    icon ?? (iconPosition === "end" ? <Glyph name="arrow" size="sm" /> : null);
   const content = (
     <>
       {variant === "ghost" ? null : <FacetLayer />}

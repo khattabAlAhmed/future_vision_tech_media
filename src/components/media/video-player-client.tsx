@@ -4,8 +4,6 @@ import {
   ClosedCaptioningIcon,
   CornersInIcon,
   CornersOutIcon,
-  PauseIcon,
-  PlayIcon,
   SpeakerHighIcon,
   SpeakerSlashIcon,
 } from "@phosphor-icons/react";
@@ -21,6 +19,7 @@ import {
 } from "react";
 import { Slider, SliderThumb, SliderTrack } from "react-aria-components";
 
+import { Glyph } from "@/components/brand/glyph";
 import { MediaDialog } from "@/components/ui/dialog";
 import { FacetLayer } from "@/components/ui/facet-layer";
 import { Icon } from "@/components/ui/icon";
@@ -602,8 +601,8 @@ export function VideoPlayerClient({
     >
       <span className="facet facet-sm relative isolate flex size-16 items-center justify-center text-on-accent [--facet-border:var(--accent-edge)] [--facet-fill:var(--accent)] group-hover:text-surface group-hover:[--facet-border:var(--ink)] group-hover:[--facet-fill:var(--ink)]">
         <FacetLayer />
-        <Icon
-          icon={PlayIcon}
+        <Glyph
+          name="play"
           size="lg"
           className={cn(active && busy && "animate-pulse")}
         />
@@ -678,7 +677,7 @@ export function VideoPlayerClient({
         aria-label={status === "playing" ? text.pause : text.play}
         className={controlClass}
       >
-        <Icon icon={status === "playing" ? PauseIcon : PlayIcon} />
+        <Glyph name={status === "playing" ? "pause" : "play"} />
       </button>
       {total > 0 ? (
         <>

@@ -1,9 +1,6 @@
-import {
-  ArrowUpRightIcon,
-  EnvelopeSimpleIcon,
-  WhatsappLogoIcon,
-} from "@phosphor-icons/react/ssr";
+import { WhatsappLogoIcon } from "@phosphor-icons/react/ssr";
 
+import { Glyph } from "@/components/brand/glyph";
 import { Container } from "@/components/ui/container";
 import { FacetLayer } from "@/components/ui/facet-layer";
 import { Eyebrow, Heading } from "@/components/ui/heading";
@@ -44,7 +41,14 @@ export function ContactBody({
           key: "whatsapp",
           href: whatsapp,
           external: true,
-          icon: WhatsappLogoIcon,
+          // WhatsApp keeps its own mark (a trademark), never redrawn.
+          icon: (
+            <WhatsappLogoIcon
+              size={40}
+              aria-hidden="true"
+              className="shrink-0 text-highlight"
+            />
+          ),
           label: text.whatsapp,
           hint: text.whatsappHint,
           value: contact.whatsapp,
@@ -55,7 +59,9 @@ export function ContactBody({
           key: "email",
           href: email,
           external: false,
-          icon: EnvelopeSimpleIcon,
+          icon: (
+            <Glyph name="email" size="lg" className="size-10 text-highlight" />
+          ),
           label: text.email,
           hint: text.emailHint,
           value: contact.email,
@@ -106,11 +112,7 @@ export function ContactBody({
                         className="facet group relative isolate flex items-center gap-4 p-5 text-ink transition-colors duration-150 [--facet-border:var(--line)] hover:[--facet-border:var(--ink)] hover:[--facet-fill:var(--surface-raised)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus focus-visible:outline-solid md:p-8"
                       >
                         <FacetLayer />
-                        <channel.icon
-                          size={40}
-                          aria-hidden="true"
-                          className="shrink-0 text-highlight"
-                        />
+                        {channel.icon}
                         <span className="flex min-w-0 flex-1 flex-col gap-1">
                           <span className="font-display text-heading-3 wrap-anywhere">
                             {channel.label}
@@ -125,10 +127,10 @@ export function ContactBody({
                             {channel.hint}
                           </span>
                         </span>
-                        <ArrowUpRightIcon
-                          size={24}
-                          aria-hidden="true"
-                          className="shrink-0 text-ink-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 max-sm:hidden rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
+                        <Glyph
+                          name="arrow-out"
+                          size="lg"
+                          className="shrink-0 text-ink-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 max-sm:hidden rtl:group-hover:-translate-x-0.5"
                         />
                         {channel.external ? (
                           <VisuallyHidden>{ui.opensInNewTab}</VisuallyHidden>

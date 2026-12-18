@@ -1,12 +1,11 @@
 "use client";
 
-import { PauseIcon, PlayIcon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { Glyph } from "@/components/brand/glyph";
 import { useMotionLevel } from "@/components/motion/use-motion-level";
 import { whenIdleAfterLoad } from "@/components/motion/when-idle";
 import { FacetLayer } from "@/components/ui/facet-layer";
-import { Icon } from "@/components/ui/icon";
 import { readChoice } from "@/lib/motion/level";
 
 export interface AmbientVideoText {
@@ -166,7 +165,7 @@ function FullClip({
           className="facet facet-sm absolute end-3 bottom-3 isolate flex size-11 cursor-pointer items-center justify-center text-ink [--facet-border:var(--line)] [--facet-fill:var(--surface)] hover:[--facet-border:var(--ink)]"
         >
           <FacetLayer />
-          <Icon icon={userPaused ? PlayIcon : PauseIcon} size="md" />
+          <Glyph name={userPaused ? "play" : "pause"} size="md" />
         </button>
       ) : null}
     </div>

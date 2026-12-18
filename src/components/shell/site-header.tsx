@@ -1,5 +1,6 @@
 import { ListIcon } from "@phosphor-icons/react/ssr";
 
+import { Glyph } from "@/components/brand/glyph";
 import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { Container } from "@/components/ui/container";
 import { FacetLayer } from "@/components/ui/facet-layer";
@@ -15,7 +16,7 @@ import Link from "next/link";
 import { available, ctaTarget, doorItem, navFor, sides } from "@/lib/nav/nav";
 
 import { BrandLink } from "./brand-link";
-import { doorIcons, HeaderDoor, type DoorData } from "./header-door";
+import { HeaderDoor, type DoorData } from "./header-door";
 import { MarketMenu } from "./market-menu";
 import { QuoteButton, QuoteIconButton } from "./quote-cta";
 import { getShellData } from "./shell-data";
@@ -192,7 +193,7 @@ export async function SiteHeader() {
               aria-label={ui.shell.door.chip(text.name)}
               className="island-chip relative hidden size-11 cursor-pointer items-center justify-center text-highlight hover:bg-surface lg:flex"
             >
-              <Icon icon={doorIcons[side]} />
+              <Glyph name={side} />
               <span aria-hidden="true" className="island-chip-label">
                 {text.name}
               </span>

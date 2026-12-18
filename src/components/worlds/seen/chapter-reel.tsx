@@ -3,7 +3,7 @@ import Link from "next/link";
 import { SanityImage } from "@/components/media/sanity-image";
 import type { ImageProjection } from "@/sanity/lib/image";
 
-import { DoorMark } from "../door-mark";
+import { ServiceGlyph } from "@/components/brand/glyph";
 import { Letterbox } from "./letterbox";
 
 export interface ReelFrame {
@@ -14,6 +14,8 @@ export interface ReelFrame {
   title?: string;
   href?: string;
   summary?: string | null;
+  /** The service glyph beside the chapter label; none falls back to the Seen mark. */
+  glyph?: string | null;
 }
 
 /**
@@ -56,7 +58,7 @@ export function ChapterReel({
           {frame.label ? (
             <p className="flex items-center gap-3 text-caption font-semibold text-highlight tabular-nums">
               {frame.label}
-              <DoorMark side="seen" className="size-4" />
+              <ServiceGlyph glyph={frame.glyph} side="seen" size="sm" />
             </p>
           ) : null}
           {frame.title && frame.href ? (

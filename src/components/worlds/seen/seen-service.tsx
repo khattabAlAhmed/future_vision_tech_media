@@ -11,7 +11,7 @@ import { dictionaryFor } from "@/lib/i18n/dictionary";
 import type { Edition, Locale } from "@/lib/i18n/editions";
 import { editionPath } from "@/lib/i18n/paths";
 
-import { DoorMark } from "../door-mark";
+import { ServiceGlyph } from "@/components/brand/glyph";
 import { chapterOf, otherServices } from "../indexes";
 import { ServiceFaq, type WorldServicePage } from "../service-parts";
 import type { WorldContact } from "../types";
@@ -75,7 +75,7 @@ export function SeenService({
             <div className="flex max-w-xl flex-col gap-5 md:max-w-[min(40rem,55%)]">
               {chapter ? (
                 <p className="flex items-center gap-3 text-caption font-semibold text-highlight tabular-nums">
-                  <DoorMark side="seen" className="size-4" />
+                  <ServiceGlyph glyph={service.glyph} side="seen" size="sm" />
                   {t.chapter(chapter)}
                 </p>
               ) : null}

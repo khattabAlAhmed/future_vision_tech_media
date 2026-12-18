@@ -187,9 +187,9 @@ spec [0019](../specs/0019-built-seen-worlds/index.md) · code in `src/components
 Brand and door icons drawn from the V geometry as our own SVGs, replacing the generic outline icons where they carry the brand (door heroes, door chips, section marks). Plain utility icons (arrows, close, menu) may stay.
 **Done when:** no generic library icon stands for Built, Seen or a service; the brand icons share one stroke and facet language, work in both themes, and mirror only when directional. Designed together with feature 34.
 - [x] Design it (spec): `/architect brand icon set`, part [0019.2 brand glyphs](../specs/0019-built-seen-worlds/0002-brand-glyphs.md) of [0019](../specs/0019-built-seen-worlds/index.md)
-- [ ] Build it: `/develop brand icon set` (after feature 34's schema milestone, which adds `service.glyph`)
-  - [ ] The drawing rules, `glyphAngles()` and the `Glyph` component with the full set (AC-G1 to AC-G3, AC-G6)
-  - [ ] `service.glyph` in the Studio and the rollout replacing the brand Phosphor icons (AC-G4, AC-G5)
+- [x] Build it: `/develop brand icon set` (after feature 34's schema milestone, which adds `service.glyph`)
+  - [x] The drawing rules, `glyphAngles()` and the `Glyph` component with the full set (AC-G1 to AC-G3, AC-G6)
+  - [x] `service.glyph` in the Studio and the rollout replacing the brand Phosphor icons (AC-G4, AC-G5)
 - [ ] Verify it: `/check verify brand icon set`
 - [ ] Test it: `/test brand icon set`
 spec [0019](../specs/0019-built-seen-worlds/index.md) · code in `src/components/brand/glyph.tsx`, `src/components/brand/glyphs/`

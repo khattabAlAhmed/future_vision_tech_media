@@ -1,7 +1,7 @@
-import { ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { stegaClean } from "next-sanity";
 
+import { Glyph } from "@/components/brand/glyph";
 import { RichText } from "@/components/content/rich-text";
 import { SanityImage } from "@/components/media/sanity-image";
 import { VideoPlayer } from "@/components/media/video-player";
@@ -10,7 +10,6 @@ import { QuoteBlock } from "@/components/service/quote-block";
 import { servicePath } from "@/components/shell/header-door";
 import { Container } from "@/components/ui/container";
 import { Eyebrow, Heading } from "@/components/ui/heading";
-import { Icon } from "@/components/ui/icon";
 import { MediaFrame } from "@/components/ui/media-frame";
 import { Section } from "@/components/ui/section";
 import { Tag } from "@/components/ui/tag";
@@ -315,7 +314,7 @@ export function CaseStudy({
                         </span>
                         {side ? <Tag tone={side}>{ui.side[side]}</Tag> : null}
                       </span>
-                      <Icon icon={ArrowUpRightIcon} directional />
+                      <Glyph name="arrow-out" />
                     </Link>
                   </li>
                 );

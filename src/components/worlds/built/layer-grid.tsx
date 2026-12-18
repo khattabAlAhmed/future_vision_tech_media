@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Locale } from "@/lib/i18n/editions";
 import { dictionaryFor } from "@/lib/i18n/dictionary";
 
-import { DoorMark } from "../door-mark";
+import { ServiceGlyph } from "@/components/brand/glyph";
 import type { LayerRow } from "../indexes";
 import type { WorldService } from "../types";
 
@@ -46,7 +46,7 @@ export function LayerGrid({
                     <span className="label-mono text-caption" dir="ltr">
                       {index}
                     </span>
-                    <DoorMark side="built" />
+                    <ServiceGlyph glyph={item.glyph} side="built" />
                   </span>
                   <CellHeading className="text-heading-4 font-semibold text-ink underline-offset-4 group-hover:underline">
                     {item.title}

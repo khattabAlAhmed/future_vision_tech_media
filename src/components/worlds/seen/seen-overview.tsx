@@ -168,6 +168,7 @@ export function SeenOverview({
               title: service.title,
               href: editionPath(edition, `/services/${service.slug}`),
               summary: service.summary,
+              glyph: service.glyph,
             }))}
           />
         </section>

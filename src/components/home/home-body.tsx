@@ -1,18 +1,17 @@
-import { ArrowUpRightIcon, QuotesIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 
+import { Glyph } from "@/components/brand/glyph";
 import { VHero } from "@/components/hero/v-hero";
 import { AmbientVideo } from "@/components/media/ambient-video";
 import { VideoPlayer } from "@/components/media/video-player";
 import { Reveal } from "@/components/motion/reveal";
 import { overviewPath } from "@/components/overview/overview-path";
 import { QuoteBlock } from "@/components/service/quote-block";
-import { doorIcons, servicePath } from "@/components/shell/header-door";
+import { servicePath } from "@/components/shell/header-door";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { FacetLayer } from "@/components/ui/facet-layer";
 import { Eyebrow, Heading } from "@/components/ui/heading";
-import { Icon } from "@/components/ui/icon";
 import { Section } from "@/components/ui/section";
 import { StatRow } from "@/components/ui/stat-row";
 import { Tag } from "@/components/ui/tag";
@@ -170,7 +169,6 @@ export function HomeBody({
           <div className="mt-12 grid gap-6 lg:grid-cols-2">
             {sides.map((side) => {
               const door = ui.shell.door[side];
-              const DoorIcon = doorIcons[side];
               const list = services.filter((service) => service.side === side);
               const intro = settings?.doors?.[side];
               return (
@@ -186,7 +184,7 @@ export function HomeBody({
                     />
                     <div className="flex flex-col gap-4">
                       <Eyebrow>
-                        <Icon icon={DoorIcon} size="sm" />
+                        <Glyph name={side} size="sm" />
                         {door.hint}
                       </Eyebrow>
                       <h3 className="font-display text-display-2 text-highlight latin:leading-none">
@@ -219,7 +217,7 @@ export function HomeBody({
                         {ui.overview.visit[side]}
                       </span>
                       <span className="grid size-11 place-items-center rounded-full border border-line transition-colors duration-200 group-hover/door:border-highlight group-hover/door:bg-highlight group-hover/door:text-surface">
-                        <Icon icon={ArrowUpRightIcon} directional />
+                        <Glyph name="arrow-out" />
                       </span>
                     </Link>
                   </div>
@@ -303,11 +301,7 @@ export function HomeBody({
                 >
                   <FacetLayer />
                   <figure className="flex h-full flex-col gap-8">
-                    <Icon
-                      icon={QuotesIcon}
-                      size="lg"
-                      className="text-highlight"
-                    />
+                    <Glyph name="quote" size="lg" className="text-highlight" />
                     <blockquote className="font-display text-heading-3 text-ink">
                       <p>{item.quote}</p>
                     </blockquote>

@@ -11,7 +11,7 @@ import { dictionaryFor } from "@/lib/i18n/dictionary";
 import type { Edition, Locale } from "@/lib/i18n/editions";
 import { editionPath } from "@/lib/i18n/paths";
 
-import { DoorMark } from "../door-mark";
+import { ServiceGlyph } from "@/components/brand/glyph";
 import {
   builtIndexOf,
   builtSystem,
@@ -96,7 +96,7 @@ export function BuiltService({
         <Container className="grid items-center gap-12 pt-6 pb-section lg:grid-cols-12">
           <div className="flex flex-col gap-6 lg:col-span-6">
             <p className="flex items-center gap-3 text-caption text-(--drawing-label)">
-              <DoorMark side="built" />
+              <ServiceGlyph glyph={service.glyph} side="built" />
               <span className="label-mono">
                 {index && layerName
                   ? t.serviceSheet(index, layerName)
@@ -302,7 +302,7 @@ export function BuiltService({
                       <span className="label-mono text-caption" dir="ltr">
                         {indexes.get(other.slug) ?? ""}
                       </span>
-                      <DoorMark side="built" />
+                      <ServiceGlyph glyph={other.glyph} side="built" />
                     </span>
                     <h3 className="text-heading-4 font-semibold group-hover:underline">
                       {other.title}

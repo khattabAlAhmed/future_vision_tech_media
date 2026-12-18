@@ -1,11 +1,7 @@
-import {
-  ArrowUpRightIcon,
-  CaretDownIcon,
-  CubeIcon,
-  EyeIcon,
-} from "@phosphor-icons/react/ssr";
+import { CaretDownIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 
+import { Glyph } from "@/components/brand/glyph";
 import { SanityImage } from "@/components/media/sanity-image";
 import { Container } from "@/components/ui/container";
 import { Icon } from "@/components/ui/icon";
@@ -18,8 +14,6 @@ import { editionPath } from "@/lib/i18n/paths";
 import type { Side } from "@/lib/nav/nav";
 
 import type { NavServices } from "./shell-data";
-
-export const doorIcons = { built: CubeIcon, seen: EyeIcon } as const;
 
 /** How many services get a preview in the open door (spec 0009, AC-3). */
 export const doorPreviewCount = 8;
@@ -69,10 +63,9 @@ export function HeaderDoor({
   locale: Locale;
 }) {
   const { side, text, services, overview } = door;
-  const DoorIcon = doorIcons[side];
   const label = (
     <>
-      <Icon icon={DoorIcon} className="text-highlight" />
+      <Glyph name={side} className="text-highlight" />
       <span className="font-display text-body font-semibold">{text.name}</span>
       <span className="text-small text-ink-muted">{text.hint}</span>
     </>
@@ -129,7 +122,7 @@ export function HeaderDoor({
                   )}
                 >
                   {text.viewAll}
-                  <Icon icon={ArrowUpRightIcon} size="sm" directional />
+                  <Glyph name="arrow-out" size="sm" />
                 </Link>
               ) : null}
             </div>

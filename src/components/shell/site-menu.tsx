@@ -2,6 +2,7 @@ import { CaretDownIcon, ListIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { Glyph } from "@/components/brand/glyph";
 import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { MarketSwitch } from "@/components/i18n/market-switch";
 import { MotionSwitch } from "@/components/motion/motion-switch";
@@ -16,7 +17,6 @@ import type { Edition, Locale } from "@/lib/i18n/editions";
 
 import {
   DoorServiceList,
-  doorIcons,
   serviceIndex,
   servicePath,
   type DoorData,
@@ -124,10 +124,7 @@ export function SiteMenu({
                       className="group/door border-b border-line-subtle"
                     >
                       <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 py-3 text-ink [&::-webkit-details-marker]:hidden">
-                        <Icon
-                          icon={doorIcons[side]}
-                          className="text-highlight"
-                        />
+                        <Glyph name={side} className="text-highlight" />
                         <span className="font-display text-heading-4 font-semibold">
                           {text.name}
                         </span>
