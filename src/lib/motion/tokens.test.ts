@@ -2,7 +2,12 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { bezierPoints, motionCssVariables, motionTokens } from "./tokens";
+import {
+  bezierPoints,
+  doorCssVariables,
+  motionCssVariables,
+  motionTokens,
+} from "./tokens";
 
 // Spec 0005, AC-13: tokens.ts and the CSS variables in globals.css hold the
 // same motion values. Easings are compared with spaces removed.
@@ -44,6 +49,38 @@ describe("motion tokens", () => {
       reveal: 700,
       headline: 900,
     });
+  });
+
+  // covers: AC-2 (spec 0019)
+  it.each(["built", "seen"] as const)(
+    "the %s door's --door-* variables match tokens.ts",
+    (door) => {
+      const block = [
+        ...globalsCss.matchAll(/\[data-door="(\w+)"\]\s*\{([^}]*)\}/g),
+      ].find((match) => match[1] === door && match[2]?.includes("--door-"));
+      expect(block, `no --door-* block for ${door}`).toBeDefined();
+      const body = block?.[2] ?? "";
+      const declared = Object.fromEntries(
+        [...body.matchAll(/(--door-[a-z-]+):\s*([^;]+);/g)].map((m) => [
+          m[1],
+          normalize(m[2] ?? ""),
+        ]),
+      );
+      const expected = Object.fromEntries(
+        Object.entries(doorCssVariables(door)).map(([k, v]) => [
+          k,
+          normalize(v),
+        ]),
+      );
+      expect(declared).toEqual(expected);
+    },
+  );
+
+  it("keeps Built quicker than Seen", () => {
+    const { built, seen } = motionTokens.door;
+    expect(built.duration.base).toBe(320);
+    expect(seen.duration.draw).toBe(2400);
+    expect(built.duration.draw).toBeLessThan(seen.duration.draw);
   });
 
   it("reads the four numbers of an easing for GSAP", () => {

@@ -5,8 +5,8 @@ import type { ColorToken, TokenBlock } from "./resolve-tokens";
 // resolveTokens, so there is one source. 4.5 for text, 3 for UI parts.
 
 /**
- * The alternate accent (coral), checked beside the locked one, so switching
- * `--accent` in globals.css is always safe.
+ * Coral, the Seen world's accent (spec 0019, AC-1). Every pair is also
+ * checked with it on :root, so no shared rule breaks under either accent.
  */
 export const alternateAccent = { "--accent": "var(--color-coral-400)" };
 
@@ -99,6 +99,58 @@ const rules: PairRule[] = [
     fg: "accent",
     bg: surfaces,
     blocks: ["dark"],
+    min: 3,
+  },
+  // The Seen world (spec 0019, AC-1, AC-4): coral fills with ink text, and
+  // Seen highlights (coral on dark, ink on light, never coral on paper).
+  {
+    name: "Seen world text on accent",
+    fg: "on-accent",
+    bg: ["accent"],
+    blocks: ["world-seen-dark", "world-seen-light"],
+    min: 4.5,
+  },
+  {
+    name: "Seen world button fill",
+    fg: "accent",
+    bg: surfaces,
+    blocks: ["world-seen-dark"],
+    min: 3,
+  },
+  {
+    name: "Seen world highlight",
+    fg: "highlight",
+    bg: surfaces,
+    blocks: ["world-seen-dark", "world-seen-light"],
+    min: 4.5,
+  },
+  {
+    name: "Seen letterbox text",
+    fg: "ink",
+    bg: ["letterbox"],
+    blocks: ["world-seen-dark"],
+    min: 4.5,
+  },
+  {
+    name: "Seen iris ring",
+    fg: "iris-ring",
+    bg: ["letterbox", "surface"],
+    blocks: ["world-seen-dark"],
+    min: 3,
+  },
+  // The Built drawings (spec 0019, AC-4): labels are text, lines are parts.
+  {
+    name: "Built drawing label",
+    fg: "drawing-label",
+    bg: surfaces,
+    blocks: ["dark", "light"],
+    min: 4.5,
+  },
+  {
+    name: "Built drawing line",
+    fg: "drawing-line",
+    bg: surfaces,
+    blocks: ["dark", "light"],
     min: 3,
   },
 ];

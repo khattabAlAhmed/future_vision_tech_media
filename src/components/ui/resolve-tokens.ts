@@ -5,13 +5,29 @@ import { colorTokens } from "@/lib/cn";
 // CSS as a string, so tests can pass a fixture and the real file stays the
 // one source of the values.
 
-export type ColorToken = (typeof colorTokens)[number];
+/**
+ * World colors (spec 0019, AC-4): not Tailwind utilities, but text and lines
+ * drawn with them still need contrast, so they resolve like the rest.
+ */
+export const worldColorTokens = [
+  "drawing-line",
+  "drawing-face",
+  "drawing-label",
+  "iris-ring",
+  "letterbox",
+] as const;
+
+const resolvedTokens = [...colorTokens, ...worldColorTokens] as const;
+
+export type ColorToken = (typeof resolvedTokens)[number];
 
 export const tokenBlocks = [
   "dark",
   "light",
   "seen-dark",
   "seen-light",
+  "world-seen-dark",
+  "world-seen-light",
   "dark-more",
   "light-more",
 ] as const;
@@ -25,6 +41,7 @@ interface RuleMatch {
 const light = '[data-tone="light"]';
 const seen = '[data-door="seen"]';
 const more = "(prefers-contrast: more)";
+const seenWorld = 'main[data-world="seen"]';
 
 // The rules that apply to an element in each block, in cascade order.
 const blockRules: Record<TokenBlock, RuleMatch[]> = {
@@ -34,6 +51,18 @@ const blockRules: Record<TokenBlock, RuleMatch[]> = {
   "seen-light": [
     { selector: ":root" },
     { selector: light },
+    { selector: seen },
+    { selector: `${light}${seen}` },
+  ],
+  "world-seen-dark": [
+    { selector: ":root" },
+    { selector: seenWorld },
+    { selector: seen },
+  ],
+  "world-seen-light": [
+    { selector: ":root" },
+    { selector: light },
+    { selector: seenWorld },
     { selector: seen },
     { selector: `${light}${seen}` },
   ],
@@ -149,7 +178,7 @@ export function resolveTokens(
     }
   });
 
-  const entries = colorTokens.map((token) => {
+  const entries = resolvedTokens.map((token) => {
     const raw = scope.get(`--${token}`);
     const hex = raw === undefined ? null : resolveValue(raw, scope, theme);
     if (!hex) {

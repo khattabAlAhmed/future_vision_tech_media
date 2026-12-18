@@ -38,7 +38,7 @@ const twMerge = extendTailwindMerge({
     theme: {
       color: [...colorTokens],
       text: [...typeLevels],
-      font: ["display", "sans"],
+      font: ["display", "sans", "mono"],
       spacing: ["gutter", "section"],
       container: ["site"],
     },

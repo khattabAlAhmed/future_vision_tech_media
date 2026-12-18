@@ -61,6 +61,18 @@ describe("resolveTokens on globals.css", () => {
     expect(resolveTokens(globalsCss, "seen-light").highlight).toBe("#0E1F21");
   });
 
+  // covers: AC-1 (spec 0019)
+  it("gives a Seen page coral and leaves shared Seen sections amber", () => {
+    expect(resolveTokens(globalsCss, "world-seen-dark").accent).toBe("#FF7A59");
+    expect(resolveTokens(globalsCss, "world-seen-dark").highlight).toBe(
+      "#FF7A59",
+    );
+    expect(resolveTokens(globalsCss, "world-seen-light").highlight).toBe(
+      "#0E1F21",
+    );
+    expect(resolveTokens(globalsCss, "seen-dark").accent).toBe("#F2A541");
+  });
+
   it("uses the stronger shades under prefers-contrast: more", () => {
     expect(resolveTokens(globalsCss, "dark-more")["ink-muted"]).toBe("#B4C3C1");
     expect(resolveTokens(globalsCss, "light-more").line).toBe("#4D5F5E");
@@ -98,7 +110,8 @@ describe("resolveTokens on fixture CSS", () => {
     :root { --surface: var(--color-a); --surface-raised: #222222; --ink: var(--color-b);
       --ink-muted: #999999; --line: #777777; --line-subtle: #333333; --link: #00FFFF;
       --focus: #00FFFF; --accent: #FFAA00; --on-accent: #111111; --highlight: #00FFFF;
-      --danger: #FF8888; }
+      --danger: #FF8888; --drawing-line: #00FFFF; --drawing-face: #005555;
+      --drawing-label: #00FFFF; --iris-ring: #00FFFF; --letterbox: #000000; }
     [data-tone="light"] { --surface: var(--color-b); --ink: var(--color-a); }
     @media (prefers-contrast: more) { :root { --ink-muted: #CCCCCC; } }
   `;

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import {
   Alexandria,
+  IBM_Plex_Mono,
   IBM_Plex_Sans,
   IBM_Plex_Sans_Arabic,
 } from "next/font/google";
@@ -54,7 +55,18 @@ const plexLatin = IBM_Plex_Sans({
   variable: "--font-plex-latin",
 });
 
-const fontVariables = [alexandria, plexArabic, plexLatin]
+// Built's label voice (spec 0019, AC-3): one Latin file at 500, never
+// preloaded. Only `.label-mono` inside a Built page uses it, so every other
+// page keeps the 5 file budget and never fetches it.
+const plexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: "500",
+  display: "swap",
+  preload: false,
+  variable: "--font-plex-mono",
+});
+
+const fontVariables = [alexandria, plexArabic, plexLatin, plexMono]
   .map((font) => font.variable)
   .join(" ");
 
