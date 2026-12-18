@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1600">
+<title>Roadmap to production · Future Vision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0E1F21;--raised:#16302F;--line:#24403F;--line2:#6A807E;--ink:#F5F3EF;--muted:#8FA3A1;--turq:#5EC6D0;--teal:#1F5C5A;--amber:#F2A541;--coral:#FF7A59;
+  --display:"Alexandria",system-ui,sans-serif;--sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--sans);inline-size:1600px;-webkit-font-smoothing:antialiased}
+.page{padding:56px 64px 48px;position:relative;overflow:hidden}
+.page::before{content:"";position:absolute;inset-block-start:-240px;inset-inline-end:-200px;inline-size:820px;block-size:820px;background:radial-gradient(circle,#1F5C5A 0%,transparent 62%);opacity:.75}
+header{display:grid;grid-template-columns:1fr auto;align-items:end;gap:48px;position:relative}
+.eyebrow{font:600 12px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--turq);display:flex;gap:10px;align-items:center}
+.eyebrow::before{content:"";inline-size:18px;block-size:2px;background:currentColor;transform:rotate(-30deg)}
+h1{font:700 64px/1 var(--display);letter-spacing:-.02em;margin-block-start:16px}
+h1 span{color:var(--amber)}
+.kpis{display:flex;gap:16px}
+.kpi{border:1px solid var(--line);background:rgba(22,48,47,.7);padding:18px 22px;min-inline-size:200px}
+.kpi b{display:block;font:700 40px/1 var(--display)}
+.kpi small{color:var(--muted);font-size:13px}
+.bar{block-size:6px;background:var(--line);margin-block-start:12px}
+.bar i{display:block;block-size:100%}
+
+/* rail */
+.rail{position:relative;margin-block-start:56px;display:grid;grid-template-columns:1.25fr 2.1fr 1.55fr 1.1fr .55fr 1.3fr 1.1fr;gap:0}
+.stage{position:relative;padding-inline-end:18px}
+.stage .line{block-size:10px;margin-block-end:22px;position:relative}
+.stage .line::after{content:"";position:absolute;inset-block-start:-7px;inset-inline-start:0;inline-size:24px;block-size:24px;transform:rotate(45deg);background:var(--bg);border:2px solid currentColor}
+.done .line{background:var(--turq);color:var(--turq)} .done .line::after{background:var(--turq)}
+.built .line{background:repeating-linear-gradient(90deg,var(--turq) 0 14px,var(--teal) 14px 22px);color:var(--turq)}
+.todo .line{background:repeating-linear-gradient(90deg,var(--line2) 0 6px,transparent 6px 12px);color:var(--line2)}
+.launch .line{background:var(--amber);color:var(--amber)} .launch .line::after{background:var(--amber);inline-size:34px;block-size:34px;inset-block-start:-12px}
+.later .line{background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 12px);color:var(--line)}
+.tag{font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.stage h2{font:600 21px/1.2 var(--display);margin-block:8px 12px}
+.stage ul{list-style:none;padding:0;display:grid;gap:6px}
+.stage li{font-size:13.5px;display:grid;grid-template-columns:30px 1fr;gap:6px;color:#D7DEDD}
+.stage li code{font:400 12px/1.6 var(--mono);color:var(--muted)}
+.done li::before,.built li::before,.todo li::before{content:none}
+.pill{display:inline-block;font:600 10.5px/1 var(--mono);padding:4px 6px;margin-inline-start:4px;vertical-align:1px;border:1px solid}
+.p-ga{color:var(--amber);border-color:var(--amber)} .p-dec{color:var(--coral);border-color:var(--coral)}
+
+.you{position:absolute;inset-block-start:-46px;inset-inline-start:calc(100% - 38px);font:600 12px/1 var(--mono);color:var(--bg);background:var(--amber);padding:7px 10px;white-space:nowrap}
+.you::after{content:"";position:absolute;inset-block-start:100%;inset-inline-start:14px;border:7px solid transparent;border-block-start-color:var(--amber)}
+
+/* lanes */
+.lanes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-block-start:44px}
+.lane{border:1px solid var(--line);padding:20px 22px;background:rgba(22,48,47,.55);position:relative}
+.lane::before{content:"";position:absolute;inset-block-start:-1px;inset-inline-end:-1px;inline-size:26px;block-size:26px;background:linear-gradient(225deg,var(--bg) 50%,var(--line) 50%,var(--line) calc(50% + 1px),transparent calc(50% + 1px))}
+.lane h3{font:600 17px/1.2 var(--display);margin-block:6px 10px}
+.lane ul{padding-inline-start:16px;display:grid;gap:5px;font-size:13.5px;color:#D7DEDD}
+.lane .who{font:600 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em}
+footer{margin-block-start:28px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12.5px}
+.legend{display:flex;gap:22px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{inline-size:26px;block-size:6px;display:inline-block}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div>
+      <span class="eyebrow">Roadmap · status on 18 Dec 2026 · branch feat/site-shell</span>
+      <h1>Where we are, and the road to <span>production</span></h1>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><b>~70%</b><small>Code toward launch (Phase 1)</small><div class="bar"><i style="inline-size:70%;background:var(--turq)"></i></div></div>
+      <div class="kpi"><b>6 / 23</b><small>Launch features fully done</small><div class="bar"><i style="inline-size:26%;background:var(--turq)"></i></div></div>
+      <div class="kpi"><b>~5%</b><small>Real content (seed is “[Test]”)</small><div class="bar"><i style="inline-size:5%;background:var(--amber)"></i></div></div>
+    </div>
+  </header>
+
+  <div class="rail">
+    <div class="stage done">
+      <div class="line"></div>
+      <span class="tag">Foundations · done</span>
+      <h2>Ground floor</h2>
+      <ul>
+        <li><code>01</code>Stack and architecture</li>
+        <li><code>02</code>Tooling, CI and hooks</li>
+        <li><code>03</code>Content model (Sanity)</li>
+        <li><code>04</code>Languages, RTL and markets</li>
+        <li><code>05</code>Design system</li>
+        <li><code>06</code>Motion and performance</li>
+      </ul>
+    </div>
+
+    <div class="stage built">
+      <div class="line"><span class="you">YOU ARE HERE</span></div>
+      <span class="tag">Built · verify and test owed</span>
+      <h2>Pages exist, unchecked</h2>
+      <ul style="grid-template-columns:1fr 1fr;column-gap:14px">
+        <li><code>07</code>SEO and AI readability</li>
+        <li><code>08</code>Media delivery</li>
+        <li><code>09</code>Service page</li>
+        <li><code>10</code>Site shell</li>
+        <li><code>11</code>Built / Seen overviews</li>
+        <li><code>12</code>Work listing</li>
+        <li><code>13</code>Case study page</li>
+        <li><code>14</code>About page</li>
+        <li><code>15</code><span>Contact and leads <span class="pill p-ga">GA</span></span></li>
+        <li><code>16</code>Home page</li>
+        <li><code>17</code>3D V hero</li>
+        <li><code>18</code>Saudi version /sa</li>
+        <li><code>19</code>Gulf clients page</li>
+        <li><code>32</code>Dark and light theme</li>
+      </ul>
+    </div>
+
+    <div class="stage todo">
+      <div class="line"></div>
+      <span class="tag">Next · to build</span>
+      <h2>Trust and compliance</h2>
+      <ul>
+        <li><code>20</code>Legal and FAQ pages</li>
+        <li><code>21</code><span>Analytics and cookie consent <span class="pill p-dec">DECIDE</span></span></li>
+        <li><code>—</code>Optional: the Built and Seen worlds design pass</li>
+      </ul>
+    </div>
+
+    <div class="stage todo">
+      <div class="line"></div>
+      <span class="tag">Then</span>
+      <h2>Real content</h2>
+      <ul>
+        <li><code>—</code>Replace seed with real services, work and team</li>
+        <li><code>—</code>Photos and the showreel URL</li>
+        <li><code>—</code>Neon and Zoho credentials</li>
+      </ul>
+    </div>
+
+    <div class="stage launch">
+      <div class="line"></div>
+      <span class="tag" style="color:var(--amber)">22</span>
+      <h2>Launch</h2>
+      <ul><li style="grid-template-columns:1fr">Readiness, then production</li></ul>
+    </div>
+
+    <div class="stage later">
+      <div class="line"></div>
+      <span class="tag">Phase 2 · standing out</span>
+      <h2>After launch</h2>
+      <ul>
+        <li><code>23</code><span>Smart vision tool <span class="pill p-ga">GA</span></span></li>
+        <li><code>27</code><span>On‑site AI agent <span class="pill p-ga">GA</span></span></li>
+        <li><code>24</code>Geo personalization</li>
+        <li><code>25</code>Sector pages</li>
+        <li><code>26</code>Bundles page</li>
+        <li><code>28</code>Before and after slider</li>
+      </ul>
+    </div>
+
+    <div class="stage later">
+      <div class="line"></div>
+      <span class="tag">Phase 3 · growth</span>
+      <h2>Authority</h2>
+      <ul>
+        <li><code>29</code>Blog</li>
+        <li><code>30</code>Reports and guides</li>
+        <li><code>31</code>Saudi search content</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="lanes">
+    <div class="lane">
+      <span class="who" style="color:var(--turq)">Agent work · next</span>
+      <h3>Clear the verify backlog</h3>
+      <ul>
+        <li><code>/check verify</code> and <code>/test</code> on 14 built features, starting with the site shell</li>
+        <li>SEO guards and live webhook checks (07)</li>
+        <li><code>/check review</code> and <code>/document</code> for contact (GA)</li>
+      </ul>
+    </div>
+    <div class="lane">
+      <span class="who" style="color:var(--amber)">Owner inputs · blocking launch</span>
+      <h3>Only you can provide these</h3>
+      <ul>
+        <li>Real content and photos in the Studio, plus a captioned showreel URL</li>
+        <li>Neon <code>DATABASE_URL</code> and Zoho SMTP, then <code>db:migrate</code></li>
+        <li>Your review on a Vercel preview, and the analytics decision</li>
+        <li>A specialist review of the privacy wording</li>
+      </ul>
+    </div>
+    <div class="lane">
+      <span class="who" style="color:var(--coral)">Launch gate · feature 22</span>
+      <h3>Production checklist</h3>
+      <ul>
+        <li>Mobile Core Web Vitals “good” on every page</li>
+        <li>No untranslated text in /ar, /en, /sa or /sa‑en</li>
+        <li>Valid sitemap and hreflang, Search Console and a business profile</li>
+        <li>Paid Vercel plan, a domain on Cloudflare DNS, Sanity <code>production</code> and Neon <code>main</code></li>
+      </ul>
+    </div>
+  </div>
+
+  <footer>
+    <div class="legend">
+      <span><i style="background:var(--turq)"></i>Done</span>
+      <span><i style="background:repeating-linear-gradient(90deg,var(--turq) 0 8px,var(--teal) 8px 12px)"></i>Built, checks owed</span>
+      <span><i style="background:repeating-linear-gradient(90deg,var(--line2) 0 4px,transparent 4px 8px)"></i>To build before launch</span>
+      <span><i style="background:var(--amber)"></i>Production launch</span>
+      <span><i style="background:repeating-linear-gradient(90deg,var(--line) 0 4px,transparent 4px 8px)"></i>After launch</span>
+    </div>
+    <span>Source: docs/scope/scope.md · Future Vision | Tech &amp; Media</span>
+  </footer>
+</div>
+</body>
+</html>

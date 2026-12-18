@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1065 866" role="img" aria-labelledby="fv-logo-title">
+  <title id="fv-logo-title">Future Vision</title>
+  <defs>
+    <clipPath id="fv-above-v"><polygon points="0,0 1065,0 1065,48 1064,48 453,616 0,242 0,242"/></clipPath>
+    <mask id="fv-pupil-bite"><rect width="1065" height="866" fill="#fff"/><circle cx="538" cy="283" r="67" fill="#000"/></mask>
+  </defs>
+  <circle cx="461" cy="355.5" r="342" fill="none" stroke="#5EC6D0" stroke-width="26" clip-path="url(#fv-above-v)"/>
+  <circle cx="457" cy="364" r="102" fill="#1F5C5A" mask="url(#fv-pupil-bite)"/>
+  <polygon points="0,242 164,639 453,865" fill="#5EC6D0"/>
+  <polygon points="0,242 453,865 453,616" fill="#1F5C5A"/>
+  <polygon points="453,616 1064,48 453,865" fill="#5EC6D0"/>
+  <polygon points="1064,48 766,640 453,865" fill="#1F5C5A"/>
+</svg>

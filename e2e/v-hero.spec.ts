@@ -27,7 +27,7 @@ const editions = [
 const hero = (page: Page) => page.locator("#hero");
 const canvas = (page: Page) => hero(page).locator("canvas");
 const flatV = (page: Page) =>
-  hero(page).locator('svg[viewBox="-1 -0.925 2 1.85"]');
+  hero(page).locator('svg[data-logo-part="facets"]');
 
 /** Every script response that holds the 3D scene (its shader source). */
 function recordSceneScripts(page: Page): string[] {
@@ -64,7 +64,8 @@ test.describe("V hero", () => {
       }) => {
         const html = await (await request.get(`/${edition}/design`)).text();
         expect(html).toContain(title);
-        expect(html).toContain('viewBox="-1 -0.925 2 1.85"');
+        expect(html).toContain('data-logo-part="facets"');
+        expect(html).toContain('data-logo-part="eye"');
         expect(html).not.toMatch(/<canvas/);
       });
 

@@ -35,16 +35,21 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 20 | Legal and FAQ pages | Slice 9 | planned |
 | 21 | Analytics and cookie consent | Slice 9 | planned |
 | 22 | Launch readiness | Slice 10 | planned |
-| 23 | Smart vision tool | Phase 2 | planned |
+| 23 | Smart assistant (Ask and Start a project) | Phase 2 | planned |
 | 24 | Automatic geo personalization | Phase 2 | planned |
 | 25 | Sector pages | Phase 2 | planned |
 | 26 | Bundles page | Phase 2 | planned |
-| 27 | On site AI agent | Phase 2 | planned |
+| 27 | On site AI agent | Phase 2 | dropped (merged into 23) |
 | 28 | Before and after slider | Phase 2 | planned |
 | 29 | Blog | Phase 3 | planned |
 | 30 | Reports and guides | Phase 3 | planned |
 | 31 | Saudi search content | Phase 3 | planned |
 | 32 | Color theme (dark and light) | Foundation | in-progress |
+| 33 | Brand mark and the rebuilt V | Urgent: Brand distinction | in-progress |
+| 34 | Built and Seen worlds | Urgent: Brand distinction | planned |
+| 35 | Brand icon set | Urgent: Brand distinction | planned |
+| 36 | Anti template design rules | Urgent: Brand distinction | planned |
+| 37 | Retrofit of the built pages | Urgent: Brand distinction | planned |
 
 ## Foundations
 
@@ -151,6 +156,38 @@ Dark stays the brand and every first visit's theme; the visitor can switch to li
 - [ ] Verify it: `/check verify color theme`
 - [ ] Test it: `/test color theme`
 spec [0011](../specs/0011-color-theme.md) · code in `src/lib/theme/`, `src/components/ui/theme-toggle.tsx`, `src/app/(site)/globals.css`
+
+## Urgent: Brand distinction
+Approved by the owner on 2026-12-18, after the design review scored the live build 5 out of 10 on looking generic. Built before the verify backlog (features 7 to 19), so those checks run once, on the final look.
+
+### 33. Brand mark and the rebuilt V · in-progress
+The real logo (the V's four facets and the eye) as a clean SVG, shown in the header and the island, and the hero's flat and 3D V rebuilt from the same geometry instead of the demo shape.
+**Done when:** the header shows the logo mark beside the short name in all four editions; the hero's flat logo and 3D facets match `docs/design/brand/logo.svg`; the 3D facets land around the eye; nothing is mirrored in RTL.
+- [x] Design it (spec): decided by the owner (the logo file), recorded in `design.md` (LogoMark); spec 0012 still describes the demo V and owes a note from `/architect`
+- [x] Build it: `/develop brand mark` (branch `feat/brand-mark`)
+- [ ] Verify it: `/check verify brand mark`
+- [ ] Test it: `/test brand mark`
+code in `src/components/brand/`, `src/components/hero/`, `src/components/shell/brand-link.tsx`, `docs/design/brand/`
+
+### 34. Built and Seen worlds · needs a decision
+Built (tech) and Seen (media) become two distinct experiences inside one brand: each door has its own visual and motion language, while the shell, the logo and the tokens stay shared.
+**Done when:** a visitor can tell a Built page from a Seen page with the color hidden (layout, type, motion and media treatment differ); both stay within the font and Web Vitals budgets, in both languages and at every motion level; the shared shell still reads as one company.
+- [ ] Design it (spec): `/architect Built and Seen worlds`
+
+### 35. Brand icon set · needs a decision
+Brand and door icons drawn from the V geometry as our own SVGs, replacing the generic outline icons where they carry the brand (door heroes, door chips, section marks). Plain utility icons (arrows, close, menu) may stay.
+**Done when:** no generic library icon stands for Built, Seen or a service; the brand icons share one stroke and facet language, work in both themes, and mirror only when directional. Designed together with feature 34.
+- [ ] Design it (spec): `/architect brand icon set`
+
+### 36. Anti template design rules · needs a decision
+Rules every later feature follows so the site never reads as a template, written into `design.md` and checked where a test can check them.
+**Done when:** the rules are in `design.md` (the eyebrow pattern in at most one of three sections, no two consecutive sections of the same shape, no generic stand in copy as headings); stand in photos and video are allowed only in the Sanity development dataset and are listed for replacement through Sanity before launch; later specs cite the rules. Designed together with feature 34.
+- [ ] Design it (spec): `/architect anti template design rules`
+
+### 37. Retrofit of the built pages
+Bring the pages already built (home, overviews, service, work, case study, about, contact, Gulf clients, shell) in line with features 34 to 36.
+**Done when:** every built page follows the new rules and its door's world; the existing browser tests pass, updated where the look changed on purpose.
+- [ ] Build it: `/develop retrofit of the built pages` (after features 34 to 36 are designed)
 
 ## Slice 1: Service page
 
@@ -294,15 +331,15 @@ Behavior analytics, session recordings and the funnel, only after the visitor co
 
 ### 22. Launch readiness
 The checks before the first public launch.
-**Done when:** every page passes mobile Core Web Vitals, both languages and `/sa` render with no untranslated text, the sitemap and hreflang validate, the site is registered with search console and a business profile, and the hosting plan is upgraded for public traffic.
+**Done when:** every page passes mobile Core Web Vitals, both languages and `/sa` render with no untranslated text, the sitemap and hreflang validate, the site is registered with search console and a business profile, and the hosting plan is upgraded for public traffic; no stand in photo or video from development remains in the production dataset.
 - [ ] Build it: `/develop launch readiness`
 
 ## Phase 2: Standing out
 
-### 23. Smart vision tool · needs a decision · GA
-An optional AI guided chat that turns a client's idea into a structured project request for the team, next to the regular contact form.
-**Done when:** a visitor answers 8 to 10 adaptive questions (with ready options, free text, skip, and a progress bar) in Arabic or English; the team receives a summary, suggested services, a classification and the full transcript; it never states a price or promise, stays on topic, saves partial answers, and says the chat is processed by AI.
-- [ ] Design it (spec): `/architect smart vision tool`
+### 23. Smart assistant (Ask and Start a project) · needs a decision · GA
+One AI assistant on the site with two modes, merged from the vision tool and the site agent on 2026-12-18. **Ask** answers questions about services, work and the FAQ from the managed content and shows matching case studies as cards inside the chat. **Start a project** turns a client's idea into a structured request through 8 to 10 guided questions.
+**Done when:** a visitor can switch between both modes in Arabic or English, and the assistant understands Yemeni and Gulf dialects; Ask answers only from published content and links to it; Start a project offers ready options, free text, skip and a progress bar, saves partial answers, and the team receives a summary, suggested services, a classification and the full transcript; the visitor can hand off to WhatsApp or the contact form at any point; it never states a price or a promise, stays on topic, and says the chat is processed by AI; transcripts and requests stay in the private database, never in the content dataset; the model provider can be swapped by configuration, so development and tests run on free models (OpenRouter or a similar free provider) and production on the chosen one.
+- [ ] Design it (spec): `/architect smart assistant`
 
 ### 24. Automatic geo personalization · needs a decision
 Visitors from Saudi Arabia see the Saudi priorities automatically, while the fixed `/sa` and the manual switch stay in place.
@@ -319,10 +356,8 @@ The combined bundles that set you apart: the Launch bundle and the Monthly Prese
 **Done when:** both bundles show what they include from the dashboard and lead to the contact or vision tool; no price appears.
 - [ ] Build it: `/develop bundles page`
 
-### 27. On site AI agent · needs a decision · GA
-An AI agent on the site that proves you sell something that really works.
-**Done when:** the agent answers about services and work in both languages, never states prices, and hands off to contact.
-- [ ] Design it (spec): `/architect on site AI agent`
+### 27. On site AI agent · dropped
+Merged into feature 23 (its Ask mode) on 2026-12-18.
 
 ### 28. Before and after slider
 A drag slider on case studies showing the size of the improvement.

@@ -51,7 +51,10 @@ export function VHero({
           markClassName,
         )}
       >
-        <VMark className="w-[min(72cqw,72cqh)] transition-opacity duration-(--motion-duration-reveal) ease-(--motion-ease-out) group-has-[[data-v3d=live]]/vhero:opacity-0 group-has-[[data-v3d=live]]/vhero:delay-[900ms]" />
+        <VMark
+          className="w-[min(72cqw,72cqh)]"
+          facetsClassName="transition-opacity duration-(--motion-duration-reveal) ease-(--motion-ease-out) group-has-[[data-v3d=live]]/vhero:opacity-0 group-has-[[data-v3d=live]]/vhero:delay-[900ms]"
+        />
         <VHeroCanvas />
       </div>
       {/* Lets pointer events through to the poster (a clip's pause

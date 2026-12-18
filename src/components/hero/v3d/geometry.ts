@@ -1,12 +1,14 @@
-// The V of the logo as data (spec 0012): four faceted planes, the same
-// shapes `scripts/generate-art.mjs` draws flat. The flat mark (`VMark`, an
-// SVG on the server) and the 3D moment both read these, so the two always
-// line up. Units: the V is 2 wide and 1.85 tall, centered on the origin,
-// y up (the SVG flips it). The V is a logo: it is never mirrored in RTL.
+// The Future Vision logo as data: the V's four triangular facets and the
+// eye inside it, traced from the brand logo (docs/design/brand/logo.svg).
+// The flat mark (`LogoMark`, an SVG on the server), the hero's `VMark` and
+// the 3D moment all read these, so they always line up. Units: the logo is
+// 2 wide and 1.625 tall, centered on the origin, y up (SVG flips it). The
+// logo is never mirrored in RTL, and it is not symmetric: the right wing
+// rises higher than the left.
 
 export type Point = readonly [number, number];
 
-/** Brand colors the V uses, by their primitive CSS variable in globals.css. */
+/** Brand colors the logo uses, by their primitive CSS variable in globals.css. */
 export const vColorVariables = {
   turquoise: "--color-turquoise-400",
   teal: "--color-teal-700",
@@ -23,103 +25,106 @@ export interface Facet {
   /** -1 for the left wing, 1 for the right; the way it opens on scroll. */
   side: -1 | 1;
   inner: boolean;
-  /** A convex quad, in order around its edge. */
-  corners: readonly [Point, Point, Point, Point];
-  /** Fill from the top of the V to its point. */
+  /** A triangle, in order around its edge. */
+  corners: readonly [Point, Point, Point];
+  /** Fill from the top of the V to its point (the same color in the logo). */
   top: VColor;
   bottom: VColor;
   opacity: number;
-  /** The edge drawn as the amber rim, if any (two corner indexes). */
+  /** An edge drawn as an amber rim (two corner indexes). The logo has none. */
   rim: readonly [number, number] | null;
 }
 
-// From the art script's vMark (size 1), with y flipped and moved up by
-// 0.025 so the bounding box is centered.
-const top = 0.925;
-const point = -0.925;
-const fold = -0.225;
-const notch = 0.405;
+/** The logo's corners, named once so shared edges stay exactly shared. */
+export const vCorners = {
+  leftTip: [-1, 0.3586],
+  leftBase: [-0.6917, -0.3877],
+  point: [-0.1485, -0.8125],
+  valley: [-0.1485, -0.3445],
+  rightTip: [1, 0.7232],
+  rightBase: [0.4398, -0.3896],
+} as const satisfies Record<string, Point>;
 
-const mirror = ([x, y]: Point): Point => [-x, y];
-
-const leftOuter: Facet["corners"] = [
-  [-1, top],
-  [-0.52, top],
-  [0, fold],
-  [0, point],
-];
-const leftInner: Facet["corners"] = [
-  [-0.52, top],
-  [-0.2, top],
-  [0, notch],
-  [0, fold],
-];
+const c = vCorners;
 
 export const vFacets: readonly Facet[] = [
   {
     name: "leftOuter",
     side: -1,
     inner: false,
-    corners: leftOuter,
+    corners: [c.leftTip, c.leftBase, c.point],
     top: "turquoise",
-    bottom: "teal",
-    opacity: 0.95,
-    rim: [0, 3],
+    bottom: "turquoise",
+    opacity: 1,
+    rim: null,
   },
   {
     name: "leftInner",
     side: -1,
     inner: true,
-    corners: leftInner,
-    top: "turquoise",
-    bottom: "turquoise",
-    opacity: 0.4,
+    corners: [c.leftTip, c.point, c.valley],
+    top: "teal",
+    bottom: "teal",
+    opacity: 1,
     rim: null,
   },
   {
     name: "rightInner",
     side: 1,
     inner: true,
-    corners: [
-      mirror(leftInner[1]),
-      mirror(leftInner[0]),
-      mirror(leftInner[3]),
-      mirror(leftInner[2]),
-    ],
-    top: "paper",
-    bottom: "paper",
-    opacity: 0.12,
+    corners: [c.valley, c.rightTip, c.point],
+    top: "turquoise",
+    bottom: "turquoise",
+    opacity: 1,
     rim: null,
   },
   {
     name: "rightOuter",
     side: 1,
     inner: false,
-    corners: [
-      mirror(leftOuter[1]),
-      mirror(leftOuter[0]),
-      mirror(leftOuter[3]),
-      mirror(leftOuter[2]),
-    ],
+    corners: [c.rightTip, c.rightBase, c.point],
     top: "teal",
-    bottom: "ink",
-    opacity: 0.9,
+    bottom: "teal",
+    opacity: 1,
     rim: null,
   },
 ];
 
-export const vSize = { width: 2, height: top - point } as const;
+/**
+ * The eye inside the V: a turquoise ring that shows only above the V's two
+ * top edges, and a deep teal pupil with a round highlight cut from its top
+ * inline end. Circles as center and radius, in the same units.
+ */
+export const vEye = {
+  ring: { cx: -0.1335, cy: 0.1452, r: 0.6429, width: 0.0489 },
+  pupil: { cx: -0.141, cy: 0.1292, r: 0.1917 },
+  highlight: { cx: 0.0113, cy: 0.2815, r: 0.1259 },
+} as const;
 
-/** The SVG viewBox around the V (y down). */
-export const vViewBox = `-1 ${-top} ${vSize.width} ${vSize.height}`;
+export const vSize = { width: 2, height: 1.625 } as const;
 
-/** The two triangles of a facet as flat x, y pairs (a fan from corner 0). */
+/** The SVG viewBox around the whole logo (y down). */
+export const vViewBox = `-1 ${-vSize.height / 2} ${vSize.width} ${vSize.height}`;
+
+/**
+ * The region above the V's top edges, as SVG points (y down): the ring is
+ * clipped to it, so it disappears behind the wings as in the logo.
+ */
+export const aboveVPoints = (): string => {
+  const half = vSize.height / 2;
+  const pts: Point[] = [[-1, half], [1, half], c.rightTip, c.valley, c.leftTip];
+  return pts.map(([x, y]) => `${x},${-y}`).join(" ");
+};
+
+/** A facet's triangle as flat x, y pairs. */
 export function facetTriangles(facet: Facet): number[] {
-  const [a, b, c, d] = facet.corners;
-  return [a, b, c, a, c, d].flatMap(([x, y]) => [x, y]);
+  return facet.corners.flatMap(([x, y]) => [x, y]);
 }
 
-/** Every facet's triangles, in `vFacets` order, six vertices each. */
+/** Vertices per facet in the vertex buffer (one triangle each). */
+export const verticesPerFacet = 3;
+
+/** Every facet's triangle, in `vFacets` order, three vertices each. */
 export const vVertices = (): Float32Array =>
   new Float32Array(vFacets.flatMap(facetTriangles));
 
@@ -128,7 +133,8 @@ export function facetCentroid(facet: Facet): Point {
     ([sx, sy], [x, y]) => [sx + x, sy + y],
     [0, 0],
   );
-  return [sum[0] / 4, sum[1] / 4];
+  const n = facet.corners.length;
+  return [sum[0] / n, sum[1] / n];
 }
 
 /** A facet's corners as an SVG `points` value (y flipped to point down). */

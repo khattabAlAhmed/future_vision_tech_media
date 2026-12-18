@@ -11,6 +11,7 @@ import {
   rimEdge,
   vColorVariables,
   vFacets,
+  verticesPerFacet,
   vVertices,
   type VColor,
 } from "./geometry";
@@ -268,7 +269,11 @@ export function startScene(
       context.uniform4fv(u.rim, rims[index] ?? [0, 0, 0, 0]);
       context.uniform1f(u.opacity, facet.opacity);
       context.uniform1f(u.fade, pose.fade);
-      context.drawArrays(context.TRIANGLES, index * 6, 6);
+      context.drawArrays(
+        context.TRIANGLES,
+        index * verticesPerFacet,
+        verticesPerFacet,
+      );
     }
 
     if (!ready) {
