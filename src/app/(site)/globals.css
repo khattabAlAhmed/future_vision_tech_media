@@ -227,9 +227,13 @@
   --drawing-label: var(--color-teal-700);
 }
 
-/* The Seen world takes coral (spec 0019, AC-1); the header sits outside <main>. */
+/*
+ * The Seen world takes coral (spec 0019, AC-1); the header sits outside
+ * <main>. .seen-accent is the Seen preview on the home page (AC-D17).
+ */
 main[data-world="seen"],
-body:has(main[data-world="seen"]) .site-header {
+body:has(main[data-world="seen"]) .site-header,
+.seen-accent {
   --accent: var(--color-coral-400);
   --on-accent: var(--color-ink-950);
 }

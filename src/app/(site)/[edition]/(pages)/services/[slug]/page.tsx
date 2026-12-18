@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { stegaClean } from "next-sanity";
 
-import { RichText } from "@/components/content/rich-text";
-import { QuoteBlock } from "@/components/service/quote-block";
-import { ServiceHero } from "@/components/service/service-hero";
 import { JsonLd } from "@/components/seo/json-ld";
-import { Container } from "@/components/ui/container";
-import { Section } from "@/components/ui/section";
+import { BuiltService } from "@/components/worlds/built/built-service";
+import { SeenService } from "@/components/worlds/seen/seen-service";
+import { toWorldServicePage } from "@/components/worlds/world-data";
 import { getEdition } from "@/lib/i18n/current";
 import { dictionaryFor } from "@/lib/i18n/dictionary";
 import {
@@ -17,7 +15,12 @@ import {
   type Market,
 } from "@/lib/i18n/editions";
 import { editionPath, marketsFor } from "@/lib/i18n/paths";
-import { breadcrumbNode, graph, serviceNode } from "@/lib/seo/json-ld";
+import {
+  breadcrumbNode,
+  faqPageNode,
+  graph,
+  serviceNode,
+} from "@/lib/seo/json-ld";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { redirectOrNotFound } from "@/lib/seo/redirects";
 import { getSiteUrl } from "@/lib/site-url";
@@ -121,6 +124,12 @@ function ServiceJsonLd({
   const origin = getSiteUrl().origin;
   const dictionary = dictionaryFor(locale);
   const path = servicePath(service.slug);
+  // FAQPage only when the page shows a FAQ (spec 0019.1, AC-D12).
+  const faq = service.faq.flatMap((item) =>
+    item.question?.trim() && item.answerText?.trim()
+      ? [{ question: item.question, answer: item.answerText }]
+      : [],
+  );
   return (
     <JsonLd
       data={graph(
@@ -142,6 +151,7 @@ function ServiceJsonLd({
           origin,
           dictionary,
         ),
+        ...(faq.length > 0 ? [faqPageNode(faq)] : []),
       )}
     />
   );
@@ -168,44 +178,36 @@ type ServiceView =
 type Contact = { whatsapp?: string | null; email?: string | null };
 
 // Pure body (spec 0010, R-3): takes its data, does no draft aware reads, so
-// the published and the draft branch render the same markup.
+// the published and the draft branch render the same markup. The template
+// is picked only by the published side (spec 0019.1, AC-D16).
 function ServiceBody({
   service,
+  side,
   contact,
+  edition,
   locale,
 }: {
   service: ServiceView;
+  side: "built" | "seen";
   contact: Contact;
+  edition: Edition;
   locale: Locale;
 }) {
-  const { ui } = dictionaryFor(locale);
-  // Draft reads carry stega characters; a value the CSS matches must not.
-  const side = stegaClean(service.side) ?? "built";
-  const title = service.title ?? "";
-
-  return (
-    <>
-      <ServiceHero
-        title={title}
-        summary={service.summary}
-        side={side}
-        coverImage={service.coverImage}
-      />
-      {service.body?.length ? (
-        <Section tone="light" door={side}>
-          <Container width="prose">
-            <RichText value={service.body} />
-          </Container>
-        </Section>
-      ) : null}
-      <QuoteBlock
-        title={title}
-        side={side}
-        whatsapp={contact.whatsapp}
-        email={contact.email}
-        text={ui.service.cta}
-      />
-    </>
+  const page = toWorldServicePage(service);
+  return side === "seen" ? (
+    <SeenService
+      service={page}
+      contact={contact}
+      edition={edition}
+      locale={locale}
+    />
+  ) : (
+    <BuiltService
+      service={page}
+      contact={contact}
+      edition={edition}
+      locale={locale}
+    />
   );
 }
 
@@ -214,14 +216,16 @@ function ServiceBody({
 // perspective resolves to published it reuses the published read.
 async function DraftServiceBody({
   slug,
+  side,
   published,
   contact,
 }: {
   slug: string;
+  side: "built" | "seen";
   published: Service;
   contact: Contact;
 }) {
-  const { locale, market } = await getEdition();
+  const { edition, locale, market } = await getEdition();
   const options = await getDynamicFetchOptions();
   const draft =
     options.perspective === "published"
@@ -230,7 +234,9 @@ async function DraftServiceBody({
   return (
     <ServiceBody
       service={draft ?? published}
+      side={side}
       contact={contact}
+      edition={edition}
       locale={locale}
     />
   );
@@ -251,18 +257,32 @@ export default async function Page({
   // The quote block always uses published settings, in draft mode too.
   const settings = await getSiteSettings(locale, market);
   const contact = { whatsapp: settings?.whatsapp, email: settings?.email };
+  // The world comes from the published side, outside DraftSwap (spec 0019).
+  const side = service.side === "seen" ? "seen" : "built";
 
   return (
     <>
       <ServiceJsonLd service={service} edition={edition} locale={locale} />
-      <main id="main" tabIndex={-1} className="focus:outline-none">
+      <main
+        id="main"
+        tabIndex={-1}
+        data-world={side}
+        className="focus:outline-none"
+      >
         <DraftSwap
           published={
-            <ServiceBody service={service} contact={contact} locale={locale} />
+            <ServiceBody
+              service={service}
+              side={side}
+              contact={contact}
+              edition={edition}
+              locale={locale}
+            />
           }
           draft={
             <DraftServiceBody
               slug={slug}
+              side={side}
               published={service}
               contact={contact}
             />

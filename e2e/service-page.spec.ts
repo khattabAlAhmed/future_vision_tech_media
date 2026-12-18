@@ -116,25 +116,42 @@ test.describe("service page gate", () => {
 });
 
 test.describe("service page", () => {
-  // covers: AC-1, AC-5, AC-6, AC-11 (spec 0008)
-  test("/ar shows the hero, the overview and the quote block, in that order", async ({
+  // covers: AC-1, AC-5, AC-6, AC-11 (spec 0008); AC-D11, AC-D13 (spec 0019.1)
+  test("/ar shows the Built sheet: hero, overview, specs, deliverables, steps, work, FAQ and the quote block, in that order", async ({
     page,
   }) => {
     await page.goto(path("ar", web));
     const main = page.locator("main#main");
+    await expect(main).toHaveAttribute("data-world", "built");
     await expect(main.getByRole("heading", { level: 1 })).toHaveText(
       titles.ar.web,
     );
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    const order = await main
+      .locator(":scope > section")
+      .evaluateAll((sections) =>
+        sections.map(
+          (section) =>
+            section.getAttribute("aria-labelledby") ?? section.id ?? "",
+        ),
+      );
+    expect(order).toEqual([
+      "service-title",
+      "service-overview",
+      "service-specs",
+      "service-deliverables",
+      "service-steps",
+      "service-work",
+      "service-faq",
+      "service-quote",
+    ]);
     const sections = main.locator(":scope > section");
-    await expect(sections).toHaveCount(3);
     await expect(sections.nth(0)).toContainText("[تجربة] مواقع سريعة");
-    await expect(sections.nth(1)).toHaveAttribute("data-tone", "light");
-    await expect(sections.nth(1)).toContainText("[تجربة] نص الخدمة.");
-    await expect(sections.nth(2).getByRole("heading", { level: 2 })).toHaveText(
-      "اطلب عرض سعر",
-    );
     await expect(sections.nth(0)).toHaveAttribute("data-door", "built");
+    await expect(sections.nth(1)).toContainText("[تجربة] نص الخدمة.");
+    await expect(main.locator("#service-quote")).toHaveText("اطلب عرض سعر");
+    // Built never shows the Seen only fields (AC-D13).
+    await expect(main.locator("#service-stills")).toHaveCount(0);
   });
 
   // covers: AC-5 (spec 0008)
@@ -157,7 +174,9 @@ test.describe("service page", () => {
     }) => {
       await page.goto(path(edition, web));
       const locale = editions[edition].locale;
-      const quote = page.locator("main#main > section").last();
+      const quote = page.locator(
+        'main#main section[aria-labelledby="service-quote"]',
+      );
       const links = quote.getByRole("link");
       await expect(links).toHaveCount(2);
       const whatsapp = await links.nth(0).getAttribute("href");

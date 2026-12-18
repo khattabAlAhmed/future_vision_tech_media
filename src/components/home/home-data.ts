@@ -71,5 +71,9 @@ export async function readHomeBlocks(
     market === "sa" && data.gulf?.ready && data.gulf.intro?.trim()
       ? { intro: data.gulf.intro }
       : null;
-  return { services, work, testimonials, gulfInvite };
+  // The Seen panel's mini world (spec 0019.1, AC-D17); none means the drawn eye.
+  const seenHeroImage = data.seenHeroImage?.image?.asset
+    ? data.seenHeroImage
+    : null;
+  return { services, work, testimonials, gulfInvite, seenHeroImage };
 }

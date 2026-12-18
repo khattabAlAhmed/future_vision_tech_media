@@ -29,8 +29,8 @@ export interface WorldWork {
 }
 
 export interface WorldContact {
-  whatsapp: string | null | undefined;
-  email: string | null | undefined;
+  whatsapp?: string | null;
+  email?: string | null;
 }
 
 export interface DoorWorld {

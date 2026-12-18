@@ -33,7 +33,14 @@ export function ChapterReel({
 }) {
   if (frames.length === 0) return null;
   return (
-    <ol id={id} aria-label={label} className="chapter-reel">
+    <ol
+      id={id}
+      aria-label={label}
+      // A reel of stills holds no links, so the reel itself takes focus and
+      // the arrow keys scroll it (WCAG 2.1.1).
+      tabIndex={frames.some((frame) => frame.href) ? undefined : 0}
+      className="chapter-reel"
+    >
       {frames.map((frame) => (
         <li key={frame.key} className="flex flex-col gap-4">
           {frame.image?.image?.asset ? (

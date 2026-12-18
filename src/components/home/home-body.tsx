@@ -18,11 +18,13 @@ import { StatRow } from "@/components/ui/stat-row";
 import { Tag } from "@/components/ui/tag";
 import { Text } from "@/components/ui/text";
 import { WorkCard, type WorkItem } from "@/components/work/work-card";
+import { DoorPanelWorld } from "@/components/worlds/door-panel-world";
 import { dictionaryFor } from "@/lib/i18n/dictionary";
 import type { Edition, Locale } from "@/lib/i18n/editions";
 import { editionPath } from "@/lib/i18n/paths";
 import type { Side } from "@/lib/nav/nav";
 import { buildStats } from "@/lib/stats";
+import type { ImageProjection } from "@/sanity/lib/image";
 import type { getSiteSettings } from "@/sanity/lib/site-settings";
 
 type Settings = Awaited<ReturnType<typeof getSiteSettings>>;
@@ -49,6 +51,8 @@ export interface HomeData {
   testimonials: HomeTestimonial[];
   /** Spec 0018: the invite to the Gulf clients page, on /sa only. */
   gulfInvite: { intro: string } | null;
+  /** Spec 0019.1, AC-D17: the Seen panel's still; null shows the drawn eye. */
+  seenHeroImage: ImageProjection | null;
 }
 
 const sides = ["built", "seen"] as const;
@@ -69,7 +73,8 @@ export function HomeBody({
 }) {
   const dictionary = dictionaryFor(locale);
   const { ui } = dictionary;
-  const { settings, services, work, testimonials, gulfInvite } = data;
+  const { settings, services, work, testimonials, gulfInvite, seenHeroImage } =
+    data;
   const numbers = buildStats(settings?.stats);
   const title = settings?.headline ?? settings?.brandShort;
   const clip = settings?.heroClip?.poster?.image?.asset
@@ -171,10 +176,14 @@ export function HomeBody({
               return (
                 <Reveal
                   key={side}
-                  className="facet facet-lg relative flex min-w-0 flex-col gap-8 p-8 [--facet-border:var(--line)] md:p-12"
+                  className="door-world facet facet-lg relative flex min-w-0 flex-col gap-8 p-8 [--facet-border:var(--line)] md:p-12"
                 >
                   <div data-door={side} className="contents">
                     <FacetLayer />
+                    <DoorPanelWorld
+                      side={side}
+                      image={side === "seen" ? seenHeroImage : null}
+                    />
                     <div className="flex flex-col gap-4">
                       <Eyebrow>
                         <Icon icon={DoorIcon} size="sm" />
