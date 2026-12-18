@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { EnvelopeSimpleIcon } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -24,7 +23,8 @@ import { Disclosure, DisclosureGroup } from "@/components/ui/disclosure";
 import { FacetDivider } from "@/components/ui/facet-divider";
 import { FacetLayer } from "@/components/ui/facet-layer";
 import { Eyebrow, Heading } from "@/components/ui/heading";
-import { Icon } from "@/components/ui/icon";
+import { Glyph } from "@/components/brand/glyph";
+import { glyphNames } from "@/components/brand/glyphs/shapes";
 import { MediaFrame } from "@/components/ui/media-frame";
 import { Menu } from "@/components/ui/menu";
 import { contrastRatio, resolveTokens } from "@/components/ui/resolve-tokens";
@@ -288,6 +288,38 @@ function TypeScale({ locale }: { locale: Locale }) {
   );
 }
 
+/** Every brand glyph at the three sizes, in both directions (spec 0019.2, AC-G6). */
+function GlyphSet() {
+  return (
+    <div className="flex flex-col gap-8">
+      {(["ltr", "rtl"] as const).map((dir) => (
+        <ul
+          key={dir}
+          dir={dir}
+          className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-px bg-line-subtle"
+        >
+          {glyphNames.map((name) => (
+            <li
+              key={name}
+              className="flex flex-col items-center gap-3 bg-surface p-4 text-ink"
+            >
+              <span className="flex items-end gap-3">
+                <Glyph name={name} size="sm" />
+                <Glyph name={name} size="md" />
+                <Glyph name={name} size="lg" />
+              </span>
+              <bdi dir="ltr" className="text-small text-ink-muted">
+                {name}
+                {dir === "rtl" ? " · rtl" : ""}
+              </bdi>
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  );
+}
+
 function ButtonSet({ copy, home }: { copy: PreviewCopy; home: string }) {
   return (
     <div className="flex flex-col gap-8">
@@ -301,10 +333,7 @@ function ButtonSet({ copy, home }: { copy: PreviewCopy; home: string }) {
       <div className="flex flex-wrap items-center gap-4">
         <Button size="sm">{copy.buttonLabels.primary}</Button>
         <Button size="lg">{copy.buttonLabels.primary}</Button>
-        <Button
-          variant="secondary"
-          icon={<Icon icon={EnvelopeSimpleIcon} size="sm" />}
-        >
+        <Button variant="secondary" icon={<Glyph name="email" size="sm" />}>
           {copy.buttonLabels.secondary}
         </Button>
       </div>
@@ -758,6 +787,18 @@ export default async function DesignPreviewPage() {
               hello@example.com
             </TextLink>
           </div>
+        </Block>
+
+        <Block id="glyphs" title={copy.sections.glyphs}>
+          <GlyphSet />
+        </Block>
+
+        <Block
+          id="glyphs-light"
+          title={`${copy.sections.glyphs} · ${copy.sections.onLight}`}
+          tone="light"
+        >
+          <GlyphSet />
         </Block>
 
         <Block id="content" title={copy.sections.content}>

@@ -79,6 +79,7 @@ export interface PreviewCopy {
     facets: string;
     buttons: string;
     links: string;
+    glyphs: string;
     content: string;
     disclosure: string;
     forms: string;
@@ -221,6 +222,7 @@ export const previewCopy: Record<Locale, PreviewCopy> = {
       facets: "زوايا حرف V",
       buttons: "الأزرار",
       links: "الروابط",
+      glyphs: "الرموز المرسومة",
       content: "مكونات المحتوى",
       disclosure: "أسئلة قابلة للفتح",
       forms: "حقول النماذج",
@@ -364,6 +366,7 @@ export const previewCopy: Record<Locale, PreviewCopy> = {
       facets: "V facets",
       buttons: "Buttons",
       links: "Links",
+      glyphs: "Brand glyphs",
       content: "Content blocks",
       disclosure: "Disclosure",
       forms: "Form fields",
