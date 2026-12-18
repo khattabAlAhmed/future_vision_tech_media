@@ -36,6 +36,30 @@ export const accessibleImage = defineType({
       description: "Turn on only when the image adds nothing to the meaning.",
       initialValue: false,
     }),
+    // Stand in media (spec 0019.3, AC-R6): allowed only in development and
+    // listed for replacement before launch.
+    defineField({
+      name: "standIn",
+      title: "Stand in",
+      type: "boolean",
+      description:
+        "Turn on when this is a stand in photo or frame, not the client's own. It must be replaced before launch.",
+      initialValue: false,
+    }),
+    defineField({
+      name: "standInSource",
+      title: "Stand in source",
+      type: "url",
+      description: "The license page or where the owner got it.",
+      hidden: ({ parent }) => parent?.standIn !== true,
+      validation: (rule) =>
+        rule.custom((value, context) => {
+          const parent = context.parent as { standIn?: boolean } | undefined;
+          return parent?.standIn === true && !value
+            ? "Add the source of the stand in."
+            : true;
+        }),
+    }),
   ],
   preview: {
     select: { media: "image", title: "alt.en", subtitle: "alt.ar" },

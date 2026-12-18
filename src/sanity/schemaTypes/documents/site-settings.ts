@@ -80,6 +80,34 @@ const addressField = defineField({
   validation: (rule) => rule.required(),
 });
 
+// One door step (spec 0019, AC-6): a title and a text in both languages.
+const doorStep = defineArrayMember({
+  name: "doorStep",
+  title: "Step",
+  type: "object",
+  fields: [
+    defineField({
+      name: "title",
+      title: "Title",
+      type: "localeString",
+      validation: (rule) => [
+        rule.custom(requireLocales),
+        rule.custom(maxLocaleLength(60)),
+      ],
+    }),
+    defineField({
+      name: "text",
+      title: "Text",
+      type: "localeText",
+      validation: (rule) => [
+        rule.custom(requireLocales),
+        rule.custom(maxLocaleLength(280)),
+      ],
+    }),
+  ],
+  preview: { select: { title: "title.en", subtitle: "text.en" } },
+});
+
 // The intro line each door shows when it opens in the menu (spec 0009,
 // AC-17). Required only blocks publishing, so the singleton stays editable
 // until both lines are filled.
@@ -99,6 +127,35 @@ const doorIntro = (name: "built" | "seen", title: string) =>
           rule.custom(maxLocaleLength(140)),
         ],
       }),
+      defineField({
+        name: "process",
+        title: "Steps",
+        type: "array",
+        description:
+          "How this door works, two to six steps in order. An empty list hides the section.",
+        of: [doorStep],
+        // A warning, so publishing site settings is never blocked (spec 0019, AC-6).
+        validation: (rule) =>
+          rule
+            .custom((value) => {
+              const count = Array.isArray(value) ? value.length : 0;
+              return count === 0 || (count >= 2 && count <= 6)
+                ? true
+                : "Use two to six steps.";
+            })
+            .warning(),
+      }),
+      ...(name === "seen"
+        ? [
+            defineField({
+              name: "heroImage",
+              title: "Hero still",
+              type: "accessibleImage",
+              description:
+                "The still behind the Seen page's iris. Leave empty to show the drawn eye.",
+            }),
+          ]
+        : []),
     ],
   });
 

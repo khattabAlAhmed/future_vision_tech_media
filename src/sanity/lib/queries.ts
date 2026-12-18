@@ -95,6 +95,8 @@ export const servicesListQuery = defineQuery(`*[
   _id,
   "slug": slug.current,
   side,
+  layer,
+  glyph,
   "title": select($locale == "ar" => title.ar, title.en),
   "summary": select($locale == "ar" => summary.ar, summary.en),
   "coverImage": coverImage{ ${imageProjection} },
@@ -139,7 +141,97 @@ export const servicePageQuery = defineQuery(`*[
   "summary": select($locale == "ar" => summary.ar, summary.en),
   "body": select($locale == "ar" => body.ar, body.en),
   "coverImage": coverImage{ ${imageProjection} },
+  layer,
+  glyph,
+  "specs": specs[]{
+    _key,
+    "label": select($locale == "ar" => label.ar, label.en),
+    "value": select($locale == "ar" => value.ar, value.en)
+  },
+  "deliverables": deliverables[]{
+    _key,
+    "title": select($locale == "ar" => title.ar, title.en),
+    "text": select($locale == "ar" => text.ar, text.en)
+  },
+  "stills": stills[defined(image.asset)]{ _key, ${imageProjection} },
+  "reel": select(defined(reel.url) => reel{ ${youtubeVideoProjection} }, null),
+  "doorServices": *[
+    _type == "service" && ${visibleFilter} && ${marketFilter} && side == ^.side && defined(slug.current)
+  ] ${marketOrder} {
+    _id,
+    "slug": slug.current,
+    "title": select($locale == "ar" => title.ar, title.en),
+    "summary": select($locale == "ar" => summary.ar, summary.en),
+    layer,
+    glyph,
+    "coverImage": coverImage{ ${imageProjection} }
+  },
+  "process": select(
+    side == "seen" => ${siteSettingsDoc}.doors.seen.process,
+    ${siteSettingsDoc}.doors.built.process
+  )[]{
+    _key,
+    "title": select($locale == "ar" => title.ar, title.en),
+    "text": select($locale == "ar" => text.ar, text.en)
+  },
+  "relatedWork": *[
+    _type == "work" && ${visibleFilter} && defined(slug.current) && ^._id in services[]._ref
+  ] ${marketOrder} [0...3] {
+    _id,
+    "slug": slug.current,
+    "title": select($locale == "ar" => title.ar, title.en),
+    year,
+    "coverImage": coverImage{ ${imageProjection} },
+    "clientName": select($locale == "ar" => client->name.ar, client->name.en),
+    "serviceTitles": (services[]->)[${visibleFilter} && side == ^.^.side]{
+      "title": select($locale == "ar" => title.ar, title.en)
+    }.title
+  },
+  "faq": *[
+    _type == "faq" && ${visibleFilter} && ${marketFilter} && ^._id in services[]._ref
+  ] | order(orderRank asc) {
+    _id,
+    "question": select($locale == "ar" => question.ar, question.en),
+    "answer": select($locale == "ar" => answer.ar, answer.en),
+    "answerText": pt::text(select($locale == "ar" => answer.ar, answer.en))
+  },
   ${seoProjectionCoverImage}
+}`);
+
+// Params: $locale, $market, $includeHidden, $side. What a door overview
+// needs beyond its services (spec 0019, AC-D4, AC-D5, AC-D6, AC-D9, AC-D10):
+// the door's steps, the Seen hero still, the showreel and the work linked to
+// one of the door's visible services. Work is never filtered by market, only
+// ordered (Saudi first on /sa).
+// Tags: siteSettings, work, client, service.
+export const doorWorldQuery = defineQuery(`{
+  "process": select(
+    $side == "seen" => ${siteSettingsDoc}.doors.seen.process,
+    ${siteSettingsDoc}.doors.built.process
+  )[]{
+    _key,
+    "title": select($locale == "ar" => title.ar, title.en),
+    "text": select($locale == "ar" => text.ar, text.en)
+  },
+  "heroImage": ${siteSettingsDoc}.doors.seen.heroImage{ ${imageProjection} },
+  "showreel": select(
+    defined(${siteSettingsDoc}.showreel.url) => ${siteSettingsDoc}.showreel{ ${youtubeVideoProjection} },
+    null
+  ),
+  "work": *[
+    _type == "work" && ${visibleFilter} && defined(slug.current)
+    && count((services[]->)[${visibleFilter} && side == $side]) > 0
+  ] ${marketOrder} [0...3] {
+    _id,
+    "slug": slug.current,
+    "title": select($locale == "ar" => title.ar, title.en),
+    year,
+    "coverImage": coverImage{ ${imageProjection} },
+    "clientName": select($locale == "ar" => client->name.ar, client->name.en),
+    "serviceTitles": (services[]->)[${visibleFilter} && side == $side]{
+      "title": select($locale == "ar" => title.ar, title.en)
+    }.title
+  }
 }`);
 
 // Params: $locale, $market, $includeHidden. No market filter: every visible
@@ -292,8 +384,9 @@ export const testimonialsListQuery = defineQuery(`*[
 // services, case studies and testimonials marked "show on home", in
 // dashboard order. Work has no market filter (Saudi first on /sa). The
 // Gulf clients invite (spec 0018) shows on the Saudi version only.
-// Tags: service, work, sector, client, testimonial.
+// Tags: service, work, sector, client, testimonial, siteSettings.
 export const homePageQuery = defineQuery(`{
+  "seenHeroImage": ${siteSettingsDoc}.doors.seen.heroImage{ ${imageProjection} },
   "gulf": ${siteSettingsDoc}{
     "ready": ${gulfReady},
     "intro": select($locale == "ar" => gulf.intro.ar, gulf.intro.en)

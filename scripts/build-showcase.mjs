@@ -566,6 +566,26 @@ docs.push({
   },
 });
 
+// The Built layer and the glyph of each service (spec 0019, AC-6).
+const doorFields = {
+  "web-development": { layer: "interfaces", glyph: "web" },
+  "mobile-apps": { layer: "interfaces", glyph: "mobile" },
+  "online-stores": { layer: "interfaces", glyph: "store" },
+  "ui-ux-design": { layer: "interfaces", glyph: "design" },
+  "ai-agents": { layer: "logic", glyph: "agent" },
+  "custom-systems": { layer: "logic", glyph: "system" },
+  integrations: { layer: "logic", glyph: "integration" },
+  "technical-seo": { layer: "logic", glyph: "seo" },
+  "hosting-and-domains": { layer: "ground", glyph: "hosting" },
+  "support-and-maintenance": { layer: "ground", glyph: "support" },
+  "brand-identity": { glyph: "identity" },
+  "video-production": { glyph: "film" },
+  "motion-graphics": { glyph: "motion" },
+  "social-media-management": { glyph: "social" },
+  "paid-ads": { glyph: "ads" },
+  "content-writing": { glyph: "writing" },
+};
+
 services.forEach((service, index) => {
   const [arTitle, enTitle] = service.title;
   docs.push({
@@ -574,6 +594,7 @@ services.forEach((service, index) => {
     title: ls(arTitle, enTitle),
     slug: { _type: "slug", current: service.slug },
     side: service.side,
+    ...doorFields[service.slug],
     summary: lt(...service.summary),
     body: {
       _type: "localeBlockContent",
