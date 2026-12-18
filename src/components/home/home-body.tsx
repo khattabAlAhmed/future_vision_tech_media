@@ -5,7 +5,7 @@ import { VHero } from "@/components/hero/v-hero";
 import { AmbientVideo } from "@/components/media/ambient-video";
 import { VideoPlayer } from "@/components/media/video-player";
 import { Reveal } from "@/components/motion/reveal";
-import { overviewPath } from "@/components/overview/door-overview";
+import { overviewPath } from "@/components/overview/overview-path";
 import { QuoteBlock } from "@/components/service/quote-block";
 import { doorIcons, servicePath } from "@/components/shell/header-door";
 import { Button } from "@/components/ui/button";

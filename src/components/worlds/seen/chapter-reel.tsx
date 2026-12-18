@@ -1,0 +1,72 @@
+import Link from "next/link";
+
+import { SanityImage } from "@/components/media/sanity-image";
+import type { ImageProjection } from "@/sanity/lib/image";
+
+import { DoorMark } from "../door-mark";
+import { Letterbox } from "./letterbox";
+
+export interface ReelFrame {
+  key: string;
+  image: ImageProjection | null;
+  /** "Chapter 01", in the Seen label face. */
+  label?: string;
+  title?: string;
+  href?: string;
+  summary?: string | null;
+}
+
+/**
+ * A horizontal reel of letterboxed 16:9 frames (spec 0019.1, AC-D8,
+ * AC-D15): native scroll with snap, starting at the inline start, the next
+ * frame peeking as a cue. Each title is a link in tab order; the browser
+ * scrolls a focused one into view. Frames without a title are stills.
+ */
+export function ChapterReel({
+  id,
+  frames,
+  label,
+}: {
+  id: string;
+  frames: readonly ReelFrame[];
+  label: string;
+}) {
+  if (frames.length === 0) return null;
+  return (
+    <ol id={id} aria-label={label} className="chapter-reel">
+      {frames.map((frame) => (
+        <li key={frame.key} className="flex flex-col gap-4">
+          {frame.image?.image?.asset ? (
+            <Letterbox ratio="16/9">
+              <SanityImage
+                image={frame.image}
+                ratio="16/9"
+                sizes="(min-width: 48rem) 27.5rem, 80vw"
+                alt={frame.title ? "" : undefined}
+              />
+            </Letterbox>
+          ) : null}
+          {frame.label ? (
+            <p className="flex items-center gap-3 text-caption font-semibold text-highlight tabular-nums">
+              {frame.label}
+              <DoorMark side="seen" className="size-4" />
+            </p>
+          ) : null}
+          {frame.title && frame.href ? (
+            <h3 className="text-heading-4 font-semibold text-ink">
+              <Link
+                href={frame.href}
+                className="underline-offset-4 hover:underline"
+              >
+                {frame.title}
+              </Link>
+            </h3>
+          ) : null}
+          {frame.summary ? (
+            <p className="text-small text-ink-muted">{frame.summary}</p>
+          ) : null}
+        </li>
+      ))}
+    </ol>
+  );
+}

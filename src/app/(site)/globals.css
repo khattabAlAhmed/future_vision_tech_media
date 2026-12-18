@@ -518,6 +518,14 @@ html:lang(en) [lang="ar"] {
     border-block-end-color: var(--line-subtle);
   }
 
+  /* A pinned dark first band (a Seen hero) under a light theme header. */
+  html[data-theme="light"]
+    body:has(main > section:first-child[data-tone="dark"])
+    .site-header-bar {
+    background-color: var(--surface-raised);
+    border-block-end-color: var(--line-subtle);
+  }
+
   .site-header[data-scrolled] .site-header-bar::before,
   .site-header:has(details[open]) .site-header-bar::before {
     opacity: 0;
@@ -698,6 +706,213 @@ html:lang(en) [lang="ar"] {
   main[data-world="built"] .label-mono:lang(ar) {
     font-weight: 600;
     letter-spacing: normal;
+  }
+}
+
+/*
+ * The Built and Seen worlds (spec 0019). Drawings and frames are server
+ * rendered SVG and CSS; colors come only from the world tokens. Every
+ * animation runs at the full level only and ends in the server rendered
+ * state, so light, still and reduced motion show it finished at once.
+ */
+@property --iris-r {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@layer components {
+  /* Built: the measured grid, 40px minor and 200px major lines. */
+  .measured-grid {
+    background-image:
+      linear-gradient(
+        to right,
+        color-mix(in srgb, var(--drawing-line) 14%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--drawing-line) 14%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        to right,
+        color-mix(in srgb, var(--drawing-line) 6%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--drawing-line) 6%, transparent) 1px,
+        transparent 1px
+      );
+    background-size:
+      200px 200px,
+      200px 200px,
+      40px 40px,
+      40px 40px;
+  }
+
+  /* Built: the ruler strip, fine ticks every 8px and tall ones every 80px. */
+  .ruler-strip {
+    block-size: 0.75rem;
+    background-image:
+      linear-gradient(to right, var(--drawing-line) 1px, transparent 1px),
+      linear-gradient(
+        to right,
+        color-mix(in srgb, var(--drawing-line) 55%, transparent) 1px,
+        transparent 1px
+      );
+    background-size:
+      80px 100%,
+      8px 40%;
+    background-repeat: repeat-x;
+    background-position: bottom;
+    border-block-end: 1px solid var(--line-subtle);
+  }
+
+  /* Built: the four facets draw on (stroke dash offset to zero). */
+  .bp-facet {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  html[data-motion="full"] [data-draw="load"] .bp-facet,
+  html[data-motion="full"] .door-world:is(:hover, :focus-within) .bp-facet {
+    animation: bp-draw var(--door-duration-draw) var(--door-ease) both;
+    animation-delay: calc(var(--i, 0) * var(--door-stagger));
+  }
+
+  /* Built: an image inside four corner crop marks. */
+  .crop-mark {
+    position: absolute;
+    inline-size: 1rem;
+    block-size: 1rem;
+    border-color: var(--drawing-line);
+    pointer-events: none;
+  }
+
+  /* Seen: the screening room's iris over a still or the drawn eye. */
+  /*
+   * --iris-x is measured from the left edge in both directions (it feeds a
+   * gradient), so the rings below use the physical left too.
+   */
+  .iris {
+    --iris-x: 80%;
+    --iris-y: 22%;
+    --iris-full: clamp(4.5rem, 20vw, 17rem);
+    --iris-r: var(--iris-full);
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      circle at var(--iris-x) var(--iris-y),
+      transparent var(--iris-r),
+      var(--iris-scrim) calc(var(--iris-r) + 1px)
+    );
+  }
+
+  [dir="rtl"] .iris {
+    --iris-x: 20%;
+  }
+
+  @media (width >= 48rem) {
+    .iris {
+      --iris-y: 40%;
+    }
+  }
+
+  .iris-sm {
+    --iris-full: 2.75rem;
+  }
+
+  .iris-ring,
+  .iris-dots {
+    position: absolute;
+    left: var(--iris-x);
+    top: var(--iris-y);
+    inline-size: calc(var(--iris-r) * 2);
+    block-size: calc(var(--iris-r) * 2);
+    translate: -50% -50%;
+    border-radius: 9999px;
+  }
+
+  .iris-ring {
+    border: 2px solid var(--iris-ring);
+  }
+
+  .iris-dots {
+    inline-size: calc(var(--iris-r) * 2 + 1.25rem);
+    block-size: calc(var(--iris-r) * 2 + 1.25rem);
+    border: 2px dotted var(--accent);
+  }
+
+  /* The film grain: a small static tile, at full only. */
+  .iris-grain {
+    display: none;
+    position: absolute;
+    inset: 0;
+    opacity: 0.07;
+    background-image: url("/textures/grain.webp");
+    background-size: 128px 128px;
+  }
+
+  html[data-motion="full"] .iris-grain {
+    display: block;
+  }
+
+  html[data-motion="full"] [data-open="load"].iris {
+    animation: iris-open var(--door-duration-draw) var(--door-ease) both;
+  }
+
+  html[data-motion="full"] .door-world:is(:hover, :focus-within) .iris {
+    animation: iris-open var(--door-duration-base) var(--door-ease) both;
+  }
+
+  html[data-motion="full"] .seen-rise {
+    animation: motion-reveal var(--door-duration-base) var(--door-ease) both;
+    animation-delay: calc(var(--door-stagger) * 3);
+  }
+
+  /* Seen: black letterbox bars above and below a frame. */
+  .letterbox {
+    border-block: var(--letterbox-bar, 0.5rem) solid var(--letterbox);
+    background-color: var(--letterbox);
+  }
+
+  /* Seen: the horizontal chapter reel (RTL aware, scroll snap). */
+  .chapter-reel {
+    display: flex;
+    gap: 1.5rem;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--spacing-gutter);
+    padding-inline: var(--spacing-gutter);
+    padding-block-end: 1rem;
+    scrollbar-width: thin;
+  }
+
+  .chapter-reel > li {
+    flex: 0 0 80vw;
+    scroll-snap-align: start;
+  }
+
+  @media (width >= 48rem) {
+    .chapter-reel > li {
+      flex-basis: 27.5rem;
+    }
+  }
+}
+
+@keyframes bp-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes iris-open {
+  from {
+    --iris-r: 24px;
   }
 }
 

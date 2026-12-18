@@ -1,11 +1,17 @@
 import "server-only";
 
-import { stegaClean } from "next-sanity";
-
 import { JsonLd } from "@/components/seo/json-ld";
+import { BuiltOverview } from "@/components/worlds/built/built-overview";
+import { SeenOverview } from "@/components/worlds/seen/seen-overview";
+import type { DoorWorld, WorldService } from "@/components/worlds/types";
+import {
+  cleanServices,
+  doorWorldTags,
+  readDoorWorld,
+} from "@/components/worlds/world-data";
 import { getEdition } from "@/lib/i18n/current";
 import { dictionaryFor } from "@/lib/i18n/dictionary";
-import type { Locale, Market } from "@/lib/i18n/editions";
+import type { Edition, Locale, Market } from "@/lib/i18n/editions";
 import type { Side } from "@/lib/nav/nav";
 import { breadcrumbNode, graph, itemListNode } from "@/lib/seo/json-ld";
 import type { PageMetadataInput } from "@/lib/seo/metadata";
@@ -20,17 +26,15 @@ import { listParams } from "@/sanity/lib/params";
 import { servicesListQuery } from "@/sanity/lib/queries";
 import { getSiteSettings } from "@/sanity/lib/site-settings";
 
-import {
-  DoorOverview,
-  overviewPath,
-  type OverviewService,
-} from "./door-overview";
+import { overviewPath } from "./overview-path";
 
 // The Built and Seen overview pages (feature 11): one shared page, called by
 // `built/page.tsx` and `seen/page.tsx` with their side.
 
 /** Every `_type` the page reads. */
-const overviewTags = ["service", "siteSettings"];
+const overviewTags = [
+  ...new Set(["service", "siteSettings", ...doorWorldTags]),
+];
 
 const publishedOptions: DynamicFetchOptions = {
   perspective: "published",
@@ -46,19 +50,14 @@ async function readServices(
   market: Market,
   side: Side,
   options: DynamicFetchOptions = publishedOptions,
-): Promise<OverviewService[]> {
+): Promise<WorldService[]> {
   const list = await fetchSanity({
     query: servicesListQuery,
     params: { ...listParams(locale, market, options.perspective), side },
     tags: overviewTags,
     ...options,
   });
-  return list.flatMap(({ slug, title, summary, coverImage }) => {
-    const cleanSlug = stegaClean(slug);
-    return cleanSlug && title?.trim()
-      ? [{ slug: cleanSlug, title, summary, coverImage }]
-      : [];
-  });
+  return cleanServices(list);
 }
 
 /** What the page passes to `pageMetadata()`: the door intro is the description. */
@@ -78,41 +77,85 @@ export async function overviewSeo(side: Side): Promise<PageMetadataInput> {
 
 type Settings = Awaited<ReturnType<typeof getSiteSettings>>;
 
-const introsOf = (settings: Settings) => ({
-  built: settings?.doors?.built,
-  seen: settings?.doors?.seen,
-});
+/** The door's template, pure (spec 0010, R-3; spec 0019.1). */
+function OverviewBody({
+  side,
+  services,
+  world,
+  settings,
+  contactSettings,
+  edition,
+  locale,
+}: {
+  side: Side;
+  services: WorldService[];
+  world: DoorWorld;
+  settings: Settings;
+  contactSettings: Settings;
+  edition: Edition;
+  locale: Locale;
+}) {
+  const contact = {
+    whatsapp: contactSettings?.whatsapp,
+    email: contactSettings?.email,
+  };
+  if (side === "built") {
+    return (
+      <BuiltOverview
+        services={services}
+        world={world}
+        contact={contact}
+        brandShort={settings?.brandShort}
+        city={settings?.city}
+        edition={edition}
+        locale={locale}
+      />
+    );
+  }
+  return (
+    <SeenOverview
+      services={services}
+      world={world}
+      contact={contact}
+      edition={edition}
+      locale={locale}
+    />
+  );
+}
 
 // The draft branch of DraftSwap: rendered only in draft mode, so its
 // cookies() read never runs for visitors or the prerender.
 async function DraftOverview({
   side,
   published,
+  publishedWorld,
 }: {
   side: Side;
-  published: OverviewService[];
+  published: WorldService[];
+  publishedWorld: DoorWorld;
 }) {
   const { edition, locale, market } = await getEdition();
   const options = await getDynamicFetchOptions();
-  const draft =
-    options.perspective === "published"
-      ? null
-      : await readServices(locale, market, side, options);
-  // The intros follow the draft; the quote block always uses published
+  const isDraft = options.perspective !== "published";
+  const [draft, draftWorld] = isDraft
+    ? await Promise.all([
+        readServices(locale, market, side, options),
+        readDoorWorld(locale, market, side, options),
+      ])
+    : [null, null];
+  // The text follows the draft; the quote links always use published
   // contact details.
   const [settings, contactSettings] = await Promise.all([
     getSiteSettings(locale, market, options),
     getSiteSettings(locale, market),
   ]);
   return (
-    <DoorOverview
+    <OverviewBody
       side={side}
       services={draft ?? published}
-      intros={introsOf(settings)}
-      contact={{
-        whatsapp: contactSettings?.whatsapp,
-        email: contactSettings?.email,
-      }}
+      world={draftWorld ?? publishedWorld}
+      settings={settings}
+      contactSettings={contactSettings}
       edition={edition}
       locale={locale}
     />
@@ -123,14 +166,16 @@ async function DraftOverview({
 export async function OverviewPage({ side }: { side: Side }) {
   const { edition, locale, market } = await getEdition();
   const dictionary = dictionaryFor(locale);
-  const [services, settings] = await Promise.all([
+  const [services, world, settings] = await Promise.all([
     readServices(locale, market, side),
+    readDoorWorld(locale, market, side, publishedOptions),
     getSiteSettings(locale, market),
   ]);
   const origin = getSiteUrl().origin;
   const title = dictionary.ui.overview.title[side];
   const path = overviewPath[side];
 
+  // data-world sits outside DraftSwap: the door comes from the route.
   return (
     <>
       <JsonLd
@@ -152,19 +197,31 @@ export async function OverviewPage({ side }: { side: Side }) {
           ),
         )}
       />
-      <main id="main" tabIndex={-1} className="focus:outline-none">
+      <main
+        id="main"
+        tabIndex={-1}
+        data-world={side}
+        className="focus:outline-none"
+      >
         <DraftSwap
           published={
-            <DoorOverview
+            <OverviewBody
               side={side}
               services={services}
-              intros={introsOf(settings)}
-              contact={{ whatsapp: settings?.whatsapp, email: settings?.email }}
+              world={world}
+              settings={settings}
+              contactSettings={settings}
               edition={edition}
               locale={locale}
             />
           }
-          draft={<DraftOverview side={side} published={services} />}
+          draft={
+            <DraftOverview
+              side={side}
+              published={services}
+              publishedWorld={world}
+            />
+          }
         />
       </main>
     </>

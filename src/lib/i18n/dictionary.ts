@@ -270,6 +270,68 @@ export interface Dictionary {
       /** The prefilled quote message, by door. */
       quoteMessage: { built: string; seen: string };
     };
+    /**
+     * The fixed words of the Built and Seen worlds (spec 0019). Indexes are
+     * derived from order and passed in, never stored. Never a price.
+     */
+    worlds: {
+      layers: Record<
+        "interfaces" | "logic" | "ground",
+        { name: string; line: string }
+      >;
+      allWork: string;
+      built: {
+        sheet: string;
+        studioLine: string;
+        motto: string;
+        quote: string;
+        seeSystem: string;
+        system: { name: string; heading: string; lead: string };
+        steps: { name: string; heading: string };
+        work: { name: string; heading: string };
+        closing: { heading: string; text: string };
+        titleBlock: {
+          label: string;
+          drawing: string;
+          sheet: string;
+          sheetValue: string;
+          studio: string;
+          basedIn: string;
+          scale: string;
+        };
+        /** "Sheet S-03 · Interfaces" on a service page. */
+        serviceSheet: (index: string, layer: string) => string;
+        sections: {
+          overview: string;
+          specs: string;
+          deliverables: string;
+          relatedWork: string;
+          faq: string;
+          other: string;
+        };
+      };
+      seen: {
+        reel: string;
+        playShowreel: string;
+        playReel: string;
+        chapters: { heading: string; lead: string };
+        /** "Chapter 03". */
+        chapter: (index: string) => string;
+        previous: string;
+        next: string;
+        nowShowing: string;
+        steps: string;
+        closing: { heading: string; text: string };
+        sections: {
+          overview: string;
+          stills: string;
+          credits: string;
+          relatedFilms: string;
+          faq: string;
+          other: string;
+        };
+      };
+    };
     /** Side tags on work cards. */
     side: { built: string; seen: string };
     /** The site header, menu and footer (spec 0009). Never a price. */
