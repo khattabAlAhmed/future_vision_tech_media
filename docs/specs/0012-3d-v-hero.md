@@ -4,6 +4,8 @@
 **Status**: In Progress
 **Authorized by**: the project owner's brief for feature 17 (decisions 1 to 6 below were made before the build)
 
+> **Note (2026-12-18):** the V is now the real logo (feature 33). Its four facets and the eye come from `docs/design/brand/logo.svg` through `src/components/hero/v3d/geometry.ts` (`vCorners`, `vFacets`, `vEye`), not the demo shape this spec first described. The rendering approach here is unchanged. Spec [0019](0019-built-seen-worlds/index.md) reuses the same geometry for the Built blueprint and the door crossings.
+
 ## Summary
 
 The hero's one strong first moment: the four facets of the V in the logo fly in from depth and assemble, tilt a little toward a mouse, and open apart as the hero scrolls away, revealing the poster or video behind them. It runs only at the `full` motion level, drawn with a small hand written WebGL2 module (no three.js, no React Three Fiber) that downloads after the page has loaded. Everyone else, and everyone before that chunk arrives, sees the same server rendered poster, the flat V and the hero text.

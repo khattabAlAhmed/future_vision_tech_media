@@ -3,6 +3,8 @@
 **Date**: 2026-10-20
 **Status**: In Progress
 
+> **Note (2026-12-18):** spec [0019](../0019-built-seen-worlds/index.md) retires this spec's three hero layouts and eight story blocks. Service pages now use the Built or Seen template picked by `side` ([0019.1](../0019-built-seen-worlds/0001-door-pages.md)). Everything else here stays in force: the route gate, metadata, structured data, sitemap, `llms.txt`, preview, related work, FAQ, the quote block and other services.
+
 ## Summary
 
 Each service gets its own page at `/<edition>/services/<slug>`. Every service page shares a fixed spine (hero, overview text, related work, FAQ, a "request a quote" block, other services) so trust, SEO and speed stay the same everywhere. Between those parts, editors build each service's own story from eight rich blocks (process, deliverables, a pinned scroll story, a showcase gallery, a video, a testimonial quote, a statement, tools), and pick one of three hero layouts and a hero media kind. So every page reads differently while staying fully managed in the dashboard. This is the first real page, so it also proves the page pattern every later page copies: a real 404 or redirect for a missing item, prerendering, refresh on publish, the sitemap and `llms.txt` entries, and editor preview.

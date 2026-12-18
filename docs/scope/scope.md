@@ -46,9 +46,9 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 31 | Saudi search content | Phase 3 | planned |
 | 32 | Color theme (dark and light) | Foundation | in-progress |
 | 33 | Brand mark and the rebuilt V | Urgent: Brand distinction | in-progress |
-| 34 | Built and Seen worlds | Urgent: Brand distinction | planned |
-| 35 | Brand icon set | Urgent: Brand distinction | planned |
-| 36 | Anti template design rules | Urgent: Brand distinction | planned |
+| 34 | Built and Seen worlds | Urgent: Brand distinction | in-progress |
+| 35 | Brand icon set | Urgent: Brand distinction | in-progress |
+| 36 | Anti template design rules | Urgent: Brand distinction | in-progress |
 | 37 | Retrofit of the built pages | Urgent: Brand distinction | planned |
 
 ## Foundations
@@ -169,20 +169,42 @@ The real logo (the V's four facets and the eye) as a clean SVG, shown in the hea
 - [ ] Test it: `/test brand mark`
 code in `src/components/brand/`, `src/components/hero/`, `src/components/shell/brand-link.tsx`, `docs/design/brand/`
 
-### 34. Built and Seen worlds · needs a decision
+### 34. Built and Seen worlds · in-progress
 Built (tech) and Seen (media) become two distinct experiences inside one brand: each door has its own visual and motion language, while the shell, the logo and the tokens stay shared.
 **Done when:** a visitor can tell a Built page from a Seen page with the color hidden (layout, type, motion and media treatment differ); both stay within the font and Web Vitals budgets, in both languages and at every motion level; the shared shell still reads as one company.
-- [ ] Design it (spec): `/architect Built and Seen worlds`
+- [x] Design it (spec): `/architect Built and Seen worlds`, umbrella spec [0019](../specs/0019-built-seen-worlds/index.md) with its part [0019.1 door pages](../specs/0019-built-seen-worlds/0001-door-pages.md); Built A "Live schematic" and Seen A "Screening room" approved on the design canvas
+- [ ] Build it: `/develop Built and Seen worlds`
+  - [ ] Shared foundation: coral on Seen pages, door motion tokens, Plex Mono on Built, world color tokens, the spec 0008 note (AC-1 to AC-4, AC-8)
+  - [ ] Schema, seed and reads: the new service and door fields, stand in fields, typegen, the extended queries and tags (AC-6, AC-7)
+  - [ ] Overviews: the Built overview as the thin thread, then the Seen overview, with axe, motion levels and Web Vitals (AC-9, AC-10, AC-D1 to AC-D10)
+  - [ ] Service templates and home panels: the Built and Seen service pages with the reel player, the mini worlds (AC-D11 to AC-D17)
+  - [ ] Door crossings in `PageTransition` and `design.md` for the worlds (AC-5)
+- [ ] Verify it: `/check verify Built and Seen worlds`
+- [ ] Test it: `/test Built and Seen worlds`
+spec [0019](../specs/0019-built-seen-worlds/index.md) · code in `src/components/worlds/`, `src/app/(site)/[edition]/(pages)/built`, `seen`, `services/[slug]`
 
-### 35. Brand icon set · needs a decision
+### 35. Brand icon set · in-progress
 Brand and door icons drawn from the V geometry as our own SVGs, replacing the generic outline icons where they carry the brand (door heroes, door chips, section marks). Plain utility icons (arrows, close, menu) may stay.
 **Done when:** no generic library icon stands for Built, Seen or a service; the brand icons share one stroke and facet language, work in both themes, and mirror only when directional. Designed together with feature 34.
-- [ ] Design it (spec): `/architect brand icon set`
+- [x] Design it (spec): `/architect brand icon set`, part [0019.2 brand glyphs](../specs/0019-built-seen-worlds/0002-brand-glyphs.md) of [0019](../specs/0019-built-seen-worlds/index.md)
+- [ ] Build it: `/develop brand icon set` (after feature 34's schema milestone, which adds `service.glyph`)
+  - [ ] The drawing rules, `glyphAngles()` and the `Glyph` component with the full set (AC-G1 to AC-G3, AC-G6)
+  - [ ] `service.glyph` in the Studio and the rollout replacing the brand Phosphor icons (AC-G4, AC-G5)
+- [ ] Verify it: `/check verify brand icon set`
+- [ ] Test it: `/test brand icon set`
+spec [0019](../specs/0019-built-seen-worlds/index.md) · code in `src/components/brand/glyph.tsx`, `src/components/brand/glyphs/`
 
-### 36. Anti template design rules · needs a decision
+### 36. Anti template design rules · in-progress
 Rules every later feature follows so the site never reads as a template, written into `design.md` and checked where a test can check them.
 **Done when:** the rules are in `design.md` (the eyebrow pattern in at most one of three sections, no two consecutive sections of the same shape, no generic stand in copy as headings); stand in photos and video are allowed only in the Sanity development dataset and are listed for replacement through Sanity before launch; later specs cite the rules. Designed together with feature 34.
-- [ ] Design it (spec): `/architect anti template design rules`
+- [x] Design it (spec): `/architect anti template design rules`, part [0019.3 anti template rules](../specs/0019-built-seen-worlds/0003-anti-template-rules.md) of [0019](../specs/0019-built-seen-worlds/index.md)
+- [ ] Build it: `/develop anti template design rules`
+  - [ ] The rules in `design.md`, `shape` on every `Section`, the home gradient removed (AC-R1, AC-R2, AC-R7)
+  - [ ] The Playwright and Vitest checks and the door template check (AC-R3 to AC-R5)
+  - [ ] Stand in fields, the production block and `npm run check:standins` (AC-R6)
+- [ ] Verify it: `/check verify anti template design rules`
+- [ ] Test it: `/test anti template design rules`
+spec [0019](../specs/0019-built-seen-worlds/index.md) · code in `design.md`, `src/components/ui/section.tsx`, `e2e/anti-template.spec.ts`, `scripts/`
 
 ### 37. Retrofit of the built pages
 Bring the pages already built (home, overviews, service, work, case study, about, contact, Gulf clients, shell) in line with features 34 to 36.
