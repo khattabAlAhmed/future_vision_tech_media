@@ -12,7 +12,7 @@ Built (tech) and Seen (media) stop being one page template with a color swap. Bu
 This is an umbrella spec (one decision split into parts). This `index.md` holds the shared contract every part builds on (tokens, accents, motion, fonts, crossings, the data model). The parts:
 
 - [0001-door-pages.md](0001-door-pages.md): the Built and Seen overview pages, the two service page templates and the home door panels (feature 34).
-- [0002-brand-glyphs.md](0002-brand-glyphs.md): the drawn glyph set (door marks, brand glyphs, one glyph per service) and where it replaces library icons (feature 35).
+- [0002-brand-glyphs.md](0002-brand-glyphs.md): the drawn glyph set (door marks, brand glyphs, one glyph per service) and where it replaces library icons (feature 35). Superseded by [0020 brand art system](../0020-brand-art-system/index.md).
 - [0003-anti-template-rules.md](0003-anti-template-rules.md): the rules written into `design.md` and the automated checks that enforce the ones code can catch, plus the stand in media rule (feature 36).
 
 The approved visual source for both worlds is the Claude design canvas "Future Vision · Built page mockup" (artboards **Built A · Live schematic** and **Seen A · Screening room**), approved by the owner on 2026-12-18. The canvas is the look to match; this spec is the contract. Where they differ (Arabic first, real content, phones, motion levels), the spec wins.

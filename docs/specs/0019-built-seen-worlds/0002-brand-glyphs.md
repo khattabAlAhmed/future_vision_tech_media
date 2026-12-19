@@ -1,5 +1,7 @@
 # 0019.2 Brand glyphs: our own drawn icons for the doors, the brand and every service
 
+**Superseded by [0020](../0020-brand-art-system/index.md)** (2026-12-19). The owner rejected the thin line glyphs; the brand art system replaces this part. Its code is reshaped into the marks of [0020.1](../0020-brand-art-system/0001-art-kit-and-marks.md).
+
 ## Summary
 
 Generic library icons (a cube for Built, an eye for Seen) are a big part of why the site reads as a template. This part draws our own small icons, called glyphs, from the angles of the logo's V: two door marks, a handful of brand glyphs (play, quote, arrows, email, phone) and one glyph per service. Plain interface icons (menu, close, caret, check, warning, sun, moon) stay on the Phosphor library, because drawing those ourselves adds nothing a visitor would notice.

@@ -47,7 +47,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 32 | Color theme (dark and light) | Foundation | in-progress |
 | 33 | Brand mark and the rebuilt V | Urgent: Brand distinction | in-progress |
 | 34 | Built and Seen worlds | Urgent: Brand distinction | in-progress |
-| 35 | Brand icon set | Urgent: Brand distinction | in-progress |
+| 35 | Brand art system | Urgent: Brand distinction | in-progress |
 | 36 | Anti template design rules | Urgent: Brand distinction | in-progress |
 | 37 | Retrofit of the built pages | Urgent: Brand distinction | planned |
 
@@ -183,17 +183,18 @@ Built (tech) and Seen (media) become two distinct experiences inside one brand: 
 - [ ] Test it: `/test Built and Seen worlds`
 spec [0019](../specs/0019-built-seen-worlds/index.md) · code in `src/components/worlds/`, `src/app/(site)/[edition]/(pages)/built`, `seen`, `services/[slug]`
 
-### 35. Brand icon set · in-progress
-Brand and door icons drawn from the V geometry as our own SVGs, replacing the generic outline icons where they carry the brand (door heroes, door chips, section marks). Plain utility icons (arrows, close, menu) may stay.
-**Done when:** no generic library icon stands for Built, Seen or a service; the brand icons share one stroke and facet language, work in both themes, and mirror only when directional. Designed together with feature 34.
-- [x] Design it (spec): `/architect brand icon set`, part [0019.2 brand glyphs](../specs/0019-built-seen-worlds/0002-brand-glyphs.md) of [0019](../specs/0019-built-seen-worlds/index.md)
-- [x] Build it: `/develop brand icon set` (after feature 34's schema milestone, which adds `service.glyph`)
-  - [x] The drawing rules, `glyphAngles()` and the `Glyph` component with the full set (AC-G1 to AC-G3, AC-G6)
-  - [x] `service.glyph` in the Studio and the rollout replacing the brand Phosphor icons (AC-G4, AC-G5)
-- [ ] Verify it: `/check verify brand icon set`
-- [ ] Test it: `/test brand icon set`
-spec [0019](../specs/0019-built-seen-worlds/index.md) · code in `src/components/brand/glyph.tsx`, `src/components/brand/glyphs/`
-
+### 35. Brand art system · in-progress
+An art system cut from the logo's V, replacing the rejected thin line glyphs: hero emblems for the two doors, a scene for every service, small marks cut from the scenes, a country map for each edition (Saudi Arabia on `/sa`, Yemen on `/ar`, more later), and art for 404, empty, form and loading states.
+**Done when:** every piece follows the kit and its angle and budget tests pass; Built art is drawn and Seen art is lit; every piece rests finished at `still` and with reduced motion; the map shows the edition's country with its main cities and no office or client claim; no plain library icon stands for a door, a service or a brand action. Designed in spec 0020, which supersedes 0019.2.
+- [x] Design it (spec): `/architect brand art system`, [0020 brand art system](../specs/0020-brand-art-system/index.md) (supersedes [0019.2 brand glyphs](../specs/0019-built-seen-worlds/0002-brand-glyphs.md))
+- [ ] Build it: `/develop brand art system`
+  - [ ] The kit, the tokens, the in view trigger and the tests, then the website scene and mark end to end on the web service page (AC-1 to AC-8, AC-K1 to AC-K3)
+  - [ ] The marks from the old glyphs, the 16 scenes, both emblems, diagrams, numbers, sector and work frames, pattern tiles (AC-K4 to AC-K7, AC-S1 to AC-S9)
+  - [ ] The country map: registry, outlines, cities, the site settings fields, the section and its city readout (AC-M1 to AC-M8)
+  - [ ] System art and sign off: 404 and error, empty, form states, loader, assistant face, lockups and icons, manifest, share images, selection, icon allowlist, `design.md` and the showcase (AC-Y1 to AC-Y9, AC-9 to AC-11)
+- [ ] Verify it: `/check verify brand art system`
+- [ ] Test it: `/test brand art system`
+spec [0020](../specs/0020-brand-art-system/index.md) · code in `src/components/brand/` (art, marks, scenes, emblems, states), `src/lib/maps/`, `src/components/maps/` (the glyph code from the first build is reshaped into the marks)
 ### 36. Anti template design rules · in-progress
 Rules every later feature follows so the site never reads as a template, written into `design.md` and checked where a test can check them.
 **Done when:** the rules are in `design.md` (the eyebrow pattern in at most one of three sections, no two consecutive sections of the same shape, no generic stand in copy as headings); stand in photos and video are allowed only in the Sanity development dataset and are listed for replacement through Sanity before launch; later specs cite the rules. Designed together with feature 34.
@@ -407,6 +408,9 @@ Pages and articles aimed at Saudi search intent, built on the blog and market se
 Out of scope for the current build pass, kept so the plan stays honest.
 - **Careers page**: optional hiring page.
 - **Domain change**: only if decided, before Gulf marketing starts, with a permanent 301 redirect from the old domain · needs a decision
+- **Brand art for outside the site** (from spec 0020): social kit, email header and signature, print set, logo sting video, showreel poster and chapter frames, made from the same kit (a design task, outside the code build).
+- **Sector scenes** (from spec 0020): one drawing per sector, once the real sector list is final.
+- **3D V hero materials** (from spec 0020): retune the hero's two tones to the art kit.
 - **Logo redraw**: the refined V and eye mark, small and single color versions (a design asset, outside the code build).
 
 ## Legend
