@@ -1,6 +1,26 @@
-import type { ReactElement } from "react";
+import type { ComponentType, ReactElement } from "react";
 
-import { shapes as webShapes, WebScene } from "@/components/brand/scenes/web";
+import * as builtEmblem from "@/components/brand/emblems/built-emblem";
+import * as seenEmblem from "@/components/brand/emblems/seen-emblem";
+
+import * as ads from "@/components/brand/scenes/ads";
+import * as agent from "@/components/brand/scenes/agent";
+import * as design from "@/components/brand/scenes/design";
+import * as film from "@/components/brand/scenes/film";
+import * as hosting from "@/components/brand/scenes/hosting";
+import * as identity from "@/components/brand/scenes/identity";
+import * as integration from "@/components/brand/scenes/integration";
+import * as mobile from "@/components/brand/scenes/mobile";
+import * as motion from "@/components/brand/scenes/motion";
+import type { SceneProps } from "@/components/brand/scenes/parts";
+import * as seo from "@/components/brand/scenes/seo";
+import * as social from "@/components/brand/scenes/social";
+import * as store from "@/components/brand/scenes/store";
+import * as support from "@/components/brand/scenes/support";
+import * as system from "@/components/brand/scenes/system";
+import * as web from "@/components/brand/scenes/web";
+import * as writing from "@/components/brand/scenes/writing";
+import type { ServiceGlyph } from "@/lib/brand/glyph-names";
 import type { Dictionary } from "@/lib/i18n/dictionary";
 
 import type { ArtLayer, ArtShape } from "./kit";
@@ -20,16 +40,81 @@ export interface ArtPiece {
   ) => ReactElement;
 }
 
-export const scenes: readonly ArtPiece[] = [
-  {
-    name: "web",
+interface SceneModule {
+  shapes: () => ArtShape[];
+}
+
+/** Each service scene's component, by its service glyph name (spec 0020.2, AC-S3). */
+export const sceneComponents: Record<
+  ServiceGlyph,
+  ComponentType<SceneProps>
+> = {
+  web: web.WebScene,
+  mobile: mobile.MobileScene,
+  store: store.StoreScene,
+  design: design.DesignScene,
+  agent: agent.AgentScene,
+  system: system.SystemScene,
+  integration: integration.IntegrationScene,
+  seo: seo.SeoScene,
+  hosting: hosting.HostingScene,
+  support: support.SupportScene,
+  identity: identity.IdentityScene,
+  film: film.FilmScene,
+  motion: motion.MotionScene,
+  social: social.SocialScene,
+  ads: ads.AdsScene,
+  writing: writing.WritingScene,
+};
+
+const sceneShapes: Record<ServiceGlyph, SceneModule> = {
+  web,
+  mobile,
+  store,
+  design,
+  agent,
+  system,
+  integration,
+  seo,
+  hosting,
+  support,
+  identity,
+  film,
+  motion,
+  social,
+  ads,
+  writing,
+};
+
+export const scenes: readonly ArtPiece[] = (
+  Object.keys(sceneComponents) as ServiceGlyph[]
+).map((name) => {
+  const Scene = sceneComponents[name];
+  return {
+    name,
     layer: "scene",
-    shapes: webShapes,
-    render: (words, options) => <WebScene words={words} crop={options?.crop} />,
+    shapes: sceneShapes[name].shapes,
+    render: (words, options) => <Scene words={words} crop={options?.crop} />,
+  };
+});
+
+/** The two door emblems (spec 0020.2, AC-S1, AC-S2). */
+export const emblems: readonly ArtPiece[] = [
+  {
+    name: "built-emblem",
+    layer: "hero",
+    shapes: () => builtEmblem.shapes(),
+    render: (words) => <builtEmblem.BuiltEmblem words={words} />,
+  },
+  {
+    name: "seen-emblem",
+    layer: "hero",
+    shapes: seenEmblem.shapes,
+    render: () => <seenEmblem.SeenEmblem />,
   },
 ];
 
-export const artPieces: readonly ArtPiece[] = [...scenes];
+export const artPieces: readonly ArtPiece[] = [...emblems, ...scenes];
 
 /** Raw markup budgets per instance, in bytes (spec 0020, AC-6). */
 export const artBudgets: Record<ArtLayer, number> = {

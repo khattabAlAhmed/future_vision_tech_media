@@ -4,7 +4,7 @@
 // and that `ArtShapes` renders. Points are y down in board units; angles
 // are degrees, y up, as in ./geometry.
 
-import { vEye } from "@/components/hero/v3d/geometry";
+import { vEye, vFacets } from "@/components/hero/v3d/geometry";
 
 import {
   edge,
@@ -70,6 +70,11 @@ export interface ArtShape {
   order?: number;
   /** The piece's main plate or pane: it must sit inside the card crop. */
   main?: boolean;
+  /**
+   * One of the logo's own four facets (spec 0020, AC-1): its inner edges
+   * keep the logo's angles, and the check confirms it is the logo's shape.
+   */
+  logo?: boolean;
 }
 
 export type ArtLayer = "hero" | "scene" | "mark";
@@ -343,6 +348,42 @@ export function qamariya(
     circles: [{ cx: center[0], cy: center[1], r: hub, fill: "dark" }],
     ...meta(style),
   };
+}
+
+/** Maps a logo point (y up, the logo 2 wide) onto a board at `center`. */
+export function fromLogo(center: ArtPoint, scale: number) {
+  return ([x, y]: readonly [number, number]): ArtPoint => [
+    center[0] + x * scale,
+    center[1] - y * scale,
+  ];
+}
+
+/**
+ * The logo's own four facets (spec 0020, AC-1), `scale` board units per
+ * logo unit, the V centred on `center`: outer facets light, inner dark, as
+ * in the logo. Each is its own shape, so a piece can lift one on hover.
+ */
+export function logoFacets(
+  center: ArtPoint,
+  scale: number,
+  style: Style = {},
+): ArtShape[] {
+  const map = fromLogo(center, scale);
+  return vFacets.map((f, i) => ({
+    kind: "facet",
+    logo: true,
+    polys: [
+      {
+        points: f.corners.map(map),
+        closed: true,
+        fill: f.top === "turquoise" ? "light" : "dark",
+        stroke: style.stroke ?? "line",
+      },
+    ],
+    part: `${style.part ?? "facet"}-${i}`,
+    order: (style.order ?? 0) + i,
+    ...(style.main ? { main: true } : {}),
+  }));
 }
 
 /** A blueprint angle mark: an arc at `vertex` between two angles. */

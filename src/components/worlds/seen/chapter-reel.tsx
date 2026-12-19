@@ -4,6 +4,11 @@ import { SanityImage } from "@/components/media/sanity-image";
 import type { ImageProjection } from "@/sanity/lib/image";
 
 import { ServiceGlyph } from "@/components/brand/glyph";
+import {
+  hasScene,
+  ServiceScene,
+} from "@/components/brand/scenes/service-scene";
+import type { Dictionary } from "@/lib/i18n/dictionary";
 import { Letterbox } from "./letterbox";
 
 export interface ReelFrame {
@@ -28,10 +33,13 @@ export function ChapterReel({
   id,
   frames,
   label,
+  art,
 }: {
   id: string;
   frames: readonly ReelFrame[];
   label: string;
+  /** `dictionary.art`: with it, a frame with no image shows its scene. */
+  art?: Dictionary["art"];
 }) {
   if (frames.length === 0) return null;
   return (
@@ -53,6 +61,21 @@ export function ChapterReel({
                 sizes="(min-width: 48rem) 27.5rem, 80vw"
                 alt={frame.title ? "" : undefined}
               />
+            </Letterbox>
+          ) : art && hasScene(frame.glyph) ? (
+            // A chapter with no image shows its scene's card crop (spec
+            // 0020.2, AC-S4), centred in the same 16:9 frame.
+            <Letterbox ratio="16/9">
+              <div className="flex size-full items-center justify-center">
+                <ServiceScene
+                  glyph={frame.glyph}
+                  words={art}
+                  rendering="lit"
+                  crop
+                  deferred
+                  className="aspect-square h-full w-auto"
+                />
+              </div>
             </Letterbox>
           ) : null}
           {frame.label ? (

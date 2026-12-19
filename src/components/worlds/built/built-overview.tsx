@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Heading } from "@/components/ui/heading";
 import { Text } from "@/components/ui/text";
+import { ArtTrigger } from "@/components/brand/art/art-trigger";
+import { BuiltEmblem } from "@/components/brand/emblems/built-emblem";
 import { dictionaryFor } from "@/lib/i18n/dictionary";
 import type { Edition, Locale } from "@/lib/i18n/editions";
 import { editionPath } from "@/lib/i18n/paths";
@@ -14,7 +16,6 @@ import type { DoorWorld, WorldContact, WorldService } from "../types";
 import { workCaption } from "../types";
 import { WorldClosing } from "../world-closing";
 import { AsideIndex } from "./aside-index";
-import { BlueprintV } from "./blueprint-v";
 import { BuiltSteps } from "./built-steps";
 import { CropPlate } from "./crop-plate";
 import { LayerGrid } from "./layer-grid";
@@ -47,7 +48,7 @@ export function BuiltOverview({
   edition,
   locale,
 }: BuiltOverviewProps) {
-  const { ui } = dictionaryFor(locale);
+  const { ui, art } = dictionaryFor(locale);
   const t = ui.worlds.built;
   const door = ui.shell.door.built.name;
   const rows = builtSystem(services);
@@ -100,7 +101,9 @@ export function BuiltOverview({
               </div>
             </div>
             <div className="lg:col-span-6">
-              <BlueprintV draw className="mx-auto max-w-xl" />
+              <ArtTrigger className="mx-auto max-w-xl">
+                <BuiltEmblem words={art} />
+              </ArtTrigger>
             </div>
           </div>
         </Container>

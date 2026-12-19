@@ -5,7 +5,7 @@ import { ar } from "@/lib/i18n/dictionaries/ar";
 import { en } from "@/lib/i18n/dictionaries/en";
 
 import { artProblems, cropProblems } from "./checks";
-import type { ArtShape } from "./kit";
+import { logoFacets, type ArtShape } from "./kit";
 import { artBudgets, artPieces, scenes } from "./registry";
 
 // Every registered piece against the kit rules (spec 0020, AC-1) and its
@@ -80,6 +80,29 @@ describe("every piece follows the kit", () => {
       "a circle in a facet",
       "a filled annotation",
       "a point outside the board at 700.0,10.0",
+    ]);
+  });
+});
+
+describe("the logo's own facets", () => {
+  // covers: AC-1 (spec 0020)
+  it("pass when moved and scaled, and fail when bent", () => {
+    const facets = logoFacets([480, 340], 250);
+    expect(artProblems(facets, "hero")).toEqual([]);
+    const [first, ...rest] = facets;
+    const poly = first?.polys[0];
+    if (!first || !poly) throw new Error("no facet");
+    const [a, b, c] = poly.points as [
+      readonly [number, number],
+      readonly [number, number],
+      readonly [number, number],
+    ];
+    const bent: ArtShape = {
+      ...first,
+      polys: [{ ...poly, points: [a, b, [c[0] + 20, c[1]]] }],
+    };
+    expect(artProblems([bent, ...rest], "hero")).toEqual([
+      "a logo facet that is not one of the V's four",
     ]);
   });
 });

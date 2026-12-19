@@ -386,7 +386,6 @@ export const testimonialsListQuery = defineQuery(`*[
 // Gulf clients invite (spec 0018) shows on the Saudi version only.
 // Tags: service, work, sector, client, testimonial, siteSettings.
 export const homePageQuery = defineQuery(`{
-  "seenHeroImage": ${siteSettingsDoc}.doors.seen.heroImage{ ${imageProjection} },
   "gulf": ${siteSettingsDoc}{
     "ready": ${gulfReady},
     "intro": select($locale == "ar" => gulf.intro.ar, gulf.intro.en)

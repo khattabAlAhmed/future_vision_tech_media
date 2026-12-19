@@ -47,6 +47,34 @@ export const ar = {
   art: {
     scenes: {
       web: { layout: "التخطيط", content: "المحتوى", code: "الشيفرة" },
+      mobile: { app: "التطبيق", screens: "الشاشات" },
+      store: { product: "المنتج", shelf: "الرف", cart: "السلة" },
+      design: { frame: "الإطار", guide: "خط الدليل", facet: "العنصر" },
+      agent: { ask: "سؤال", answer: "إجابة", task: "مهمة" },
+      system: {
+        data: "البيانات",
+        users: "المستخدمون",
+        reports: "التقارير",
+        alerts: "التنبيهات",
+      },
+      integration: { yours: "نظامك", theirs: "خدمة أخرى", link: "الربط" },
+      seo: { page: "صفحتك", search: "البحث" },
+      hosting: {
+        site: "الموقع",
+        data: "البيانات",
+        backups: "النسخ الاحتياطية",
+      },
+      support: { fixes: "الإصلاحات", updates: "التحديثات" },
+    },
+    emblem: {
+      caption: "زوايا حرف V في شعارنا",
+      facets: {
+        leftOuter: "الوجه الأيسر الخارجي",
+        leftInner: "الوجه الأيسر الداخلي",
+        rightInner: "الوجه الأيمن الداخلي",
+        rightOuter: "الوجه الأيمن الخارجي",
+      },
+      edges: "زوايا الحواف من الخط الأفقي",
     },
   },
   ui: {

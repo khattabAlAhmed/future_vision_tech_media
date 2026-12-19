@@ -216,7 +216,7 @@
 
     html:is([data-motion="full"], [data-motion="light"])
       .art:not([data-art-state="rest"])
-      .art-label {
+      .art-label:not(.art-facet-angle) {
       animation: art-fade calc(var(--art-enter) * 0.4) var(--motion-ease-out)
         both;
       animation-delay: calc(var(--art-cap) + var(--art-enter) * 0.3);
@@ -261,6 +261,84 @@
 
     html[data-motion="full"] .art-web:hover [data-part="code"] {
       transform: translateY(16px);
+    }
+
+    /* Built emblem: a hovered facet lifts and lights its corner angles. */
+    html[data-motion="full"] .art-built-emblem [data-part^="facet-"] {
+      transition: transform var(--motion-duration-fast) var(--motion-ease-out);
+    }
+
+    html[data-motion="full"] .art-built-emblem [data-part^="facet-"]:hover {
+      transform: translateY(-4px);
+    }
+
+    html[data-motion="full"] .art-built-emblem .art-facet-angle {
+      transition: opacity var(--motion-duration-fast) var(--motion-ease-out);
+    }
+
+    html[data-motion="full"]
+      .art-built-emblem:has([data-part="facet-0"]:hover)
+      [data-angle-of="0"],
+    html[data-motion="full"]
+      .art-built-emblem:has([data-part="facet-1"]:hover)
+      [data-angle-of="1"],
+    html[data-motion="full"]
+      .art-built-emblem:has([data-part="facet-2"]:hover)
+      [data-angle-of="2"],
+    html[data-motion="full"]
+      .art-built-emblem:has([data-part="facet-3"]:hover)
+      [data-angle-of="3"] {
+      opacity: 1;
+    }
+
+    /* Seen emblem: a hovered pane glows brighter. */
+    html[data-motion="full"] .art-seen-emblem .art-qamariya .art-fill:hover {
+      fill-opacity: 1;
+    }
+  }
+
+  /* The Built emblem (spec 0020.2, AC-S1): a faint grid, corner angles. */
+  .art-built-emblem [data-part="grid"] {
+    opacity: 0.14;
+  }
+
+  /* A facet's corner angles show while it is hovered; the caption lists them. */
+  .art-built-emblem .art-facet-angle {
+    opacity: 0;
+  }
+
+  /* The Seen emblem (AC-S2): the light sweep, hub outwards, every 9s. */
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-motion="full"]
+      .art-seen-emblem[data-art-state="in"]
+      :is([data-part="inner"], [data-part="outer"])
+      .art-fill {
+      animation:
+        art-fade calc(var(--art-enter) * 0.5) var(--motion-ease-out) both
+          calc(var(--i, 0) * var(--art-step) + var(--art-enter) * 0.4),
+        art-sweep 9s ease-in-out infinite calc(var(--art-enter) * 2);
+    }
+
+    html[data-motion="full"] .art-seen-emblem [data-part="outer"] .art-fill {
+      animation-delay:
+        calc(var(--i, 0) * var(--art-step) + var(--art-enter) * 0.4),
+        calc(var(--art-enter) * 2 + 0.6s);
+    }
+
+    .art-seen-emblem[data-art-state="out"] .art-fill {
+      animation-play-state: paused;
+    }
+  }
+
+  @keyframes art-sweep {
+    0%,
+    70%,
+    100% {
+      fill-opacity: 0.85;
+    }
+
+    80% {
+      fill-opacity: 1;
     }
   }
 

@@ -64,6 +64,26 @@ export interface Dictionary {
   art: {
     scenes: {
       web: { layout: string; content: string; code: string };
+      mobile: { app: string; screens: string };
+      store: { product: string; shelf: string; cart: string };
+      design: { frame: string; guide: string; facet: string };
+      agent: { ask: string; answer: string; task: string };
+      system: { data: string; users: string; reports: string; alerts: string };
+      integration: { yours: string; theirs: string; link: string };
+      seo: { page: string; search: string };
+      hosting: { site: string; data: string; backups: string };
+      support: { fixes: string; updates: string };
+    };
+    /** The Built emblem's caption list: the V's angles, in words. */
+    emblem: {
+      caption: string;
+      facets: {
+        leftOuter: string;
+        leftInner: string;
+        rightInner: string;
+        rightOuter: string;
+      };
+      edges: string;
     };
   };
   /** Text the design system components need (spec 0004). */

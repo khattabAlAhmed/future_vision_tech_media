@@ -12,6 +12,8 @@ export interface ArtFrameProps {
   rendering: Rendering;
   /** Show a scene as its 320 by 320 card crop (spec 0020.2, AC-S3). */
   crop?: boolean;
+  /** A tighter window on the board, for a piece's small variant. */
+  window?: { x: number; y: number; width: number; height: number };
   /** Accessible name. Without it the art is decoration and hidden. */
   label?: string;
   /** Art with geography or a fixed drawing direction keeps LTR anchors. */
@@ -33,6 +35,7 @@ export function ArtFrame({
   layer,
   rendering,
   crop = false,
+  window,
   label,
   fixedDirection = false,
   deferred = false,
@@ -40,7 +43,9 @@ export function ArtFrame({
   children,
 }: ArtFrameProps) {
   const board = boardOf(layer);
-  const box = crop && layer === "scene" ? sceneCrop : { x: 0, y: 0, ...board };
+  const box =
+    window ??
+    (crop && layer === "scene" ? sceneCrop : { x: 0, y: 0, ...board });
   const style: CSSProperties = deferred
     ? {
         contentVisibility: "auto",

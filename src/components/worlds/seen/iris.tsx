@@ -1,11 +1,12 @@
-import { vEye } from "@/components/hero/v3d/geometry";
+import { ArtTrigger } from "@/components/brand/art/art-trigger";
+import { SeenEmblem } from "@/components/brand/emblems/seen-emblem";
 import { SanityImage } from "@/components/media/sanity-image";
 import { cn } from "@/lib/cn";
 import type { ImageProjection } from "@/sanity/lib/image";
 
 /**
  * The screening room's iris (spec 0019.1, AC-D6, AC-D7): a still (or the
- * logo's eye drawn large when there is none), a dark layer with a round
+ * Seen emblem when there is none, spec 0020.2 AC-S2), a dark layer with a round
  * opening on the inline end side, a ring on its edge and a dotted accent
  * ring just outside it, and a film grain at full only. Decorative and
  * server rendered; it fills its positioned parent. With `open`, the opening
@@ -24,7 +25,6 @@ export function Iris({
   lcp?: boolean;
   sizes?: string;
 }) {
-  const pupilRatio = vEye.pupil.r / vEye.ring.r;
   return (
     <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
       {image?.image?.asset ? (
@@ -42,19 +42,12 @@ export function Iris({
         className={cn("iris", small && "iris-sm")}
       >
         {image?.image?.asset ? null : (
-          <svg
-            viewBox="-1 -1 2 2"
-            className="iris-ring border-0!"
-            focusable="false"
-          >
-            <circle
-              r="0.96"
-              fill="none"
-              stroke="var(--iris-ring)"
-              strokeWidth="0.06"
-            />
-            <circle r={pupilRatio} fill="var(--drawing-face)" />
-          </svg>
+          // No still: the Seen emblem lights the opening (spec 0020.2, AC-S2).
+          <span className="iris-ring grid place-items-center border-0!">
+            <ArtTrigger className="w-[82%]">
+              <SeenEmblem small />
+            </ArtTrigger>
+          </span>
         )}
         <span className="iris-ring" />
         <span className="iris-dots" />

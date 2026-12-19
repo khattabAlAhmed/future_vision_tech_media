@@ -88,7 +88,7 @@ export function SeenOverview({
   edition,
   locale,
 }: SeenOverviewProps) {
-  const { ui } = dictionaryFor(locale);
+  const { ui, art } = dictionaryFor(locale);
   const t = ui.worlds.seen;
   const quoteHref = editionPath(edition, "/contact");
   const [lead, ...rest] = world.work;
@@ -161,6 +161,7 @@ export function SeenOverview({
           <ChapterReel
             id="seen-reel"
             label={t.chapters.heading}
+            art={art}
             frames={services.map((service, position) => ({
               key: service.slug,
               image: service.coverImage,

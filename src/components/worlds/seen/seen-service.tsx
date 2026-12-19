@@ -12,6 +12,7 @@ import type { Edition, Locale } from "@/lib/i18n/editions";
 import { editionPath } from "@/lib/i18n/paths";
 
 import { ServiceGlyph } from "@/components/brand/glyph";
+import { ServiceScene } from "@/components/brand/scenes/service-scene";
 import { chapterOf, otherServices } from "../indexes";
 import { ServiceFaq, type WorldServicePage } from "../service-parts";
 import type { WorldContact } from "../types";
@@ -39,7 +40,7 @@ export function SeenService({
   edition: Edition;
   locale: Locale;
 }) {
-  const { ui } = dictionaryFor(locale);
+  const { ui, art } = dictionaryFor(locale);
   const t = ui.worlds.seen;
   const chapter = chapterOf(service.doorServices, service.slug);
   const others = otherServices(service.doorServices, service.slug, null);
@@ -72,6 +73,16 @@ export function SeenService({
             className="absolute inset-0 bg-linear-to-t from-(--iris-scrim) from-40% to-transparent md:bg-linear-to-r md:rtl:bg-linear-to-l"
           />
           <Container className="relative flex min-h-[max(70svh,36rem)] flex-col justify-end gap-6 py-10 md:min-h-[min(41.8vw,48rem)]">
+            {service.coverImage ? null : (
+              // No hero image: the service's lit scene stands in its place,
+              // at the inline end, never under the text (spec 0020.2, AC-S4).
+              <ServiceScene
+                glyph={service.glyph}
+                words={art}
+                rendering="lit"
+                className="max-w-md self-end md:absolute md:inset-y-0 md:end-0 md:my-auto md:h-fit md:w-[45%] md:max-w-none"
+              />
+            )}
             <div className="flex max-w-xl flex-col gap-5 md:max-w-[min(40rem,55%)]">
               {chapter ? (
                 <p className="flex items-center gap-3 text-caption font-semibold text-highlight tabular-nums">

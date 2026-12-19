@@ -1,40 +1,30 @@
-import type { ComponentType } from "react";
-
-import type { Rendering } from "@/components/brand/art/render";
 import { ArtTrigger } from "@/components/brand/art/art-trigger";
-import type { Dictionary } from "@/lib/i18n/dictionary";
+import { sceneComponents } from "@/components/brand/art/registry";
+import type { ServiceGlyph } from "@/lib/brand/glyph-names";
 
-import { WebScene } from "./web";
+import type { SceneProps } from "./parts";
 
-interface SceneProps {
-  words: Dictionary["art"];
-  rendering?: Rendering;
-  crop?: boolean;
-  deferred?: boolean;
-  className?: string;
-}
-
-/** The scenes drawn so far, by service glyph name (spec 0020.2, AC-S3). */
-const sceneByGlyph: Partial<Record<string, ComponentType<SceneProps>>> = {
-  web: WebScene,
-};
+const isScene = (glyph: string): glyph is ServiceGlyph =>
+  Object.hasOwn(sceneComponents, glyph);
 
 /** Whether a service's glyph has a scene to show. */
 export function hasScene(glyph: string | null | undefined): boolean {
-  return Boolean(glyph && sceneByGlyph[glyph]);
+  return Boolean(glyph && isScene(glyph));
 }
 
 /**
  * A service's scene, picked by `service.glyph` (spec 0020.2, AC-S4), inside
- * the in view trigger. Renders nothing for a glyph with no scene yet.
+ * the in view trigger. Renders nothing for a glyph with no scene. Each
+ * scene keeps its own door's rendering (Built drawn, Seen lit) unless the
+ * page passes one.
  */
 export function ServiceScene({
   glyph,
   className,
   ...props
 }: SceneProps & { glyph: string | null | undefined }) {
-  const Scene = glyph ? sceneByGlyph[glyph] : undefined;
-  if (!Scene) return null;
+  if (!glyph || !isScene(glyph)) return null;
+  const Scene = sceneComponents[glyph];
   return (
     <ArtTrigger className={className}>
       <Scene {...props} />

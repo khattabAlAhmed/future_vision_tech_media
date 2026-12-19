@@ -1,3 +1,5 @@
+import { vFacets } from "@/components/hero/v3d/geometry";
+
 import { segmentAngle } from "./geometry";
 import {
   boardOf,
@@ -17,7 +19,29 @@ import {
 
 const EPS = 0.5;
 
+/** A logo facet must be one of the V's four, only moved and scaled. */
+function logoProblems(shape: ArtShape): string[] {
+  const points = shape.polys[0]?.points ?? [];
+  const matches = vFacets.some((f) => {
+    const [a, b, c] = f.corners;
+    const [p, q, r] = points;
+    if (!p || !q || !r || shape.polys.length !== 1) return false;
+    const scale = (q[0] - p[0]) / (b[0] - a[0] || 1e-9);
+    const at = ([x, y]: readonly [number, number]) => [
+      p[0] + (x - a[0]) * scale,
+      p[1] - (y - a[1]) * scale,
+    ];
+    return [b, c].every((corner, i) => {
+      const [ex, ey] = at(corner);
+      const got = [q, r][i] ?? [0, 0];
+      return Math.abs(ex! - got[0]) < EPS && Math.abs(ey! - got[1]) < EPS;
+    });
+  });
+  return matches ? [] : ["a logo facet that is not one of the V's four"];
+}
+
 function angleProblems(shape: ArtShape): string[] {
+  if (shape.logo) return logoProblems(shape);
   if (!["facet", "plate", "line"].includes(shape.kind)) return [];
   return shape.polys.flatMap((poly) =>
     edgesOf(poly)

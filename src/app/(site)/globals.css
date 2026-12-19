@@ -802,18 +802,6 @@ html:lang(en) [lang="ar"] {
     border-block-end: 1px solid var(--line-subtle);
   }
 
-  /* Built: the four facets draw on (stroke dash offset to zero). */
-  .bp-facet {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 0;
-  }
-
-  html[data-motion="full"] [data-draw="load"] .bp-facet,
-  html[data-motion="full"] .door-world:is(:hover, :focus-within) .bp-facet {
-    animation: bp-draw var(--door-duration-draw) var(--door-ease) both;
-    animation-delay: calc(var(--i, 0) * var(--door-stagger));
-  }
-
   /* Built: an image inside four corner crop marks. */
   .crop-mark {
     position: absolute;
@@ -933,12 +921,6 @@ html:lang(en) [lang="ar"] {
     .chapter-reel > li {
       flex-basis: 27.5rem;
     }
-  }
-}
-
-@keyframes bp-draw {
-  from {
-    stroke-dashoffset: 1;
   }
 }
 

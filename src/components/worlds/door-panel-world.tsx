@@ -1,22 +1,15 @@
-import type { ImageProjection } from "@/sanity/lib/image";
-
-import { BlueprintV } from "./built/blueprint-v";
-import { Iris } from "./seen/iris";
+import { ArtTrigger } from "@/components/brand/art/art-trigger";
+import { BuiltEmblem } from "@/components/brand/emblems/built-emblem";
+import { SeenEmblem } from "@/components/brand/emblems/seen-emblem";
 
 /**
- * A home door panel's mini world (spec 0019.1, AC-D17): the measured grid
- * and a small blueprint V for Built (amber), a small dark letterbox with the
- * Seen still or the drawn eye behind a small iris for Seen (coral). At full,
- * hovering or focusing the panel (`.door-world`) draws the V or opens the
- * iris; otherwise it is finished. Decorative.
+ * A home door panel's mini world (spec 0019.1, AC-D17; spec 0020.2, AC-S4):
+ * the measured grid and the Built emblem's small variant for Built (drawn),
+ * a small dark letterbox holding the Seen emblem's small variant for Seen
+ * (lit, even on the shared home page, spec 0020 AC-2). Each piece draws or
+ * lights in when it comes into view. Decorative.
  */
-export function DoorPanelWorld({
-  side,
-  image,
-}: {
-  side: "built" | "seen";
-  image?: ImageProjection | null;
-}) {
+export function DoorPanelWorld({ side }: { side: "built" | "seen" }) {
   if (side === "built") {
     return (
       <div
@@ -24,7 +17,9 @@ export function DoorPanelWorld({
         data-door="built"
         className="measured-grid relative grid aspect-[16/7] place-items-center border border-line-subtle"
       >
-        <BlueprintV labels={false} className="w-2/5" />
+        <ArtTrigger className="w-2/5">
+          <BuiltEmblem small />
+        </ArtTrigger>
       </div>
     );
   }
@@ -33,9 +28,11 @@ export function DoorPanelWorld({
       aria-hidden="true"
       data-door="seen"
       data-tone="dark"
-      className="seen-accent letterbox relative aspect-[16/7] [--letterbox-bar:0.75rem]"
+      className="seen-accent letterbox relative grid aspect-[16/7] place-items-center [--letterbox-bar:0.75rem]"
     >
-      <Iris image={image} small sizes="(min-width: 64rem) 40vw, 90vw" />
+      <ArtTrigger className="w-2/5">
+        <SeenEmblem small />
+      </ArtTrigger>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import type { Locale } from "@/lib/i18n/editions";
 import { dictionaryFor } from "@/lib/i18n/dictionary";
 
 import { ServiceGlyph } from "@/components/brand/glyph";
+import { ServiceScene } from "@/components/brand/scenes/service-scene";
 import type { LayerRow } from "../indexes";
 import type { WorldService } from "../types";
 
@@ -22,7 +23,7 @@ export function LayerGrid({
   hrefFor: (slug: string) => string;
   headingLevel?: 3 | 4;
 }) {
-  const { ui } = dictionaryFor(locale);
+  const { ui, art } = dictionaryFor(locale);
   const LayerHeading = headingLevel === 3 ? "h3" : "h4";
   const CellHeading = headingLevel === 3 ? "h4" : "h5";
   return (
@@ -48,6 +49,16 @@ export function LayerGrid({
                     </span>
                     <ServiceGlyph glyph={item.glyph} side="built" />
                   </span>
+                  {/* Grid cards never show an image, so each shows its scene's
+                      card crop (spec 0020.2, AC-S4). */}
+                  <ServiceScene
+                    glyph={item.glyph}
+                    words={art}
+                    rendering="drawn"
+                    crop
+                    deferred
+                    className="max-w-40"
+                  />
                   <CellHeading className="text-heading-4 font-semibold text-ink underline-offset-4 group-hover:underline">
                     {item.title}
                   </CellHeading>
