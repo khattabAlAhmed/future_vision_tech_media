@@ -3,7 +3,7 @@ _Steps derived from spec 0020 acceptance criteria. `/check verify` runs these; `
 
 Milestone 1 (the kit, tokens, trigger and tests, then the website scene and mark). Later milestones append their own steps here.
 
-Note: the Sanity `development` dataset was last written on 2026-10-20 and has no `glyph`, specs, deliverables or steps on the seed services, so the web service page shows no scene until `npm run seed` runs (it replaces the development dataset). The steps below that need the scene on the service page assume a reseeded dataset and a web service with no cover image.
+Note: the Sanity `development` dataset was reseeded on 2026-12-19, so the seed services have their `glyph`, specs, deliverables and steps. The seed web service has a cover image, so its hero shows the image, not the scene. The step below that needs the scene on the service page assumes you remove that cover image first.
 
 ## UI / manual
 - [ ] Open `/en/design#art` at `full` (motion switch) → the website scene and its card crop start hidden, then draw in when 25% in view; scroll away and back → `data-art-state` goes `out` then `in` → AC-4, AC-K3
@@ -14,7 +14,7 @@ Note: the Sanity `development` dataset was last written on 2026-10-20 and has no
 - [ ] Narrow the window until the scene column is under 640 px → the in art labels hide; over 640 px they show and are 11 px or larger → AC-3
 - [ ] The card crop shows only the 320 by 320 window, with the content plate inside it → AC-3, AC-S3
 - [ ] `/ar/design#art`, both the LTR and RTL copies → the drawing never mirrors, Arabic labels sit to the left of their leader lines, `35.7°` keeps Latin digits → AC-8
-- [ ] With a reseeded dataset and the web service's cover image removed, open `/ar/services/<web service>` and `/en/...` → the website scene fills the hero column beside the heading; with the cover image set, the image shows and no scene → AC-S4 (thin thread)
+- [ ] With the web service's cover image removed, open `/ar/services/<web service>` and `/en/...` → the website scene fills the hero column beside the heading; with the cover image set, the image shows and no scene → AC-S4 (thin thread)
 - [ ] The Built layer grid and the service eyebrow show the new website mark (a plate with one solid facet) at 24 px → AC-K4, AC-K5
 - [ ] The home Built emblem (`BlueprintV`) and the measuring grid look as before, now with amber corner labels → AC-7
 
