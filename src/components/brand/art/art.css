@@ -360,3 +360,122 @@
 button .mark-facet {
   fill: currentColor;
 }
+
+@layer components {
+  /* The process strip's labels read at the hero size (spec 0020.2, AC-S5). */
+  .art-process-strip .art-label {
+    font-size: 17px;
+  }
+
+  .art-process-strip .art-step-title {
+    font-family: var(--font-sans);
+  }
+
+  /* Scaled from the centre of a wide strip, the glow would drift off the outer nodes. */
+  .art-process-strip .art-glow {
+    display: none;
+  }
+
+  /* Numbers art (spec 0020.2, AC-S6): a facet behind, never on, the text. */
+  .number-facet polygon {
+    fill: var(--art-face-light);
+    opacity: 0.4;
+  }
+
+  /* Facet frames (spec 0020.2, AC-S7, AC-S8). */
+  .frame-clip {
+    clip-path: var(--frame-cut);
+  }
+
+  .frame-clip-hover {
+    clip-path: var(--frame-rest);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-motion="full"] .frame-clip-hover {
+      transition: clip-path var(--motion-duration-fast) var(--motion-ease-out);
+    }
+
+    html[data-motion="full"] .group:hover .frame-clip-hover {
+      clip-path: var(--frame-cut);
+    }
+  }
+
+  .corner-facet {
+    position: absolute;
+    z-index: 1;
+    width: 2.5rem;
+    height: auto;
+    pointer-events: none;
+  }
+
+  .corner-facet-built {
+    top: 0;
+    left: 0;
+    fill: var(--color-amber-400);
+  }
+
+  .corner-facet-seen {
+    right: 0;
+    bottom: 0;
+    fill: var(--color-coral-400);
+  }
+
+  /* The two tone wash: grey image, multiplied on the light tone, lifted to the dark. */
+  .sector-wash {
+    position: relative;
+    display: block;
+    --wash-light: var(--color-turquoise-400);
+    --wash-dark: var(--color-teal-700);
+    background: var(--wash-light);
+  }
+
+  .sector-wash-lit {
+    --wash-light: var(--color-amber-400);
+    --wash-dark: var(--color-coral-400);
+  }
+
+  .sector-wash img {
+    filter: grayscale(1) contrast(1.1);
+    mix-blend-mode: multiply;
+  }
+
+  .sector-wash::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--wash-dark);
+    mix-blend-mode: lighten;
+  }
+
+  /*
+   * Facet pattern tiles (spec 0020.2, AC-S9). Trim is a mask over the line
+   * colour, so it follows the theme; glass keeps its own pane colours. Both
+   * sit under the content at 6% to 8%, so text contrast is unchanged.
+   */
+  .art-pattern {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .art-pattern::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.08;
+  }
+
+  .art-pattern-trim::before {
+    background-color: var(--art-line);
+    mask-image: url("/art/trim.svg");
+    mask-size: 240px 240px;
+  }
+
+  .art-pattern-glass::before {
+    opacity: 0.06;
+    background-image: url("/art/glass.svg");
+    background-size: 240px 240px;
+  }
+}

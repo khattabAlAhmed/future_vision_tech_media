@@ -26,7 +26,11 @@ import { Eyebrow, Heading } from "@/components/ui/heading";
 import { Glyph } from "@/components/brand/glyph";
 import { glyphNames } from "@/components/brand/marks/shapes";
 import { markShapes } from "@/components/brand/marks/shapes";
+import { ProcessStrip } from "@/components/brand/diagrams/process-strip";
+import { CornerFacets } from "@/components/brand/frames/corner-facet";
+import { SectorFrame } from "@/components/brand/frames/sector-frame";
 import { ArtTrigger } from "@/components/brand/art/art-trigger";
+import { Stat } from "@/components/ui/stat";
 import { scenes } from "@/components/brand/art/registry";
 import { MediaFrame } from "@/components/ui/media-frame";
 import { Menu } from "@/components/ui/menu";
@@ -355,7 +359,7 @@ function ArtSystem({ copy, locale }: { copy: PreviewCopy; locale: Locale }) {
           ))}
           <ul
             aria-label={copy.sections.artMarks}
-            className="flex gap-6 text-ink"
+            className="flex flex-wrap gap-6 text-ink"
           >
             {marks.map((name) => (
               <li key={name} className="flex items-end gap-3">
@@ -366,8 +370,44 @@ function ArtSystem({ copy, locale }: { copy: PreviewCopy; locale: Locale }) {
               </li>
             ))}
           </ul>
+          <ArtTrigger>
+            <ProcessStrip
+              titles={Object.values(art.emblem.facets)}
+              rtl={dir === "rtl"}
+            />
+          </ArtTrigger>
         </div>
       ))}
+      <figure className="flex flex-col gap-6">
+        <div className="grid gap-6 sm:grid-cols-3">
+          <SectorFrame image={null} />
+          <SectorFrame image={null} rendering="lit" />
+          <div className="relative">
+            <div className="aspect-[4/3] bg-surface-raised" />
+            <CornerFacets sides={["built", "seen"]} />
+          </div>
+        </div>
+        <dl className="grid gap-6 sm:grid-cols-3">
+          <Stat
+            value={12}
+            label={copy.sections.artFrames}
+            locale={locale}
+            plus
+          />
+        </dl>
+        <figcaption className="text-small text-ink-muted">
+          {copy.sections.artFrames}
+        </figcaption>
+      </figure>
+      <figure className="flex flex-col gap-4">
+        <div className="grid gap-6 sm:grid-cols-2">
+          <div className="art-pattern art-pattern-trim h-40 border border-line-subtle" />
+          <div className="art-pattern art-pattern-glass h-40 border border-line-subtle" />
+        </div>
+        <figcaption className="text-small text-ink-muted">
+          {copy.sections.artTiles}
+        </figcaption>
+      </figure>
     </div>
   );
 }

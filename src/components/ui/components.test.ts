@@ -66,7 +66,9 @@ describe("Stat", () => {
       Stat({ value: 5, label: "years", locale: "en" }),
     );
     expect(html).toMatch(/<dt[^>]*>years<\/dt>/);
-    expect(html).toMatch(/<dd[^>]*><bdi dir="ltr">5<\/bdi><\/dd>/);
+    expect(html).toMatch(
+      /<dd[^>]*><svg aria-hidden="true"[^]*?<\/svg><bdi dir="ltr">5<\/bdi><\/dd>/,
+    );
   });
 });
 

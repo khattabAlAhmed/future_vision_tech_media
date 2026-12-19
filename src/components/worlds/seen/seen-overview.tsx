@@ -1,3 +1,5 @@
+import { ProcessStrip } from "@/components/brand/diagrams/process-strip";
+import { ArtTrigger } from "@/components/brand/art/art-trigger";
 import Link from "next/link";
 
 import { SanityImage } from "@/components/media/sanity-image";
@@ -231,6 +233,13 @@ export function SeenOverview({
             >
               {t.steps}
             </Heading>
+            <ArtTrigger>
+              <ProcessStrip
+                titles={world.process.map((step) => step.title)}
+                rendering="lit"
+                rtl={locale === "ar"}
+              />
+            </ArtTrigger>
             <Credits items={world.process} />
           </Container>
         </section>

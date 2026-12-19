@@ -75,7 +75,7 @@ export async function SiteFooter() {
   return (
     <footer
       data-tone="dark"
-      className="border-t border-line-subtle bg-surface text-ink"
+      className="art-pattern art-pattern-trim border-t border-line-subtle bg-surface text-ink"
     >
       <Container className="flex flex-col gap-16 py-section">
         {parts ? (

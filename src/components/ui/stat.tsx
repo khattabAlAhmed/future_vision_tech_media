@@ -1,3 +1,4 @@
+import { NumberFacet } from "@/components/brand/frames/number-facet";
 import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/i18n/editions";
 import { formatNumber } from "@/lib/i18n/format";
@@ -30,7 +31,8 @@ export function Stat({
       )}
     >
       <dt className="text-small text-ink-muted">{label}</dt>
-      <dd className="font-display text-display-2 text-ink">
+      <dd className="relative isolate w-fit font-display text-display-2 text-ink">
+        <NumberFacet />
         <bdi dir="ltr">{shown}</bdi>
       </dd>
     </div>

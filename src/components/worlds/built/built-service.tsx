@@ -230,7 +230,7 @@ export function BuiltService({
               index="04"
               title={t.steps.heading}
             />
-            <BuiltSteps steps={service.process} />
+            <BuiltSteps steps={service.process} rtl={locale === "ar"} />
           </Container>
         </section>
       ) : null}

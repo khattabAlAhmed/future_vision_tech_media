@@ -1,3 +1,5 @@
+import { CornerFacets } from "@/components/brand/frames/corner-facet";
+import { facetClip } from "@/components/brand/frames/facet-clip";
 import { SanityImage } from "@/components/media/sanity-image";
 import { Card } from "@/components/ui/card";
 import { MediaFrame } from "@/components/ui/media-frame";
@@ -19,6 +21,10 @@ export interface WorkItem {
   sectors: { slug: string; title: string }[];
   clientName: string | null;
 }
+
+/** The hover facet frames, computed for each card ratio (spec 0020.2, AC-S8). */
+const wideClip = { ...facetClip(16, 9, 0.05), hover: true };
+const cardClip = { ...facetClip(4, 3, 0.07), hover: true };
 
 export const workPath = (slug: string) => `/work/${slug}`;
 
@@ -57,19 +63,22 @@ export function WorkCard({
       className={featured ? "lg:[&_h2]:text-heading-1" : undefined}
       media={
         item.coverImage?.image?.asset ? (
-          <MediaFrame ratio={ratio} facet>
-            <SanityImage
-              image={item.coverImage}
-              ratio={ratio}
-              sizes={
-                featured
-                  ? "(min-width: 88rem) 82rem, 100vw"
-                  : "(min-width: 88rem) 40rem, (min-width: 48rem) 46vw, 100vw"
-              }
-              lcp={eager}
-              className="motion-full:transition-[scale] motion-full:duration-700 motion-full:ease-out motion-full:group-hover:scale-[1.03]"
-            />
-          </MediaFrame>
+          <div className="relative">
+            <MediaFrame ratio={ratio} clip={featured ? wideClip : cardClip}>
+              <SanityImage
+                image={item.coverImage}
+                ratio={ratio}
+                sizes={
+                  featured
+                    ? "(min-width: 88rem) 82rem, 100vw"
+                    : "(min-width: 88rem) 40rem, (min-width: 48rem) 46vw, 100vw"
+                }
+                lcp={eager}
+                className="motion-full:transition-[scale] motion-full:duration-700 motion-full:ease-out motion-full:group-hover:scale-[1.03]"
+              />
+            </MediaFrame>
+            <CornerFacets sides={item.sides} />
+          </div>
         ) : undefined
       }
     >

@@ -1,5 +1,6 @@
 import type { ComponentType, ReactElement } from "react";
 
+import * as processStrip from "@/components/brand/diagrams/process-strip";
 import * as builtEmblem from "@/components/brand/emblems/built-emblem";
 import * as seenEmblem from "@/components/brand/emblems/seen-emblem";
 
@@ -114,7 +115,24 @@ export const emblems: readonly ArtPiece[] = [
   },
 ];
 
-export const artPieces: readonly ArtPiece[] = [...emblems, ...scenes];
+/** The process strip (spec 0020.2, AC-S5), at its widest, in both directions. */
+export const diagrams: readonly ArtPiece[] = [false, true].map((rtl) => ({
+  name: "process-strip",
+  layer: "hero",
+  shapes: () => processStrip.stripShapes(processStrip.stripCounts.max, rtl),
+  render: (words) => (
+    <processStrip.ProcessStrip
+      titles={Object.values(words.emblem.facets)}
+      rtl={rtl}
+    />
+  ),
+}));
+
+export const artPieces: readonly ArtPiece[] = [
+  ...emblems,
+  ...scenes,
+  ...diagrams,
+];
 
 /** Raw markup budgets per instance, in bytes (spec 0020, AC-6). */
 export const artBudgets: Record<ArtLayer, number> = {

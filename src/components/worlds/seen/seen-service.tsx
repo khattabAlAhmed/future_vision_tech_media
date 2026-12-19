@@ -1,3 +1,5 @@
+import { ProcessStrip } from "@/components/brand/diagrams/process-strip";
+import { ArtTrigger } from "@/components/brand/art/art-trigger";
 import Link from "next/link";
 
 import { RichText } from "@/components/content/rich-text";
@@ -236,6 +238,13 @@ export function SeenService({
             >
               {t.steps}
             </Heading>
+            <ArtTrigger>
+              <ProcessStrip
+                titles={service.process.map((step) => step.title)}
+                rendering="lit"
+                rtl={locale === "ar"}
+              />
+            </ArtTrigger>
             <Credits items={service.process} />
           </Container>
         </section>

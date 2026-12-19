@@ -84,6 +84,8 @@ export interface PreviewCopy {
     artScenes: string;
     artCrop: string;
     artMarks: string;
+    artFrames: string;
+    artTiles: string;
     content: string;
     disclosure: string;
     forms: string;
@@ -231,6 +233,8 @@ export const previewCopy: Record<Locale, PreviewCopy> = {
       artScenes: "مشهد كامل",
       artCrop: "قصّة البطاقة",
       artMarks: "العلامات",
+      artFrames: "الإطارات والأرقام",
+      artTiles: "النقوش",
       content: "مكونات المحتوى",
       disclosure: "أسئلة قابلة للفتح",
       forms: "حقول النماذج",
@@ -379,6 +383,8 @@ export const previewCopy: Record<Locale, PreviewCopy> = {
       artScenes: "Full scene",
       artCrop: "Card crop",
       artMarks: "Marks",
+      artFrames: "Frames and numbers",
+      artTiles: "Pattern tiles",
       content: "Content blocks",
       disclosure: "Disclosure",
       forms: "Form fields",
