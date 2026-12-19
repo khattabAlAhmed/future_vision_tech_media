@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 
 import { editionKeys, editions, type Edition } from "../src/lib/i18n/editions";
 
@@ -14,6 +14,20 @@ const noRedirect = { maxRedirects: 0 } as const;
 const web = "/services/test-web-development";
 const video = "/services/test-video-production";
 const ksa = "/services/test-cloud-hosting";
+
+// The market link swaps its href to the target home once the page hydrates,
+// so a click before then follows the server href. React sets its props key
+// on the node when it hydrates.
+const hydrated = async (locator: Locator) => {
+  await expect
+    .poll(() =>
+      locator.evaluate((element) =>
+        Object.keys(element).some((key) => key.startsWith("__reactProps")),
+      ),
+    )
+    .toBe(true);
+  return locator;
+};
 
 const titles = {
   ar: { web: "[تجربة] تطوير المواقع", ksa: "[تجربة] الاستضافة السحابية" },
@@ -222,7 +236,10 @@ test.describe("service page", () => {
     const marketSwitch = page
       .getByRole("contentinfo")
       .getByRole("navigation", { name: "نسخة الموقع" });
-    await marketSwitch.getByRole("link", { name: "اليمن" }).click();
+    const yemen = await hydrated(
+      marketSwitch.getByRole("link", { name: "اليمن" }),
+    );
+    await yemen.click();
     await expect(page).toHaveURL(/\/ar$/);
   });
 
