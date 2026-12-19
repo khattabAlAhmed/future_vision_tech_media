@@ -34,3 +34,38 @@ Note: the Sanity `development` dataset was reseeded on 2026-12-19, so the seed s
 ## Acceptance-criteria coverage
 - AC-1 … kit and angle unit tests · AC-2 … dark and light look · AC-3 … label hiding, crop · AC-4 … e2e motion levels · AC-5 … hover check, aria-hidden check · AC-6 … budget tests, Web Vitals step (pending a production page with a scene) · AC-7 … contrast tests, axe · AC-8 … RTL step and e2e direction test · AC-K1 to AC-K3 … kit tests and the trigger steps
 - Not in milestone 1: AC-9 (full showcase), AC-10 (`design.md`), AC-11 (honesty), AC-K4 to AC-K7 beyond the website mark, all of 0002 to 0004
+
+---
+
+# Milestone 2 · the marks, the 16 scenes, both emblems, diagrams, numbers, frames and tiles
+
+Added 2026-12-19. Commits `7b92db9`, `8a37c99`, `a6a5384`.
+
+## UI / manual
+- [ ] `/en/design#glyphs` and `#art` → all 31 marks show on the 48 grid with one solid facet each; every one of the 16 scenes shows as a full scene and as its 320 by 320 card crop; Built scenes are drawn, Seen scenes are lit glass → AC-K4, AC-S3
+- [ ] Look at the marks in use: the gulf clients topics, the quote button's chat mark, the video player's play and pause, the contact page email and arrow marks → each is a mark, no Phosphor icon stands for a door, a service or a brand action → AC-K5, AC-Y9 (allowlist part)
+- [ ] `/en/built` → the Built emblem shows under the hero with lettered corners A to F, the width and height dimensions, the three edge angles, and the caption list below; hover a facet at `full` → it lifts and its corner angles show → AC-S1
+- [ ] `/en` home door panels → the Built panel shows the small Built emblem, the Seen panel the small qamariya in its letterbox; the Seen iris with no still shows the small qamariya → AC-S1, AC-S2
+- [ ] `/ar/seen` at `full` → the qamariya panes sweep in a slow loop; scroll away → the loop pauses → AC-S2
+- [ ] `/en/built` layer grid → every service card shows its scene crop drawing in; `/ar/seen` chapter reel → a chapter with no image shows its scene crop in a 16:9 letterbox → AC-S4
+- [ ] `/en/built` "How we build" → a strip of facet nodes above the steps, numbered 01 to 0n with the CMS step titles, joined by lines with a small V notch; nodes draw in order at `full` and `light`, all shown at `still` → AC-S5
+- [ ] `/ar/seen` "How the film is made" → the same strip, lit, with 01 on the right (Arabic reading order); the drawing itself does not mirror → AC-S5
+- [ ] `/en` and `/en/about` shared numbers → each number is plain selectable text with a small turquoise facet behind its lower start corner; switch to `/ar` → same numbers, same facet → AC-S6
+- [ ] `/en/design#art` (frames row) → two sector frames with no image show the small Built emblem (drawn) and the small qamariya (lit) in a 4:3 box with two cut corners → AC-S7 (thin thread: no sector cards or pages exist yet, feature 25)
+- [ ] `/en/work` at `full` → each card cover has an amber corner facet (Built) and/or a coral one (Seen); hover a card → its top right and bottom left corners cut in at 35.7°, nothing more of the image is hidden; at `light` and `still` no cut on hover → AC-S8
+- [ ] The footer on any page → a faint trim pattern of facet outlines; `/en/no-such-page` → a faint glass pane pattern behind the 404; text contrast is unchanged → AC-S9
+
+## Commands
+- [ ] `npx vitest run src/components/brand src/lib/brand` → marks, kit, scene crop, emblem logo facets, budgets, facet frame angles at 4:3, 16:9 and 4:5, strip order, and both tiles (240 tile, under 3 KB, matching `public/art/`) pass → AC-K7, AC-S1 to AC-S9
+- [ ] `npx vitest run src/components/ui/icon-allowlist.test.ts` → only allowlisted Phosphor icons are imported (`CheckCircle` is allowed for now, until the sent state art lands in milestone 4) → AC-Y9 (part)
+- [ ] `npx playwright test e2e/art-system.spec.ts e2e/design-system.spec.ts --project=desktop` → passes once the dev server is warm (the first `full` test can time out on a cold compile) → AC-4, AC-7
+
+## Value sourcing
+- [ ] Step labels in diagrams: rename a Built step title in the Studio, publish → the strip label changes with the list below it; a title too long to fit under its node turns the strip to numbers only → row "Step labels in diagrams"
+- [ ] Numbers art values: change `siteSettings.stats` → the number changes in both languages on every page, the facet stays the same → row "Numbers art values"
+- [ ] Sector image: once sector cards exist (feature 25), a sector with an image shows it washed teal and turquoise (drawn) or coral and amber (lit) in the 4:3 facet frame → row "Sector image" (pending feature 25)
+- [ ] Pane colours: the qamariya panes keep the fixed order from `seen-emblem.tsx` on dark and light → row "Pane colours"
+
+## Acceptance-criteria coverage
+- AC-K4 to AC-K7 … marks tests, allowlist test, Studio field · AC-S1, AC-S2 … emblem steps, logo facet test · AC-S3, AC-S4 … scene and crop tests, placement steps · AC-S5 … strip steps and tests · AC-S6 … numbers step and facet test · AC-S7 … design page frames (sector pages pending, feature 25) · AC-S8 … work hover step and frame tests · AC-S9 … tile tests, footer and 404 steps
+- Not in milestone 2: the country map (0003), system art and sign off (0004), AC-9 to AC-11
