@@ -24,7 +24,7 @@ import { FacetDivider } from "@/components/ui/facet-divider";
 import { FacetLayer } from "@/components/ui/facet-layer";
 import { Eyebrow, Heading } from "@/components/ui/heading";
 import { Glyph } from "@/components/brand/glyph";
-import { glyphNames } from "@/components/brand/glyphs/shapes";
+import { glyphNames } from "@/components/brand/marks/shapes";
 import { markShapes } from "@/components/brand/marks/shapes";
 import { ArtTrigger } from "@/components/brand/art/art-trigger";
 import { scenes } from "@/components/brand/art/registry";

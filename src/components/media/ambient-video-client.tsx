@@ -165,7 +165,7 @@ function FullClip({
           className="facet facet-sm absolute end-3 bottom-3 isolate flex size-11 cursor-pointer items-center justify-center text-ink [--facet-border:var(--line)] [--facet-fill:var(--surface)] hover:[--facet-border:var(--ink)]"
         >
           <FacetLayer />
-          <Glyph name={userPaused ? "play" : "pause"} size="md" />
+          <Glyph name={userPaused ? "play" : "pause"} />
         </button>
       ) : null}
     </div>

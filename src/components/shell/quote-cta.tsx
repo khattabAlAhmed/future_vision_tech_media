@@ -1,9 +1,7 @@
-import {
-  ChatCircleTextIcon,
-  WhatsappLogoIcon,
-} from "@phosphor-icons/react/ssr";
+import { WhatsappLogoIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 
+import { Glyph } from "@/components/brand/glyph";
 import { Button } from "@/components/ui/button";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { FacetLayer } from "@/components/ui/facet-layer";
@@ -50,11 +48,11 @@ export function QuoteIconButton({
   const content = (
     <>
       <FacetLayer />
-      <Icon
-        icon={
-          target.kind === "whatsapp" ? WhatsappLogoIcon : ChatCircleTextIcon
-        }
-      />
+      {target.kind === "whatsapp" ? (
+        <Icon icon={WhatsappLogoIcon} />
+      ) : (
+        <Glyph name="chat" />
+      )}
       <VisuallyHidden>{label}</VisuallyHidden>
     </>
   );

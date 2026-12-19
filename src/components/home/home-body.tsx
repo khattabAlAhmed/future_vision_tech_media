@@ -184,7 +184,7 @@ export function HomeBody({
                     />
                     <div className="flex flex-col gap-4">
                       <Eyebrow>
-                        <Glyph name={side} size="sm" />
+                        <Glyph name={side} size="md" />
                         {door.hint}
                       </Eyebrow>
                       <h3 className="font-display text-display-2 text-highlight latin:leading-none">
@@ -301,7 +301,7 @@ export function HomeBody({
                 >
                   <FacetLayer />
                   <figure className="flex h-full flex-col gap-8">
-                    <Glyph name="quote" size="lg" className="text-highlight" />
+                    <Glyph name="quote" className="text-highlight" />
                     <blockquote className="font-display text-heading-3 text-ink">
                       <p>{item.quote}</p>
                     </blockquote>

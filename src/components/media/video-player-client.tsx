@@ -603,7 +603,7 @@ export function VideoPlayerClient({
         <FacetLayer />
         <Glyph
           name="play"
-          size="lg"
+          size="md"
           className={cn(active && busy && "animate-pulse")}
         />
       </span>
@@ -677,7 +677,7 @@ export function VideoPlayerClient({
         aria-label={status === "playing" ? text.pause : text.play}
         className={controlClass}
       >
-        <Glyph name={status === "playing" ? "pause" : "play"} />
+        <Glyph name={status === "playing" ? "pause" : "play"} size="md" />
       </button>
       {total > 0 ? (
         <>

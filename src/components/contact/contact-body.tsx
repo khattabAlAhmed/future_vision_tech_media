@@ -59,9 +59,7 @@ export function ContactBody({
           key: "email",
           href: email,
           external: false,
-          icon: (
-            <Glyph name="email" size="lg" className="size-10 text-highlight" />
-          ),
+          icon: <Glyph name="email" className="size-10 text-highlight" />,
           label: text.email,
           hint: text.emailHint,
           value: contact.email,
@@ -129,7 +127,6 @@ export function ContactBody({
                         </span>
                         <Glyph
                           name="arrow-out"
-                          size="lg"
                           className="shrink-0 text-ink-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 max-sm:hidden rtl:group-hover:-translate-x-0.5"
                         />
                         {channel.external ? (

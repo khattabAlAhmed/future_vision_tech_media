@@ -1,12 +1,4 @@
-import {
-  BankIcon,
-  CalendarCheckIcon,
-  ChatCircleTextIcon,
-  FileTextIcon,
-  GlobeHemisphereEastIcon,
-} from "@phosphor-icons/react/ssr";
-import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
-
+import { Glyph, type GlyphName } from "@/components/brand/glyph";
 import { QuoteBlock } from "@/components/service/quote-block";
 import { Container } from "@/components/ui/container";
 import { Eyebrow, Heading } from "@/components/ui/heading";
@@ -27,12 +19,13 @@ type Contact = { whatsapp?: string | null; email?: string | null };
 const filled = (value: string | null | undefined): value is string =>
   typeof value === "string" && value.trim() !== "";
 
-const topicIcons: Record<string, PhosphorIcon> = {
-  contract: FileTextIcon,
-  payment: BankIcon,
-  meetings: CalendarCheckIcon,
-  replyTime: ChatCircleTextIcon,
-  remote: GlobeHemisphereEastIcon,
+/** Each topic key's mark (spec 0020.1, AC-K4; spec 0020.4, AC-Y9). */
+const topicMarks: Record<string, GlyphName> = {
+  contract: "contract",
+  payment: "payment",
+  meetings: "meetings",
+  replyTime: "reply",
+  remote: "remote",
 };
 
 /** The topics with both a title and a text, in dashboard order. */
@@ -91,16 +84,15 @@ export function GulfBody({
             </h2>
             <ul className="mt-6">
               {topics.map((item) => {
-                const TopicIcon = topicIcons[item.topic ?? ""] ?? FileTextIcon;
+                const mark = topicMarks[item.topic ?? ""] ?? "contract";
                 return (
                   <li
                     key={item._key}
                     className="grid gap-4 border-b border-line-subtle py-10 md:grid-cols-12 md:gap-8"
                   >
-                    <TopicIcon
-                      size={48}
-                      weight="light"
-                      aria-hidden="true"
+                    <Glyph
+                      name={mark}
+                      size="lg"
                       className="text-highlight md:col-span-1"
                     />
                     <h3 className="font-display text-heading-2 text-ink md:col-span-5">

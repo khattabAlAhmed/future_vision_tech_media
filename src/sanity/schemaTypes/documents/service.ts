@@ -135,10 +135,9 @@ export const service = defineType({
     }),
     defineField({
       name: "glyph",
-      title: "Glyph",
+      title: "Art",
       type: "string",
-      description:
-        "The small drawn icon for this service. Leave empty to use the door mark.",
+      description: "Picks this service's scene and its small mark.",
       options: {
         list: [
           ...builtServiceGlyphs.map((g) => ({
@@ -250,7 +249,7 @@ export const service = defineType({
       ...listPreview().prepare(rest),
       media:
         side === "built" || side === "seen"
-          ? createElement(ServiceGlyph, { glyph, side, size: "lg" })
+          ? createElement(ServiceGlyph, { glyph, side })
           : undefined,
     }),
   },

@@ -272,3 +272,13 @@
     }
   }
 }
+
+/*
+ * A mark inside a button or any other facet control (spec 0020.1, AC-K4):
+ * its solid facet follows the control's text colour, so it never fights
+ * the control's own fill.
+ */
+.facet .mark-facet,
+button .mark-facet {
+  fill: currentColor;
+}
