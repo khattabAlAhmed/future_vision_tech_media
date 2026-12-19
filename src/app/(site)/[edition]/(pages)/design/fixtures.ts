@@ -80,6 +80,10 @@ export interface PreviewCopy {
     buttons: string;
     links: string;
     glyphs: string;
+    art: string;
+    artScenes: string;
+    artCrop: string;
+    artMarks: string;
     content: string;
     disclosure: string;
     forms: string;
@@ -223,6 +227,10 @@ export const previewCopy: Record<Locale, PreviewCopy> = {
       buttons: "الأزرار",
       links: "الروابط",
       glyphs: "الرموز المرسومة",
+      art: "نظام الرسوم",
+      artScenes: "مشهد كامل",
+      artCrop: "قصّة البطاقة",
+      artMarks: "العلامات",
       content: "مكونات المحتوى",
       disclosure: "أسئلة قابلة للفتح",
       forms: "حقول النماذج",
@@ -367,6 +375,10 @@ export const previewCopy: Record<Locale, PreviewCopy> = {
       buttons: "Buttons",
       links: "Links",
       glyphs: "Brand glyphs",
+      art: "Art system",
+      artScenes: "Full scene",
+      artCrop: "Card crop",
+      artMarks: "Marks",
       content: "Content blocks",
       disclosure: "Disclosure",
       forms: "Form fields",

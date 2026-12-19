@@ -44,6 +44,11 @@ export const ar = {
       sitemap: "خريطة الموقع",
     },
   },
+  art: {
+    scenes: {
+      web: { layout: "التخطيط", content: "المحتوى", code: "الشيفرة" },
+    },
+  },
   ui: {
     skipToContent: "انتقل إلى المحتوى",
     close: "إغلاق",

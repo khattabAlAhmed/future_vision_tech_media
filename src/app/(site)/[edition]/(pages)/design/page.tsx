@@ -25,6 +25,9 @@ import { FacetLayer } from "@/components/ui/facet-layer";
 import { Eyebrow, Heading } from "@/components/ui/heading";
 import { Glyph } from "@/components/brand/glyph";
 import { glyphNames } from "@/components/brand/glyphs/shapes";
+import { markShapes } from "@/components/brand/marks/shapes";
+import { ArtTrigger } from "@/components/brand/art/art-trigger";
+import { scenes } from "@/components/brand/art/registry";
 import { MediaFrame } from "@/components/ui/media-frame";
 import { Menu } from "@/components/ui/menu";
 import { contrastRatio, resolveTokens } from "@/components/ui/resolve-tokens";
@@ -315,6 +318,55 @@ function GlyphSet() {
             </li>
           ))}
         </ul>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * The art system (spec 0020, AC-9): every registered scene in full and as
+ * its card crop, and every mark, in both directions. The motion switch in
+ * the motion block below changes the level for all of it.
+ */
+function ArtSystem({ copy, locale }: { copy: PreviewCopy; locale: Locale }) {
+  const { art } = dictionaryFor(locale);
+  const marks = Object.keys(markShapes) as (keyof typeof markShapes)[];
+  return (
+    <div className="flex flex-col gap-12">
+      {(["ltr", "rtl"] as const).map((dir) => (
+        <div key={dir} dir={dir} className="flex flex-col gap-8">
+          {scenes.map((piece) => (
+            <figure
+              key={piece.name}
+              data-art-preview={piece.name}
+              className="flex flex-wrap items-end gap-6"
+            >
+              <ArtTrigger className="w-full max-w-[46rem]">
+                {piece.render(art)}
+              </ArtTrigger>
+              <ArtTrigger className="w-full max-w-80">
+                {piece.render(art, { crop: true })}
+              </ArtTrigger>
+              <figcaption className="w-full text-small text-ink-muted">
+                <bdi dir="ltr">{piece.name}</bdi>
+                {` · ${copy.sections.artScenes} · ${copy.sections.artCrop} · ${dir}`}
+              </figcaption>
+            </figure>
+          ))}
+          <ul
+            aria-label={copy.sections.artMarks}
+            className="flex gap-6 text-ink"
+          >
+            {marks.map((name) => (
+              <li key={name} className="flex items-end gap-3">
+                <Glyph name={name} />
+                <bdi dir="ltr" className="text-small text-ink-muted">
+                  {name}
+                </bdi>
+              </li>
+            ))}
+          </ul>
+        </div>
       ))}
     </div>
   );
@@ -799,6 +851,18 @@ export default async function DesignPreviewPage() {
           tone="light"
         >
           <GlyphSet />
+        </Block>
+
+        <Block id="art" title={copy.sections.art}>
+          <ArtSystem copy={copy} locale={locale} />
+        </Block>
+
+        <Block
+          id="art-light"
+          title={`${copy.sections.art} · ${copy.sections.onLight}`}
+          tone="light"
+        >
+          <ArtSystem copy={copy} locale={locale} />
         </Block>
 
         <Block id="content" title={copy.sections.content}>

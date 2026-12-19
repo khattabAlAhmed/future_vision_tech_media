@@ -1,7 +1,7 @@
 # 0020. Brand art system: art cut from the V, in two renderings and three layers
 
 **Date**: 2026-12-19
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 

@@ -1,7 +1,8 @@
-// Drawing helpers for the brand glyphs (spec 0019.2, AC-G1). A glyph lives on
-// a 24 by 24 grid, y down, and its straight lines run only horizontal,
-// vertical, or along one of the logo V's six outline edges. Shapes are built
-// with these helpers so every point lands exactly on an allowed angle.
+// Drawing helpers for every piece of brand art (spec 0020.1, AC-K1; first
+// written for the glyphs in spec 0019.2). Points are y down, and straight
+// lines run only horizontal, vertical, or along one of the logo V's six
+// outline edges. Shapes are built with these helpers so every point lands
+// exactly on an allowed angle.
 
 import { vCorners } from "@/components/hero/v3d/geometry";
 

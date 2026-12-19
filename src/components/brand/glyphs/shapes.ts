@@ -15,7 +15,7 @@ import {
   go,
   meet,
   type GlyphPoint,
-} from "./geometry";
+} from "@/components/brand/art/geometry";
 
 export interface GlyphCircle {
   cx: number;

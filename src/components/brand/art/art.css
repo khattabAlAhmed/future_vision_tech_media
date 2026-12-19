@@ -1,0 +1,274 @@
+/*
+ * The art system's motion and interaction (spec 0020, AC-2, AC-4, AC-5;
+ * spec 0020.1, AC-K3). Imported once from globals.css.
+ *
+ * The finished frame is every element's own style. The start frame applies
+ * only under html[data-motion="full"|"light"] while the piece is still
+ * `rest`, so without JavaScript, at `still`, with no level written, or with
+ * reduced motion, the art shows finished. Entrances run once the trigger
+ * writes `in` (and keep their end frame on `out`); idle loops pause on
+ * `out`. Every colour is a CSS variable from globals.css.
+ */
+
+@layer components {
+  .art-box {
+    container-type: inline-size;
+    inline-size: 100%;
+  }
+
+  .art-box-hero {
+    max-inline-size: 960px;
+  }
+
+  .art {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    overflow: hidden;
+  }
+
+  .art .art-fill {
+    stroke: none;
+  }
+
+  .art .art-draw {
+    fill: none;
+    stroke-width: var(--art-stroke);
+    stroke-linejoin: miter;
+    stroke-linecap: butt;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* Drawn (Built and shared pages): linework, amber notes, the V's tones. */
+  .art-drawn .t-light,
+  .art-drawn .t-glass-1,
+  .art-drawn .t-glass-3,
+  .art-drawn .t-glass-5 {
+    fill: var(--art-face-light);
+  }
+
+  .art-drawn .t-dark,
+  .art-drawn .t-glass-2,
+  .art-drawn .t-glass-4 {
+    fill: var(--art-face-dark);
+  }
+
+  .art .t-lead {
+    fill: var(--art-lead);
+  }
+
+  .art-drawn .s-line {
+    stroke: var(--art-line);
+  }
+
+  .art .s-note {
+    stroke: var(--art-note);
+  }
+
+  .art .s-lead {
+    stroke: var(--art-lead);
+  }
+
+  .art-drawn .art-label {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    fill: var(--art-note);
+  }
+
+  .art-box-hero .art-drawn .art-label {
+    font-size: 17px;
+  }
+
+  /* Lit (Seen pages): glass panes at 85% in ground coloured lead lines. */
+  .art-lit .art-fill {
+    fill-opacity: 0.85;
+  }
+
+  .art-lit .t-light,
+  .art-lit .t-glass-3 {
+    fill: var(--art-glass-3);
+  }
+
+  .art-lit .t-dark,
+  .art-lit .t-glass-4 {
+    fill: var(--art-glass-4);
+  }
+
+  .art-lit .t-glass-1 {
+    fill: var(--art-glass-1);
+  }
+
+  .art-lit .t-glass-2 {
+    fill: var(--art-glass-2);
+  }
+
+  .art-lit .t-glass-5 {
+    fill: var(--art-glass-5);
+    stroke: var(--art-glass-5-edge);
+  }
+
+  .art-lit .s-line {
+    stroke: var(--art-lead);
+  }
+
+  .art-lit .art-label {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 13px;
+    fill: var(--ink);
+  }
+
+  .art-glow {
+    transform-box: view-box;
+    transform-origin: center;
+  }
+
+  .art-glow .art-fill {
+    fill-opacity: 1;
+  }
+
+  .art-glow-1 {
+    opacity: 0.12;
+    transform: scale(1.04);
+  }
+
+  .art-glow-2 {
+    opacity: 0.06;
+    transform: scale(1.08);
+  }
+
+  /*
+   * Labels follow the reading direction: a `west` label sits to the left of
+   * its leader in both directions, so its anchor flips with the nearest
+   * `dir` (custom properties inherit from it; `:dir()` is compiled into
+   * language checks, which would follow the page language instead).
+   */
+  [dir="ltr"] {
+    --art-west: end;
+    --art-east: start;
+  }
+
+  [dir="rtl"] {
+    --art-west: start;
+    --art-east: end;
+  }
+
+  .art-label[data-side="west"] {
+    text-anchor: var(--art-west, end);
+  }
+
+  .art-label[data-side="east"] {
+    text-anchor: var(--art-east, start);
+  }
+
+  /* Below 640px wide, in art labels would fall under 11px: they hide. */
+  @container (width < 640px) {
+    .art-label {
+      display: none;
+    }
+  }
+
+  /* Motion. Start frames and entrances only without reduced motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    html:is([data-motion="full"], [data-motion="light"])
+      .art[data-art-state="rest"]
+      .art-draw {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+
+    html:is([data-motion="full"], [data-motion="light"])
+      .art[data-art-state="rest"]
+      :is(.art-fill, .art-label) {
+      opacity: 0;
+    }
+
+    html[data-motion="full"] .art:not([data-art-state="rest"]) {
+      --art-enter: 900ms;
+      --art-step: 90ms;
+      --art-cap: 900ms;
+    }
+
+    /* At light the whole entrance ends within 1200ms (spec 0020, AC-4). */
+    html[data-motion="light"] .art:not([data-art-state="rest"]) {
+      --art-enter: 500ms;
+      --art-step: 50ms;
+      --art-cap: 450ms;
+    }
+
+    html:is([data-motion="full"], [data-motion="light"])
+      .art:not([data-art-state="rest"])
+      .art-draw {
+      animation: art-draw var(--art-enter) var(--motion-ease-out) both;
+      animation-delay: min(calc(var(--i, 0) * var(--art-step)), var(--art-cap));
+    }
+
+    html:is([data-motion="full"], [data-motion="light"])
+      .art:not([data-art-state="rest"])
+      .art-fill {
+      animation: art-fade calc(var(--art-enter) * 0.5) var(--motion-ease-out)
+        both;
+      animation-delay: calc(
+        min(calc(var(--i, 0) * var(--art-step)), var(--art-cap)) +
+          var(--art-enter) * 0.4
+      );
+    }
+
+    html:is([data-motion="full"], [data-motion="light"])
+      .art:not([data-art-state="rest"])
+      .art-label {
+      animation: art-fade calc(var(--art-enter) * 0.4) var(--motion-ease-out)
+        both;
+      animation-delay: calc(var(--art-cap) + var(--art-enter) * 0.3);
+    }
+
+    .art[data-art-state="out"] .art-loop {
+      animation-play-state: paused;
+    }
+  }
+
+  @keyframes art-draw {
+    from {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+
+    to {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes art-fade {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Pointer reactions: CSS only, at full, with a fine pointer (AC-5). */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    html[data-motion="full"] .art-web [data-part] {
+      transition: transform var(--motion-duration-page) var(--motion-ease-out);
+    }
+
+    html[data-motion="full"] .art-web:hover [data-part="layout"] {
+      transform: translateY(-16px);
+    }
+
+    html[data-motion="full"] .art-web:hover [data-part="code"] {
+      transform: translateY(16px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .art,
+    .art * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}

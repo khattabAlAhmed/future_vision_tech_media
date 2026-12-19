@@ -13,6 +13,8 @@ export const worldColorTokens = [
   "drawing-line",
   "drawing-face",
   "drawing-label",
+  "art-line",
+  "art-note",
   "iris-ring",
   "letterbox",
 ] as const;

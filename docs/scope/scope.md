@@ -188,7 +188,7 @@ An art system cut from the logo's V, replacing the rejected thin line glyphs: he
 **Done when:** every piece follows the kit and its angle and budget tests pass; Built art is drawn and Seen art is lit; every piece rests finished at `still` and with reduced motion; the map shows the edition's country with its main cities and no office or client claim; no plain library icon stands for a door, a service or a brand action. Designed in spec 0020, which supersedes 0019.2.
 - [x] Design it (spec): `/architect brand art system`, [0020 brand art system](../specs/0020-brand-art-system/index.md) (supersedes [0019.2 brand glyphs](../specs/0019-built-seen-worlds/0002-brand-glyphs.md))
 - [ ] Build it: `/develop brand art system`
-  - [ ] The kit, the tokens, the in view trigger and the tests, then the website scene and mark end to end on the web service page (AC-1 to AC-8, AC-K1 to AC-K3)
+  - [x] The kit, the tokens, the in view trigger and the tests, then the website scene and mark end to end on the web service page (AC-1 to AC-8, AC-K1 to AC-K3)
   - [ ] The marks from the old glyphs, the 16 scenes, both emblems, diagrams, numbers, sector and work frames, pattern tiles (AC-K4 to AC-K7, AC-S1 to AC-S9)
   - [ ] The country map: registry, outlines, cities, the site settings fields, the section and its city readout (AC-M1 to AC-M8)
   - [ ] System art and sign off: 404 and error, empty, form states, loader, assistant face, lockups and icons, manifest, share images, selection, icon allowlist, `design.md` and the showcase (AC-Y1 to AC-Y9, AC-9 to AC-11)

@@ -1,12 +1,13 @@
 import { cn } from "@/lib/cn";
 
-import { round, type GlyphPoint } from "./glyphs/geometry";
+import { round, type GlyphPoint } from "./art/geometry";
 import {
   directionalGlyphs,
   glyphNames,
   glyphShapes,
   type GlyphName,
 } from "./glyphs/shapes";
+import { MARK_GRID, markShapes, type MarkShape } from "./marks/shapes";
 
 export type { GlyphName } from "./glyphs/shapes";
 
@@ -23,6 +24,69 @@ export interface GlyphProps {
 const points = (list: readonly GlyphPoint[]): string =>
   list.map((point) => round(point).join(",")).join(" ");
 
+/** The smallest a mark is ever shown (spec 0020, AC-3). */
+const MARK_MIN = 24;
+
+/**
+ * A mark on the 48 grid (spec 0020.1, AC-K4): a 2px screen stroke in
+ * currentColor and one solid facet in the V's light tone (currentColor
+ * where no site CSS loads, such as the Studio).
+ */
+function Mark({
+  name,
+  shape,
+  label,
+  className,
+}: {
+  name: GlyphName;
+  shape: MarkShape;
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <svg
+      viewBox={`0 0 ${MARK_GRID} ${MARK_GRID}`}
+      width={MARK_MIN}
+      height={MARK_MIN}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinejoin="miter"
+      strokeLinecap="butt"
+      data-glyph={name}
+      data-mark=""
+      className={cn(
+        "shrink-0",
+        directionalGlyphs.has(name) && "rtl:-scale-x-100",
+        className,
+      )}
+      {...(label
+        ? { role: "img", "aria-label": label }
+        : { "aria-hidden": true, focusable: false })}
+    >
+      <polygon
+        points={points(shape.facet)}
+        fill="var(--art-face-light, currentColor)"
+        stroke="none"
+      />
+      {shape.polygons?.map((polygon, i) => (
+        <polygon
+          key={`p${i}`}
+          points={points(polygon)}
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
+      {shape.lines?.map((line, i) => (
+        <polyline
+          key={`l${i}`}
+          points={points(line)}
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
+    </svg>
+  );
+}
+
 /**
  * One of our own brand glyphs (spec 0019.2): drawn from the logo V's angles
  * on a 24 grid, a 1.5px stroke in currentColor, at most one facet at 20%.
@@ -30,6 +94,12 @@ const points = (list: readonly GlyphPoint[]): string =>
  * component with no client code, so it also renders in the Studio.
  */
 export function Glyph({ name, size = "md", label, className }: GlyphProps) {
+  const mark = markShapes[name];
+  if (mark) {
+    return (
+      <Mark name={name} shape={mark} label={label} className={className} />
+    );
+  }
   const shape = glyphShapes[name];
   const px = sizes[size];
   return (

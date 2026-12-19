@@ -12,6 +12,7 @@ import type { Edition, Locale } from "@/lib/i18n/editions";
 import { editionPath } from "@/lib/i18n/paths";
 
 import { ServiceGlyph } from "@/components/brand/glyph";
+import { ServiceScene } from "@/components/brand/scenes/service-scene";
 import {
   builtIndexOf,
   builtSystem,
@@ -67,7 +68,7 @@ export function BuiltService({
   edition: Edition;
   locale: Locale;
 }) {
-  const { ui } = dictionaryFor(locale);
+  const { ui, art } = dictionaryFor(locale);
   const t = ui.worlds.built;
   const index = builtIndexOf(service.doorServices, service.slug);
   const layerName = isBuiltLayer(service.layer)
@@ -127,7 +128,13 @@ export function BuiltService({
                 lcp
               />
             </CropPlate>
-          ) : null}
+          ) : (
+            <ServiceScene
+              glyph={service.glyph}
+              words={art}
+              className="lg:col-span-6"
+            />
+          )}
         </Container>
       </section>
 

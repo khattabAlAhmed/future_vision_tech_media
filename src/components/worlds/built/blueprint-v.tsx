@@ -59,7 +59,7 @@ export function BlueprintV({
   const bottom = half + 0.24;
   const side = 1 + 0.28;
   const tick = 0.05;
-  const label = "label-mono fill-(--drawing-label)";
+  const label = "label-mono fill-(--art-note)";
 
   return (
     <svg
@@ -70,7 +70,7 @@ export function BlueprintV({
       data-draw={draw ? "load" : undefined}
       className={cn("block h-auto w-full overflow-visible", className)}
       fill="none"
-      stroke="var(--drawing-line)"
+      stroke="var(--art-line)"
       strokeWidth="1"
       strokeLinejoin="miter"
     >
@@ -100,7 +100,7 @@ export function BlueprintV({
         <polygon
           key={`${facet.name}-face`}
           points={svgPoints(facet)}
-          fill="var(--drawing-face)"
+          fill="var(--art-face-dark)"
           fillOpacity={facet.inner ? 0.28 : 0.14}
           stroke="none"
         />
@@ -143,7 +143,7 @@ export function BlueprintV({
                   cx={x}
                   cy={-y}
                   r={0.022}
-                  fill="var(--drawing-line)"
+                  fill="var(--art-line)"
                   stroke="none"
                 />
                 <text

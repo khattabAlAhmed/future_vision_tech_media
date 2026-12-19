@@ -153,6 +153,21 @@ const rules: PairRule[] = [
     blocks: ["dark", "light"],
     min: 3,
   },
+  // The art system (spec 0020, AC-7): linework is a part, notes are text.
+  {
+    name: "Art line",
+    fg: "art-line",
+    bg: surfaces,
+    blocks: allTones,
+    min: 3,
+  },
+  {
+    name: "Art note",
+    fg: "art-note",
+    bg: surfaces,
+    blocks: allTones,
+    min: 4.5,
+  },
 ];
 
 export const contrastPairs: ContrastPair[] = rules.flatMap((rule) =>

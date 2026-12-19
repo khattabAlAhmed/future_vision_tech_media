@@ -57,6 +57,15 @@ export interface Dictionary {
       sitemap: string;
     };
   };
+  /**
+   * Words inside brand art (spec 0020, AC-8): scene labels are words, never
+   * figures. Decorative; the page text carries every fact.
+   */
+  art: {
+    scenes: {
+      web: { layout: string; content: string; code: string };
+    };
+  };
   /** Text the design system components need (spec 0004). */
   ui: {
     skipToContent: string;

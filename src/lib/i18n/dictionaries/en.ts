@@ -40,6 +40,11 @@ export const en = {
       sitemap: "Sitemap",
     },
   },
+  art: {
+    scenes: {
+      web: { layout: "Layout", content: "Content", code: "Code" },
+    },
+  },
   ui: {
     skipToContent: "Skip to content",
     close: "Close",

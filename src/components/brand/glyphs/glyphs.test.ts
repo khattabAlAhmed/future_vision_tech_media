@@ -12,7 +12,7 @@ import {
   segmentAngle,
   vEdgeAngles,
   type GlyphPoint,
-} from "./geometry";
+} from "@/components/brand/art/geometry";
 import {
   directionalGlyphs,
   eyeGlyphs,
