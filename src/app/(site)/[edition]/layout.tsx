@@ -51,6 +51,9 @@ const plexLatin = IBM_Plex_Sans({
   weight: "variable",
   display: "swap",
   preload: false,
+  // The automatic fallback (Arial, no unicode-range) would draw Arabic text
+  // before Plex Sans Arabic: "Plex Latin Fallback" in globals.css instead.
+  adjustFontFallback: false,
   variable: "--font-plex-latin",
 });
 
