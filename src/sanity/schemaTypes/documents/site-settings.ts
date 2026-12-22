@@ -1,5 +1,7 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 
+import { countryMaps } from "@/lib/maps";
+
 import {
   bothOrNeither,
   internationalPhone,
@@ -317,6 +319,61 @@ const gulfField = defineField({
   ],
 });
 
+// The country map (spec 0020.3, AC-M6). The coast and the cities are code;
+// only the words, the switch and the optional studio city are content.
+const mapCopyRules = "Never say office, branch or client.";
+
+const countryMapField = defineField({
+  name: "countryMap",
+  title: "Country map",
+  type: "object",
+  group: "map",
+  description:
+    "The map of the visitor's own country, on the home and contact pages.",
+  fields: [
+    defineField({
+      name: "show",
+      title: "Show the map",
+      type: "boolean",
+      initialValue: true,
+    }),
+    defineField({
+      name: "heading",
+      title: "Heading",
+      type: "localeString",
+      validation: (rule) => [
+        rule.custom(bothOrNeither),
+        rule.custom(maxLocaleLength(80)),
+      ],
+    }),
+    defineField({
+      name: "intro",
+      title: "Intro",
+      type: "localeText",
+      description: `How you work with companies in these cities. ${mapCopyRules}`,
+      validation: (rule) => [
+        rule.custom(bothOrNeither),
+        rule.custom(maxLocaleLength(280)),
+      ],
+    }),
+  ],
+});
+
+const studioCityField = defineField({
+  name: "studioCity",
+  title: "Studio city",
+  type: "string",
+  group: "map",
+  description:
+    "Labels this city as your studio on the Yemen map. Leave empty to show no studio.",
+  options: {
+    list: countryMaps.YE.cities.map((city) => ({
+      value: city.id,
+      title: city.name.en,
+    })),
+  },
+});
+
 // One document with the fixed id `siteSettings`, registered as a singleton
 // in sanity.config.ts.
 export const siteSettings = defineType({
@@ -331,6 +388,7 @@ export const siteSettings = defineType({
     { name: "stats", title: "Numbers" },
     { name: "about", title: "About page" },
     { name: "gulf", title: "Gulf clients page" },
+    { name: "map", title: "Map" },
     { name: "media", title: "Media" },
     { name: "seo", title: "SEO" },
     { name: "sa", title: "Saudi version" },
@@ -433,6 +491,8 @@ export const siteSettings = defineType({
     }),
     aboutField,
     gulfField,
+    countryMapField,
+    studioCityField,
     defineField({
       name: "heroClip",
       title: "Hero clip",
@@ -512,6 +572,25 @@ export const siteSettings = defineType({
           validation: (rule) => [
             rule.custom(bothOrNeither),
             rule.custom(maxLocaleLength(60)),
+          ],
+        }),
+        defineField({
+          name: "countryMapHeading",
+          title: "Map heading",
+          type: "localeString",
+          validation: (rule) => [
+            rule.custom(bothOrNeither),
+            rule.custom(maxLocaleLength(80)),
+          ],
+        }),
+        defineField({
+          name: "countryMapIntro",
+          title: "Map intro",
+          type: "localeText",
+          description: mapCopyRules,
+          validation: (rule) => [
+            rule.custom(bothOrNeither),
+            rule.custom(maxLocaleLength(280)),
           ],
         }),
       ],

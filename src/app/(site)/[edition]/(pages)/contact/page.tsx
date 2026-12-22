@@ -55,6 +55,7 @@ export default async function Page() {
           edition={edition}
           locale={locale}
           contact={{ whatsapp: settings?.whatsapp, email: settings?.email }}
+          map={settings}
         />
       </main>
     </>

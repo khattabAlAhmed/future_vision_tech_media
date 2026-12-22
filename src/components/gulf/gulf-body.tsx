@@ -1,4 +1,8 @@
 import { Glyph, type GlyphName } from "@/components/brand/glyph";
+import {
+  CountryMapSection,
+  type MapContent,
+} from "@/components/maps/country-map";
 import { QuoteBlock } from "@/components/service/quote-block";
 import { Container } from "@/components/ui/container";
 import { Eyebrow, Heading } from "@/components/ui/heading";
@@ -6,6 +10,7 @@ import { Section } from "@/components/ui/section";
 import { Text } from "@/components/ui/text";
 import { dictionaryFor } from "@/lib/i18n/dictionary";
 import type { Locale } from "@/lib/i18n/editions";
+import { countryMaps } from "@/lib/maps";
 import type { GulfPageQueryResult } from "@/sanity/types";
 
 import type { readDraftGulf } from "./gulf-data";
@@ -38,15 +43,18 @@ export function completeTopics(data: GulfData | null | undefined) {
 /**
  * The Working with Gulf clients page body (spec 0018), pure: a type led
  * hero, the topics as a ruled list with an icon each (no scroll reveal: they
- * start near the fold), then the quote block.
+ * start near the fold), the map of Saudi Arabia on every edition (spec
+ * 0020.3), then the quote block.
  */
 export function GulfBody({
   data,
   contact,
+  map,
   locale,
 }: {
   data: GulfData;
   contact: Contact;
+  map: MapContent | null;
   locale: Locale;
 }) {
   const { ui } = dictionaryFor(locale);
@@ -108,6 +116,12 @@ export function GulfBody({
           </Container>
         </Section>
       ) : null}
+
+      <CountryMapSection
+        country={countryMaps.SA}
+        content={map}
+        locale={locale}
+      />
 
       <QuoteBlock
         title={text.title}

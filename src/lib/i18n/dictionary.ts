@@ -85,6 +85,15 @@ export interface Dictionary {
       };
       edges: string;
     };
+    /** The country map (spec 0020.3). Never says office, branch or client. */
+    map: {
+      label: (country: string) => string;
+      /** Accessible name of the city list. */
+      cities: string;
+      localTime: string;
+      /** Beside the city site settings name as the studio's. */
+      studio: string;
+    };
   };
   /** Text the design system components need (spec 0004). */
   ui: {

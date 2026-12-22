@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { GulfBody } from "@/components/gulf/gulf-body";
 import { readDraftGulf, readGulf } from "@/components/gulf/gulf-data";
+import type { MapContent } from "@/components/maps/country-map";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getEdition } from "@/lib/i18n/current";
 import { dictionaryFor } from "@/lib/i18n/dictionary";
@@ -38,18 +39,28 @@ type Contact = { whatsapp?: string | null; email?: string | null };
 async function DraftGulf({
   published,
   contact,
+  map,
 }: {
   published: NonNullable<Awaited<ReturnType<typeof readGulf>>>;
   contact: Contact;
+  map: MapContent | null;
 }) {
   const { locale, market } = await getEdition();
   const options = await getDynamicFetchOptions();
-  const draft =
+  const [draft, settings] =
     options.perspective === "published"
-      ? null
-      : await readDraftGulf(locale, market, options);
+      ? [null, null]
+      : await Promise.all([
+          readDraftGulf(locale, market, options),
+          getSiteSettings(locale, market, options),
+        ]);
   return (
-    <GulfBody data={draft ?? published} contact={contact} locale={locale} />
+    <GulfBody
+      data={draft ?? published}
+      contact={contact}
+      map={settings ?? map}
+      locale={locale}
+    />
   );
 }
 
@@ -89,8 +100,17 @@ export default async function Page() {
       />
       <main id="main" tabIndex={-1} className="focus:outline-none">
         <DraftSwap
-          published={<GulfBody data={data} contact={contact} locale={locale} />}
-          draft={<DraftGulf published={data} contact={contact} />}
+          published={
+            <GulfBody
+              data={data}
+              contact={contact}
+              map={settings}
+              locale={locale}
+            />
+          }
+          draft={
+            <DraftGulf published={data} contact={contact} map={settings} />
+          }
         />
       </main>
     </>

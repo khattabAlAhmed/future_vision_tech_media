@@ -47,3 +47,6 @@ next-env.d.ts
 # sanity
 schema.json
 .sanity
+
+# map source data (spec 0020.3), downloaded by hand for scripts/maps/simplify.ts
+/scripts/maps/source/

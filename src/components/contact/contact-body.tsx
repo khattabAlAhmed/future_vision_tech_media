@@ -1,6 +1,10 @@
 import { WhatsappLogoIcon } from "@phosphor-icons/react/ssr";
 
 import { Glyph } from "@/components/brand/glyph";
+import {
+  CountryMapSection,
+  type MapContent,
+} from "@/components/maps/country-map";
 import { Container } from "@/components/ui/container";
 import { FacetLayer } from "@/components/ui/facet-layer";
 import { Eyebrow, Heading } from "@/components/ui/heading";
@@ -8,8 +12,9 @@ import { Section } from "@/components/ui/section";
 import { VisuallyHidden } from "@/components/ui/visually-hidden";
 import { mailtoHref, whatsappHref } from "@/lib/contact";
 import { dictionaryFor } from "@/lib/i18n/dictionary";
-import type { Edition, Locale } from "@/lib/i18n/editions";
+import { editions, type Edition, type Locale } from "@/lib/i18n/editions";
 import { editionPath } from "@/lib/i18n/paths";
+import { countryForMarket } from "@/lib/maps";
 
 import { ContactForm } from "./contact-form";
 
@@ -18,16 +23,19 @@ const filled = (value: string | null | undefined): value is string =>
 
 /**
  * The contact page body (spec 0016): a type led hero, the direct channels
- * as two large faceted cards (each only when set), then the form.
+ * as two large faceted cards (each only when set), the form, then the map
+ * of the edition's country (spec 0020.3).
  */
 export function ContactBody({
   edition,
   locale,
   contact,
+  map,
 }: {
   edition: Edition;
   locale: Locale;
   contact: { whatsapp?: string | null; email?: string | null };
+  map: MapContent | null;
 }) {
   const { ui } = dictionaryFor(locale);
   const text = ui.contact;
@@ -162,6 +170,12 @@ export function ContactBody({
           </div>
         </Container>
       </Section>
+
+      <CountryMapSection
+        country={countryForMarket(editions[edition].market)}
+        content={map}
+        locale={locale}
+      />
     </>
   );
 }

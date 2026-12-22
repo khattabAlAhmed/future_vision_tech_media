@@ -50,6 +50,10 @@ export function ArtFrame({
     ? {
         contentVisibility: "auto",
         containIntrinsicSize: `auto ${box.width}px auto ${box.height}px`,
+        // The skipped box keeps the drawing's shape at any width, so the
+        // page does not shift when it first paints (AC-3).
+        aspectRatio: `${box.width} / ${box.height}`,
+        minBlockSize: 0,
       }
     : {};
   return (

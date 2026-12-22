@@ -380,6 +380,35 @@ describe("siteSettingsQuery", () => {
     expect(result?.headline).toBe("Built to work. Made to be seen.");
   });
 
+  // covers: AC-M6 (spec 0020.3)
+  it("gives the map's words per market, and shows it unless switched off", async () => {
+    const read = (market: string, dataset?: SeedDocument[]) =>
+      run<SiteSettingsQueryResult>(
+        siteSettingsQuery,
+        { locale: "en", market },
+        dataset,
+      );
+    const ye = await read("ye");
+    const saudi = await read("sa");
+    expect(ye?.countryMap.show).toBe(true);
+    expect(ye?.countryMap.heading).toBe("[Test] We work on your city's time");
+    expect(saudi?.countryMap.heading).toContain("Saudi Arabia");
+    expect(saudi?.countryMap.intro).not.toBe(ye?.countryMap.intro);
+
+    const [settings, ...rest] = loadSeed();
+    const bare = [
+      { ...settings!, countryMap: undefined, sa: undefined },
+      ...rest,
+    ];
+    expect((await read("sa", bare))?.countryMap).toEqual({
+      show: true,
+      heading: null,
+      intro: null,
+    });
+    const off = [{ ...settings!, countryMap: { show: false } }, ...rest];
+    expect((await read("ye", off))?.countryMap.show).toBe(false);
+  });
+
   // covers: AC-7, AC-8
   it("returns the shared numbers, the same in both languages", async () => {
     const ar = await run<SiteSettingsQueryResult>(siteSettingsQuery, {

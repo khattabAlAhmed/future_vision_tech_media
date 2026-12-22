@@ -479,3 +479,143 @@ button .mark-facet {
     background-size: 240px 240px;
   }
 }
+
+/*
+ * The country map (spec 0020.3). A dot field in the coast's shape, facet
+ * pins, and one amber ring on the pressed city. Its viewBox is up to 960
+ * wide, so the names grow on narrow containers to stay at 11px or more.
+ */
+@layer components {
+  .map-dot {
+    fill: var(--art-line);
+    fill-opacity: 0.55;
+  }
+
+  .map-coast {
+    fill: none;
+    stroke: var(--art-line);
+    stroke-width: var(--art-stroke);
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .map-highlight circle {
+    fill: none;
+    stroke: var(--art-note);
+    stroke-width: var(--art-stroke);
+    vector-effect: non-scaling-stroke;
+  }
+
+  .map-city .art-facet .art-fill {
+    fill: var(--art-line);
+  }
+
+  .map-city[data-on] .art-facet .art-fill {
+    fill: var(--art-note);
+  }
+
+  /* Names sit over dots and coast, so each carries a halo of the ground. */
+  .art-country-map .art-label {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    fill: var(--ink);
+    stroke: var(--art-lead);
+    stroke-width: 6px;
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+
+  .art-country-map .map-studio {
+    fill: var(--art-note);
+  }
+
+  @container (width < 640px) {
+    .art-country-map .map-city:is([data-main], [data-on]) .art-label {
+      display: block;
+      font-size: 32px;
+    }
+
+    .art-country-map .map-city .art-facet {
+      transform: scale(1.4);
+      transform-box: fill-box;
+      transform-origin: 50% 38%;
+    }
+
+    /* The capital's pin stays inside its own ring. */
+    .art-country-map .map-city[data-main] .art-facet {
+      transform: scale(1.1);
+    }
+  }
+
+  @container (width < 360px) {
+    .art-country-map .map-city:is([data-main], [data-on]) .art-label {
+      font-size: 38px;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:is([data-motion="full"], [data-motion="light"])
+      .art-country-map[data-art-state="rest"]
+      :is(.map-wave, .map-highlight circle) {
+      opacity: 0;
+    }
+
+    /* Outwards from the main city: 1550ms at full, 1050ms at light. */
+    html:is([data-motion="full"], [data-motion="light"])
+      .art-country-map:not([data-art-state="rest"])
+      :is(.map-wave, .map-highlight circle) {
+      animation: art-fade var(--map-fade) var(--motion-ease-out) both;
+      animation-delay: calc(var(--i, 0) * var(--map-step));
+    }
+
+    html[data-motion="full"] .art-country-map {
+      --map-fade: 500ms;
+      --map-step: 150ms;
+    }
+
+    html[data-motion="light"] .art-country-map {
+      --map-fade: 350ms;
+      --map-step: 100ms;
+    }
+
+    html[data-motion="full"] .art-country-map .map-highlight {
+      transition: transform var(--motion-duration-page) var(--motion-ease-out);
+    }
+
+    /* The main city's ring, once every 3s after the dots have landed. */
+    html[data-motion="full"]
+      .art-country-map:not([data-art-state="rest"])
+      [data-part="main-ring"] {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: map-pulse 3s var(--motion-ease-in-out) 1.6s infinite;
+    }
+
+    .art-country-map[data-art-state="out"] [data-part="main-ring"] {
+      animation-play-state: paused;
+    }
+  }
+
+  @keyframes map-pulse {
+    0%,
+    60%,
+    100% {
+      opacity: 1;
+    }
+
+    30% {
+      opacity: 0.25;
+    }
+  }
+
+  /* A list item under the pointer or focus previews its pin, at full. */
+  html[data-motion="full"] .map-city[data-preview] .art-facet .art-fill {
+    fill: var(--art-note);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    html[data-motion="full"] .map-city {
+      cursor: pointer;
+    }
+  }
+}

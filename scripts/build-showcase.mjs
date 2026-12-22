@@ -558,7 +558,23 @@ docs.push({
     ),
     shareImage: image("showcase/share.jpg"),
   },
+  countryMap: {
+    show: true,
+    heading: ls("نعمل على توقيت مدينتك", "We work on your city's time"),
+    intro: lt(
+      "اختر مدينتك. نلتقي بك بالفيديو أو عبر واتساب في الوقت الذي يناسب يومك.",
+      "Pick your city. We meet by video or on WhatsApp, at an hour that suits your day.",
+    ),
+  },
   sa: {
+    countryMapHeading: ls(
+      "نعمل على توقيت مدينتك في السعودية",
+      "On your city's time, across Saudi Arabia",
+    ),
+    countryMapIntro: lt(
+      "اختر مدينتك. نلتقي بك بالفيديو أو عبر واتساب ضمن ساعات عملك.",
+      "Pick your city. We meet by video or on WhatsApp, inside your working hours.",
+    ),
     supportingLine: lt(
       "مواهب يمنية، بمعايير خليجية: مواقع وتطبيقات وأنظمة، وهوية ومحتوى وإنتاج، تحت سقف واحد.",
       "Yemeni talent, Gulf standards: websites, apps and systems, plus identity, content and production, under one roof.",

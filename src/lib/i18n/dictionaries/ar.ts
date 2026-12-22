@@ -76,6 +76,12 @@ export const ar = {
       },
       edges: "زوايا الحواف من الخط الأفقي",
     },
+    map: {
+      label: (country) => `خريطة ${country} وأهم المدن`,
+      cities: "أهم المدن",
+      localTime: "التوقيت المحلي",
+      studio: "الاستوديو",
+    },
   },
   ui: {
     skipToContent: "انتقل إلى المحتوى",

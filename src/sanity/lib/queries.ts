@@ -59,7 +59,25 @@ export const siteSettingsQuery = defineQuery(`${siteSettingsDoc}{
   "logo": logo{asset, hotspot, crop},
   "city": select($locale == "ar" => address.locality.ar, address.locality.en),
   "heroClip": heroClip{ ${ambientVideoProjection} },
-  "showreel": showreel{ ${youtubeVideoProjection} }
+  "showreel": showreel{ ${youtubeVideoProjection} },
+  "countryMap": {
+    "show": coalesce(countryMap.show, true),
+    "heading": select(
+      $market == "sa" => coalesce(
+        select($locale == "ar" => sa.countryMapHeading.ar, sa.countryMapHeading.en),
+        select($locale == "ar" => countryMap.heading.ar, countryMap.heading.en)
+      ),
+      select($locale == "ar" => countryMap.heading.ar, countryMap.heading.en)
+    ),
+    "intro": select(
+      $market == "sa" => coalesce(
+        select($locale == "ar" => sa.countryMapIntro.ar, sa.countryMapIntro.en),
+        select($locale == "ar" => countryMap.intro.ar, countryMap.intro.en)
+      ),
+      select($locale == "ar" => countryMap.intro.ar, countryMap.intro.en)
+    )
+  },
+  studioCity
 }`);
 
 // Params: $locale. The company facts for structured data and llms.txt

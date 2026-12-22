@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Glyph } from "@/components/brand/glyph";
 import { VHero } from "@/components/hero/v-hero";
 import { AmbientVideo } from "@/components/media/ambient-video";
+import { CountryMapSection } from "@/components/maps/country-map";
 import { VideoPlayer } from "@/components/media/video-player";
 import { Reveal } from "@/components/motion/reveal";
 import { overviewPath } from "@/components/overview/overview-path";
@@ -19,8 +20,9 @@ import { Text } from "@/components/ui/text";
 import { WorkCard, type WorkItem } from "@/components/work/work-card";
 import { DoorPanelWorld } from "@/components/worlds/door-panel-world";
 import { dictionaryFor } from "@/lib/i18n/dictionary";
-import type { Edition, Locale } from "@/lib/i18n/editions";
+import { editions, type Edition, type Locale } from "@/lib/i18n/editions";
 import { editionPath } from "@/lib/i18n/paths";
+import { countryForMarket } from "@/lib/maps";
 import type { Side } from "@/lib/nav/nav";
 import { buildStats } from "@/lib/stats";
 import type { getSiteSettings } from "@/sanity/lib/site-settings";
@@ -322,6 +324,12 @@ export function HomeBody({
           </Container>
         </Section>
       ) : null}
+
+      <CountryMapSection
+        country={countryForMarket(editions[edition].market)}
+        content={settings}
+        locale={locale}
+      />
 
       {gulfInvite ? (
         <Section door="seen" aria-labelledby="home-gulf">

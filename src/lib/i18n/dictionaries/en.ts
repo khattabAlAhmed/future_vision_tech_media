@@ -72,6 +72,12 @@ export const en = {
       },
       edges: "Edge angles from the horizontal",
     },
+    map: {
+      label: (country) => `Map of ${country} and its main cities`,
+      cities: "Main cities",
+      localTime: "Local time",
+      studio: "Our studio",
+    },
   },
   ui: {
     skipToContent: "Skip to content",

@@ -86,6 +86,7 @@ export interface PreviewCopy {
     artMarks: string;
     artFrames: string;
     artTiles: string;
+    maps: string;
     content: string;
     disclosure: string;
     forms: string;
@@ -235,6 +236,7 @@ export const previewCopy: Record<Locale, PreviewCopy> = {
       artMarks: "العلامات",
       artFrames: "الإطارات والأرقام",
       artTiles: "النقوش",
+      maps: "خرائط الدول",
       content: "مكونات المحتوى",
       disclosure: "أسئلة قابلة للفتح",
       forms: "حقول النماذج",
@@ -385,6 +387,7 @@ export const previewCopy: Record<Locale, PreviewCopy> = {
       artMarks: "Marks",
       artFrames: "Frames and numbers",
       artTiles: "Pattern tiles",
+      maps: "Country maps",
       content: "Content blocks",
       disclosure: "Disclosure",
       forms: "Form fields",
