@@ -38,7 +38,7 @@ Utilities: `font-display` and `font-sans`. The body stack is Plex Sans, then Ple
 
 **Font budget**
 
-The first view of a page loads at most 5 font files, all `woff2` with `font-display: swap`, and the swap shifts layout by 0.1 or less on a 360px screen. Only Alexandria is preloaded (next/font preloads per file, not per edition). Plex Sans Arabic has a hand tuned fallback, `Plex Arabic Fallback` in `globals.css` (Segoe UI, Geeza Pro or Tahoma, limited to Arabic letters); the Latin faces use next/font's automatic fallback.
+The first view of a page loads at most 5 font files, all `woff2` with `font-display: swap`, and the swap shifts layout by 0.1 or less on a 360px screen. Only Alexandria is preloaded (next/font preloads per file, not per edition). Plex Sans Arabic has a hand tuned fallback, `Plex Arabic Fallback` in `globals.css` (Segoe UI, Geeza Pro or Tahoma, limited to Arabic letters), and Plex Sans has `Plex Latin Fallback` (Arial, limited to Latin). Keep both limited: a text fallback with no `unicode-range` ahead of Plex Sans Arabic draws the Arabic letters itself, and the web font never loads. Alexandria uses next/font's automatic fallback.
 
 Today: Alexandria (Arabic and Latin, both preloaded), Plex Sans Arabic 400 and 600 (Arabic letters only) and Plex Sans (one variable file) on Arabic pages; English pages skip Plex Sans Arabic. Adding a weight or a face needs the same budget check (`e2e/design-system-behavior.spec.ts`).
 
