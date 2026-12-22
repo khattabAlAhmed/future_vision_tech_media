@@ -1,5 +1,8 @@
 import Image from "next/image";
 
+import { ArtTrigger } from "@/components/brand/art/art-trigger";
+import type { Rendering } from "@/components/brand/art/render";
+import { Loader } from "@/components/brand/states/loader";
 import { dictionaryFor } from "@/lib/i18n/dictionary";
 import { editionFor, editions, type Locale } from "@/lib/i18n/editions";
 import type { MediaRatio } from "@/lib/media/ratio";
@@ -25,6 +28,8 @@ export interface VideoPlayerProps {
   sizes: string;
   locale: Locale;
   facet?: boolean;
+  /** The loader's rendering: `lit` on Seen pages (spec 0020, AC-2). */
+  rendering?: Rendering;
   className?: string;
 }
 
@@ -68,6 +73,7 @@ export function VideoPlayer({
   sizes,
   locale,
   facet = false,
+  rendering = "drawn",
   className,
 }: VideoPlayerProps) {
   const id = parseYouTubeId(video?.url);
@@ -105,6 +111,11 @@ export function VideoPlayer({
       className={className}
       text={text}
       poster={poster}
+      loader={
+        <ArtTrigger>
+          <Loader rendering={rendering} />
+        </ArtTrigger>
+      }
       noscript={
         <noscript>
           <a

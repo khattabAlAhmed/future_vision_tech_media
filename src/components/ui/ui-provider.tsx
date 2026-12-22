@@ -8,7 +8,10 @@ import type { Dictionary } from "@/lib/i18n/dictionary";
 import type { NumberLocale } from "@/lib/i18n/format";
 
 /** The dictionary strings client components need (they cannot read it). */
-export type UiText = Pick<Dictionary["ui"], "close" | "required" | "menu">;
+export type UiText = Pick<
+  Dictionary["ui"],
+  "close" | "required" | "menu" | "errorPage"
+>;
 
 const UiTextContext = createContext<UiText | null>(null);
 

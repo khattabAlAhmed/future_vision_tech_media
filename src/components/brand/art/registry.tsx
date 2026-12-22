@@ -21,6 +21,12 @@ import * as support from "@/components/brand/scenes/support";
 import * as system from "@/components/brand/scenes/system";
 import * as web from "@/components/brand/scenes/web";
 import * as writing from "@/components/brand/scenes/writing";
+import * as assistantFace from "@/components/brand/states/assistant-face";
+import * as emptyPlate from "@/components/brand/states/empty-plate";
+import * as errorArt from "@/components/brand/states/error-art";
+import * as formArt from "@/components/brand/states/form-art";
+import * as loader from "@/components/brand/states/loader";
+import * as notFoundArt from "@/components/brand/states/not-found-art";
 import type { ServiceGlyph } from "@/lib/brand/glyph-names";
 import type { Dictionary } from "@/lib/i18n/dictionary";
 
@@ -128,10 +134,63 @@ export const diagrams: readonly ArtPiece[] = [false, true].map((rtl) => ({
   ),
 }));
 
+/** The state art (spec 0020.4, AC-Y1 to AC-Y5), each state its own piece. */
+export const states: readonly ArtPiece[] = [
+  {
+    name: "not-found",
+    layer: "scene",
+    shapes: notFoundArt.shapes,
+    render: () => <notFoundArt.NotFoundArt />,
+  },
+  {
+    name: "error",
+    layer: "scene",
+    shapes: errorArt.shapes,
+    render: () => <errorArt.ErrorArt />,
+  },
+  {
+    name: "empty-plate",
+    layer: "scene",
+    shapes: emptyPlate.shapes,
+    render: () => <emptyPlate.EmptyPlate />,
+  },
+  {
+    name: "sending",
+    layer: "mark",
+    shapes: formArt.sendingShapes,
+    render: () => <formArt.SendingArt />,
+  },
+  {
+    name: "sent",
+    layer: "mark",
+    shapes: formArt.sentShapes,
+    render: (words) => <formArt.SentArt label={words.states.sent} />,
+  },
+  {
+    name: "failed",
+    layer: "mark",
+    shapes: formArt.failedShapes,
+    render: () => <formArt.FailedArt />,
+  },
+  {
+    name: "loader",
+    layer: "mark",
+    shapes: loader.shapes,
+    render: () => <loader.Loader />,
+  },
+  ...assistantFace.assistantStates.map((state): ArtPiece => ({
+    name: `assistant-${state}`,
+    layer: "mark",
+    shapes: () => assistantFace.shapes(state),
+    render: () => <assistantFace.AssistantFace state={state} />,
+  })),
+];
+
 export const artPieces: readonly ArtPiece[] = [
   ...emblems,
   ...scenes,
   ...diagrams,
+  ...states,
 ];
 
 /** Raw markup budgets per instance, in bytes (spec 0020, AC-6). */

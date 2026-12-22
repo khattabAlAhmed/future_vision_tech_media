@@ -1,6 +1,12 @@
 import { WhatsappLogoIcon } from "@phosphor-icons/react/ssr";
 
+import { ArtTrigger } from "@/components/brand/art/art-trigger";
 import { Glyph } from "@/components/brand/glyph";
+import {
+  FailedArt,
+  SendingArt,
+  SentArt,
+} from "@/components/brand/states/form-art";
 import {
   CountryMapSection,
   type MapContent,
@@ -37,7 +43,7 @@ export function ContactBody({
   contact: { whatsapp?: string | null; email?: string | null };
   map: MapContent | null;
 }) {
-  const { ui } = dictionaryFor(locale);
+  const { ui, art } = dictionaryFor(locale);
   const text = ui.contact;
   const whatsapp = filled(contact.whatsapp)
     ? whatsappHref(contact.whatsapp, text.whatsappMessage)
@@ -165,6 +171,23 @@ export function ContactBody({
                 text={text}
                 channels={{ whatsapp, email }}
                 resetHref={editionPath(edition, "/contact")}
+                art={{
+                  sending: (
+                    <ArtTrigger>
+                      <SendingArt />
+                    </ArtTrigger>
+                  ),
+                  sent: (
+                    <ArtTrigger>
+                      <SentArt label={art.states.sent} />
+                    </ArtTrigger>
+                  ),
+                  failed: (
+                    <ArtTrigger className="shrink-0">
+                      <FailedArt />
+                    </ArtTrigger>
+                  ),
+                }}
               />
             </div>
           </div>

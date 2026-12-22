@@ -107,6 +107,7 @@ export function SeenService({
                     mode="dialog"
                     sizes="20rem"
                     locale={locale}
+                    rendering="lit"
                   />
                   <span className="text-caption font-semibold text-ink">
                     {t.playReel}

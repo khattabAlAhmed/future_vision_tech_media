@@ -136,7 +136,12 @@ export default async function EditionLayout({
         <SkipLink />
         <UiProvider
           locale={numberLocales[locale]}
-          text={{ close: ui.close, required: ui.required, menu: ui.menu }}
+          text={{
+            close: ui.close,
+            required: ui.required,
+            menu: ui.menu,
+            errorPage: ui.errorPage,
+          }}
         >
           <SiteHeader />
           <PageTransition slugDoors={slugDoors}>{children}</PageTransition>

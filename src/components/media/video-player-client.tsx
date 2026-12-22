@@ -77,6 +77,8 @@ const readyBudgetMs = 10_000;
 const autoplayCheckMs = 1_500;
 const captionsCheckMs = 3_000;
 const pollMs = 250;
+// A stall shorter than this shows no loader, so a seek never flashes it.
+const bufferingMs = 400;
 const seekStep = 5;
 
 /** Fired on `window` when a player starts; every other player pauses (AC-12). */
@@ -128,6 +130,8 @@ export interface VideoPlayerClientProps {
   text: VideoText;
   /** The server rendered poster image. */
   poster: ReactNode;
+  /** The server rendered loader, shown while the video loads or buffers. */
+  loader: ReactNode;
   /** The `<noscript>` YouTube link, server rendered. */
   noscript: ReactNode;
 }
@@ -144,6 +148,7 @@ export function VideoPlayerClient({
   className,
   text,
   poster,
+  loader,
   noscript,
 }: VideoPlayerClientProps) {
   const instanceId = useId();
@@ -158,6 +163,7 @@ export function VideoPlayerClient({
   const [captions, setCaptions] = useState<Captions>("hidden");
   const [captionsFailed, setCaptionsFailed] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
+  const [buffering, setBuffering] = useState(false);
   const [announce, setAnnounce] = useState("");
   const [mount, setMount] = useState<HTMLDivElement | null>(null);
 
@@ -170,6 +176,7 @@ export function VideoPlayerClient({
     budget: undefined as ReturnType<typeof setTimeout> | undefined,
     autoplay: undefined as ReturnType<typeof setTimeout> | undefined,
     captions: undefined as ReturnType<typeof setTimeout> | undefined,
+    buffering: undefined as ReturnType<typeof setTimeout> | undefined,
     poll: undefined as ReturnType<typeof setInterval> | undefined,
   });
   // Captions sync state for the current player (AC-9), reset on destroy.
@@ -192,6 +199,7 @@ export function VideoPlayerClient({
     clearTimeout(all.budget);
     clearTimeout(all.autoplay);
     clearTimeout(all.captions);
+    clearTimeout(all.buffering);
     stopPoll();
   }, [stopPoll]);
 
@@ -206,6 +214,7 @@ export function VideoPlayerClient({
     };
     setCaptions("hidden");
     setCaptionsFailed(false);
+    setBuffering(false);
     const player = playerRef.current;
     playerRef.current = null;
     try {
@@ -344,6 +353,15 @@ export function VideoPlayerClient({
             },
             onStateChange: ({ data }) => {
               syncCaptions();
+              clearTimeout(timers.current.buffering);
+              if (data === YouTubeState.buffering) {
+                timers.current.buffering = setTimeout(
+                  () => setBuffering(true),
+                  bufferingMs,
+                );
+              } else {
+                setBuffering(false);
+              }
               if (data === YouTubeState.playing) {
                 clearTimeout(timers.current.autoplay);
                 setAnnounce("");
@@ -599,15 +617,32 @@ export function VideoPlayerClient({
         active && busy && "cursor-progress",
       )}
     >
-      <span className="facet facet-sm relative isolate flex size-16 items-center justify-center text-on-accent [--facet-border:var(--accent-edge)] [--facet-fill:var(--accent)] group-hover:text-surface group-hover:[--facet-border:var(--ink)] group-hover:[--facet-fill:var(--ink)]">
-        <FacetLayer />
-        <Glyph
-          name="play"
-          size="md"
-          className={cn(active && busy && "animate-pulse")}
-        />
-      </span>
+      {active && busy ? null : (
+        <span className="facet facet-sm relative isolate flex size-16 items-center justify-center text-on-accent [--facet-border:var(--accent-edge)] [--facet-fill:var(--accent)] group-hover:text-surface group-hover:[--facet-border:var(--ink)] group-hover:[--facet-fill:var(--ink)]">
+          <FacetLayer />
+          <Glyph name="play" size="md" />
+        </span>
+      )}
     </button>
+  );
+
+  // Shown while the first frame loads and when playback stalls (spec 0020.4,
+  // AC-Y4). The live region already says it, so this is for the eyes only;
+  // at still the mark does not move, so the words show beside it.
+  const waiting = (
+    <div
+      aria-hidden="true"
+      data-video-waiting=""
+      className="pointer-events-none absolute inset-0 flex items-center justify-center"
+    >
+      <div className="facet facet-sm relative isolate flex min-w-20 flex-col items-center gap-2 p-4 text-ink [--facet-border:var(--line)] [--facet-fill:var(--surface)]">
+        <FacetLayer />
+        {loader}
+        <span className="hidden text-caption motion-still:block">
+          {text.loading}
+        </span>
+      </div>
+    </div>
   );
 
   // The video box. `active` is where the player lives: the inline frame,
@@ -637,6 +672,7 @@ export function VideoPlayerClient({
         status === "ready")
         ? playButton(active)
         : null}
+      {active && (busy || buffering) ? waiting : null}
     </MediaFrame>
   );
 

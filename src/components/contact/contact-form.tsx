@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  CheckCircleIcon,
-  CheckIcon,
-  WarningCircleIcon,
-} from "@phosphor-icons/react";
+import { CheckIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import {
   startTransition,
   useActionState,
@@ -13,6 +9,7 @@ import {
   useRef,
   useState,
   type FormEvent,
+  type ReactNode,
 } from "react";
 
 import { buttonStyles } from "@/components/ui/button-styles";
@@ -40,6 +37,11 @@ export interface ContactFormProps {
   channels: { whatsapp: string | null; email: string | null };
   /** A fresh page of the form, for "send another request". */
   resetHref: string;
+  /**
+   * The state art (spec 0020.4, AC-Y3), rendered on the server and handed
+   * in, so the drawings add nothing to this island's code.
+   */
+  art: { sending: ReactNode; sent: ReactNode; failed: ReactNode };
 }
 
 const initial: ContactFormState = { status: "idle" };
@@ -86,6 +88,7 @@ export function ContactForm({
   text,
   channels,
   resetHref,
+  art,
 }: ContactFormProps) {
   const [state, formAction, pending] = useActionState(submitLead, initial);
   const { required } = useUiText();
@@ -141,12 +144,8 @@ export function ContactForm({
 
   if (state.status === "sent") {
     return (
-      <div className="flex flex-col gap-6 border border-line bg-surface-raised p-8 md:p-10">
-        <CheckCircleIcon
-          size={40}
-          aria-hidden="true"
-          className="text-highlight"
-        />
+      <div className="flex flex-col gap-6 border border-line bg-surface-raised p-8 [--art-lead:var(--surface-raised)] md:p-10">
+        {art.sent}
         <h3
           ref={sentRef}
           tabIndex={-1}
@@ -238,15 +237,11 @@ export function ContactForm({
           role="alert"
           className="flex flex-col gap-4 border border-danger p-5 text-body text-ink"
         >
-          <p className="flex items-start gap-3">
-            <WarningCircleIcon
-              size={20}
-              aria-hidden="true"
-              className="mt-[0.2em] shrink-0 text-danger"
-            />
-            {text.failed[state.reason]}
-          </p>
-          <p className="flex flex-wrap gap-x-6 gap-y-2 ps-8">
+          <div className="flex items-center gap-5">
+            {art.failed}
+            <p>{text.failed[state.reason]}</p>
+          </div>
+          <p className="flex flex-wrap gap-x-6 gap-y-2 ps-19">
             {channels.whatsapp ? (
               <a href={channels.whatsapp} className={linkClass}>
                 {text.whatsapp}
@@ -419,7 +414,7 @@ export function ContactForm({
         ) : null}
       </div>
 
-      <div>
+      <div className="flex flex-wrap items-center gap-4">
         <button
           type="submit"
           aria-disabled={pending || undefined}
@@ -428,6 +423,7 @@ export function ContactForm({
           <FacetLayer />
           {pending ? text.sending : text.submit}
         </button>
+        {pending ? art.sending : null}
       </div>
     </form>
   );

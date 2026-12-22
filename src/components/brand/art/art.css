@@ -619,3 +619,308 @@ button .mark-facet {
     }
   }
 }
+
+/*
+ * State art (spec 0020.4, AC-Y1 to AC-Y5): the logo itself apart, cracked,
+ * waiting or whole again. Each piece hands its offsets over as --x0, --y0
+ * and so on (states/parts.tsx), so the drawing and its motion share them.
+ */
+@layer components {
+  .art-not-found [data-part="home"] {
+    opacity: 0.4;
+  }
+
+  :is(.art-not-found, .art-sent) [data-part="facet-0"] {
+    --x: var(--x0);
+    --y: var(--y0);
+  }
+
+  :is(.art-not-found, .art-sent) [data-part="facet-1"] {
+    --x: var(--x1);
+    --y: var(--y1);
+  }
+
+  :is(.art-not-found, .art-sent) [data-part="facet-2"] {
+    --x: var(--x2);
+    --y: var(--y2);
+  }
+
+  :is(.art-not-found, .art-sent) [data-part="facet-3"] {
+    --x: var(--x3);
+    --y: var(--y3);
+  }
+
+  .art-error [data-part="tip"],
+  .art-failed [data-part="facet-3"] {
+    --x: var(--x0);
+    --y: var(--y0);
+  }
+
+  /* One facet, two halves: each copy keeps its own side of the crack. */
+  .art-error [data-part="root"] {
+    clip-path: var(--root);
+  }
+
+  .art-error [data-part="tip"] {
+    clip-path: var(--tip);
+  }
+
+  .art-failed [data-part="facet-3"] .art-fill {
+    fill: var(--color-amber-400);
+  }
+
+  /*
+   * The slot's outline: five dashes a side, one bent round each corner. Its
+   * stroke scales, as dashes on one that does not are measured differently
+   * from browser to browser; at the 160px it is shown at that is 2px.
+   */
+  .art-empty-plate [data-part="slot"] .art-draw {
+    vector-effect: none;
+    stroke-width: calc(var(--art-stroke) * 4);
+    stroke-dasharray: 0.03 0.02;
+    stroke-dashoffset: 0.015;
+  }
+
+  /*
+   * With no motion a third is filled: the first of the three facets. Never
+   * the right wing alone, which would read as a tick before it is sent.
+   */
+  .art-sending [data-part^="facet-"] {
+    opacity: 0.35;
+  }
+
+  .art-sending [data-part="facet-0"] {
+    opacity: 1;
+  }
+
+  .art-loader [data-part^="facet-"] {
+    opacity: 0.6;
+  }
+
+  /* Too small for a glow: at 48px it would only blur the facets. */
+  :is(.art-loader, .art-sending) .art-glow {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* A waiting state shows at once: it has no entrance to sit through. */
+    html:is([data-motion="full"], [data-motion="light"])
+      :is(.art-sending, .art-loader)[data-art-state]
+      .art-fill {
+      opacity: 1;
+      animation: none;
+    }
+
+    /*
+     * A mark is shown larger than its board, where a stroke that does not
+     * scale outgrows its dash and would stay broken: its rings fade in.
+     */
+    html:is([data-motion="full"], [data-motion="light"])
+      .art-box-mark
+      .art[data-art-state="rest"]
+      .art-draw {
+      stroke-dasharray: none;
+      opacity: 0;
+    }
+
+    html:is([data-motion="full"], [data-motion="light"])
+      .art-box-mark
+      .art:not([data-art-state="rest"])
+      .art-draw {
+      animation-name: art-fade;
+    }
+
+    html:is([data-motion="full"], [data-motion="light"])
+      .art-empty-plate[data-art-state="rest"]
+      [data-part="slot"]
+      .art-draw {
+      stroke-dasharray: 0.03 0.02;
+      stroke-dashoffset: 0.015;
+      opacity: 0;
+    }
+
+    html:is([data-motion="full"], [data-motion="light"])
+      .art-empty-plate:not([data-art-state="rest"])
+      [data-part="slot"]
+      .art-draw {
+      animation-name: art-fade;
+    }
+
+    /* The V comes apart, the tip breaks off, or the logo closes: once. */
+    html:is([data-motion="full"], [data-motion="light"])
+      :is(.art-not-found, .art-sent):not([data-art-state="rest"])
+      [data-part^="facet-"],
+    html:is([data-motion="full"], [data-motion="light"])
+      .art-error:not([data-art-state="rest"])
+      [data-part="tip"],
+    html:is([data-motion="full"], [data-motion="light"])
+      .art-failed:not([data-art-state="rest"])
+      [data-part="facet-3"] {
+      animation: state-settle calc(var(--art-enter) * 1.4)
+        var(--motion-ease-out) both;
+    }
+
+    /* Then, at full, each drifts part of the way home and out again. */
+    html[data-motion="full"]
+      .art-not-found:not([data-art-state="rest"])
+      [data-part^="facet-"],
+    html[data-motion="full"]
+      .art-error:not([data-art-state="rest"])
+      [data-part="tip"] {
+      animation:
+        state-settle calc(var(--art-enter) * 1.4) var(--motion-ease-out) both,
+        state-homeward 6s ease-in-out calc(var(--art-enter) * 1.8) infinite;
+    }
+
+    html[data-motion="full"]
+      :is(.art-sending, .art-loader):not([data-art-state="rest"])
+      [data-part^="facet-"] {
+      animation: state-fill 1.8s ease-in-out infinite both;
+      animation-delay: calc(var(--i, 0) * 0.25s);
+    }
+
+    /* The fourth facet stays out until the form is sent. */
+    html[data-motion="full"]
+      .art-sending:not([data-art-state="rest"])
+      [data-part="facet-3"] {
+      animation: none;
+    }
+
+    html[data-motion="light"]
+      .art-loader:not([data-art-state="rest"])
+      [data-part^="facet-"] {
+      animation: state-light 400ms var(--motion-ease-out) both;
+      animation-delay: calc(var(--i, 0) * 150ms);
+    }
+
+    /* The assistant's four states, at full only. */
+    html[data-motion="full"]
+      :is(
+        .art-assistant-idle,
+        .art-assistant-listening,
+        .art-assistant-thinking,
+        .art-assistant-speaking
+      )
+      [data-part] {
+      transform-box: view-box;
+      transform-origin: center;
+    }
+
+    html[data-motion="full"]
+      .art-assistant-idle:not([data-art-state="rest"])
+      [data-part="ring"] {
+      animation: state-breathe 4s ease-in-out infinite;
+    }
+
+    html[data-motion="full"]
+      .art-assistant-listening:not([data-art-state="rest"])
+      [data-part="ring"] {
+      animation: state-widen 1.6s var(--motion-ease-out) infinite;
+    }
+
+    html[data-motion="full"]
+      .art-assistant-thinking:not([data-art-state="rest"])
+      [data-part="orbit"] {
+      animation: state-orbit 3s linear infinite;
+    }
+
+    html[data-motion="full"]
+      .art-assistant-speaking:not([data-art-state="rest"])
+      [data-part="pupil"] {
+      animation: state-speak 1.2s ease-in-out infinite;
+    }
+
+    /* Off screen, every state loop pauses. */
+    html[data-motion="full"]
+      :is(
+        .art-not-found,
+        .art-error,
+        .art-sending,
+        .art-loader,
+        [data-art^="assistant-"]
+      )[data-art][data-art-state="out"]
+      [data-part] {
+      animation-play-state: paused;
+    }
+  }
+
+  @keyframes state-settle {
+    from {
+      transform: translate(var(--x), var(--y));
+    }
+
+    to {
+      transform: translate(0, 0);
+    }
+  }
+
+  @keyframes state-homeward {
+    0%,
+    100% {
+      transform: translate(0, 0);
+    }
+
+    50% {
+      transform: translate(calc(var(--x) * 0.65), calc(var(--y) * 0.65));
+    }
+  }
+
+  @keyframes state-fill {
+    0%,
+    100% {
+      opacity: 0.3;
+    }
+
+    25%,
+    60% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes state-light {
+    from {
+      opacity: 0.15;
+    }
+  }
+
+  @keyframes state-breathe {
+    50% {
+      transform: scale(1.1);
+    }
+  }
+
+  @keyframes state-widen {
+    from {
+      transform: scale(0.76);
+    }
+
+    to {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes state-orbit {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  @keyframes state-speak {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+
+    20% {
+      transform: scale(0.72);
+    }
+
+    45% {
+      transform: scale(0.94);
+    }
+
+    65% {
+      transform: scale(0.64);
+    }
+  }
+}

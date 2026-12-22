@@ -72,6 +72,7 @@ export const en = {
       },
       edges: "Edge angles from the horizontal",
     },
+    states: { sent: "Request sent" },
     map: {
       label: (country) => `Map of ${country} and its main cities`,
       cities: "Main cities",
@@ -84,6 +85,12 @@ export const en = {
     close: "Close",
     opensInNewTab: "(opens in a new tab)",
     required: "required",
+    errorPage: {
+      title: "Something broke on our side",
+      body: "This page could not be shown. Try again, and if it breaks again, come back in a little while.",
+      retry: "Try again",
+      home: "Back to home",
+    },
     menu: "Menu",
     theme: {
       label: "Theme",

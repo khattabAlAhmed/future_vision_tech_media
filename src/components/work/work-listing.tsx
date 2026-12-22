@@ -1,3 +1,5 @@
+import { ArtTrigger } from "@/components/brand/art/art-trigger";
+import { EmptyPlate } from "@/components/brand/states/empty-plate";
 import { QuoteBlock } from "@/components/service/quote-block";
 import { Container } from "@/components/ui/container";
 import { Eyebrow, Heading } from "@/components/ui/heading";
@@ -108,13 +110,14 @@ export function WorkListing({
               </li>
             ))}
           </ol>
-          <p
-            data-work-empty=""
-            hidden
-            className="py-16 text-body-lg text-ink-muted"
-          >
-            {text.filter.empty}
-          </p>
+          <div data-work-empty="" hidden className="py-12">
+            <ArtTrigger>
+              <EmptyPlate />
+            </ArtTrigger>
+            <p className="mt-6 text-body-lg text-ink-muted">
+              {text.filter.empty}
+            </p>
+          </div>
         </Container>
       </Section>
 

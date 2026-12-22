@@ -76,6 +76,7 @@ export const ar = {
       },
       edges: "زوايا الحواف من الخط الأفقي",
     },
+    states: { sent: "أُرسل الطلب" },
     map: {
       label: (country) => `خريطة ${country} وأهم المدن`,
       cities: "أهم المدن",
@@ -88,6 +89,12 @@ export const ar = {
     close: "إغلاق",
     opensInNewTab: "(يفتح في تبويب جديد)",
     required: "مطلوب",
+    errorPage: {
+      title: "حدث خلل من جهتنا",
+      body: "تعذّر عرض هذه الصفحة. أعد المحاولة، وإن تكرّر الخلل فعُد إلينا بعد قليل.",
+      retry: "أعد المحاولة",
+      home: "العودة إلى الرئيسية",
+    },
     menu: "القائمة",
     theme: {
       label: "المظهر",

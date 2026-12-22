@@ -85,6 +85,8 @@ export interface Dictionary {
       };
       edges: string;
     };
+    /** Names of the state art that carries meaning (spec 0020.4, AC-Y3). */
+    states: { sent: string };
     /** The country map (spec 0020.3). Never says office, branch or client. */
     map: {
       label: (country: string) => string;
@@ -103,6 +105,8 @@ export interface Dictionary {
     opensInNewTab: string;
     /** Read by screen readers beside the visible `*`. */
     required: string;
+    /** The error page (spec 0020.4, AC-Y1). Never names the error itself. */
+    errorPage: { title: string; body: string; retry: string; home: string };
     menu: string;
     /** The theme toggle (spec 0011): its name says what a press does. */
     theme: {

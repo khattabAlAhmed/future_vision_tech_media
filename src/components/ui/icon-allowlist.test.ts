@@ -31,8 +31,6 @@ const allowed = new Set([
   "TiktokLogo",
   "YoutubeLogo",
   "BehanceLogo",
-  // Until the sent state art lands (spec 0020.4, AC-Y3): then removed.
-  "CheckCircle",
 ]);
 
 const root = join(process.cwd(), "src");
