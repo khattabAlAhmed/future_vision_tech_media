@@ -189,4 +189,4 @@ Tracer Bullet (the project default): one thin piece end to end first, then thick
 - [ ] Offline deliverables (social kit, email header and signature, print set, logo sting video, showreel poster and chapter frames): a design task outside the site, made from the same kit; enroll through `/scope` when wanted.
 - [ ] Sector scenes as drawings, once the real sector list is final (today only two test sectors exist).
 - [ ] Feature 23 (assistant) uses `AssistantFace` from 0004 when it is designed.
-- [ ] Owner: say which city the studio works from, if it should be pinned on the Yemen map (`siteSettings.studioCity`).
+- [x] Owner: which city to pin on the Yemen map. Decided 2026-12-22: none for now (`siteSettings.studioCity` stays empty; it can be set in the dashboard later).
