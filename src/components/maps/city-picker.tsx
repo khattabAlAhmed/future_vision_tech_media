@@ -143,7 +143,7 @@ export function CityPicker({
                 <bdi
                   dir="ltr"
                   data-city-time=""
-                  className="font-mono text-ink tabular-nums"
+                  className="text-ink tabular-nums"
                 >
                   {timeIn(minute, city.timeZone, locale)}
                 </bdi>
