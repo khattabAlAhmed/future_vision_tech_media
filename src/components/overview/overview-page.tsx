@@ -67,6 +67,7 @@ export async function overviewSeo(side: Side): Promise<PageMetadataInput> {
   const settings = await getSiteSettings(locale, market);
   return {
     path: overviewPath[side],
+    shareKind: side,
     seo: {
       title: ui.overview.title[side],
       description: settings?.doors?.[side] ?? ui.overview.description[side],

@@ -14,6 +14,7 @@ process.env.NEXT_PUBLIC_SANITY_STUDIO_URL = "/studio";
 
 const { buildPageMetadata, fullTitle, pageMetadata } =
   await import("./metadata");
+const { SHARE_ART_VERSION } = await import("./share-art");
 const { shareImageUrl } = await import("./share-image");
 const { editions } = await import("@/lib/i18n/editions");
 
@@ -165,6 +166,45 @@ describe("buildPageMetadata", () => {
     const [image] = (metadata.openGraph as { images: { url: string }[] })
       .images;
     expect(image?.url).toContain("abc123");
+  });
+
+  // covers: AC-Y7 (spec 0020.4): page image, then site default, then the art
+  it("shares the art only when the CMS has no image at all", () => {
+    const imageOf = (overrides: Parameters<typeof build>[0]) => {
+      const metadata = build(overrides);
+      const { images } = metadata.openGraph as {
+        images: { url: string; width: number; height: number; alt: string }[];
+      };
+      expect(images).toHaveLength(1);
+      expect(metadata.twitter).toMatchObject({ images });
+      return images[0];
+    };
+    const noDefault = {
+      ...settings,
+      defaultSeo: { ...settings.defaultSeo, image: null },
+    };
+    const noImage = { ...seo, image: null };
+    const base = "https://futurevision.example/api/share";
+
+    expect(imageOf({ shareKind: "built" })?.url).toContain("own999");
+    expect(imageOf({ shareKind: "built", seo: noImage })?.url).toContain(
+      "abc123",
+    );
+    expect(imageOf({ seo: noImage, settings: noDefault })).toEqual({
+      url: `${base}/default?l=en&v=${SHARE_ART_VERSION}`,
+      width: 1200,
+      height: 630,
+      alt: "Built to work.",
+    });
+    // The Saudi edition shares its language's art; the door picks the kind.
+    expect(
+      imageOf({
+        edition: "sa",
+        shareKind: "seen",
+        seo: { ...seo, image: { asset: null } },
+        settings: { ...settings, defaultSeo: null },
+      })?.url,
+    ).toBe(`${base}/seen?l=ar&v=${SHARE_ART_VERSION}`);
   });
 
   // covers: AC-1

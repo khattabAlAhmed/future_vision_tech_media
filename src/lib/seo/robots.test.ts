@@ -15,7 +15,11 @@ describe("robots.txt", () => {
     vi.stubEnv("VERCEL_ENV", "production");
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://futurevision.example");
     expect(robots()).toEqual({
-      rules: { userAgent: "*", allow: "/", disallow: ["/studio", "/api/"] },
+      rules: {
+        userAgent: "*",
+        allow: ["/", "/api/share/"],
+        disallow: ["/studio", "/api/"],
+      },
       sitemap: "https://futurevision.example/sitemap.xml",
     });
   });

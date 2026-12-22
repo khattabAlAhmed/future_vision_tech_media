@@ -106,6 +106,7 @@ export async function generateMetadata({
     path: servicePath(slug),
     markets: marketsFor(service.market ?? "all", "service"),
     seo: service.seo,
+    shareKind: service.side ?? undefined,
   });
 }
 

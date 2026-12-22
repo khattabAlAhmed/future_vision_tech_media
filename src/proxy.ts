@@ -100,6 +100,6 @@ export const config = {
     "/",
     "/sa/en/:path*",
     "/:edition/not-found/:rest*",
-    "/((?!(?:ar|en|sa|sa-en)(?:/|$)|_next/|_vercel/|__nextjs|api(?:/|$)|studio(?:/|$))[^.]+)",
+    "/((?!(?:ar|en|sa|sa-en)(?:/|$)|_next/|_vercel/|__nextjs|api(?:/|$)|studio(?:/|$)|icon(?:/|$)|apple-icon$)[^.]+)",
   ],
 };

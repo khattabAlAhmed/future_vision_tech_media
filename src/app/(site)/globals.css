@@ -167,6 +167,8 @@
   --art-glass-5-edge: transparent;
   --art-lead: var(--surface);
   --art-stroke: 2px;
+  /* Selected text (spec 0020.4, AC-Y8). */
+  --selection: color-mix(in srgb, var(--color-turquoise-400) 35%, transparent);
 }
 
 :root {
@@ -253,6 +255,7 @@
   --art-glass-5: var(--color-paper-200);
   --art-glass-5-edge: var(--line);
   --art-lead: var(--surface);
+  --selection: color-mix(in srgb, var(--color-teal-700) 20%, transparent);
 }
 
 /*
@@ -491,9 +494,13 @@ html:lang(en) [lang="ar"] {
     font-family: var(--font-sans-stack);
   }
 
+  /*
+   * A tint, so the ground shows through. Selected text turns to full ink:
+   * muted text would drop below 4.5:1 on it.
+   */
   ::selection {
-    background-color: var(--highlight);
-    color: var(--surface);
+    background-color: var(--selection);
+    color: var(--ink);
   }
 
   /* One focus ring for every control (AC-9). */

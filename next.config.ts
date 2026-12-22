@@ -25,6 +25,11 @@ const nextConfig: NextConfig = {
     return noindexHeaders;
   },
   partialPrefetching: true,
+  // The share images read their fonts with fs, by a path the tracer cannot
+  // see, so the deployed function is told to carry them (spec 0020.4, AC-Y7).
+  outputFileTracingIncludes: {
+    "/api/share/*": ["./src/assets/fonts/*.ttf"],
+  },
   // Sanity's CDN resizes every image through one loader, so nothing goes
   // through /_next/image (spec 0007, AC-1).
   images: {

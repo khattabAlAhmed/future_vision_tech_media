@@ -13,6 +13,7 @@ import { getSiteUrl } from "@/lib/site-url";
 import { getSiteSettings } from "@/sanity/lib/site-settings";
 
 import { isIndexable, noindexRobots } from "./indexable";
+import { shareArtPath, type ShareKind } from "./share-art";
 import { shareImageSize, shareImageUrl, type SeoImage } from "./share-image";
 
 /** What a page passes in: its `seo` projection (spec 0002 fallbacks applied). */
@@ -28,6 +29,8 @@ export interface PageMetadataInput {
   /** Where the page exists. Default: both markets. */
   markets?: readonly Market[];
   seo: PageSeo;
+  /** Which art to share when the CMS has no image. Default: `default`. */
+  shareKind?: ShareKind;
   type?: "website" | "article";
   publishedTime?: string;
   modifiedTime?: string;
@@ -72,7 +75,8 @@ interface BuildInput extends PageMetadataInput {
 
 /**
  * The page's full metadata (spec 0006, AC-1), pure. Every value falls back
- * to the site defaults, so no tag is ever empty.
+ * to the site defaults, so no tag is ever empty. The share image is the
+ * page's, else the site default, else the art (spec 0020.4, AC-Y7).
  */
 export function buildPageMetadata({
   edition,
@@ -82,6 +86,7 @@ export function buildPageMetadata({
   path,
   markets = allMarkets,
   seo,
+  shareKind = "default",
   type = "website",
   publishedTime,
   modifiedTime,
@@ -94,10 +99,9 @@ export function buildPageMetadata({
     : (settings.defaultSeo?.description ?? "");
   const imageUrl =
     shareImageUrl(seo.image) ??
-    shareImageUrl(settings.defaultSeo?.image ?? null);
-  const images = imageUrl
-    ? [{ url: imageUrl, ...shareImageSize, alt: pageTitle }]
-    : [];
+    shareImageUrl(settings.defaultSeo?.image ?? null) ??
+    new URL(shareArtPath(shareKind, editions[edition].locale), origin).href;
+  const images = [{ url: imageUrl, ...shareImageSize, alt: pageTitle }];
   const url = new URL(editionPath(edition, path), origin).href;
 
   const openGraph: Metadata["openGraph"] = {

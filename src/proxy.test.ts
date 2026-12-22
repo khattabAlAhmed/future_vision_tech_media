@@ -50,6 +50,8 @@ describe("proxy matcher", () => {
     "/fr/about",
     "/sa-english",
     "/arabic/x",
+    "/icons",
+    "/apple-icon/x",
     "/ar/not-found",
     "/sa-en/not-found/bilingual",
   ])("runs on %s", (url) => {
@@ -66,6 +68,12 @@ describe("proxy matcher", () => {
     "/studio",
     "/studio/structure",
     "/favicon.ico",
+    "/icon.svg",
+    "/icon/192",
+    "/icon/maskable",
+    "/apple-icon",
+    "/manifest.webmanifest",
+    "/api/share/built",
     "/robots.txt",
   ])("skips %s", (url) => {
     expect(unstable_doesMiddlewareMatch({ config, url })).toBe(false);
