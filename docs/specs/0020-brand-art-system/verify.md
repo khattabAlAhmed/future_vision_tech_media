@@ -1,4 +1,4 @@
-# Verify: Brand art system · spec 0020 · updated 2026-12-19
+# Verify: Brand art system · spec 0020 · updated 2026-12-22
 _Steps derived from spec 0020 acceptance criteria. `/check verify` runs these; `/test` locks the durable ones._
 
 Milestone 1 (the kit, tokens, trigger and tests, then the website scene and mark). Later milestones append their own steps here.
@@ -69,3 +69,36 @@ Added 2026-12-19. Commits `7b92db9`, `8a37c99`, `a6a5384`.
 ## Acceptance-criteria coverage
 - AC-K4 to AC-K7 … marks tests, allowlist test, Studio field · AC-S1, AC-S2 … emblem steps, logo facet test · AC-S3, AC-S4 … scene and crop tests, placement steps · AC-S5 … strip steps and tests · AC-S6 … numbers step and facet test · AC-S7 … design page frames (sector pages pending, feature 25) · AC-S8 … work hover step and frame tests · AC-S9 … tile tests, footer and 404 steps
 - Not in milestone 2: the country map (0003), system art and sign off (0004), AC-9 to AC-11
+
+# Milestone 3 · the country map
+
+Added 2026-12-22. The map copy is in the seed files, so use `npm run offline:content` (the test seed, port 3333) with the `dev-offline` server, or reseed the `development` dataset first (`npm run seed` replaces it).
+
+## UI / manual
+- [ ] `/en`, `/ar` and `/en/contact` → Yemen, with Sana'a pressed; `/sa`, `/sa-en` and `/sa/contact` → Saudi Arabia, with Riyadh pressed; `/en/gulf-clients` → Saudi Arabia → AC-M6
+- [ ] The map itself → a dot field inside a 2px coast, eight facet pins, the capital larger with a ring; Yemen includes Socotra; no neighbour, border label or disputed area → AC-M2, AC-M3
+- [ ] `/ar` → the text sits on the right, and on the map Hodeidah is still west of Marib; `/sa` → Jeddah is still west of Riyadh → AC-M3
+- [ ] Press Aden in the list by mouse, touch and keyboard (Tab, then Enter) → the amber ring moves to its pin, and the name and the local time change; a screen reader says the city and time once, not every minute → AC-M4
+- [ ] At `full` with a mouse, click a pin → its list button is pressed; hover a list item → its pin lights up; at `light` a click on a pin does nothing → AC-M4
+- [ ] Turn JavaScript off, open `/en/contact` → the list, the capital and the intro are there, and no time shows → AC-M4
+- [ ] `/en` at `full` → the dots spread out from the capital in under 1.6 seconds, then its ring pulses every 3 seconds; `light` → one shorter fade, no pulse; reduced motion → the finished map at once → AC-M5
+- [ ] 320px and 390px wide → only the capital and the pressed city are named on the map, nothing is cut off, and the page does not scroll sideways → AC-M3
+- [ ] Read every word on the map in both languages → nothing says office, branch, base or client → AC-M7
+- [ ] `/en/design#maps` and `#maps-light` → both countries, in both directions, on dark and light → AC-M8
+
+## Commands
+- [ ] `npx vitest run src/lib/maps src/components/maps scripts/maps` → the registry, the drawing, the 16 KB budget and the simplifier → AC-M1, AC-M2, AC-M8
+- [ ] `npx playwright test e2e/country-map.spec.ts` → passes on mobile and desktop → AC-M3 to AC-M6
+- [ ] `npm run test:e2e:prod`, on an otherwise idle machine → the `vitals` project passes for `/ar` and `/en` → AC-6 (spec 0020). Open on 2026-12-22, on a busy machine: the motion switch tap took 376 to 792 ms (limit 200) and `/en` at `light` had an LCP of 2848 ms (limit 2500). Removing another home section cut the tap nearly as much as removing the map (672 ms with everything, 560 and 512 ms), and the map adds about 6 KB compressed, so the delay is mostly not the map
+
+## Value sourcing
+- [ ] Which country: switch the edition from Yemen to Saudi Arabia on `/en` → the map changes to Saudi Arabia
+- [ ] Outline and cities: change a city's name in `src/lib/maps/countries/ye.ts` → the list and the map both change, then undo it
+- [ ] Heading and intro: edit Site settings, Map in the Studio and publish → the Yemen pages change; edit the Saudi version → only the Saudi editions change; turn Show off → the section is gone
+- [ ] Studio label: set Studio city to Aden → "Our studio" shows beside Aden on the Yemen map only; clear it → the label is gone
+- [ ] Local time: change your computer's time zone → the shown time is still the city's own
+- [ ] Labels and the map's name: compare with `art.map` in `src/lib/i18n/dictionaries/` in both languages
+
+## Acceptance-criteria coverage
+- AC-M1, AC-M2 … maps tests · AC-M3 to AC-M6 … browser tests and the steps above · AC-M7 … the wording step · AC-M8 … maps tests and the design page step
+- Not in milestone 3: system art and sign off (0004), AC-9 to AC-11
