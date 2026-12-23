@@ -39,16 +39,16 @@ export function ServiceFaq({
     <section
       data-door={side}
       aria-labelledby="service-faq"
-      className="bg-surface py-section text-ink"
+      className="@container/split bg-surface py-section text-ink"
     >
-      <div className="mx-auto grid w-full max-w-site gap-10 px-gutter lg:grid-cols-12">
+      <div className="mx-auto grid w-full max-w-site grid-cols-1 gap-10 px-gutter split:grid-cols-12">
         <h2
           id="service-faq"
-          className="font-display text-heading-1 lg:col-span-4"
+          className="font-display text-heading-1 split:col-span-4"
         >
           {heading}
         </h2>
-        <DisclosureGroup id="service-faq-list" className="lg:col-span-8">
+        <DisclosureGroup id="service-faq-list" className="split:col-span-8">
           {items.map((item) => (
             <Disclosure key={item.id} title={item.question}>
               <RichText value={item.answer} />

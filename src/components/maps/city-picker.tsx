@@ -121,89 +121,90 @@ export function CityPicker({
   };
 
   if (!city) return null;
+  // Side by side needs a wide screen and a column wide enough in rem: at 200%
+  // text the twelve column grid's gaps alone are wider than a laptop.
   return (
-    <div
-      ref={ref}
-      className="grid gap-10 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-16"
-    >
-      <div className="min-w-0 lg:col-span-5">{heading}</div>
-      <div
-        onClick={pickFromMap}
-        className="min-w-0 self-center lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1"
-      >
-        {map}
-      </div>
-      <div className="flex min-w-0 flex-col gap-8 lg:col-span-5">
-        <div data-city-readout={city.id} className="flex flex-col gap-3">
-          <p className="font-display text-heading-1 text-ink">{city.name}</p>
-          <p className="min-h-7 text-body text-ink-muted">
-            {minute === null ? null : (
-              <>
-                {words.localTime}{" "}
-                <bdi
-                  dir="ltr"
-                  data-city-time=""
-                  className="text-ink tabular-nums"
-                >
-                  {timeIn(minute, city.timeZone, locale)}
-                </bdi>
-              </>
-            )}
-          </p>
-          {intro}
-          {/* Only a press speaks: the visible time changes every minute. */}
-          <p aria-live="polite" className="sr-only">
-            {announced}
-          </p>
-        </div>
-        <ul
-          aria-label={words.cities}
-          className="grid grid-cols-2 gap-x-6 border-t border-line-subtle"
+    <div ref={ref} className="@container/map">
+      <div className="grid gap-10 lg:@min-[50rem]/map:grid-cols-12 lg:@min-[50rem]/map:grid-rows-[auto_1fr] lg:@min-[50rem]/map:gap-x-16">
+        <div className="min-w-0 lg:@min-[50rem]/map:col-span-5">{heading}</div>
+        <div
+          onClick={pickFromMap}
+          className="min-w-0 self-center lg:@min-[50rem]/map:col-span-7 lg:@min-[50rem]/map:col-start-6 lg:@min-[50rem]/map:row-span-2 lg:@min-[50rem]/map:row-start-1"
         >
-          {cities.map((item) => {
-            const on = item.id === city.id;
-            return (
-              <li key={item.id} className="border-b border-line-subtle">
-                <button
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => press(item.id)}
-                  onPointerEnter={() => setPreview(item.id)}
-                  onPointerLeave={() => setPreview(null)}
-                  onFocus={() => setPreview(item.id)}
-                  onBlur={() => setPreview(null)}
-                  className={cn(
-                    "flex min-h-12 w-full cursor-pointer items-center gap-3 py-2 text-start transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus focus-visible:outline-solid",
-                    on ? "font-semibold text-ink" : "text-ink-muted",
-                  )}
-                >
-                  <svg
-                    viewBox="0 0 12 12"
-                    aria-hidden="true"
+          {map}
+        </div>
+        <div className="flex min-w-0 flex-col gap-8 lg:@min-[50rem]/map:col-span-5">
+          <div data-city-readout={city.id} className="flex flex-col gap-3">
+            <p className="font-display text-heading-1 text-ink">{city.name}</p>
+            <p className="min-h-7 text-body text-ink-muted">
+              {minute === null ? null : (
+                <>
+                  {words.localTime}{" "}
+                  <bdi
+                    dir="ltr"
+                    data-city-time=""
+                    className="text-ink tabular-nums"
+                  >
+                    {timeIn(minute, city.timeZone, locale)}
+                  </bdi>
+                </>
+              )}
+            </p>
+            {intro}
+            {/* Only a press speaks: the visible time changes every minute. */}
+            <p aria-live="polite" className="sr-only">
+              {announced}
+            </p>
+          </div>
+          <ul
+            aria-label={words.cities}
+            className="grid grid-cols-2 gap-x-6 border-t border-line-subtle @max-[16rem]/map:grid-cols-1"
+          >
+            {cities.map((item) => {
+              const on = item.id === city.id;
+              return (
+                <li key={item.id} className="border-b border-line-subtle">
+                  <button
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => press(item.id)}
+                    onPointerEnter={() => setPreview(item.id)}
+                    onPointerLeave={() => setPreview(null)}
+                    onFocus={() => setPreview(item.id)}
+                    onBlur={() => setPreview(null)}
                     className={cn(
-                      "size-3 shrink-0",
-                      on ? "text-accent" : "text-line",
+                      "flex min-h-12 w-full cursor-pointer items-center gap-3 py-2 text-start transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus focus-visible:outline-solid",
+                      on ? "font-semibold text-ink" : "text-ink-muted",
                     )}
                   >
-                    <path
-                      d="M6 12 1.06 0H12.04Z"
-                      fill={on ? "currentColor" : "none"}
-                      stroke="currentColor"
-                    />
-                  </svg>
-                  <span className="min-w-0 wrap-anywhere">
-                    {item.name}
-                    {item.note ? (
-                      <span className="block text-small font-normal text-ink-muted">
-                        {item.note}
-                      </span>
-                    ) : null}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+                    <svg
+                      viewBox="0 0 12 12"
+                      aria-hidden="true"
+                      className={cn(
+                        "size-3 shrink-0",
+                        on ? "text-accent" : "text-line",
+                      )}
+                    >
+                      <path
+                        d="M6 12 1.06 0H12.04Z"
+                        fill={on ? "currentColor" : "none"}
+                        stroke="currentColor"
+                      />
+                    </svg>
+                    <span className="min-w-0 wrap-anywhere">
+                      {item.name}
+                      {item.note ? (
+                        <span className="block text-small font-normal text-ink-muted">
+                          {item.note}
+                        </span>
+                      ) : null}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
     </div>
   );

@@ -68,7 +68,7 @@ export function BuiltOverview({
             <span className="label-mono">{t.sheet}</span>
             <span className="label-mono">{t.studioLine}</span>
           </p>
-          <div className="grid items-center gap-12 lg:grid-cols-12">
+          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-x-fit-lg-12">
             <div className="flex flex-col gap-6 lg:col-span-6">
               <Heading
                 level={1}
@@ -117,7 +117,7 @@ export function BuiltOverview({
           className="border-t border-line-subtle bg-surface py-section text-ink"
         >
           <Container className="flex flex-col gap-12">
-            <div className="grid gap-6 lg:grid-cols-12">
+            <div className="grid gap-6 lg:grid-cols-12 lg:gap-x-fit-lg-6">
               <div className="lg:col-span-3">
                 <AsideIndex index="02" name={t.system.name} />
               </div>
@@ -141,7 +141,7 @@ export function BuiltOverview({
           aria-labelledby="built-steps"
           className="measured-grid bg-surface py-section text-ink"
         >
-          <Container className="grid gap-12 lg:grid-cols-12">
+          <Container className="grid gap-12 lg:grid-cols-12 lg:gap-x-fit-lg-12">
             <div className="flex flex-col gap-6 lg:col-span-3">
               <AsideIndex index="03" name={t.steps.name} />
               <Heading level={2} size="heading-1" id="built-steps">

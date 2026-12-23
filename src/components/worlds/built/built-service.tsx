@@ -91,11 +91,11 @@ export function BuiltService({
       <section
         data-door="built"
         aria-labelledby="service-title"
-        className="measured-grid relative bg-surface text-ink"
+        className="measured-grid @container/split relative bg-surface text-ink"
       >
         <Ruler />
-        <Container className="grid items-center gap-12 pt-6 pb-section lg:grid-cols-12">
-          <div className="flex flex-col gap-6 lg:col-span-6">
+        <Container className="grid items-center gap-12 pt-6 pb-section split:grid-cols-12">
+          <div className="flex flex-col gap-6 split:col-span-6">
             <p className="flex items-center gap-3 text-caption text-(--drawing-label)">
               <ServiceGlyph glyph={service.glyph} side="built" />
               <span className="label-mono">
@@ -120,7 +120,7 @@ export function BuiltService({
             </div>
           </div>
           {service.coverImage ? (
-            <CropPlate ratio="4/3" className="lg:col-span-6">
+            <CropPlate ratio="4/3" className="split:col-span-6">
               <SanityImage
                 image={service.coverImage}
                 ratio="4/3"
@@ -132,7 +132,7 @@ export function BuiltService({
             <ServiceScene
               glyph={service.glyph}
               words={art}
-              className="lg:col-span-6"
+              className="split:col-span-6"
             />
           )}
         </Container>
@@ -159,17 +159,17 @@ export function BuiltService({
         <section
           data-door="built"
           aria-labelledby="service-specs"
-          className={`measured-grid ${sectionClass}`}
+          className={`measured-grid @container/split ${sectionClass}`}
         >
-          <Container className="grid gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-4">
+          <Container className="grid gap-10 split:grid-cols-12">
+            <div className="split:col-span-4">
               <SectionHead
                 id="service-specs"
                 index="02"
                 title={t.sections.specs}
               />
             </div>
-            <dl className="border-t border-(--drawing-line) lg:col-span-8">
+            <dl className="border-t border-(--drawing-line) split:col-span-8">
               {service.specs.map((spec) => (
                 <div
                   key={spec.key}

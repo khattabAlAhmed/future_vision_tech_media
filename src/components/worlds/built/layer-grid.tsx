@@ -29,14 +29,17 @@ export function LayerGrid({
   return (
     <div className="flex flex-col gap-10">
       {rows.map(({ layer, services }) => (
-        <div key={layer} className="grid gap-4 lg:grid-cols-12 lg:gap-8">
+        <div
+          key={layer}
+          className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-x-fit-lg-8 lg:gap-y-8"
+        >
           <LayerHeading className="text-small font-semibold text-ink lg:col-span-3">
             {ui.worlds.layers[layer].name}
             <span className="block font-normal text-ink-muted">
               {ui.worlds.layers[layer].line}
             </span>
           </LayerHeading>
-          <ul className="grid gap-px border border-line-subtle bg-line-subtle sm:grid-cols-2 lg:col-span-9 xl:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-px border border-line-subtle bg-line-subtle sm:grid-cols-2 lg:col-span-9 xl:grid-cols-3">
             {services.map(({ item, index }) => (
               <li key={item.slug} className="bg-surface">
                 <Link

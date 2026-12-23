@@ -48,7 +48,7 @@ export function QuoteBlock({
     <Section door={side} aria-labelledby="service-quote">
       <Container>
         <FacetDivider />
-        <div className="grid gap-10 pt-12 md:pt-16 lg:grid-cols-12 lg:gap-16">
+        <div className="grid gap-10 pt-12 md:pt-16 lg:grid-cols-12 lg:gap-x-fit-lg-16 lg:gap-y-16">
           <Heading
             level={2}
             size="display-2"

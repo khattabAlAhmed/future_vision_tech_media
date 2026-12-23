@@ -334,7 +334,7 @@ export function HomeBody({
       {gulfInvite ? (
         <Section door="seen" aria-labelledby="home-gulf">
           <Container>
-            <Reveal className="facet facet-lg relative grid min-w-0 gap-8 p-8 [--facet-border:var(--line)] md:p-12 lg:grid-cols-12 lg:items-end">
+            <Reveal className="facet facet-lg relative grid min-w-0 gap-8 p-8 [--facet-border:var(--line)] md:p-12 lg:grid-cols-12 lg:items-end lg:gap-x-fit-lg-8">
               <FacetLayer />
               <div className="flex min-w-0 flex-col gap-6 lg:col-span-8">
                 <Heading level={2} size="display-2" id="home-gulf">

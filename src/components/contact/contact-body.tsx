@@ -96,13 +96,13 @@ export function ContactBody({
       </Section>
 
       <Section className="pt-0">
-        <Container>
-          <div className="grid gap-16 border-t border-line-subtle pt-10 lg:grid-cols-12 lg:gap-16">
+        <Container className="@container/split">
+          <div className="grid gap-16 border-t border-line-subtle pt-10 split:grid-cols-12">
             {channels.length > 0 ? (
               <div
                 aria-labelledby="contact-channels"
                 role="group"
-                className="flex min-w-0 flex-col gap-6 lg:sticky lg:top-28 lg:col-span-5 lg:self-start"
+                className="flex min-w-0 flex-col gap-6 split:sticky split:top-28 split:col-span-5 split:self-start"
               >
                 <h2
                   id="contact-channels"
@@ -112,7 +112,7 @@ export function ContactBody({
                 </h2>
                 <ul className="flex flex-col gap-4">
                   {channels.map((channel) => (
-                    <li key={channel.key}>
+                    <li key={channel.key} className="@container">
                       <a
                         href={channel.href}
                         {...(channel.external
@@ -121,7 +121,7 @@ export function ContactBody({
                         data-door={
                           channel.key === "whatsapp" ? "seen" : "built"
                         }
-                        className="facet group relative isolate flex items-center gap-4 p-5 text-ink transition-colors duration-150 [--facet-border:var(--line)] hover:[--facet-border:var(--ink)] hover:[--facet-fill:var(--surface-raised)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus focus-visible:outline-solid md:p-8"
+                        className="facet group relative isolate flex items-center gap-4 p-5 text-ink transition-colors duration-150 [--facet-border:var(--line)] hover:[--facet-border:var(--ink)] hover:[--facet-fill:var(--surface-raised)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus focus-visible:outline-solid md:p-8 @max-[14rem]:flex-col @max-[14rem]:items-start"
                       >
                         <FacetLayer />
                         {channel.icon}
@@ -156,8 +156,8 @@ export function ContactBody({
             <div
               className={
                 channels.length > 0
-                  ? "flex min-w-0 flex-col gap-8 lg:col-span-7"
-                  : "flex min-w-0 flex-col gap-8 lg:col-span-8"
+                  ? "flex min-w-0 flex-col gap-8 split:col-span-7"
+                  : "flex min-w-0 flex-col gap-8 split:col-span-8"
               }
             >
               <h2

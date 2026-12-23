@@ -48,7 +48,7 @@ export function WorldClosing({
       className={`bg-surface py-section text-ink ${className ?? ""}`}
     >
       <Container className="flex flex-col gap-12">
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-x-fit-lg-8">
           <Heading level={2} size="display-2" id={id} className="lg:col-span-7">
             {heading}
           </Heading>

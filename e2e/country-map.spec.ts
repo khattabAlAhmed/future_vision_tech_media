@@ -204,6 +204,58 @@ test.describe("the drawing", () => {
     });
   }
 
+  // covers: AC-M4, AC-7 (spec 0020), WCAG 1.4.4 and 1.4.10
+  for (const path of ["/en", "/ar/contact", "/sa", "/sa-en/contact"]) {
+    test(`${path}: at 100% and 200% text nothing in the section leaves the screen`, async ({
+      page,
+      isMobile,
+    }) => {
+      await openAt(page, path, "still");
+      await ready(page);
+      for (const text of [100, 200]) {
+        await page.addStyleTag({ content: `html { font-size: ${text}% }` });
+        for (const width of isMobile ? [320, 768] : [1024, 1280, 1440]) {
+          await page.setViewportSize({ width, height: 800 });
+          const at = `${width}px, ${text}% text`;
+          const faults = () =>
+            section(page).evaluate((root) => {
+              const { clientWidth } = document.documentElement;
+              const list: string[] = [];
+              for (const el of root.querySelectorAll(
+                "h2, p:not(.sr-only), button, bdi, svg[data-art]",
+              )) {
+                const box = el.getBoundingClientRect();
+                if (box.left < 0 || box.right > clientWidth)
+                  list.push(`${el.tagName} ${el.textContent} is off screen`);
+              }
+              // A city's name may wrap between words, never inside one.
+              for (const el of root.querySelectorAll("button > span")) {
+                const words = el.textContent?.trim().split(/\s+/).length ?? 0;
+                const range = document.createRange();
+                range.selectNodeContents(el);
+                const lines = new Set(
+                  [...range.getClientRects()].map((box) => Math.round(box.top)),
+                );
+                if (lines.size > words) list.push(`${el.textContent} is cut`);
+              }
+              return list;
+            });
+          await expect.poll(faults, { message: at }).toEqual([]);
+
+          // The picker still answers: by touch on phones, by keyboard else.
+          const last = section(page).getByRole("button").last();
+          const first = section(page).getByRole("button").first();
+          for (const button of [last, first]) {
+            if (isMobile) await button.tap();
+            else await button.press("Enter");
+            await expect(button, at).toHaveAttribute("aria-pressed", "true");
+          }
+          await expect(section(page).locator("[data-city-time]")).toBeVisible();
+        }
+      }
+    });
+  }
+
   // covers: AC-M5, AC-4 (spec 0020)
   for (const [level, limit] of [
     ["full", 1600],
@@ -285,14 +337,14 @@ test.describe("accessibility", () => {
   }
 
   // covers: AC-9 (spec 0020), AC-M8
-  test("the design page shows every country, each map with its own ids", async ({
+  test("the art preview page shows every country, each map with its own ids", async ({
     page,
   }) => {
     test.skip(
       test.info().config.metadata.prod === true,
       "The preview page is a 404 on Production.",
     );
-    await page.goto("/en/design");
+    await page.goto("/en/design/art");
     for (const code of ["SA", "YE"]) {
       await expect(
         page.locator(`#maps [data-map-preview="${code}"]`),

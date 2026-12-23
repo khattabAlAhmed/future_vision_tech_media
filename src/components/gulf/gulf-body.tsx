@@ -96,7 +96,7 @@ export function GulfBody({
                 return (
                   <li
                     key={item._key}
-                    className="grid gap-4 border-b border-line-subtle py-10 md:grid-cols-12 md:gap-8"
+                    className="grid gap-4 border-b border-line-subtle py-10 md:grid-cols-12 md:gap-x-fit-md-8 md:gap-y-8"
                   >
                     <Glyph
                       name={mark}

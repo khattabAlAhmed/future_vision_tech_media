@@ -52,15 +52,15 @@ function StoryPart({
   return (
     <section
       aria-labelledby={id}
-      className="grid gap-6 lg:grid-cols-12 lg:gap-16"
+      className="grid gap-6 split:grid-cols-12 split:gap-16"
     >
       <h2
         id={id}
-        className="font-display text-heading-2 text-highlight lg:col-span-4 lg:pt-1"
+        className="font-display text-heading-2 text-highlight split:col-span-4 split:pt-1"
       >
         {heading}
       </h2>
-      <div className="lg:col-span-8">
+      <div className="split:col-span-8">
         <RichText value={value} />
       </div>
     </section>
@@ -119,9 +119,9 @@ export function CaseStudy({
   return (
     <>
       <Section door={door} className="pt-16 md:pt-24">
-        <Container className="flex flex-col gap-12 md:gap-16">
-          <div className="grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-16">
-            <div className="flex flex-col gap-6 lg:col-span-8">
+        <Container className="@container/split flex flex-col gap-12 md:gap-16">
+          <div className="grid gap-10 split:grid-cols-12 split:items-end split:gap-16">
+            <div className="flex flex-col gap-6 split:col-span-8">
               <Eyebrow>
                 <Link
                   href={editionPath(edition, "/work")}
@@ -147,7 +147,7 @@ export function CaseStudy({
                 </Text>
               ) : null}
             </div>
-            <div className="flex flex-col gap-6 lg:col-span-4">
+            <div className="flex flex-col gap-6 split:col-span-4">
               {facts.length > 0 ? (
                 <dl className="grid grid-cols-2 gap-x-8 gap-y-5 border-t border-line-subtle pt-6">
                   {facts.map((fact) => (
@@ -195,7 +195,7 @@ export function CaseStudy({
       </Section>
 
       <Section door={door}>
-        <Container className="flex flex-col gap-16 md:gap-24">
+        <Container className="@container/split flex flex-col gap-16 md:gap-24">
           <StoryPart
             id="work-challenge"
             heading={text.challenge}
@@ -299,7 +299,7 @@ export function CaseStudy({
                 return (
                   <li
                     key={service.slug}
-                    className="border-b border-line-subtle"
+                    className="@container border-b border-line-subtle"
                   >
                     <Link
                       href={servicePath(
@@ -308,8 +308,8 @@ export function CaseStudy({
                       )}
                       className="group/service flex min-h-16 items-center justify-between gap-6 py-5 outline-offset-4"
                     >
-                      <span className="flex items-center gap-4">
-                        <span className="font-display text-heading-3 text-ink group-hover/service:text-highlight">
+                      <span className="flex min-w-0 items-center gap-4 @max-[14rem]:flex-wrap">
+                        <span className="min-w-0 font-display text-heading-3 text-ink group-hover/service:text-highlight">
                           {service.title}
                         </span>
                         {side ? <Tag tone={side}>{ui.side[side]}</Tag> : null}
@@ -329,7 +329,7 @@ export function CaseStudy({
           <Container>
             <Link
               href={editionPath(edition, workPath(stegaClean(next.slug) ?? ""))}
-              className="group/next grid gap-8 border-y border-line-subtle py-12 outline-offset-4 md:grid-cols-12 md:items-center md:py-16"
+              className="group/next grid grid-cols-1 gap-8 border-y border-line-subtle py-12 outline-offset-4 md:grid-cols-12 md:items-center md:gap-x-fit-md-8 md:py-16"
             >
               <div className="flex flex-col gap-4 md:col-span-7">
                 <Eyebrow>{text.next}</Eyebrow>

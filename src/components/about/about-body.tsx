@@ -101,7 +101,7 @@ export function AboutBody({
       {rest.length > 0 || stats ? (
         <Section aria-labelledby="about-story" className="pt-0">
           <Container>
-            <div className="grid gap-12 border-t border-line-subtle pt-10 lg:grid-cols-12 lg:gap-16">
+            <div className="grid gap-12 border-t border-line-subtle pt-10 lg:grid-cols-12 lg:gap-x-fit-lg-16 lg:gap-y-16">
               <div className="flex flex-col gap-6 lg:col-span-7">
                 <h2
                   id="about-story"
@@ -144,7 +144,7 @@ export function AboutBody({
                 <Reveal
                   key={step._key}
                   as="li"
-                  className="grid gap-4 border-t border-line-subtle py-8 md:grid-cols-12 md:gap-10 md:py-10"
+                  className="grid gap-4 border-t border-line-subtle py-8 md:grid-cols-12 md:gap-x-fit-md-10 md:gap-y-10 md:py-10"
                 >
                   <span
                     aria-hidden="true"

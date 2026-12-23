@@ -25,7 +25,7 @@ export async function EditionNotFound() {
     <>
       <main id="main" tabIndex={-1} className="focus:outline-none">
         <Section className="art-pattern art-pattern-glass flex min-h-[70dvh] items-center">
-          <Container className="grid items-center gap-12 lg:grid-cols-12">
+          <Container className="grid items-center gap-12 lg:grid-cols-12 lg:gap-x-fit-lg-12">
             <div className="flex min-w-0 flex-col gap-8 lg:col-span-6">
               <Heading level={1} size="display-2">
                 {notFound.title}
