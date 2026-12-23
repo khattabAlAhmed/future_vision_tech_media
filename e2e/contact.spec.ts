@@ -26,6 +26,19 @@ async function pastFillTime(page: Page) {
     });
 }
 
+/** Waits until React owns the form, so a press is not a plain HTML post. */
+async function hydrated(page: Page) {
+  await expect
+    .poll(() =>
+      form(page)
+        .locator("button[type=submit]")
+        .evaluate((node) =>
+          Object.keys(node).some((key) => key.startsWith("__react")),
+        ),
+    )
+    .toBe(true);
+}
+
 async function fillValid(page: Page) {
   const contact = form(page);
   await contact.getByLabel("Your name").fill("Sara Ahmed");
@@ -141,6 +154,74 @@ test.describe("contact page", () => {
     await expect(alert.locator("a[href^='mailto:']")).toHaveCount(1);
     await expect(form(page).getByLabel("Your name")).toHaveValue("Sara Ahmed");
     await expect(page.locator("body")).not.toContainText(/Error:|stack|ECONN/);
+  });
+
+  // covers: AC-2, AC-5 (the network drops mid send). Every send is aborted in
+  // the browser, and the honeypot is filled too, so no lead can be stored.
+  test("a dropped send keeps the page, everything typed, and offers the direct channels", async ({
+    page,
+  }) => {
+    let aborted = 0;
+    await page.route("**/contact", (route) => {
+      if (route.request().method() !== "POST") return route.continue();
+      aborted += 1;
+      return route.abort("internetdisconnected");
+    });
+    const logged: string[] = [];
+    page.on("console", (message) => logged.push(message.text()));
+    await page.goto("/en/contact");
+    await hydrated(page);
+    await pastFillTime(page);
+    await fillValid(page);
+    const contact = form(page);
+    await contact.getByLabel(/^Phone/).fill("+967 700 000 009");
+    await page
+      .locator('input[name="website"]')
+      .evaluate((input: HTMLInputElement) => {
+        input.value = "https://spam.example";
+      });
+
+    const send = contact.getByRole("button", { name: "Send request" });
+    // Twice: a retry that also drops must not lose anything either.
+    for (const attempt of [1, 2]) {
+      await send.click();
+      await expect.poll(() => aborted).toBe(attempt);
+      const alert = contact.getByRole("alert");
+      await expect(alert).toContainText("could not be sent right now");
+      await expect(alert).toBeInViewport();
+      await expect(alert.locator('[data-art="failed"]')).toBeVisible();
+      await expect(
+        alert.locator("a[href^='https://wa.me/967700000001']"),
+      ).toHaveCount(1);
+      await expect(alert.locator("a[href^='mailto:']")).toHaveCount(1);
+      await expect(send).toBeEnabled();
+
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        "Contact",
+      );
+      await expect(contact.getByLabel("Your name")).toHaveValue("Sara Ahmed");
+      await expect(contact.getByLabel("Email")).toHaveValue("sara@example.com");
+      await expect(contact.getByLabel(/^Phone/)).toHaveValue(
+        "+967 700 000 009",
+      );
+      await expect(contact.getByLabel("Tell us about the project")).toHaveValue(
+        "A new portal and a launch film for our clinic network.",
+      );
+      await expect(
+        contact.getByRole("radio", { name: "Tech and media" }),
+      ).toBeChecked();
+      await expect(contact.getByRole("checkbox")).toBeChecked();
+    }
+    expect(logged.join("\n")).not.toMatch(/Sara|sara@|700 000 009|clinic/);
+
+    // Back online, the same form sends (the honeypot answers "sent").
+    await page.unrouteAll();
+    await send.click();
+    await expect(
+      page.getByRole("heading", {
+        name: "Thank you, your request is with us.",
+      }),
+    ).toBeFocused();
   });
 
   for (const [url, theme] of [

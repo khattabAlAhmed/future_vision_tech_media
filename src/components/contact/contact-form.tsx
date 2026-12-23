@@ -2,12 +2,12 @@
 
 import { CheckIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import {
-  startTransition,
   useActionState,
   useEffect,
   useId,
   useRef,
   useState,
+  useTransition,
   type FormEvent,
   type ReactNode,
 } from "react";
@@ -20,6 +20,7 @@ import type { Dictionary } from "@/lib/i18n/dictionary";
 import type { Edition } from "@/lib/i18n/editions";
 import {
   emptyLeadValues,
+  withValues,
   type ContactFormState,
   type LeadValues,
 } from "@/lib/leads/form-state";
@@ -79,9 +80,26 @@ function errorText(
 }
 
 /**
- * The contact form (spec 0016). A server action through `useActionState`,
- * so it sends with and without JavaScript; the server re-checks every
- * field. Native radios and checkbox keep it usable before hydration.
+ * One send from the browser. The call rejects when no answer comes back (the
+ * network dropped, the server is down or was just replaced), and an error
+ * thrown here would swap the whole page for the error page and lose what the
+ * visitor typed. So it becomes the form's own "failed" state instead. The
+ * error is dropped, never logged: it says nothing we act on.
+ */
+async function sendLead(form: FormData): Promise<ContactFormState> {
+  try {
+    return await submitLead(initial, form);
+  } catch {
+    return withValues({ status: "failed", reason: "unavailable" }, form);
+  }
+}
+
+/**
+ * The contact form (spec 0016). The server action is the form's `action`
+ * through `useActionState`, so it sends without JavaScript; with it, the
+ * submit handler calls the same action through `sendLead`. The server
+ * re-checks every field. Native radios and checkbox keep it usable before
+ * hydration.
  */
 export function ContactForm({
   edition,
@@ -90,11 +108,17 @@ export function ContactForm({
   resetHref,
   art,
 }: ContactFormProps) {
-  const [state, formAction, pending] = useActionState(submitLead, initial);
+  // The answer to a send without JavaScript, already in the server HTML.
+  const [posted, formAction] = useActionState(submitLead, initial);
+  // The answer to the last send from here, which then wins.
+  const [answer, setAnswer] = useState<ContactFormState | null>(null);
+  const [pending, startTransition] = useTransition();
+  const state = answer ?? posted;
   const { required } = useUiText();
   const formRef = useRef<HTMLFormElement>(null);
   const startedRef = useRef<HTMLInputElement>(null);
   const sentRef = useRef<HTMLHeadingElement>(null);
+  const failedRef = useRef<HTMLDivElement>(null);
   const summaryId = useId();
   const consentErrorId = useId();
   const interestErrorId = useId();
@@ -124,8 +148,13 @@ export function ContactForm({
   };
 
   // After a send: the confirmation takes focus, or the first invalid field.
+  // A failure is announced as an alert; it sits above the fields, so bring it
+  // into view for a visitor who is down at the button.
   useEffect(() => {
     if (state.status === "sent") sentRef.current?.focus();
+    if (state.status === "failed") {
+      failedRef.current?.scrollIntoView({ block: "nearest" });
+    }
     if (state.status === "invalid") {
       formRef.current
         ?.querySelector<HTMLElement>(
@@ -191,7 +220,10 @@ export function ContactForm({
         event.preventDefault();
         if (pending) return;
         const data = new FormData(event.currentTarget);
-        startTransition(() => formAction(data));
+        startTransition(async () => {
+          const next = await sendLead(data);
+          startTransition(() => setAnswer(next));
+        });
       }}
     >
       <input type="hidden" name="edition" value={edition} />
@@ -234,8 +266,9 @@ export function ContactForm({
 
       {state.status === "failed" ? (
         <div
+          ref={failedRef}
           role="alert"
-          className="flex flex-col gap-4 border border-danger p-5 text-body text-ink"
+          className="flex scroll-mt-6 flex-col gap-4 border border-danger p-5 text-body text-ink"
         >
           <div className="flex items-center gap-5">
             {art.failed}
