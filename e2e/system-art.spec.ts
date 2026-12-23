@@ -488,8 +488,9 @@ test.describe("the video loader", () => {
     await hydrated(play);
     await play.scrollIntoViewIfNeeded();
     await play.click();
+    // Exact: the hero clip above has a "Pause background video" button.
     await expect(
-      page.getByRole("button", { name: "Pause" }).first(),
+      page.getByRole("button", { name: "Pause", exact: true }).first(),
     ).toBeFocused();
     const waiting = page.locator("[data-video-waiting]");
     await expect(waiting).toHaveCount(0);

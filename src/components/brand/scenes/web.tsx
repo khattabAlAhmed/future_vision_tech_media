@@ -1,5 +1,5 @@
 import { ArtFrame } from "@/components/brand/art/art-frame";
-import { edge, go } from "@/components/brand/art/geometry";
+import { edge, fixed, go, round } from "@/components/brand/art/geometry";
 import {
   angleMark,
   dimension,
@@ -157,7 +157,7 @@ export function WebScene({
 }) {
   const labels = words.scenes.web;
   const anchors = webLabelAnchors();
-  const { right } = cornersOf(0);
+  const [angleX, angleY] = round(cornersOf(0).right);
   return (
     <ArtFrame
       name="web"
@@ -169,7 +169,7 @@ export function WebScene({
     >
       <ArtShapes shapes={shapes()} rendering={rendering} />
       {layers.map((name) => {
-        const [x, y] = anchors[name];
+        const [x, y] = round(anchors[name]);
         return (
           <text key={name} className="art-label" data-side="west" x={x} y={y}>
             {labels[name]}
@@ -178,8 +178,8 @@ export function WebScene({
       })}
       <text
         className="art-label"
-        x={right[0] + 50}
-        y={right[1] - 10}
+        x={fixed(angleX + 50)}
+        y={fixed(angleY - 10)}
         direction="ltr"
       >
         {webAngleLabel}

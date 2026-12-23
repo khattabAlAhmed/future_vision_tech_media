@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 
+import { fixed } from "./geometry";
 import type { ArtArc, ArtCircle, ArtPoint, ArtPoly, ArtShape } from "./kit";
 
 // Renders a piece's `shapes()` list as SVG (spec 0020, AC-1): a piece's
@@ -9,11 +10,6 @@ import type { ArtArc, ArtCircle, ArtPoint, ArtPoly, ArtShape } from "./kit";
 // with CSS. Server only: no client code.
 
 export type Rendering = "drawn" | "lit";
-
-const fixed = (value: number, decimals: number): string => {
-  const factor = 10 ** decimals;
-  return String(Math.round(value * factor) / factor + 0);
-};
 
 const pointsText = (points: readonly ArtPoint[], decimals: number) =>
   points

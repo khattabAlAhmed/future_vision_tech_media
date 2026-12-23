@@ -104,7 +104,7 @@ const mark = (x: number, y: number, width: number) =>
 /** The blueprint V on its grid, which runs on under the words. */
 function built(x: number): string {
   const scale = 0.96;
-  const all = builtShapes();
+  const all = builtShapes({ leaders: false });
   const isGrid = (shape: ArtShape) => shape.part === "grid";
   const grid = draw(all.filter(isGrid), drawn, 1);
   // The board is 960 wide, 40 grid cells, so its copies meet with no seam.

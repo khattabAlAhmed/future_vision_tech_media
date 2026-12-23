@@ -6,6 +6,7 @@ import type { MotionChoice, MotionLevel } from "@/lib/motion/level";
 
 import {
   getMotionState,
+  readLevel,
   serverMotionState,
   setMotionChoice,
   subscribeMotion,
@@ -29,8 +30,6 @@ export function useMotionLevel(): MotionLevelState {
   );
   return { level, choice, setChoice: setMotionChoice };
 }
-
-const readLevel = () => getMotionState().level;
 
 /**
  * The level alone, for components that never show the choice: a switch tap

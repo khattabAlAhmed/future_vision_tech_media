@@ -15,6 +15,7 @@ const pagesDir = join(process.cwd(), "src/app/(site)/[edition]/(pages)");
 
 /** Pages kept out of search on purpose. */
 const noindexAllowlist = [
+  "design/art/page.tsx",
   "design/page.tsx",
   "not-found/page.tsx",
   "not-found/bilingual/page.tsx",

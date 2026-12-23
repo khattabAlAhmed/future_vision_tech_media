@@ -1,6 +1,6 @@
 import { cn } from "@/lib/cn";
 
-import { round, type GlyphPoint } from "./art/geometry";
+import { fixed, round, type GlyphPoint } from "./art/geometry";
 import {
   directionalGlyphs,
   glyphNames,
@@ -27,8 +27,6 @@ export interface GlyphProps {
 
 const points = (list: readonly GlyphPoint[]): string =>
   list.map((point) => round(point).join(",")).join(" ");
-
-const fixed = (n: number) => Math.round(n * 100) / 100 + 0;
 
 /** Where two circles cross, as the two points (the cut always crosses the pupil). */
 function crossings(a: MarkCircle, b: MarkCircle): [GlyphPoint, GlyphPoint] {

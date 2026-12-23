@@ -101,8 +101,16 @@ export function segmentAngle(a: GlyphPoint, b: GlyphPoint): number {
   return foldedAngle(b[0] - a[0], a[1] - b[1]);
 }
 
-/** Rounds a point for SVG output (two decimals is far below a pixel; `+ 0` drops -0). */
-export const round = ([x, y]: GlyphPoint): GlyphPoint => [
-  Math.round(x * 100) / 100 + 0,
-  Math.round(y * 100) / 100 + 0,
-];
+/**
+ * A computed number as it is written into markup. Always round: Node and the
+ * browser differ in the last digit of sines and cosines, and React reports
+ * that as a hydration mismatch. Two decimals is far below a pixel; `+ 0`
+ * drops -0.
+ */
+export function fixed(value: number, decimals = 2): number {
+  const factor = 10 ** decimals;
+  return Math.round(value * factor) / factor + 0;
+}
+
+/** Rounds a point for SVG output. */
+export const round = ([x, y]: GlyphPoint): GlyphPoint => [fixed(x), fixed(y)];

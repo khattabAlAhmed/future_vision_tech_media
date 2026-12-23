@@ -7,6 +7,7 @@ import {
   type ArtPoint,
   type ArtShape,
 } from "@/components/brand/art/kit";
+import { fixed } from "@/components/brand/art/geometry";
 import type { Rendering } from "@/components/brand/art/render";
 import { vEye } from "@/components/hero/v3d/geometry";
 
@@ -89,8 +90,8 @@ export function WayHome({
 }) {
   const home = Object.fromEntries(
     offsets.flatMap(([dx, dy], i) => [
-      [`--x${i}`, `${-dx}px`],
-      [`--y${i}`, `${-dy}px`],
+      [`--x${i}`, `${fixed(-dx)}px`],
+      [`--y${i}`, `${fixed(-dy)}px`],
     ]),
   );
   return <g style={{ ...home, ...style } as CSSProperties}>{children}</g>;

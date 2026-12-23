@@ -24,15 +24,6 @@ import { FacetDivider } from "@/components/ui/facet-divider";
 import { FacetLayer } from "@/components/ui/facet-layer";
 import { Eyebrow, Heading } from "@/components/ui/heading";
 import { Glyph } from "@/components/brand/glyph";
-import { glyphNames } from "@/components/brand/marks/shapes";
-import { markShapes } from "@/components/brand/marks/shapes";
-import { ProcessStrip } from "@/components/brand/diagrams/process-strip";
-import { CornerFacets } from "@/components/brand/frames/corner-facet";
-import { SectorFrame } from "@/components/brand/frames/sector-frame";
-import { ArtTrigger } from "@/components/brand/art/art-trigger";
-import { CountryMap } from "@/components/maps/country-map";
-import { Stat } from "@/components/ui/stat";
-import { scenes } from "@/components/brand/art/registry";
 import { MediaFrame } from "@/components/ui/media-frame";
 import { Menu } from "@/components/ui/menu";
 import { contrastRatio, resolveTokens } from "@/components/ui/resolve-tokens";
@@ -51,8 +42,8 @@ import { dictionaryFor } from "@/lib/i18n/dictionary";
 import { formatNumber } from "@/lib/i18n/format";
 import type { Edition, Locale } from "@/lib/i18n/editions";
 import { editionPath } from "@/lib/i18n/paths";
-import { countryMaps } from "@/lib/maps";
 
+import { Block } from "./block";
 import { previewCopy, type PreviewCopy } from "./fixtures";
 import { MediaPreview } from "./media-preview";
 
@@ -79,37 +70,6 @@ function readGlobalsCss(): string {
 
 const ratioText = (locale: Locale, ratio: number) =>
   `${formatNumber(locale, Math.round(ratio * 100) / 100)}:1`;
-
-function Block({
-  id,
-  title,
-  tone,
-  door,
-  children,
-}: {
-  id: string;
-  title: string;
-  tone?: "light";
-  door?: "built" | "seen";
-  children: ReactNode;
-}) {
-  return (
-    <Section
-      id={id}
-      tone={tone}
-      door={door}
-      aria-labelledby={`${id}-title`}
-      className="border-t border-line-subtle"
-    >
-      <Container className="flex flex-col gap-12">
-        <Heading level={2} size="heading-1" id={`${id}-title`}>
-          {title}
-        </Heading>
-        {children}
-      </Container>
-    </Section>
-  );
-}
 
 /** A wide table in its own labeled, focusable scroll region (AC-12). */
 function ScrollRegion({
@@ -293,151 +253,6 @@ function TypeScale({ locale }: { locale: Locale }) {
           </div>
         </div>
       ))}
-    </div>
-  );
-}
-
-/** Every brand glyph at the three sizes, in both directions (spec 0019.2, AC-G6). */
-function GlyphSet() {
-  return (
-    <div className="flex flex-col gap-8">
-      {(["ltr", "rtl"] as const).map((dir) => (
-        <ul
-          key={dir}
-          dir={dir}
-          className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-px bg-line-subtle"
-        >
-          {glyphNames.map((name) => (
-            <li
-              key={name}
-              className="flex flex-col items-center gap-3 bg-surface p-4 text-ink"
-            >
-              <span className="flex items-end gap-3">
-                <Glyph name={name} size="sm" />
-                <Glyph name={name} size="md" />
-                <Glyph name={name} size="lg" />
-              </span>
-              <bdi dir="ltr" className="text-small text-ink-muted">
-                {name}
-                {dir === "rtl" ? " · rtl" : ""}
-              </bdi>
-            </li>
-          ))}
-        </ul>
-      ))}
-    </div>
-  );
-}
-
-/**
- * Every registered country (spec 0020.3, AC-M8), in both directions: the
- * layout turns, the geography does not.
- */
-function CountryMaps({ locale }: { locale: Locale }) {
-  return (
-    <div className="flex flex-col gap-24">
-      {(["ltr", "rtl"] as const).map((dir) => (
-        <div key={dir} dir={dir} className="flex flex-col gap-24">
-          {Object.values(countryMaps).map((country) => (
-            <div key={country.code} data-map-preview={country.code}>
-              <CountryMap
-                country={country}
-                locale={locale}
-                heading={
-                  <Heading level={3} size="heading-2">
-                    {country.name[locale]}
-                  </Heading>
-                }
-              />
-            </div>
-          ))}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/**
- * The art system (spec 0020, AC-9): every registered scene in full and as
- * its card crop, and every mark, in both directions. The motion switch in
- * the motion block below changes the level for all of it.
- */
-function ArtSystem({ copy, locale }: { copy: PreviewCopy; locale: Locale }) {
-  const { art } = dictionaryFor(locale);
-  const marks = Object.keys(markShapes) as (keyof typeof markShapes)[];
-  return (
-    <div className="flex flex-col gap-12">
-      {(["ltr", "rtl"] as const).map((dir) => (
-        <div key={dir} dir={dir} className="flex flex-col gap-8">
-          {scenes.map((piece) => (
-            <figure
-              key={piece.name}
-              data-art-preview={piece.name}
-              className="flex flex-wrap items-end gap-6"
-            >
-              <ArtTrigger className="w-full max-w-[46rem]">
-                {piece.render(art)}
-              </ArtTrigger>
-              <ArtTrigger className="w-full max-w-80">
-                {piece.render(art, { crop: true })}
-              </ArtTrigger>
-              <figcaption className="w-full text-small text-ink-muted">
-                <bdi dir="ltr">{piece.name}</bdi>
-                {` · ${copy.sections.artScenes} · ${copy.sections.artCrop} · ${dir}`}
-              </figcaption>
-            </figure>
-          ))}
-          <ul
-            aria-label={copy.sections.artMarks}
-            className="flex flex-wrap gap-6 text-ink"
-          >
-            {marks.map((name) => (
-              <li key={name} className="flex items-end gap-3">
-                <Glyph name={name} />
-                <bdi dir="ltr" className="text-small text-ink-muted">
-                  {name}
-                </bdi>
-              </li>
-            ))}
-          </ul>
-          <ArtTrigger>
-            <ProcessStrip
-              titles={Object.values(art.emblem.facets)}
-              rtl={dir === "rtl"}
-            />
-          </ArtTrigger>
-        </div>
-      ))}
-      <figure className="flex flex-col gap-6">
-        <div className="grid gap-6 sm:grid-cols-3">
-          <SectorFrame image={null} />
-          <SectorFrame image={null} rendering="lit" />
-          <div className="relative">
-            <div className="aspect-[4/3] bg-surface-raised" />
-            <CornerFacets sides={["built", "seen"]} />
-          </div>
-        </div>
-        <dl className="grid gap-6 sm:grid-cols-3">
-          <Stat
-            value={12}
-            label={copy.sections.artFrames}
-            locale={locale}
-            plus
-          />
-        </dl>
-        <figcaption className="text-small text-ink-muted">
-          {copy.sections.artFrames}
-        </figcaption>
-      </figure>
-      <figure className="flex flex-col gap-4">
-        <div className="grid gap-6 sm:grid-cols-2">
-          <div className="art-pattern art-pattern-trim h-40 border border-line-subtle" />
-          <div className="art-pattern art-pattern-glass h-40 border border-line-subtle" />
-        </div>
-        <figcaption className="text-small text-ink-muted">
-          {copy.sections.artTiles}
-        </figcaption>
-      </figure>
     </div>
   );
 }
@@ -810,6 +625,9 @@ export default async function DesignPreviewPage() {
             >
               {copy.intro}
             </Text>
+            <TextLink href={editionPath(edition, "/design/art")}>
+              {copy.art.link}
+            </TextLink>
             <FacetDivider className="mt-8" />
           </Container>
         </Section>
@@ -909,42 +727,6 @@ export default async function DesignPreviewPage() {
               hello@example.com
             </TextLink>
           </div>
-        </Block>
-
-        <Block id="glyphs" title={copy.sections.glyphs}>
-          <GlyphSet />
-        </Block>
-
-        <Block
-          id="glyphs-light"
-          title={`${copy.sections.glyphs} · ${copy.sections.onLight}`}
-          tone="light"
-        >
-          <GlyphSet />
-        </Block>
-
-        <Block id="art" title={copy.sections.art}>
-          <ArtSystem copy={copy} locale={locale} />
-        </Block>
-
-        <Block
-          id="art-light"
-          title={`${copy.sections.art} · ${copy.sections.onLight}`}
-          tone="light"
-        >
-          <ArtSystem copy={copy} locale={locale} />
-        </Block>
-
-        <Block id="maps" title={copy.sections.maps}>
-          <CountryMaps locale={locale} />
-        </Block>
-
-        <Block
-          id="maps-light"
-          title={`${copy.sections.maps} · ${copy.sections.onLight}`}
-          tone="light"
-        >
-          <CountryMaps locale={locale} />
         </Block>
 
         <Block id="content" title={copy.sections.content}>

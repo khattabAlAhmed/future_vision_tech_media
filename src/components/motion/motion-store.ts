@@ -28,7 +28,8 @@ const listeners = new Set<() => void>();
 // The last snapshot, so useSyncExternalStore sees a stable object.
 let snapshot = serverMotionState;
 
-function readLevel(): MotionLevel {
+/** The level alone: no cookie read, which is slow when many pieces ask. */
+export function readLevel(): MotionLevel {
   const value = document.documentElement.getAttribute("data-motion");
   return motionLevels.find((level) => level === value) ?? "light";
 }

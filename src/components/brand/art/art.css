@@ -451,7 +451,9 @@ button .mark-facet {
   /*
    * Facet pattern tiles (spec 0020.2, AC-S9). Trim is a mask over the line
    * colour, so it follows the theme; glass keeps its own pane colours. Both
-   * sit under the content at 6% to 8%, so text contrast is unchanged.
+   * sit under the content at 10% or less, so text contrast is unchanged.
+   * Glass is drawn at twice its size and rises from the section's foot,
+   * fading out before the top, so the art in front keeps a clear ground.
    */
   .art-pattern {
     position: relative;
@@ -474,9 +476,11 @@ button .mark-facet {
   }
 
   .art-pattern-glass::before {
-    opacity: 0.06;
+    opacity: 0.1;
     background-image: url("/art/glass.svg");
-    background-size: 240px 240px;
+    background-position: 0 100%;
+    background-size: 480px 480px;
+    mask-image: linear-gradient(to top, #000, transparent 75%);
   }
 }
 

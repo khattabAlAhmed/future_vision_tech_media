@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-// Spec 0020: the art system on the design preview. The in view trigger and
+// Spec 0020: the art system on its preview page. The in view trigger and
 // the three motion levels (AC-4), the finished frame with reduced motion,
 // direction (AC-8) and axe on dark and light (AC-7).
 
@@ -49,7 +49,7 @@ test.describe("the in view trigger", () => {
   test("full: rests hidden, draws in when seen, pauses when it leaves", async ({
     page,
   }) => {
-    await openAt(page, "/en/design", "full");
+    await openAt(page, "/en/design/art", "full");
     await page.waitForLoadState("load");
     await expect(scene(page)).toHaveAttribute("data-art-state", "rest");
     const hidden = await scene(page)
@@ -62,13 +62,13 @@ test.describe("the in view trigger", () => {
     await expect(scene(page)).toHaveAttribute("data-art-state", "in");
     expect((await artAnimationEnds(page)).length).toBeGreaterThan(0);
 
-    await page.locator("#content").scrollIntoViewIfNeeded();
+    await page.locator("#maps-light").scrollIntoViewIfNeeded();
     await expect(scene(page)).toHaveAttribute("data-art-state", "out");
   });
 
   // covers: AC-4 (spec 0020)
   test("light: draws in once, within 1200ms, then stays", async ({ page }) => {
-    await openAt(page, "/en/design", "light");
+    await openAt(page, "/en/design/art", "light");
     await page.waitForLoadState("load");
     await scene(page).scrollIntoViewIfNeeded();
     await expect(scene(page)).toHaveAttribute("data-art-state", "in");
@@ -76,13 +76,13 @@ test.describe("the in view trigger", () => {
     expect(ends.length).toBeGreaterThan(0);
     expect(Math.max(...ends)).toBeLessThanOrEqual(1200);
 
-    await page.locator("#content").scrollIntoViewIfNeeded();
+    await page.locator("#maps-light").scrollIntoViewIfNeeded();
     await expect(scene(page)).toHaveAttribute("data-art-state", "in");
   });
 
   // covers: AC-4 (spec 0020)
   test("reduced motion: finished at once, no animation", async ({ page }) => {
-    await openAt(page, "/en/design", "still");
+    await openAt(page, "/en/design/art", "still");
     await page.waitForLoadState("load");
     await scene(page).scrollIntoViewIfNeeded();
     await expect(scene(page)).toHaveAttribute("data-art-state", "in");
@@ -102,7 +102,7 @@ test.describe("direction", () => {
     test(`Arabic page, ${dir} copy: unmirrored, labels west of the plates`, async ({
       page,
     }) => {
-      await openAt(page, "/ar/design", "still");
+      await openAt(page, "/ar/design/art", "still");
       const piece = page
         .locator(`#art [dir="${dir}"] [data-art="web"]`)
         .first();
@@ -136,7 +136,7 @@ test.describe("accessibility", () => {
     test(`art is hidden from assistive tech and passes axe (${edition})`, async ({
       page,
     }) => {
-      await openAt(page, `/${edition}/design`, "still");
+      await openAt(page, `/${edition}/design/art`, "still");
       const hiddenFlags = await page
         .locator("#art [data-art], #art-light [data-art]")
         .evaluateAll((els) => els.map((el) => el.getAttribute("aria-hidden")));

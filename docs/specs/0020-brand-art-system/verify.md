@@ -6,14 +6,14 @@ Milestone 1 (the kit, tokens, trigger and tests, then the website scene and mark
 Note: the Sanity `development` dataset was reseeded on 2026-12-19, so the seed services have their `glyph`, specs, deliverables and steps. The seed web service has a cover image, so its hero shows the image, not the scene. The step below that needs the scene on the service page assumes you remove that cover image first.
 
 ## UI / manual
-- [ ] Open `/en/design#art` at `full` (motion switch) → the website scene and its card crop start hidden, then draw in when 25% in view; scroll away and back → `data-art-state` goes `out` then `in` → AC-4, AC-K3
+- [ ] Open `/en/design/art#art` at `full` (motion switch) → the website scene and its card crop start hidden, then draw in when 25% in view; scroll away and back → `data-art-state` goes `out` then `in` → AC-4, AC-K3
 - [ ] Same at `light` → it draws in once, the whole entrance ends within 1200 ms, and stays `in` after scrolling away → AC-4
 - [ ] Same with reduced motion (or `still`) → the scene is finished at once, no animation runs → AC-4
 - [ ] Hover the scene at `full` with a mouse → the layout plate lifts and the code plate drops; at `light` and `still` nothing moves → AC-5
 - [ ] Look at the scene on dark and on light (`#art`, `#art-light`) → drawn rendering: turquoise or ink lines, amber notes, solid turquoise and teal facets, no blur or gradient → AC-2, AC-7
 - [ ] Narrow the window until the scene column is under 640 px → the in art labels hide; over 640 px they show and are 11 px or larger → AC-3
 - [ ] The card crop shows only the 320 by 320 window, with the content plate inside it → AC-3, AC-S3
-- [ ] `/ar/design#art`, both the LTR and RTL copies → the drawing never mirrors, Arabic labels sit to the left of their leader lines, `35.7°` keeps Latin digits → AC-8
+- [ ] `/ar/design/art#art`, both the LTR and RTL copies → the drawing never mirrors, Arabic labels sit to the left of their leader lines, `35.7°` keeps Latin digits → AC-8
 - [ ] With the web service's cover image removed, open `/ar/services/<web service>` and `/en/...` → the website scene fills the hero column beside the heading; with the cover image set, the image shows and no scene → AC-S4 (thin thread)
 - [ ] The Built layer grid and the service eyebrow show the new website mark (a plate with one solid facet) at 24 px → AC-K4, AC-K5
 - [ ] The home Built emblem (`BlueprintV`) and the measuring grid look as before, now with amber corner labels → AC-7
@@ -42,7 +42,7 @@ Note: the Sanity `development` dataset was reseeded on 2026-12-19, so the seed s
 Added 2026-12-19. Commits `7b92db9`, `8a37c99`, `a6a5384`.
 
 ## UI / manual
-- [ ] `/en/design#glyphs` and `#art` → all 31 marks show on the 48 grid with one solid facet each; every one of the 16 scenes shows as a full scene and as its 320 by 320 card crop; Built scenes are drawn, Seen scenes are lit glass → AC-K4, AC-S3
+- [ ] `/en/design/art#glyphs` and `#art` → all 31 marks show on the 48 grid with one solid facet each; every one of the 16 scenes shows as a full scene and as its 320 by 320 card crop; Built scenes are drawn, Seen scenes are lit glass → AC-K4, AC-S3
 - [ ] Look at the marks in use: the gulf clients topics, the quote button's chat mark, the video player's play and pause, the contact page email and arrow marks → each is a mark, no Phosphor icon stands for a door, a service or a brand action → AC-K5, AC-Y9 (allowlist part)
 - [ ] `/en/built` → the Built emblem shows under the hero with lettered corners A to F, the width and height dimensions, the three edge angles, and the caption list below; hover a facet at `full` → it lifts and its corner angles show → AC-S1
 - [ ] `/en` home door panels → the Built panel shows the small Built emblem, the Seen panel the small qamariya in its letterbox; the Seen iris with no still shows the small qamariya → AC-S1, AC-S2
@@ -51,7 +51,7 @@ Added 2026-12-19. Commits `7b92db9`, `8a37c99`, `a6a5384`.
 - [ ] `/en/built` "How we build" → a strip of facet nodes above the steps, numbered 01 to 0n with the CMS step titles, joined by lines with a small V notch; nodes draw in order at `full` and `light`, all shown at `still` → AC-S5
 - [ ] `/ar/seen` "How the film is made" → the same strip, lit, with 01 on the right (Arabic reading order); the drawing itself does not mirror → AC-S5
 - [ ] `/en` and `/en/about` shared numbers → each number is plain selectable text with a small turquoise facet behind its lower start corner; switch to `/ar` → same numbers, same facet → AC-S6
-- [ ] `/en/design#art` (frames row) → two sector frames with no image show the small Built emblem (drawn) and the small qamariya (lit) in a 4:3 box with two cut corners → AC-S7 (thin thread: no sector cards or pages exist yet, feature 25)
+- [ ] `/en/design/art#art` (frames row) → two sector frames with no image show the small Built emblem (drawn) and the small qamariya (lit) in a 4:3 box with two cut corners → AC-S7 (thin thread: no sector cards or pages exist yet, feature 25)
 - [ ] `/en/work` at `full` → each card cover has an amber corner facet (Built) and/or a coral one (Seen); hover a card → its top right and bottom left corners cut in at 35.7°, nothing more of the image is hidden; at `light` and `still` no cut on hover → AC-S8
 - [ ] The footer on any page → a faint trim pattern of facet outlines; `/en/no-such-page` → a faint glass pane pattern behind the 404; text contrast is unchanged → AC-S9
 
@@ -84,7 +84,7 @@ Added 2026-12-22. The map copy is in the seed files, so use `npm run offline:con
 - [ ] `/en` at `full` → the dots spread out from the capital in under 1.6 seconds, then its ring pulses every 3 seconds; `light` → one shorter fade, no pulse; reduced motion → the finished map at once → AC-M5
 - [ ] 320px and 390px wide → only the capital and the pressed city are named on the map, nothing is cut off, and the page does not scroll sideways → AC-M3
 - [ ] Read every word on the map in both languages → nothing says office, branch, base or client → AC-M7
-- [ ] `/en/design#maps` and `#maps-light` → both countries, in both directions, on dark and light → AC-M8
+- [ ] `/en/design/art#maps` and `#maps-light` → both countries, in both directions, on dark and light → AC-M8
 
 ## Commands
 - [ ] `npx vitest run src/lib/maps src/components/maps scripts/maps` → the registry, the drawing, the 16 KB budget and the simplifier → AC-M1, AC-M2, AC-M8
@@ -102,3 +102,54 @@ Added 2026-12-22. The map copy is in the seed files, so use `npm run offline:con
 ## Acceptance-criteria coverage
 - AC-M1, AC-M2 … maps tests · AC-M3 to AC-M6 … browser tests and the steps above · AC-M7 … the wording step · AC-M8 … maps tests and the design page step
 - Not in milestone 3: system art and sign off (0004), AC-9 to AC-11
+
+# Milestone 4 · system art, the showcase and the design rules
+
+Added 2026-12-23. The contact steps below never need a real lead: fill the hidden `website` field first, so the server answers "sent" and stores nothing (spec 0016, AC-4).
+
+## UI / manual
+- [ ] `/en/no-such-page` and `/ar/no-such-page` → a real 404 with the text first, then the V's four facets apart; at `full` they drift home and away again every 6 seconds, at `light` they settle once, with reduced motion they rest apart → AC-Y1
+- [ ] Make a page throw (the browser test shows how) → the error page in the page's language, one facet with its tip broken off, no error detail shown, and "Try again" brings the page back → AC-Y1
+- [ ] `/en/work` with a filter that has no project → the dashed plate at 160 by 120 over the text and its action; nothing loops → AC-Y2
+- [ ] `/ar/contact`, send the form → three facets fill in turn beside the button, then the whole logo with the confirmation; an invalid form shows no art; a failed send shows one amber facet beside the error text → AC-Y3
+- [ ] Play a video on a slow connection → the V's facets light in turn over the picture while it loads; with reduced motion, the V rests at 60% beside "Loading the video…" → AC-Y4
+- [ ] `/en/design/art#states`, the assistant's face → four states you can tell apart at `still`; at `full` the ring breathes, the ring widens, three slivers of the V orbit, the pupil pulses. The orb keeps one size and place in all four → AC-Y5
+- [ ] `/ar/design/art#brand` and `/en/design/art#brand` → the horizontal, stacked and mark lockups in Arabic and in English; at 320px nothing is cut, and the horizontal one breaks before "Tech & Media" and "تقنية وإعلام", never inside them, with no "|" left at the end of the first line → AC-Y6
+- [ ] `/en/design` → one link to the art page; both are `noindex` and in neither `sitemap.xml` nor `llms.txt`; on a Production build both are a 404 → AC-9
+- [ ] `/en/design/art#art`, the Built emblem on dark and on light → every corner label sits on clear ground, no line or facet runs through one → AC-S1
+- [ ] In `#brand` → the browser tab icon, `favicon.ico`, 192, 512, the maskable icon after its round cut (the V stays whole) and the Apple icon → AC-Y6
+- [ ] Add the site to a phone's home screen (Android and iPhone) → the V on the dark ground, the Arabic short name under it → AC-Y6
+- [ ] Same block → six share images: the V, the blueprint in amber, the qamariya in coral, each in Arabic and in English, with the Arabic letters joined and no text cut → AC-Y7
+- [ ] Select text on a dark page and on a light page → a turquoise tint and a teal tint, the text still easy to read; the focus ring is unchanged → AC-Y8
+- [ ] Look through the header, the footer, the contact page and the video controls → library icons only for plain interface, video controls and other companies' logos → AC-Y9
+- [ ] `/en/design/art` and `/ar/design/art`, blocks Marks, Emblems and scenes, State art, Logo icons and share images, Country maps → each shows on dark and then on light, and in both directions; every piece has a caption → AC-9
+- [ ] In `#art` or `#states`, press Full, Light and Still → the art on the whole page follows; reload → your own level is back, because the switch saves nothing → AC-9
+- [ ] Read "Art system" in `design.md` beside the code → the kit, the two renderings, the three layers, the eight angles, motion, interaction, budgets, and the steps to add a piece all match; no "Brand glyphs" section is left → AC-10
+- [ ] Read every word in the art, the share images and the lockups, in both languages → no office, branch, registration, client name, price or made up number; the only number is the demo one on the art page, labelled as demo → AC-11
+
+## Commands
+- [ ] `npx vitest run src/components/brand "design/"` → the kit, angles, budgets, lockups, and the showcase guard pass. The guard fails by name when a registry piece, a mark, a map, a lockup, an app icon or a share image is missing on either tone → AC-9, AC-Y1 to AC-Y6
+- [ ] `npx vitest run src/lib/brand src/lib/seo src/components/ui/icon-allowlist.test.ts` → the icon files, the share images and the icon allowlist → AC-Y6, AC-Y7, AC-Y9
+- [ ] `npx playwright test e2e/art-showcase.spec.ts` → the three level switch, every picture loads, nothing spills at 320px → AC-9
+- [ ] `npx playwright test e2e/system-art.spec.ts e2e/brand-outputs.spec.ts` → the state art at each level with axe, the icons, the manifest, the share images and the selection colour → AC-Y1 to AC-Y8
+- [ ] `npx playwright test e2e/art-system.spec.ts e2e/design-system.spec.ts e2e/design-system-values.spec.ts e2e/design-system-behavior.spec.ts` → pass at their normal limits, with nothing else using the dev server → AC-4, AC-5, AC-7, AC-8, AC-9
+- [ ] `npx playwright test e2e/country-map.spec.ts -g "own ids"` → every country on the art page, no SVG id used twice → AC-M8, AC-9
+- [ ] Open `/en/design/art` and `/ar/design/art` in a fresh browser with the console open → no hydration warning. A unit test keeps every number in the art's markup to three decimals
+
+## Value sourcing
+- [ ] State art on the form: idle and invalid show none; sending, sent and failed follow the form's own state → row "State art on the form"
+- [ ] Assistant face: each `state` prop value gives its own drawing on the art page → row "Assistant face"
+- [ ] Share image: open `/api/share/built?l=ar` and `?l=en` → the title is in that language; an unknown kind or language is a 404 → row "Share image"
+- [ ] Share image choice: a page with a CMS share image keeps it in `og:image`; clear it → the page gets `/api/share/<kind>` (`built` and `seen` on door and service pages, `default` elsewhere) → row "Share image choice"
+- [ ] Lockup words: change the short name in Site settings and publish → the lockups on the art page change; no name is typed in the code → row "Lockup words"
+- [ ] Motion level preview: the switch writes `data-motion` on `<html>` and no cookie → index row "Motion level"
+
+## Still unproven
+- [ ] **Share image fonts on a real Vercel deployment.** The font files are read from disk when the image is drawn. This works on a local server; no deployment has been checked. After the first preview deploy, open all six images and look at the Arabic letters → AC-Y7
+- [ ] **YouTube's own spinner under our loader.** The stall is tested with a stand in for YouTube. On a real slow connection its spinner may show under ours → AC-Y4
+- [ ] **Where the assistant's face goes.** The component and its design page entry are done; feature 23 places it → AC-Y5
+- [ ] **Icons on real phones.** The files and the manifest are checked; no phone has installed them yet → AC-Y6
+- [ ] **Web Vitals (AC-6)** stays open from Milestone 3
+
+## Acceptance-criteria coverage
+- AC-Y1 to AC-Y4 … state steps and `system-art.spec.ts` · AC-Y5 … design page step (placement: feature 23) · AC-Y6 … lockup and icon steps, `brand-outputs.spec.ts` · AC-Y7 … share image steps (Vercel fonts open) · AC-Y8 … selection step and test · AC-Y9 … allowlist test · AC-9 … showcase guard, `art-showcase.spec.ts`, look steps · AC-10 … reading step · AC-11 … wording step

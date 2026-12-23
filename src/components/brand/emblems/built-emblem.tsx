@@ -81,24 +81,47 @@ const edgeMarks = [
   },
 ] as const;
 
-const lettered = Object.entries(vCorners).map(([name, point], index) => ({
-  name,
-  letter: String.fromCharCode(65 + index),
-  point,
-}));
-
-// Labels sit outside the V: away from the centre, by the corner's side.
-function labelAt([x, y]: readonly [number, number]): {
-  dx: number;
-  dy: number;
-  anchor: "start" | "end" | "middle";
-} {
-  if (y < -0.7) return { dx: 0, dy: 40, anchor: "middle" };
-  if (Math.abs(x) < 0.2) return { dx: 16, dy: -14, anchor: "start" };
-  return x < 0
-    ? { dx: -18, dy: 12, anchor: "end" }
-    : { dx: 18, dy: 12, anchor: "start" };
+/** A line of text in the drawing, on its baseline, in board units. */
+interface EmblemLabel {
+  text: string;
+  x: number;
+  y: number;
+  anchor: "start" | "middle" | "end";
 }
+
+/**
+ * Where each corner's letter and coordinates sit: on clear ground, never
+ * across a facet or a dimension line (built-emblem.test.ts). A label that
+ * cannot sit beside its corner is tied to it by a `leader`, listed from the
+ * corner outwards.
+ */
+const cornerPlaces: Record<
+  keyof typeof vCorners,
+  Omit<EmblemLabel, "text"> & { leader?: readonly ArtPoint[] }
+> = {
+  leftTip: { x: 212, y: 262, anchor: "end" },
+  leftBase: { x: 242, y: 534, anchor: "start", leader: [[307, 516]] },
+  point: { x: 443, y: 583, anchor: "middle" },
+  // The valley is walled in by the wings, so its label goes up into the
+  // open part of the ring, round the pupil.
+  valley: {
+    x: 446,
+    y: 217,
+    anchor: "middle",
+    leader: [
+      [376, 336],
+      [376, 224],
+    ],
+  },
+  rightTip: { x: 730, y: 112, anchor: "middle", leader: [[730, 119]] },
+  rightBase: { x: 555, y: 502, anchor: "start", leader: [[590, 484]] },
+};
+
+const corners = Object.entries(vCorners).map(([name, point], index) => ({
+  point,
+  letter: String.fromCharCode(65 + index),
+  ...cornerPlaces[name as keyof typeof vCorners],
+}));
 
 const width = {
   y: 610,
@@ -110,6 +133,45 @@ const height = {
   top: CENTER[1] - half * SCALE,
   bottom: CENTER[1] + half * SCALE,
 };
+
+/** Every label that always shows: the corners, the edge angles, the sizes. */
+export function emblemLabels(): EmblemLabel[] {
+  return [
+    ...corners.map(({ letter, point, x, y, anchor }) => ({
+      text: `${letter} ${coordinate(point[0])}, ${coordinate(point[1])}`,
+      x,
+      y,
+      anchor,
+    })),
+    ...edgeMarks.map((mark) => {
+      const [x, y] = map(mark.at);
+      return {
+        text: degrees(mark.value),
+        x: Math.round(x + mark.dx),
+        y: Math.round(y + mark.dy),
+        anchor: "start" as const,
+      };
+    }),
+    {
+      text: vSize.width.toFixed(3),
+      x: CENTER[0],
+      y: width.y + 36,
+      anchor: "middle",
+    },
+    {
+      text: vSize.height.toFixed(3),
+      x: height.x + 18,
+      y: CENTER[1] + 6,
+      anchor: "start",
+    },
+  ];
+}
+
+/** The lines from the corners to the labels that sit away from them. */
+const labelLeaders = (): ArtShape[] =>
+  corners.flatMap(({ point, leader: path }) =>
+    path ? [leader([map(point), ...path], { part: "label-leader" })] : [],
+  );
 
 function grid(): ArtShape[] {
   const { width: w, height: h } = boardOf("hero");
@@ -134,10 +196,15 @@ function grid(): ArtShape[] {
   return [...across, ...down];
 }
 
-/** The emblem's shapes; without `labels`, only the eye and the facets. */
+/**
+ * The emblem's shapes; without `labels`, only the eye and the facets.
+ * Without `leaders`, no lines to the corner labels: for a copy of the
+ * drawing that carries no text (the share image).
+ */
 export function shapes({
   labels = true,
-}: { labels?: boolean } = {}): ArtShape[] {
+  leaders = true,
+}: { labels?: boolean; leaders?: boolean } = {}): ArtShape[] {
   const ringCenter = map([vEye.ring.cx, vEye.ring.cy]);
   const core: ArtShape[] = [
     eye(ringCenter, vEye.ring.r * SCALE, { part: "eye", order: 1 }),
@@ -167,59 +234,36 @@ export function shapes({
     ...edgeMarks.map((mark) =>
       angleMark(map(mark.at), mark.from, mark.to, 56, { order: 8 }),
     ),
+    ...(leaders ? labelLeaders() : []),
   ];
 }
 
 function Labels() {
   return (
     <>
-      {lettered.map(({ name, letter, point }) => {
-        const [x, y] = map(point);
-        const { dx, dy, anchor } = labelAt(point);
-        return (
-          <text
-            key={name}
-            className="art-label"
-            x={Math.round(x + dx)}
-            y={Math.round(y + dy)}
-            textAnchor={anchor}
-          >
-            {`${letter} ${coordinate(point[0])}, ${coordinate(point[1])}`}
-          </text>
-        );
-      })}
-      {edgeMarks.map((mark) => {
-        const [x, y] = map(mark.at);
-        return (
-          <text
-            key={mark.from}
-            className="art-label"
-            x={Math.round(x + mark.dx)}
-            y={Math.round(y + mark.dy)}
-          >
-            {degrees(mark.value)}
-          </text>
-        );
-      })}
-      <text
-        className="art-label"
-        x={CENTER[0]}
-        y={width.y + 36}
-        textAnchor="middle"
-      >
-        {vSize.width.toFixed(3)}
-      </text>
-      <text className="art-label" x={height.x + 18} y={CENTER[1] + 6}>
-        {vSize.height.toFixed(3)}
-      </text>
+      {/* The leaders hide with the labels they lead to. */}
+      <g className="art-label">
+        <ArtShapes shapes={labelLeaders()} rendering="drawn" />
+      </g>
+      {emblemLabels().map(({ text, x, y, anchor }) => (
+        <text
+          key={`${x}-${y}`}
+          className="art-label"
+          x={x}
+          y={y}
+          textAnchor={anchor}
+        >
+          {text}
+        </text>
+      ))}
       {vFacets.map((facet, i) => {
         const angles = facetAngles(facet);
-        const corners = facet.corners.map(map);
-        const [cx, cy] = corners.reduce(
+        const points = facet.corners.map(map);
+        const [cx, cy] = points.reduce(
           ([sx, sy], [x, y]) => [sx + x / 3, sy + y / 3],
           [0, 0],
         );
-        return corners.map(([x, y], k) => (
+        return points.map(([x, y], k) => (
           <text
             key={`${i}-${k}`}
             className="art-label art-facet-angle"
@@ -298,7 +342,10 @@ export function BuiltEmblem({
         window={small ? smallWindow : undefined}
         className={className}
       >
-        <ArtShapes shapes={shapes({ labels: withLabels })} rendering="drawn" />
+        <ArtShapes
+          shapes={shapes({ labels: withLabels, leaders: false })}
+          rendering="drawn"
+        />
         {withLabels ? <Labels /> : null}
       </ArtFrame>
       {withLabels && words ? <Caption words={words.emblem} /> : null}

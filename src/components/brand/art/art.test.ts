@@ -1,8 +1,15 @@
+import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { CornerFacets } from "@/components/brand/frames/corner-facet";
+import { NumberFacet } from "@/components/brand/frames/number-facet";
+import { Glyph } from "@/components/brand/glyph";
+import { glyphNames } from "@/components/brand/marks/shapes";
+import { MapArt } from "@/components/maps/map-art";
 import { ar } from "@/lib/i18n/dictionaries/ar";
 import { en } from "@/lib/i18n/dictionaries/en";
+import { countryMaps } from "@/lib/maps";
 
 import { artProblems, cropProblems } from "./checks";
 import { logoFacets, type ArtShape } from "./kit";
@@ -104,6 +111,36 @@ describe("the logo's own facets", () => {
     expect(artProblems([bent, ...rest], "hero")).toEqual([
       "a logo facet that is not one of the V's four",
     ]);
+  });
+});
+
+describe("computed numbers", () => {
+  // Node and the browser differ in the last digit of a sine or a cosine, so
+  // an unrounded one is a hydration mismatch.
+  const unrounded = (markup: string) => markup.match(/\d\.\d{4,}/g) ?? [];
+
+  it.each(artPieces.map((piece) => [piece.name, piece] as const))(
+    "%s writes at most three decimals into its markup",
+    (_, piece) => {
+      for (const options of [undefined, { crop: true }]) {
+        const markup = renderToStaticMarkup(piece.render(en.art, options));
+        expect(unrounded(markup)).toEqual([]);
+      }
+    },
+  );
+
+  it("nor do the marks, the maps and the frames", () => {
+    const rest = [
+      ...glyphNames.map((name) => createElement(Glyph, { name })),
+      ...Object.values(countryMaps).map((country) =>
+        createElement(MapArt, { country, locale: "en", words: en.art.map }),
+      ),
+      createElement(CornerFacets, { sides: ["built", "seen"] }),
+      createElement(NumberFacet),
+    ];
+    for (const piece of rest) {
+      expect(unrounded(renderToStaticMarkup(piece))).toEqual([]);
+    }
   });
 });
 

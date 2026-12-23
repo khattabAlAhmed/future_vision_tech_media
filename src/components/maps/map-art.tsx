@@ -1,6 +1,7 @@
 import { useId, type CSSProperties } from "react";
 
 import { ArtFrame } from "@/components/brand/art/art-frame";
+import { fixed } from "@/components/brand/art/geometry";
 import { ArtShapes } from "@/components/brand/art/render";
 import type { Dictionary } from "@/lib/i18n/dictionary";
 import type { Locale } from "@/lib/i18n/editions";
@@ -11,7 +12,7 @@ import { mapGeometry, RING } from "./map-shapes";
 /** The dots arrive in this many steps, outwards from the main city. */
 const WAVES = 8;
 
-const one = (value: number) => Math.round(value * 10) / 10;
+const one = (value: number) => fixed(value, 1);
 
 /**
  * One country as a dot field inside its coast, with its cities as facet

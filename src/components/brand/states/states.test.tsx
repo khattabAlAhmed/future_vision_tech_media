@@ -3,11 +3,16 @@ import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { pointsOf } from "@/components/brand/art/kit";
 import { states } from "@/components/brand/art/registry";
 import { ar } from "@/lib/i18n/dictionaries/ar";
 import { en } from "@/lib/i18n/dictionaries/en";
 
-import { AssistantFace, assistantStates } from "./assistant-face";
+import {
+  AssistantFace,
+  assistantStates,
+  shapes as assistantShapes,
+} from "./assistant-face";
 import { crack, ErrorArt, shapes as errorShapes } from "./error-art";
 import {
   failedOffset,
@@ -157,6 +162,33 @@ describe("the assistant's face", () => {
       ),
     );
     expect(new Set(drawings).size).toBe(assistantStates.length);
+  });
+
+  // covers: AC-Y5 (the face never jumps between states)
+  it("keeps the orb's size and place in every state", () => {
+    const orbs = assistantStates.map((state) => {
+      const filled = assistantShapes(state)
+        .flatMap((shape) => shape.circles ?? [])
+        .filter((circle) => circle.stroke && circle.fill);
+      return filled.map(({ cx, cy, r }) => [cx, cy, r]);
+    });
+    expect(orbs).toEqual(assistantStates.map(() => [[24, 24, 17]]));
+  });
+
+  // covers: AC-Y5 (three two tone slivers of the V, clear of the orb)
+  it("thinks with three slivers that never touch the orb as they turn", () => {
+    const slivers = assistantShapes("thinking").filter(
+      (shape) => shape.part === "orbit",
+    );
+    expect(slivers.every((shape) => shape.logo)).toBe(true);
+    expect(slivers.map((shape) => shape.polys[0]?.fill)).toEqual(
+      Array.from({ length: 3 }, () => ["light", "dark"]).flat(),
+    );
+    for (const [x, y] of slivers.flatMap(pointsOf)) {
+      const radius = Math.hypot(x - 24, y - 24);
+      expect(radius).toBeGreaterThan(18);
+      expect(radius).toBeLessThan(24);
+    }
   });
 
   it("is decoration unless its caller names it", () => {
