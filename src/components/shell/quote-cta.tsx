@@ -32,7 +32,7 @@ export function QuoteButton({
   );
 }
 
-/** The same action as an icon button, for the compact header below `lg`. */
+/** The same action as an icon button, for the header on narrow screens. */
 export function QuoteIconButton({
   target,
   label,

@@ -20,13 +20,6 @@ describe("LogoLockup", () => {
     expect(mark).toMatch(/^<svg[^>]*role="img"/);
   });
 
-  it("collapses to the name alone on small screens, hidden from readers", () => {
-    const html = render({ brand: brands[1] ?? "", collapse: true });
-    expect(html).toContain(
-      '<span aria-hidden="true" class="sm:hidden">Future Vision</span>',
-    );
-  });
-
   it("never mirrors the V", () => {
     for (const variant of ["horizontal", "stacked", "mark"] as const) {
       expect(render({ brand: brands[0] ?? "", variant })).not.toMatch(

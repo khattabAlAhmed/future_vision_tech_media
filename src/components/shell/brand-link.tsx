@@ -5,13 +5,18 @@ import { LogoMark } from "@/components/brand/logo-mark";
 import { cn } from "@/lib/cn";
 import type { Edition } from "@/lib/i18n/editions";
 import { editionPath } from "@/lib/i18n/paths";
+import { compactBrand } from "@/lib/nav/nav";
 
 import type { ShellSettings } from "./shell-data";
 
 /**
  * The brand link home (spec 0009, AC-14): the horizontal lockup (the logo
- * mark beside the short name in the display face), shortened below `sm`. The compact form (the island) is the mark alone. The link's
- * name is always the short name (or "Home" without settings).
+ * mark beside the short name in the display face). The header bar's own width
+ * picks how much shows: the whole short name where the bar holds little else,
+ * the name without its trade line beside the full nav and on phones, and the
+ * mark alone when the text is very large. The compact form (the island) is
+ * the mark alone. The link's name is always the short name (or "Home"
+ * without settings), so hidden parts stay for screen readers.
  */
 export function BrandLink({
   edition,
@@ -29,12 +34,14 @@ export function BrandLink({
 }) {
   const brand = settings?.brandShort?.trim();
   const name = brand || homeLabel;
+  const shortName = brand ? compactBrand(brand) : "";
+  const trade = brand ? brand.slice(shortName.length).trim() : "";
 
   return (
     <Link
       href={editionPath(edition)}
       className={cn(
-        "flex min-h-11 min-w-11 shrink-0 items-center gap-3 font-display text-heading-4 font-bold text-ink",
+        "flex min-h-11 min-w-11 shrink-0 items-center gap-[0.3em] font-display text-heading-4 font-bold text-ink",
         className,
       )}
     >
@@ -46,7 +53,17 @@ export function BrandLink({
           <span className="sr-only">{name}</span>
         </>
       ) : (
-        <LogoLockup brand={brand} collapse />
+        <>
+          <LogoLockup
+            brand={shortName}
+            className="whitespace-nowrap @max-[20rem]/header:[&>span]:sr-only"
+          />
+          {trade ? (
+            <span className="whitespace-nowrap @max-2xl/header:sr-only @nav/header:sr-only">
+              {trade}
+            </span>
+          ) : null}
+        </>
       )}
     </Link>
   );

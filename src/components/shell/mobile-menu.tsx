@@ -19,7 +19,7 @@ const MobileSheet = dynamic(() => loadSheet().then((m) => m.MobileSheet), {
 });
 
 /**
- * The menu below `lg` (spec 0009, AC-12). The server renders it as a
+ * The menu wherever the full nav does not fit (spec 0009, AC-12). The server renders it as a
  * `<details>` (children) that works on its own without JavaScript. With
  * JavaScript, a press on its summary opens the sheet instead: the chunk loads
  * on the first press, and if it fails the `<details>` opens natively. The

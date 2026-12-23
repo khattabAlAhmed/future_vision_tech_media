@@ -25,7 +25,7 @@ import { MobileMenu } from "./mobile-menu";
 import type { SheetDoor } from "./mobile-sheet";
 
 /**
- * The menu below `lg` (spec 0009, AC-12). As plain HTML it is a native
+ * The menu wherever the full nav does not fit (spec 0009, AC-12). As plain HTML it is a native
  * disclosure holding every door (name, hint, intro, service links), the CTA,
  * the switches and the motion switch, so it works without JavaScript.
  * `MobileMenu` turns a press on it into the sheet, which gets the same

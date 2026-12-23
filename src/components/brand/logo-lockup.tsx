@@ -16,14 +16,11 @@ export type LogoLockupVariant = "horizontal" | "stacked" | "mark";
 export function LogoLockup({
   brand,
   variant = "horizontal",
-  collapse = false,
   className,
   markClassName,
 }: {
   brand: string;
   variant?: LogoLockupVariant;
-  /** Horizontal only: below `sm`, show the name without its trade line. */
-  collapse?: boolean;
   className?: string;
   markClassName?: string;
 }) {
@@ -38,8 +35,8 @@ export function LogoLockup({
   }
 
   const name = compactBrand(full);
+  const trade = full.slice(name.length).replace(/^\s*\|\s*/, "");
   if (variant === "stacked") {
-    const trade = full.slice(name.length).replace(/^\s*\|\s*/, "");
     return (
       <span
         data-lockup="stacked"
@@ -48,7 +45,12 @@ export function LogoLockup({
           className,
         )}
       >
-        <LogoMark className={cn("h-24 w-auto", markClassName)} />
+        {/* The V's tip and eye sit left of its box's middle (the right wing
+            is longer), so half of that is given back to look centred. The V
+            never mirrors, so this is the same way in both directions. */}
+        <LogoMark
+          className={cn("h-24 w-auto translate-x-[3.5%]", markClassName)}
+        />
         <span className="flex flex-col">
           <span className="text-heading-2 font-bold">{name}</span>
           {trade ? (
@@ -72,12 +74,24 @@ export function LogoLockup({
       )}
     >
       <LogoMark className={cn("h-9 w-auto shrink-0", markClassName)} />
-      {collapse ? (
-        <span aria-hidden="true" className="sm:hidden">
-          {name}
+      {trade ? (
+        // On a narrow line the name breaks before its trade line, never
+        // inside either, and the bar between them goes. The bar hangs off
+        // the trade line's start, over a space of its own width that the
+        // name keeps for it. When the trade line starts a new line, the bar
+        // falls outside this box and is clipped.
+        <span className="overflow-x-clip">
+          <span className="inline-block after:invisible after:whitespace-pre after:content-['_|_']">
+            {name}
+          </span>
+          <span className="relative inline-block">
+            <span className="absolute end-full top-0 whitespace-pre"> | </span>
+            {trade}
+          </span>
         </span>
-      ) : null}
-      <span className={collapse ? "max-sm:sr-only" : undefined}>{full}</span>
+      ) : (
+        <span>{full}</span>
+      )}
     </span>
   );
 }

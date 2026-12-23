@@ -44,6 +44,13 @@
   --spacing-section: clamp(4rem, 2rem + 8vw, 10rem);
   --container-site: 88rem;
   --container-prose: 42rem;
+  /*
+   * The header bar's own widths (site-header.tsx): the full nav fits in all
+   * four editions from the first, with every door hint from the second.
+   * Below the first, the menu holds the doors and links.
+   */
+  --container-nav: 78rem;
+  --container-nav-wide: 88rem;
 }
 
 /*
@@ -119,6 +126,38 @@
 @custom-variant motion-still (&:where(html[data-motion="still"] *));
 /* The visitor's light theme (spec 0011), whatever region the element sits in. */
 @custom-variant theme-light (&:where(html[data-theme="light"] *));
+
+/*
+ * `split:` is `lg:` that also answers to the text size: side by side only
+ * while the nearest `@container/split` is 50rem wide, so at 200% text the
+ * columns stack before they break words. For columns that hold headings.
+ */
+@custom-variant split {
+  @media (width >= 64rem) {
+    @container split (width >= 50rem) {
+      @slot;
+    }
+  }
+}
+
+/*
+ * Column gaps for the twelve column grids: the usual rem gap, held to its
+ * share of the screen where the grid starts (lg or md). At 100% text nothing
+ * changes; at 200% the eleven gaps would otherwise outgrow the screen
+ * (WCAG 1.4.10). Set row gaps apart, with `gap-y-*`.
+ */
+@utility gap-x-fit-lg-* {
+  column-gap: min(
+    calc(var(--spacing) * --value(integer)),
+    calc(100vw * --value(integer) / 256)
+  );
+}
+@utility gap-x-fit-md-* {
+  column-gap: min(
+    calc(var(--spacing) * --value(integer)),
+    calc(100vw * --value(integer) / 192)
+  );
+}
 
 /*
  * Tones. The site is dark first: :root holds the dark values. A light section
@@ -481,6 +520,8 @@ html:lang(en) [lang="ar"] {
     font-family: var(--font-sans-stack);
     font-size: var(--fs-body);
     line-height: var(--lh-body);
+    /* A word wider than its column (large text) wraps, never spills out. */
+    overflow-wrap: break-word;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -547,6 +588,7 @@ html:lang(en) [lang="ar"] {
    */
   .site-header-bar {
     position: relative;
+    isolation: isolate;
     height: 100%;
     border-block-end: 1px solid transparent;
     transition:
@@ -557,6 +599,8 @@ html:lang(en) [lang="ar"] {
   .site-header-bar::before {
     content: "";
     position: absolute;
+    /* Behind the logo and the menu, over the page: it darkens only the hero. */
+    z-index: -1;
     inset-inline: 0;
     inset-block-start: 0;
     block-size: calc(var(--header-h) * 1.6);

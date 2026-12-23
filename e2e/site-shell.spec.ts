@@ -98,7 +98,7 @@ for (const edition of editionKeys) {
     test("the doors list Built then Seen with the edition's services", async ({
       page,
     }) => {
-      desktopOnly("the doors show in the bar from lg up");
+      desktopOnly("the doors show in the bar where the full nav fits");
       await page.goto(path(edition));
       const nav = page.getByRole("navigation", { name: t.mainNav });
       const summaries = nav.locator("details[name='site-door'] > summary");
@@ -201,18 +201,27 @@ for (const edition of editionKeys) {
       request,
     }) => {
       desktopOnly("HTTP checks, desktop only");
-      await page.goto(path(edition, web));
+      // The server HTML already holds every link: no need for the images.
+      await page.goto(path(edition, web), { waitUntil: "domcontentloaded" });
       const hrefs = await shellHrefs(page);
       expect(hrefs.length).toBeGreaterThan(0);
       for (const href of hrefs) {
         expect(href, "no empty or # link").not.toMatch(/^(#.*)?$/);
-        if (href.startsWith("/")) {
-          const response = await request.get(href);
-          expect(response.status(), href).toBe(200);
-        } else {
+        if (!href.startsWith("/"))
           expect(href).toMatch(/^(https:\/\/|mailto:|tel:\+)/);
-        }
       }
+      // The bar, its menu and the footer repeat the same pages, so each URL
+      // is asked for once, a few at a time.
+      const waiting = [...new Set(hrefs.filter((h) => h.startsWith("/")))];
+      expect(waiting.length).toBeGreaterThan(0);
+      await Promise.all(
+        Array.from({ length: 4 }, async () => {
+          for (let href = waiting.shift(); href; href = waiting.shift()) {
+            const response = await request.get(href);
+            expect(response.status(), href).toBe(200);
+          }
+        }),
+      );
     });
 
     // covers: AC-10
@@ -229,6 +238,87 @@ for (const edition of editionKeys) {
     });
   });
 }
+
+/**
+ * What is wrong with the header bar right now: every visible label that
+ * breaks onto a second line, and every label or control past the screen's
+ * sides. Text inside closed disclosures and for screen readers is left out.
+ */
+const barFaults = (page: Page) =>
+  page.locator(".site-header-bar").evaluate((bar) => {
+    const width = document.documentElement.clientWidth;
+    const faults: string[] = [];
+    const outside = (box: DOMRect) => box.left < 0 || box.right > width;
+    const texts = document.createTreeWalker(bar, NodeFilter.SHOW_TEXT);
+    while (texts.nextNode()) {
+      const node = texts.currentNode;
+      const words = node.textContent?.trim();
+      if (!words || !node.parentElement?.checkVisibility()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const boxes = [...range.getClientRects()].filter((box) => box.width > 1);
+      // Screen reader text is clipped to one pixel by its parent.
+      if (node.parentElement.closest(".sr-only") || boxes.length === 0)
+        continue;
+      if (new Set(boxes.map((box) => Math.round(box.top))).size > 1)
+        faults.push(`"${words}" wraps`);
+      if (boxes.some(outside)) faults.push(`"${words}" is off screen`);
+    }
+    for (const control of bar.querySelectorAll("a, button, summary")) {
+      const box = control.getBoundingClientRect();
+      if (control.checkVisibility() && outside(box))
+        faults.push(`${control.textContent?.trim()} is off screen`);
+    }
+    return faults;
+  });
+
+for (const edition of editionKeys) {
+  // covers: AC-3, AC-7, AC-12, AC-18
+  test(`/${edition} header: labels stay on one line and on the screen`, async ({
+    page,
+  }) => {
+    desktopOnly("sets its own widths");
+    await page.goto(path(edition));
+    await page.evaluate(() => document.fonts.ready);
+    const nav = page.locator(".site-header-bar nav").first();
+    const menu = page.locator(".site-header-bar [data-site-menu]");
+    // 1263 is a 1280 laptop with a classic Windows scroll bar.
+    for (const [width, full] of [
+      [320, false],
+      [1024, false],
+      [1263, true],
+      [1280, true],
+      [1440, true],
+    ] as const) {
+      await page.setViewportSize({ width, height: 800 });
+      // Either the full nav or the menu, never both and never neither.
+      await expect(nav).toBeVisible({ visible: full });
+      await expect(menu).toBeVisible({ visible: !full });
+      await expect
+        .poll(() => barFaults(page), { message: `at ${width}px` })
+        .toEqual([]);
+    }
+
+    // Text at 200% (WCAG 1.4.4, 1.4.10).
+    await page.addStyleTag({ content: "html { font-size: 200% }" });
+    for (const width of [320, 1024, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect
+        .poll(() => barFaults(page), { message: `at ${width}px, 200% text` })
+        .toEqual([]);
+    }
+  });
+}
+
+// covers: AC-9 (the scrim darkens the page, never the logo and the menu)
+test("the header's scrim is painted behind its content", async ({ page }) => {
+  await page.goto(path("en"));
+  const layers = await page.locator(".site-header-bar").evaluate((bar) => ({
+    scrim: getComputedStyle(bar, "::before").zIndex,
+    own: getComputedStyle(bar).isolation,
+  }));
+  expect(layers).toEqual({ scrim: "-1", own: "isolate" });
+});
 
 // covers: AC-8 (spec 0009)
 test("on a Saudi only service the market switch goes to the Yemen home", async ({
@@ -254,7 +344,7 @@ test.describe("without JavaScript", () => {
     await expect(header).toHaveCSS("position", "absolute");
 
     const isDesktop = test.info().project.name === "desktop";
-    // From lg up the doors sit in the bar; below it, inside the menu.
+    // On the desktop project the doors sit in the bar; on mobile, in the menu.
     const scope = page.getByRole("navigation", {
       name: isDesktop ? text.en.mainNav : "Site menu",
     });

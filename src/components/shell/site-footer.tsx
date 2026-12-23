@@ -128,11 +128,11 @@ export async function SiteFooter() {
         ) : null}
 
         {hasColumns || hasContact ? (
-          <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-fit-lg-12">
             {hasColumns ? (
               <nav
                 aria-label={ui.shell.footerNav}
-                className="grid gap-12 sm:col-span-2 sm:grid-cols-2 lg:col-span-3 lg:grid-cols-3"
+                className="grid gap-12 sm:col-span-2 sm:grid-cols-2 lg:col-span-3 lg:grid-cols-3 lg:gap-x-fit-lg-12"
               >
                 {serviceColumns.map((side) => (
                   <Column key={side} title={ui.shell.columns[side]}>

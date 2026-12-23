@@ -30,6 +30,12 @@ const headerId = "site-header";
  * from published site settings and services. Doors, the market control and
  * the small screen menu are native disclosures, so it all works as plain
  * HTML; `ShellEnhance` adds the scroll states and the close behaviour.
+ *
+ * What the bar holds follows its own width in rem, not the screen's, so it
+ * answers to larger text too: the full nav from `--container-nav`, the menu
+ * below it. In the full nav the brand drops its trade line, because the door
+ * hints say the same words. Labels never wrap.
+ *
  * Built to exactly `--header-h`; `absolute` without JavaScript, fixed once
  * the motion head script has run (globals.css, `.site-header`).
  */
@@ -73,6 +79,10 @@ export async function SiteHeader() {
     }),
   );
 
+  // The Saudi editions carry one more link, so their hints need a wider bar.
+  const hintClassName =
+    links.length > 2 ? "@max-nav-wide/header:hidden" : undefined;
+
   const cta = ctaTarget({
     whatsapp: settings?.whatsapp,
     edition,
@@ -85,9 +95,9 @@ export async function SiteHeader() {
     );
 
   return (
-    <header id={headerId} className="site-header">
-      <div className="site-header-bar @container">
-        <Container className="flex h-full items-center gap-4 lg:gap-8">
+    <header id={headerId} className="site-header @container/header">
+      <div className="site-header-bar">
+        <Container className="flex h-full items-center gap-2 @nav/header:gap-5 @nav-wide/header:gap-8">
           <BrandLink
             edition={edition}
             settings={settings}
@@ -96,7 +106,7 @@ export async function SiteHeader() {
           {doors.length > 0 || links.length > 0 ? (
             <nav
               aria-label={ui.shell.mainNav}
-              className="hidden items-center gap-1 lg:flex"
+              className="hidden shrink-0 items-center @nav/header:flex @nav-wide/header:gap-1"
             >
               {doors.map((door) => (
                 <HeaderDoor
@@ -104,47 +114,52 @@ export async function SiteHeader() {
                   door={door}
                   edition={edition}
                   locale={locale}
+                  hintClassName={hintClassName}
                 />
               ))}
               {links.map((link) => (
                 <Link
                   key={link.id}
                   href={link.href}
-                  className="flex min-h-11 items-center px-3 font-display text-body font-semibold text-ink hover:text-highlight"
+                  className="flex min-h-11 items-center px-2.5 font-display text-body font-semibold whitespace-nowrap text-ink hover:text-highlight @nav-wide/header:px-3"
                 >
                   {link.label}
                 </Link>
               ))}
             </nav>
           ) : null}
-          <div className="ms-auto flex items-center gap-1 lg:gap-4">
+          <div className="ms-auto flex shrink-0 items-center gap-1 @nav-wide/header:gap-3">
             <MarketMenu
               locale={locale}
               market={market}
               dictionary={dictionary}
-              className="hidden lg:block"
+              className="hidden @nav/header:block"
             />
             <LanguageSwitch
               className={cn(
                 textLinkStyles({ size: "small" }),
-                "hidden min-h-11 items-center px-2 lg:inline-flex",
+                "hidden min-h-11 items-center px-2 whitespace-nowrap @nav/header:inline-flex",
               )}
             />
-            {/* With very large text on a narrow screen, the toggle and the quote
-                icon step into the menu, which holds both (WCAG 1.4.10). */}
-            <ThemeToggle text={ui.theme} className="@max-[15rem]:hidden" />
+            {/* On the narrowest screens, or with very large text, the toggle and
+                then the quote icon step into the menu, which holds both
+                (WCAG 1.4.10). */}
+            <ThemeToggle
+              text={ui.theme}
+              className="@max-[23rem]/header:hidden"
+            />
             {cta ? (
               <>
                 <QuoteButton
                   target={cta}
                   label={ui.shell.cta.label}
-                  className="ms-2 max-lg:hidden"
+                  className="ms-2 shrink-0 whitespace-nowrap @max-3xl/header:hidden"
                 />
                 <QuoteIconButton
                   target={cta}
                   label={ui.shell.cta.label}
                   newTabLabel={ui.opensInNewTab}
-                  className="lg:hidden @max-[15rem]:hidden"
+                  className="@max-[15rem]/header:hidden @3xl/header:hidden"
                 />
               </>
             ) : null}
@@ -164,7 +179,7 @@ export async function SiteHeader() {
                   />
                 ) : null
               }
-              className="lg:hidden"
+              className="@nav/header:hidden"
             />
           </div>
         </Container>
@@ -191,7 +206,7 @@ export async function SiteHeader() {
               data-island-door={side}
               data-door={side}
               aria-label={ui.shell.door.chip(text.name)}
-              className="island-chip relative hidden size-11 cursor-pointer items-center justify-center text-highlight hover:bg-surface lg:flex"
+              className="island-chip relative hidden size-11 cursor-pointer items-center justify-center text-highlight hover:bg-surface @nav/header:flex"
             >
               <Glyph name={side} />
               <span aria-hidden="true" className="island-chip-label">
@@ -204,7 +219,7 @@ export async function SiteHeader() {
               target={cta}
               label={ui.shell.cta.label}
               newTabLabel={ui.opensInNewTab}
-              className="lg:hidden"
+              className="@nav/header:hidden"
             />
           ) : null}
           <button

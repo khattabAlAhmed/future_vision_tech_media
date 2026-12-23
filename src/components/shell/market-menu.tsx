@@ -30,7 +30,7 @@ export function MarketMenu({
 }) {
   return (
     <details className={cn("group/market relative", className)}>
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 px-2 text-small text-ink select-none [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 px-2 text-small whitespace-nowrap text-ink select-none [&::-webkit-details-marker]:hidden">
         <span className="sr-only">{`${dictionary.marketSwitchLabel}: `}</span>
         {dictionary.market[market]}
         <Icon

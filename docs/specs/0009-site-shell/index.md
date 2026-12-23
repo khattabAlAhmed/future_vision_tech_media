@@ -1,6 +1,7 @@
 # 0009. Site shell: a door led header that turns into a facet island, and a managed footer
 
 **Date**: 2026-10-21
+**Updated**: 2026-12-23 (the bar now follows its own width, see the note above the acceptance criteria)
 **Status**: In Progress
 
 ## Summary
@@ -20,6 +21,13 @@ Reasoning and options: see [rationale.md](rationale.md).
 - As a visitor on a weak phone, or with JavaScript off, I want the navigation and footer to work as plain HTML, so the site never locks me out.
 - As an editor, I want a new or hidden service to show up in, or drop out of, the menus and footer on publish, and the door intro lines to be editable, so the navigation never drifts from the content.
 - As a developer shipping later pages (work, about, contact, legal), I want to add one entry to a list and have the page appear in the header and footer, so no page wires its own navigation.
+
+**Width rule, since 2026-12-23.** The full nav did not fit at 1280px: labels wrapped, and on `/sa` the quote button left the screen. The bar now answers to its own width in `rem` (a container query on `.site-header`), so it also answers to larger text. Where a criterion below speaks of the bar's layout "below `lg`" or "from `lg` up", read it as follows. The panel previews and `--header-h` keep the real `lg` breakpoint.
+
+- From `--container-nav` (78rem) up: the full nav, with the name without its trade line (`compactBrand`). The accessible name stays `brandShort`.
+- Below it: the menu instead of the nav, with the whole `brandShort` from 42rem up and the compact name under that. The quote button keeps its label down to 48rem, then becomes the icon button.
+- The door hints always show in the full nav on `/ar` and `/en`. The Saudi editions carry one more link, so theirs show from `--container-nav-wide` (88rem).
+- No label in the bar ever wraps or leaves the screen, from 320px up and at 200% text. The scrim is painted behind the logo and the nav.
 
 **Acceptance criteria**:
 - **AC-1**: `src/app/(site)/[edition]/layout.tsx` renders `<SiteHeader />` after `SkipLink` and before `<PageTransition>`, and `<SiteFooter />` after it, so neither crossfades on navigation. This holds on every page under `[edition]` (home, service, design preview, both not found bodies) in all four editions. `EditionBar` is deleted: the home placeholder, the design page, the service page and `EditionNotFound` drop it. Pages keep their own `<main id="main" tabIndex={-1}>`. The home placeholder drops its `MotionSwitch` (it moves to the footer). The header and footer read published content only (no `draftMode()` read, no draft content), so every page stays prerendered and the header and footer text sits in the server HTML.

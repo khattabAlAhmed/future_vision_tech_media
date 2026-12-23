@@ -57,17 +57,29 @@ export function HeaderDoor({
   door,
   edition,
   locale,
+  hintClassName,
 }: {
   door: DoorData;
   edition: Edition;
   locale: Locale;
+  /** Hides the hint where the bar has no room for it. */
+  hintClassName?: string;
 }) {
   const { side, text, services, overview } = door;
   const label = (
     <>
       <Glyph name={side} className="text-highlight" />
-      <span className="font-display text-body font-semibold">{text.name}</span>
-      <span className="text-small text-ink-muted">{text.hint}</span>
+      <span className="font-display text-body font-semibold whitespace-nowrap">
+        {text.name}
+      </span>
+      <span
+        className={cn(
+          "text-small whitespace-nowrap text-ink-muted",
+          hintClassName,
+        )}
+      >
+        {text.hint}
+      </span>
     </>
   );
   const caret = (
