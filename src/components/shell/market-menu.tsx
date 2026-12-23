@@ -1,7 +1,5 @@
-import { CaretDownIcon } from "@phosphor-icons/react/ssr";
-
 import { MarketLink } from "@/components/i18n/market-switch";
-import { Icon } from "@/components/ui/icon";
+import { SpriteIcon } from "@/components/ui/sprite";
 import { textLinkStyles } from "@/components/ui/text-link";
 import { cn } from "@/lib/cn";
 import type { Dictionary } from "@/lib/i18n/dictionary";
@@ -29,15 +27,11 @@ export function MarketMenu({
   className?: string;
 }) {
   return (
-    <details className={cn("group/market relative", className)}>
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 px-2 text-small whitespace-nowrap text-ink select-none [&::-webkit-details-marker]:hidden">
+    <details className={cn("relative", className)}>
+      <summary className="flex min-h-11 items-center gap-1.5 px-2 text-small whitespace-nowrap select-none">
         <span className="sr-only">{`${dictionary.marketSwitchLabel}: `}</span>
         {dictionary.market[market]}
-        <Icon
-          icon={CaretDownIcon}
-          size="sm"
-          className="text-ink-muted transition-transform duration-200 group-open/market:rotate-180"
-        />
+        <SpriteIcon name="caret" size="sm" className="shell-caret" />
       </summary>
       <nav
         aria-label={dictionary.marketSwitchLabel}

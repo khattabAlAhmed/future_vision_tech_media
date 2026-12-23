@@ -59,7 +59,7 @@ Run `npm run seed` first. "Strong" means a device with more than 4 GB and more t
 - [x] Full layer weight: script resources after the `fv-motion-load` mark, summed `transferSize` → AC-11
 
 ## Known open items from the build
-- AC-11 tap delay sits at the 200 ms limit in this lab: medians from 96 to 272 ms across runs on the same build (a no handler tap costs about 72 ms; the switch adds about 110 ms of React Aria press handling and React work at 4x CPU). Gaining real margin likely means native radios instead of a React Aria `RadioGroup`, the spec's runner up, which is an `/architect` call.
+- AC-11 tap delay sits at the 200 ms limit in this lab: medians from 96 to 272 ms across runs on the same build (a no handler tap costs about 72 ms; the switch adds about 110 ms of React Aria press handling and React work at 4x CPU). Update 2026-12-23: the switch now uses native radios, and the header and island no longer restyle the whole page while scrolling. AC-11 is still open: the last runs were on battery with an unstable processor speed, and need repeating on mains power.
 - Spec deviation, approved during the build: `PageTransition` is keyed by pathname and animates only `enter` and `exit` (default `"none"`), and is `"none"` until mounted. The spec's non keyed `default="fv-page"` crossfaded the page on every Suspense reveal and lost a Tab about 1 s after load. At still, React still calls `startViewTransition` on a page swap, but `:root[data-motion="still"] { view-transition-name: none }` means no page image is captured. `/architect` should record this and reword AC-5's check.
 
 ## Acceptance-criteria coverage

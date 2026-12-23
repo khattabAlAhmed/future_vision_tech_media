@@ -12,23 +12,21 @@ import { VisuallyHidden } from "./visually-hidden";
 /**
  * The inline link look. Exported for links that are not a TextLink, such as
  * the language and market switches (plain <a>, a full page load).
+ * `.link-line` is in globals.css; a utility beside it still wins.
  */
-export const textLinkStyles = cva(
-  "wrap-break-word underline decoration-1 underline-offset-[0.2em] transition-[text-decoration-thickness] duration-150 hover:decoration-2",
-  {
-    variants: {
-      tone: {
-        link: "text-link",
-        ink: "text-ink",
-      },
-      size: {
-        inherit: "",
-        small: "text-small",
-      },
+export const textLinkStyles = cva("link-line", {
+  variants: {
+    tone: {
+      link: "text-link",
+      ink: "text-ink",
     },
-    defaultVariants: { tone: "link", size: "inherit" },
+    size: {
+      inherit: "",
+      small: "text-small",
+    },
   },
-);
+  defaultVariants: { tone: "link", size: "inherit" },
+});
 
 export type TextLinkProps = VariantProps<typeof textLinkStyles> & {
   href: string;

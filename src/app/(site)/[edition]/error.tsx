@@ -65,7 +65,11 @@ export default function EditionError({ retry }: { retry: () => void }) {
                 // A full page load: a broken client state must not survive it.
                 <a
                   href={editionPath(edition)}
-                  className={buttonStyles({ variant: "ghost", size: "lg" })}
+                  className={buttonStyles({
+                    variant: "ghost",
+                    size: "lg",
+                    className: "px-8",
+                  })}
                 >
                   {text.home}
                 </a>

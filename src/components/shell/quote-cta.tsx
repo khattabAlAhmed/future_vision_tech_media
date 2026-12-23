@@ -1,11 +1,9 @@
-import { WhatsappLogoIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 
-import { Glyph } from "@/components/brand/glyph";
 import { Button } from "@/components/ui/button";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { FacetLayer } from "@/components/ui/facet-layer";
-import { Icon } from "@/components/ui/icon";
+import { SpriteIcon } from "@/components/ui/sprite";
 import { VisuallyHidden } from "@/components/ui/visually-hidden";
 import { cn } from "@/lib/cn";
 import type { CtaTarget } from "@/lib/nav/nav";
@@ -49,9 +47,9 @@ export function QuoteIconButton({
     <>
       <FacetLayer />
       {target.kind === "whatsapp" ? (
-        <Icon icon={WhatsappLogoIcon} />
+        <SpriteIcon name="whatsapp" size="md" />
       ) : (
-        <Glyph name="chat" />
+        <SpriteIcon name="chat" />
       )}
       <VisuallyHidden>{label}</VisuallyHidden>
     </>

@@ -79,7 +79,7 @@ _Dev server with `npm run offline:content` (the test seed) unless noted. Lightho
 
 ### Deviations from the spec text
 - **AC-11, expand triggers.** The island expands on scroll up, on a chip or the menu button, and when focus enters the bar's own controls. It does not expand when the pointer or focus merely enters the island: that would turn the island back into the bar under the pointer before a chip could be pressed. Recorded in `shell-enhance.tsx`.
-- **AC-11, morph.** The morph animates the island box from the bar's rect with a GSAP transform (no Flip plugin), then fades the controls in; it still animates `transform` and `opacity` only and never adds DOM nodes.
+- **AC-11, morph.** The morph animates the island box from the bar's rect with a Web Animations transform (no Flip plugin, and since 2026-12-23 no GSAP tween), then fades the controls in. The progress rule is a Web Animation too, fed by ScrollTrigger. This keeps the main thread free for a tap right after a scroll (spec 0005, AC-11). It still animates `transform` and `opacity` only and never adds DOM nodes.
 - **AC-13, signature split.** `splitHeadline` splits at the first ellipsis, else at the first sentence end (`.`, `!` or `?` before a space), so the English headline "Built to work. Made to be seen." splits in two like the Arabic one.
 - **Island brand.** The island holds a second, compact brand link; it is `display: none` in bar mode, so it is out of the accessibility tree there.
 

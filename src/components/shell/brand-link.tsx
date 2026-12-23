@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { LogoLockup } from "@/components/brand/logo-lockup";
-import { LogoMark } from "@/components/brand/logo-mark";
+import { SpriteLogo } from "@/components/ui/sprite";
 import { cn } from "@/lib/cn";
 import type { Edition } from "@/lib/i18n/editions";
 import { editionPath } from "@/lib/i18n/paths";
@@ -47,7 +47,7 @@ export function BrandLink({
     >
       {compact || !brand ? (
         <>
-          <LogoMark
+          <SpriteLogo
             className={cn("w-auto shrink-0", compact ? "h-7 px-1" : "h-9")}
           />
           <span className="sr-only">{name}</span>
@@ -56,6 +56,7 @@ export function BrandLink({
         <>
           <LogoLockup
             brand={shortName}
+            mark={<SpriteLogo className="h-9 w-auto shrink-0" />}
             className="whitespace-nowrap @max-[20rem]/header:[&>span]:sr-only"
           />
           {trade ? (

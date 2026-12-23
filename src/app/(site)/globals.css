@@ -302,7 +302,7 @@
  * <main>. .seen-accent is the Seen preview on the home page (AC-D17).
  */
 main[data-world="seen"],
-body:has(main[data-world="seen"]) .site-header,
+body:has(> main[data-world="seen"]) .site-header,
 .seen-accent {
   --accent: var(--color-coral-400);
   --on-accent: var(--color-ink-950);
@@ -574,6 +574,12 @@ html:lang(en) [lang="ar"] {
     inset-block-start: 0;
     z-index: 40;
     height: var(--header-h);
+    /*
+     * Never the header itself, only the bar or the island in it. Set once
+     * here: it inherits, so switching it with the island restyled all of the
+     * header in the middle of a scroll (spec 0005, AC-11).
+     */
+    pointer-events: none;
   }
 
   html[data-motion] .site-header {
@@ -585,13 +591,37 @@ html:lang(en) [lang="ar"] {
    * the first section, with a scrim that keeps its text readable over any
    * hero. After 48px (data-scrolled, set by HeaderState) it turns solid. A
    * light first section, or a browser without :has(), gets solid at once.
+   * `> main`, never a bare `main`: without the child step the browser searches
+   * the whole page for a match, on every frame of the bar's fade.
    */
   .site-header-bar {
+    pointer-events: auto;
     position: relative;
     isolation: isolate;
     height: 100%;
     border-block-end: 1px solid transparent;
+  }
+
+  /*
+   * The solid state is its own layer that fades in, not a color transition on
+   * the bar: opacity alone runs off the main thread, so a tap right after a
+   * scroll is not kept waiting (spec 0005, AC-11). The color transitions are
+   * for a theme change.
+   */
+  .site-header-bar::after {
+    content: "";
+    position: absolute;
+    /* Under the scrim, which is under the logo and the menu. */
+    z-index: -2;
+    inset: 0;
+    /* Over the bar's own 1px border. */
+    inset-block-end: -1px;
+    border-block-end: 1px solid var(--line-subtle);
+    background-color: var(--surface-raised);
+    opacity: 0;
+    pointer-events: none;
     transition:
+      opacity var(--motion-duration-fast) var(--motion-ease-out),
       background-color var(--motion-duration-fast) var(--motion-ease-out),
       border-color var(--motion-duration-fast) var(--motion-ease-out);
   }
@@ -613,19 +643,18 @@ html:lang(en) [lang="ar"] {
     transition: opacity var(--motion-duration-fast) var(--motion-ease-out);
   }
 
-  .site-header[data-scrolled] .site-header-bar,
-  .site-header:has(details[open]) .site-header-bar,
-  body:has(main > section:first-child[data-tone="light"]) .site-header-bar {
-    background-color: var(--surface-raised);
-    border-block-end-color: var(--line-subtle);
+  .site-header[data-scrolled] .site-header-bar::after,
+  .site-header:has(details[open]) .site-header-bar::after,
+  body:has(> main > section:first-child[data-tone="light"])
+    .site-header-bar::after {
+    opacity: 1;
   }
 
   /* A pinned dark first band (a Seen hero) under a light theme header. */
   html[data-theme="light"]
-    body:has(main > section:first-child[data-tone="dark"])
-    .site-header-bar {
-    background-color: var(--surface-raised);
-    border-block-end-color: var(--line-subtle);
+    body:has(> main > section:first-child[data-tone="dark"])
+    .site-header-bar::after {
+    opacity: 1;
   }
 
   .site-header[data-scrolled] .site-header-bar::before,
@@ -634,9 +663,8 @@ html:lang(en) [lang="ar"] {
   }
 
   @supports not selector(:has(*)) {
-    .site-header-bar {
-      background-color: var(--surface-raised);
-      border-block-end-color: var(--line-subtle);
+    .site-header-bar::after {
+      opacity: 1;
     }
   }
 
@@ -659,30 +687,34 @@ html:lang(en) [lang="ar"] {
     position: absolute;
     inset-block-start: 0.75rem;
     inset-inline-end: var(--spacing-gutter);
-  }
-
-  .site-header[data-header="island"] {
-    pointer-events: none;
+    pointer-events: auto;
   }
 
   .site-header[data-header="island"] .site-island {
     display: block;
-    pointer-events: auto;
   }
 
+  /*
+   * Hidden once it has faded, by an animation and not a delayed transition:
+   * visibility inherits, and a transition restyles the whole bar as it starts
+   * too, in the middle of the scroll. content-visibility hides the same and
+   * saves restyling the bar's content at the end; visibility still does the
+   * work in a browser without it (spec 0005, AC-11).
+   */
   .site-header[data-header="island"] .site-header-bar {
     opacity: 0;
-    visibility: hidden;
-    transition:
-      opacity var(--motion-duration-fast) var(--motion-ease-out),
-      visibility 0s linear var(--motion-duration-fast);
+    animation: site-header-bar-out var(--motion-duration-fast) step-end forwards;
+  }
+
+  @keyframes site-header-bar-out {
+    to {
+      visibility: hidden;
+      content-visibility: hidden;
+    }
   }
 
   .site-header[data-header] .site-header-bar {
-    transition:
-      opacity var(--motion-duration-fast) var(--motion-ease-out),
-      background-color var(--motion-duration-fast) var(--motion-ease-out),
-      border-color var(--motion-duration-fast) var(--motion-ease-out);
+    transition: opacity var(--motion-duration-fast) var(--motion-ease-out);
   }
 
   .site-island-progress {
@@ -697,6 +729,10 @@ html:lang(en) [lang="ar"] {
 
   [dir="rtl"] .site-island-progress {
     transform-origin: right center;
+  }
+
+  .island-chip {
+    @apply relative flex size-11 cursor-pointer items-center justify-center hover:bg-surface;
   }
 
   /* A chip's name shows below it on hover or focus, as plain CSS. */
@@ -733,6 +769,7 @@ html:lang(en) [lang="ar"] {
    * none is. Previews are stacked in one grid cell.
    */
   .door-preview-item {
+    @apply flex flex-col gap-4 [grid-area:1/1];
     opacity: 0;
     visibility: hidden;
     transition:
@@ -787,6 +824,19 @@ html:lang(en) [lang="ar"] {
   [data-hero="bleed"] {
     margin-block-start: calc(var(--header-h) * -1);
     padding-block-start: calc(var(--hero-pad-start, 0px) + var(--header-h));
+  }
+}
+
+/*
+ * The hero's flat facets give way to the 3D V once it is live (spec 0012).
+ * A named class, not a `group-has-*` utility: that compiles to `:has() *`,
+ * and one such rule makes every checked, hovered or focused control on the
+ * page restyle the whole document (the body already answers to `:has()`).
+ */
+@layer components {
+  .v-hero:has([data-v3d="live"]) .v-hero-facets {
+    opacity: 0;
+    transition-delay: 900ms;
   }
 }
 
@@ -1083,6 +1133,165 @@ html:lang(en) [lang="ar"] {
     background-position: top var(--facet-cut-side);
     background-repeat: no-repeat;
     background-size: var(--facet) var(--facet);
+  }
+}
+
+/*
+ * Looks the shell repeats on every page (spec 0010, R-5): one short class in
+ * the HTML instead of the same long utility list each time. In the components
+ * layer and after `.facet`, so a utility beside one still wins.
+ */
+@layer components {
+  /* buttonStyles (button-styles.ts). */
+  .btn {
+    @apply relative isolate inline-flex max-w-full items-center justify-center gap-2 py-2 text-center font-sans font-semibold transition-colors duration-150 select-none disabled:cursor-not-allowed disabled:text-ink-muted data-disabled:cursor-not-allowed data-disabled:text-ink-muted;
+  }
+
+  .btn-primary {
+    @apply text-on-accent [--facet-border:var(--accent-edge)] [--facet-fill:var(--accent)] hover:text-surface hover:[--facet-border:var(--ink)] hover:[--facet-fill:var(--ink)] disabled:text-ink-muted disabled:[--facet-border:var(--line-subtle)] disabled:[--facet-fill:transparent] data-disabled:text-ink-muted data-disabled:[--facet-border:var(--line-subtle)] data-disabled:[--facet-fill:transparent];
+  }
+
+  .btn-secondary {
+    @apply text-ink [--facet-border:var(--line)] hover:[--facet-border:var(--ink)] hover:[--facet-fill:var(--surface-raised)] disabled:text-ink-muted disabled:[--facet-border:var(--line-subtle)] disabled:[--facet-fill:transparent] data-disabled:text-ink-muted data-disabled:[--facet-border:var(--line-subtle)] data-disabled:[--facet-fill:transparent];
+  }
+
+  .btn-ghost {
+    @apply text-ink decoration-1 underline-offset-[0.2em] hover:underline disabled:text-ink-muted disabled:no-underline data-disabled:text-ink-muted data-disabled:no-underline;
+  }
+
+  .btn-sm {
+    @apply min-h-11 px-4 text-small;
+  }
+
+  .btn-md {
+    @apply min-h-12 px-6 text-small;
+  }
+
+  .btn-lg {
+    @apply min-h-14 px-8 text-body;
+  }
+
+  /* The size utilities carry a weight; a button is always semibold. */
+  .btn-sm,
+  .btn-md,
+  .btn-lg {
+    @apply font-semibold;
+  }
+
+  /* textLinkStyles (text-link.tsx). */
+  .link-line {
+    @apply wrap-break-word underline decoration-1 underline-offset-[0.2em] transition-[text-decoration-thickness] duration-150 hover:decoration-2;
+  }
+
+  /* SpriteIcon: the box its drawing (shell-sprite.tsx) is shown in. */
+  .sprite-icon-sm,
+  .sprite-icon-md,
+  .sprite-icon-lg {
+    @apply size-[16px] shrink-0;
+  }
+
+  .sprite-icon-md {
+    @apply size-[20px];
+  }
+
+  .sprite-icon-lg {
+    @apply size-[24px];
+  }
+
+  .theme-toggle {
+    @apply inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 text-small text-ink hover:text-highlight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus;
+  }
+
+  /* One option of the motion switch: the radio covers it, unseen but for
+     its focus ring. */
+  .segment {
+    @apply relative flex min-h-11 min-w-16 cursor-pointer items-center justify-center px-4 text-small font-semibold text-ink-muted hover:text-ink data-selected:bg-ink data-selected:text-surface;
+
+    & > input {
+      @apply absolute inset-0 cursor-pointer appearance-none focus-visible:-outline-offset-2;
+    }
+  }
+
+  /* The header's native disclosures. */
+  .site-header summary {
+    @apply cursor-pointer list-none text-ink;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  /* The band an open door or menu shows, across the page under the bar. */
+  .shell-panel {
+    @apply absolute inset-x-0 top-full border-y border-line-subtle bg-surface-raised;
+  }
+
+  .door-columns {
+    @apply grid gap-10 py-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)_minmax(0,4fr)] lg:gap-12 lg:py-14;
+  }
+
+  .door-services {
+    @apply max-h-[min(60vh,32rem)] overflow-y-auto focus-visible:outline-2 focus-visible:outline-focus;
+  }
+
+  /* The fixed pages beside the doors, in the bar and in the menu. */
+  .nav-link {
+    @apply flex min-h-11 items-center px-2.5 font-display text-body font-semibold whitespace-nowrap text-ink hover:text-highlight @nav-wide/header:px-3;
+  }
+
+  .menu-link {
+    @apply flex min-h-14 items-center py-3 font-display text-heading-4 font-semibold text-ink hover:text-highlight;
+  }
+
+  .shell-caret {
+    @apply text-ink-muted transition-transform duration-200;
+  }
+
+  details[open] > summary > .shell-caret {
+    @apply rotate-180;
+  }
+
+  /* A door's numbered services: the index, then the title. */
+  .door-list {
+    @apply grid;
+
+    & > li {
+      @apply border-b border-line-subtle;
+    }
+
+    & a {
+      @apply flex min-h-12 items-baseline gap-4 py-3 text-ink;
+    }
+
+    & a > :first-child {
+      @apply w-6 shrink-0 text-caption text-highlight tabular-nums;
+    }
+
+    & a > :last-child {
+      @apply font-display text-heading-4 transition-colors duration-200;
+    }
+
+    & a:hover > :last-child {
+      @media (hover: hover) {
+        @apply text-highlight;
+      }
+    }
+  }
+
+  /* A lazy image over its blurred placeholder (SanityImage `widths`). */
+  .blur-preview {
+    @apply absolute inset-0;
+
+    &::before {
+      @apply absolute inset-0;
+      content: "";
+      background: var(--lqip) 50% 50% / cover no-repeat;
+      filter: url("#fv-blur");
+    }
+
+    & > img {
+      @apply absolute inset-0 size-full object-cover text-transparent;
+    }
   }
 }
 

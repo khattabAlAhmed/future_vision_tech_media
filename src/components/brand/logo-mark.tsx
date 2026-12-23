@@ -29,10 +29,13 @@ export function LogoMark({
   className,
   part = "all",
   title,
+  svgId,
 }: {
   className?: string;
   part?: LogoPart;
   title?: string;
+  /** Names the drawing, so the shell's sprite can show it by reference. */
+  svgId?: string;
 }) {
   const id = useId();
   const clipId = `${id}-above-v`;
@@ -43,6 +46,7 @@ export function LogoMark({
 
   return (
     <svg
+      id={svgId}
       viewBox={vViewBox}
       data-logo-part={part}
       className={cn("block", className)}

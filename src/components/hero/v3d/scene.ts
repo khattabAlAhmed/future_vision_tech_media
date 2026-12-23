@@ -236,11 +236,17 @@ export function startScene(
   const draw = (now: number) => {
     frame = 0;
     if (stopped) return;
+    const rect = canvas.getBoundingClientRect();
+    // A jump down the page gets here before the observer below says so. A
+    // frame nobody sees would still hold up the page's own (spec 0005, AC-11).
+    if (rect.bottom <= 0 || rect.top >= window.innerHeight) {
+      last = null;
+      return;
+    }
     const dt = last === null ? 0 : Math.min((now - last) / 1000, 0.05);
     last = now;
     elapsed += dt;
 
-    const rect = canvas.getBoundingClientRect();
     const target =
       pointerAt && pointer.matches
         ? pointerOffset(pointerAt.x, pointerAt.y, rect)

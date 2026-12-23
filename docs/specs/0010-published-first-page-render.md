@@ -220,6 +220,6 @@ The R-2 and R-3 rules are kept by review and by the checks above, since breaking
 
 - [ ] Add a milestone to feature 10 in `docs/scope/scope.md` for this rollout, before the thin thread is signed off.
 - [ ] Record the step 1 spike result here: build accepted, home routes prerendered, service 404 gate intact (or which one failed).
-- [ ] Record the R-5 baseline per edition here after step 4 (before `<main`, and header plus footer, in bytes).
+- [ ] Record the R-5 baseline per edition here after step 4 (before `<main`, and header plus footer, in bytes). Before `<main`, measured 2026-12-23 after a trim: `/ar` 21,690, `/en` 20,969, `/sa` 23,667, `/sa-en` 22,910 (from 40,093 on `/en` and 46,274 on `/sa`). `/sa` has about 900 bytes left, so a few more services can put it over. Header plus footer passes but is not recorded yet.
 - [ ] `/sync`: the request time values convention in root `AGENTS.md` and `src/sanity/AGENTS.md` (draft mode read under `<Suspense>`) is stale once this ships. Point it at `DraftSwap` and R-2.
 - [ ] Spec 0008 describes `ServiceContent` under `<Suspense>`, and spec 0009 AC-19 has no byte budget. Note both as pointing to this spec when they are next updated.

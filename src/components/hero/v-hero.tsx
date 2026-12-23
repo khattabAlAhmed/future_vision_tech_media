@@ -40,7 +40,7 @@ export function VHero({
   children,
 }: VHeroProps) {
   return (
-    <div className={cn("group/vhero relative isolate", className)}>
+    <div className={cn("v-hero relative isolate", className)}>
       <div className="absolute inset-0 *:size-full *:object-cover">
         {poster}
       </div>
@@ -53,7 +53,7 @@ export function VHero({
       >
         <VMark
           className="w-[min(72cqw,72cqh)]"
-          facetsClassName="transition-opacity duration-(--motion-duration-reveal) ease-(--motion-ease-out) group-has-[[data-v3d=live]]/vhero:opacity-0 group-has-[[data-v3d=live]]/vhero:delay-[900ms]"
+          facetsClassName="v-hero-facets transition-opacity duration-(--motion-duration-reveal) ease-(--motion-ease-out)"
         />
         <VHeroCanvas />
       </div>

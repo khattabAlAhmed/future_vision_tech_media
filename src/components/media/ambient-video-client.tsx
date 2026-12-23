@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Glyph } from "@/components/brand/glyph";
-import { useMotionLevel } from "@/components/motion/use-motion-level";
+import { useLevel } from "@/components/motion/use-motion-level";
 import { whenIdleAfterLoad } from "@/components/motion/when-idle";
 import { FacetLayer } from "@/components/ui/facet-layer";
-import { readChoice } from "@/lib/motion/level";
+import { readChoice, type MotionChoice } from "@/lib/motion/level";
 
 export interface AmbientVideoText {
   pause: string;
@@ -43,29 +43,33 @@ export function AmbientVideoClient(props: {
   webm: string | null;
   text: AmbientVideoText;
 }) {
-  const { level, choice } = useMotionLevel();
+  const level = useLevel();
   // The choice as the page opened. A different one now means the visitor
   // used the switch, and an explicit switch to Full starts the clip at once.
   const [openingChoice] = useState(() =>
     typeof document === "undefined" ? null : readChoice(document.cookie),
   );
   if (level !== "full") return null;
-  return <FullClip {...props} explicit={choice !== openingChoice} />;
+  return <FullClip {...props} openingChoice={openingChoice} />;
 }
 
 function FullClip({
   mp4,
   webm,
   text,
-  explicit,
+  openingChoice,
 }: {
   mp4: string;
   webm: string | null;
   text: AmbientVideoText;
-  explicit: boolean;
+  openingChoice: MotionChoice | null;
 }) {
   // Waits for load and idle, unless the visitor just switched to Full.
-  const [armed, setArmed] = useState(explicit);
+  // Read once, as the clip mounts: a tap on the switch must not render the
+  // clip again just to look at the choice (spec 0005, AC-11).
+  const [armed, setArmed] = useState(
+    () => readChoice(document.cookie) !== openingChoice,
+  );
   const [started, setStarted] = useState(false);
   const [failed, setFailed] = useState(false);
   const [userPaused, setUserPaused] = useState(false);

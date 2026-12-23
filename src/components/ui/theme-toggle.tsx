@@ -1,6 +1,5 @@
 "use client";
 
-import { MoonIcon, SunIcon } from "@phosphor-icons/react";
 import type { MouseEvent } from "react";
 
 import { cn } from "@/lib/cn";
@@ -11,7 +10,7 @@ import {
   type Theme,
 } from "@/lib/theme/theme";
 
-import { Icon } from "./icon";
+import { SpriteIcon } from "./sprite";
 
 export interface ThemeToggleText {
   toLight: string;
@@ -74,20 +73,20 @@ export function ThemeToggle({
       type="button"
       onClick={onPress}
       className={cn(
-        "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 text-small text-ink",
-        "hover:text-highlight",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+        "theme-toggle",
         showLabel && "justify-start px-0",
         className,
       )}
     >
       <span className="contents theme-light:hidden">
-        <Icon icon={SunIcon} />
-        <span className={cn(!showLabel && "sr-only")}>{text.toLight}</span>
+        <SpriteIcon name="sun" size="md" />
+        <span className={showLabel ? undefined : "sr-only"}>
+          {text.toLight}
+        </span>
       </span>
       <span className="hidden theme-light:contents">
-        <Icon icon={MoonIcon} />
-        <span className={cn(!showLabel && "sr-only")}>{text.toDark}</span>
+        <SpriteIcon name="moon" size="md" />
+        <span className={showLabel ? undefined : "sr-only"}>{text.toDark}</span>
       </span>
     </button>
   );

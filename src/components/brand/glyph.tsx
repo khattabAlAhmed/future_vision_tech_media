@@ -22,6 +22,10 @@ export interface GlyphProps {
   size?: keyof typeof sizes;
   /** Accessible name. Without it the mark is decoration and hidden. */
   label?: string;
+  /** Names the drawing, so the shell's sprite can show it by reference. */
+  id?: string;
+  /** False leaves a pointing mark as drawn in RTL (whoever shows it mirrors it). */
+  mirror?: boolean;
   className?: string;
 }
 
@@ -61,12 +65,20 @@ function pupilPath({ pupil, cut }: MarkPupil): string {
  * button). Only `arrow` and `arrow-out` mirror in RTL. A server component
  * with no client code, so it also renders in the Studio.
  */
-export function Glyph({ name, size = "sm", label, className }: GlyphProps) {
+export function Glyph({
+  name,
+  size = "sm",
+  label,
+  id,
+  mirror = true,
+  className,
+}: GlyphProps) {
   const shape = markShapes[name];
   const px = sizes[size];
-  const facetFill = "var(--art-face-light, currentColor)";
+  const facetFill = "var(--mark-face, var(--art-face-light, currentColor))";
   return (
     <svg
+      id={id}
       viewBox={`0 0 ${MARK_GRID} ${MARK_GRID}`}
       width={px}
       height={px}
@@ -79,7 +91,7 @@ export function Glyph({ name, size = "sm", label, className }: GlyphProps) {
       data-mark=""
       className={cn(
         "mark shrink-0",
-        directionalGlyphs.has(name) && "rtl:-scale-x-100",
+        mirror && directionalGlyphs.has(name) && "rtl:-scale-x-100",
         className,
       )}
       {...(label

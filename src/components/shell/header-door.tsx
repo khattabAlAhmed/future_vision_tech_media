@@ -1,11 +1,9 @@
-import { CaretDownIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 
-import { Glyph } from "@/components/brand/glyph";
 import { SanityImage } from "@/components/media/sanity-image";
 import { Container } from "@/components/ui/container";
-import { Icon } from "@/components/ui/icon";
 import { MediaFrame } from "@/components/ui/media-frame";
+import { SpriteIcon } from "@/components/ui/sprite";
 import { textLinkStyles } from "@/components/ui/text-link";
 import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/i18n/format";
@@ -17,6 +15,9 @@ import type { NavServices } from "./shell-data";
 
 /** How many services get a preview in the open door (spec 0009, AC-3). */
 export const doorPreviewCount = 8;
+
+/** A preview shows at most 28rem wide: one file per screen density. */
+const previewWidths = [640, 960, 1440];
 
 export interface DoorText {
   name: string;
@@ -68,7 +69,7 @@ export function HeaderDoor({
   const { side, text, services, overview } = door;
   const label = (
     <>
-      <Glyph name={side} className="text-highlight" />
+      <SpriteIcon name={side} className="text-highlight" />
       <span className="font-display text-body font-semibold whitespace-nowrap">
         {text.name}
       </span>
@@ -81,13 +82,6 @@ export function HeaderDoor({
         {text.hint}
       </span>
     </>
-  );
-  const caret = (
-    <Icon
-      icon={CaretDownIcon}
-      size="sm"
-      className="text-ink-muted transition-transform duration-200 group-open/door:rotate-180"
-    />
   );
   const previews = services.slice(0, doorPreviewCount);
 
@@ -104,15 +98,15 @@ export function HeaderDoor({
       <details name="site-door" data-door={side} className="group/door door">
         <summary
           className={cn(
-            "flex min-h-11 cursor-pointer list-none items-center gap-2 text-ink select-none group-open/door:text-highlight [&::-webkit-details-marker]:hidden",
+            "flex min-h-11 items-center gap-2 select-none group-open/door:text-highlight",
             overview ? "min-w-11 justify-center" : "px-2",
           )}
         >
           {overview ? <span className="sr-only">{text.open}</span> : label}
-          {caret}
+          <SpriteIcon name="caret" size="sm" className="shell-caret" />
         </summary>
-        <div className="door-panel absolute inset-x-0 top-full border-y border-line-subtle bg-surface-raised">
-          <Container className="grid gap-10 py-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)_minmax(0,4fr)] lg:gap-12 lg:py-14">
+        <div className="door-panel shell-panel">
+          <Container className="door-columns">
             <div className="flex flex-col gap-5">
               <p
                 aria-hidden="true"
@@ -134,7 +128,7 @@ export function HeaderDoor({
                   )}
                 >
                   {text.viewAll}
-                  <Glyph name="arrow-out" size="sm" />
+                  <SpriteIcon name="arrow-out" className="rtl:-scale-x-100" />
                 </Link>
               ) : null}
             </div>
@@ -142,7 +136,7 @@ export function HeaderDoor({
               role="region"
               aria-label={text.name}
               tabIndex={0}
-              className="max-h-[min(60vh,32rem)] overflow-y-auto focus-visible:outline-2 focus-visible:outline-focus"
+              className="door-services"
             >
               <DoorServiceList
                 services={services}
@@ -156,7 +150,7 @@ export function HeaderDoor({
                 <div
                   key={service.slug}
                   data-i={index}
-                  className="door-preview-item flex flex-col gap-4 [grid-area:1/1]"
+                  className="door-preview-item"
                 >
                   <MediaFrame ratio="4/3" facet>
                     {service.coverImage?.image?.asset ? (
@@ -164,6 +158,7 @@ export function HeaderDoor({
                         image={service.coverImage}
                         ratio="4/3"
                         sizes="(min-width: 64rem) 28rem, 0px"
+                        widths={previewWidths}
                         alt=""
                       />
                     ) : null}
@@ -183,7 +178,10 @@ export function HeaderDoor({
   );
 }
 
-/** A door's service links, numbered, in the doors' order. Shared with the menu. */
+/**
+ * A door's service links, numbered, in the doors' order. Shared with the
+ * menu. The look is `.door-list` (globals.css), not a class list per row.
+ */
 export function DoorServiceList({
   services,
   edition,
@@ -201,30 +199,16 @@ export function DoorServiceList({
   return (
     <ul
       className={cn(
-        "grid",
+        "door-list",
         columns && services.length > 5 && "xl:grid-cols-2 xl:gap-x-8",
         className,
       )}
     >
       {services.map((service, index) => (
-        <li
-          key={service.slug}
-          data-i={index}
-          className="border-b border-line-subtle"
-        >
-          <Link
-            href={servicePath(edition, service.slug)}
-            className="group/link flex min-h-12 items-baseline gap-4 py-3 text-ink"
-          >
-            <span
-              aria-hidden="true"
-              className="w-6 shrink-0 text-caption text-highlight tabular-nums"
-            >
-              {serviceIndex(locale, index)}
-            </span>
-            <span className="font-display text-heading-4 transition-colors duration-200 group-hover/link:text-highlight">
-              {service.title}
-            </span>
+        <li key={service.slug} data-i={index}>
+          <Link href={servicePath(edition, service.slug)}>
+            <span aria-hidden="true">{serviceIndex(locale, index)}</span>
+            <span>{service.title}</span>
           </Link>
         </li>
       ))}

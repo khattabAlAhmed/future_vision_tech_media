@@ -354,11 +354,12 @@
 /*
  * A mark inside a button or any other facet control (spec 0020.1, AC-K4):
  * its solid facet follows the control's text colour, so it never fights
- * the control's own fill.
+ * the control's own fill. An inherited property, not a rule on the facet, so
+ * it also reaches a mark shown by reference (SpriteIcon).
  */
-.facet .mark-facet,
-button .mark-facet {
-  fill: currentColor;
+.facet,
+button {
+  --mark-face: currentColor;
 }
 
 @layer components {

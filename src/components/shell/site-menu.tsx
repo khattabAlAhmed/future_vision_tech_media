@@ -1,14 +1,12 @@
-import { CaretDownIcon, ListIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { Glyph } from "@/components/brand/glyph";
 import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { MarketSwitch } from "@/components/i18n/market-switch";
 import { MotionSwitch } from "@/components/motion/motion-switch";
 import { motionSwitchText } from "@/components/motion/motion-switch-text";
 import { Container } from "@/components/ui/container";
-import { Icon } from "@/components/ui/icon";
+import { SpriteIcon } from "@/components/ui/sprite";
 import { textLinkStyles } from "@/components/ui/text-link";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { cn } from "@/lib/cn";
@@ -59,10 +57,7 @@ export function SiteMenu({
         <ul className="-mt-4 border-b border-line-subtle">
           {links.map((link) => (
             <li key={link.id}>
-              <Link
-                href={link.href}
-                className="flex min-h-14 items-center py-3 font-display text-heading-4 font-semibold text-ink hover:text-highlight"
-              >
+              <Link href={link.href} className="menu-link">
                 {link.label}
               </Link>
             </li>
@@ -108,11 +103,11 @@ export function SiteMenu({
       data-site-menu={siteMenu}
     >
       <details className="group/menu">
-        <summary className="flex size-11 cursor-pointer list-none items-center justify-center text-ink [&::-webkit-details-marker]:hidden">
-          <Icon icon={ListIcon} size="lg" />
+        <summary className="flex size-11 items-center justify-center">
+          <SpriteIcon name="list" />
           <span className="sr-only">{ui.menu}</span>
         </summary>
-        <div className="absolute inset-x-0 top-full max-h-[calc(100dvh-var(--header-h))] overflow-y-auto border-y border-line-subtle bg-surface-raised">
+        <div className="shell-panel max-h-[calc(100dvh-var(--header-h))] overflow-y-auto">
           <Container className="py-6">
             <nav aria-label={ui.shell.sheetNav} className="flex flex-col gap-8">
               {doors.length > 0 ? (
@@ -121,20 +116,20 @@ export function SiteMenu({
                     <details
                       key={side}
                       data-door={side}
-                      className="group/door border-b border-line-subtle"
+                      className="border-b border-line-subtle"
                     >
-                      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 py-3 text-ink [&::-webkit-details-marker]:hidden">
-                        <Glyph name={side} className="text-highlight" />
+                      <summary className="flex min-h-14 items-center gap-3 py-3">
+                        <SpriteIcon name={side} className="text-highlight" />
                         <span className="font-display text-heading-4 font-semibold">
                           {text.name}
                         </span>
                         <span className="text-small text-ink-muted">
                           {text.hint}
                         </span>
-                        <Icon
-                          icon={CaretDownIcon}
+                        <SpriteIcon
+                          name="caret"
                           size="sm"
-                          className="ms-auto text-ink-muted transition-transform duration-200 group-open/door:rotate-180"
+                          className="shell-caret ms-auto"
                         />
                       </summary>
                       <div className="flex flex-col gap-4 pb-6">

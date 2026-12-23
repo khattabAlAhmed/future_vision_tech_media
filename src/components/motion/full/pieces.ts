@@ -7,6 +7,7 @@ import {
   inlineDirection,
   isInViewport,
   noop,
+  type ScrollTrigger,
   seconds,
   SplitText,
   track,
@@ -19,8 +20,29 @@ import {
 
 const { duration, stagger: staggerMs, travel } = motionTokens;
 
-const entryTrigger = (trigger: Element) =>
-  ({ trigger, start: "top 90%", once: true }) as const;
+/** What GSAP writes on a target of an entry. */
+const entryStyles = ["opacity", "transform", "translate", "rotate", "scale"];
+
+/**
+ * Plays the entry once, when the element comes in at the bottom. A jump that
+ * lands past it (a link to the footer, the End key) shows it finished at
+ * once: all the entries it skipped would otherwise run above the screen,
+ * unseen, just as the visitor taps what they came for (AC-11). By hand,
+ * since progress(1) and revert() both measure in the middle of the scroll.
+ */
+const entryTrigger = (trigger: Element) => ({
+  trigger,
+  start: "top 90%",
+  once: true,
+  onEnter: ({ progress, animation }: ScrollTrigger) => {
+    if (progress < 1 || !animation) return;
+    const targets = (animation as gsap.core.Tween).targets<HTMLElement>();
+    animation.kill();
+    for (const { style } of targets) {
+      for (const name of entryStyles) style.removeProperty(name);
+    }
+  },
+});
 
 export interface RevealOptions {
   /** Animate each child in turn instead of the element as a whole. */

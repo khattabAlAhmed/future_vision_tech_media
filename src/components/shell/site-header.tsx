@@ -1,10 +1,7 @@
-import { ListIcon } from "@phosphor-icons/react/ssr";
-
-import { Glyph } from "@/components/brand/glyph";
 import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { Container } from "@/components/ui/container";
 import { FacetLayer } from "@/components/ui/facet-layer";
-import { Icon } from "@/components/ui/icon";
+import { SpriteIcon } from "@/components/ui/sprite";
 import { textLinkStyles } from "@/components/ui/text-link";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { cn } from "@/lib/cn";
@@ -21,6 +18,7 @@ import { MarketMenu } from "./market-menu";
 import { QuoteButton, QuoteIconButton } from "./quote-cta";
 import { getShellData } from "./shell-data";
 import { ShellEnhance } from "./shell-enhance";
+import { ShellSprite } from "./shell-sprite";
 import { SiteMenu } from "./site-menu";
 
 const headerId = "site-header";
@@ -96,6 +94,7 @@ export async function SiteHeader() {
 
   return (
     <header id={headerId} className="site-header @container/header">
+      <ShellSprite whatsapp={cta?.kind === "whatsapp"} />
       <div className="site-header-bar">
         <Container className="flex h-full items-center gap-2 @nav/header:gap-5 @nav-wide/header:gap-8">
           <BrandLink
@@ -118,11 +117,7 @@ export async function SiteHeader() {
                 />
               ))}
               {links.map((link) => (
-                <Link
-                  key={link.id}
-                  href={link.href}
-                  className="flex min-h-11 items-center px-2.5 font-display text-body font-semibold whitespace-nowrap text-ink hover:text-highlight @nav-wide/header:px-3"
-                >
+                <Link key={link.id} href={link.href} className="nav-link">
                   {link.label}
                 </Link>
               ))}
@@ -206,9 +201,9 @@ export async function SiteHeader() {
               data-island-door={side}
               data-door={side}
               aria-label={ui.shell.door.chip(text.name)}
-              className="island-chip relative hidden size-11 cursor-pointer items-center justify-center text-highlight hover:bg-surface @nav/header:flex"
+              className="island-chip hidden text-highlight @nav/header:flex"
             >
-              <Glyph name={side} />
+              <SpriteIcon name={side} />
               <span aria-hidden="true" className="island-chip-label">
                 {text.name}
               </span>
@@ -226,9 +221,9 @@ export async function SiteHeader() {
             type="button"
             data-island-menu
             aria-label={ui.menu}
-            className="island-chip relative flex size-11 cursor-pointer items-center justify-center text-ink hover:bg-surface"
+            className="island-chip text-ink"
           >
-            <Icon icon={ListIcon} size="lg" />
+            <SpriteIcon name="list" />
             <span aria-hidden="true" className="island-chip-label">
               {ui.menu}
             </span>

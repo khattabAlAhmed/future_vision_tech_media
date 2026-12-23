@@ -148,7 +148,7 @@ test.describe("robots and llms.txt", () => {
     test.skip(!isProd(), "production build only");
     const text = await (await request.get("/robots.txt")).text();
     expect(text).toMatch(
-      /^User-Agent: \*\nAllow: \/\nDisallow: \/studio\nDisallow: \/api\/\n\nSitemap: \S+\/sitemap\.xml\n?$/,
+      /^User-Agent: \*\nAllow: \/\nAllow: \/api\/share\/\nDisallow: \/studio\nDisallow: \/api\/\n\nSitemap: \S+\/sitemap\.xml\n?$/,
     );
   });
 

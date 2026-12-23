@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { cn } from "@/lib/cn";
 import { compactBrand } from "@/lib/nav/nav";
 
@@ -18,11 +20,14 @@ export function LogoLockup({
   variant = "horizontal",
   className,
   markClassName,
+  mark,
 }: {
   brand: string;
   variant?: LogoLockupVariant;
   className?: string;
   markClassName?: string;
+  /** Shown in place of the drawn logo (horizontal only): the shell's copy. */
+  mark?: ReactNode;
 }) {
   const full = brand.trim();
   if (variant === "mark") {
@@ -73,7 +78,9 @@ export function LogoLockup({
         className,
       )}
     >
-      <LogoMark className={cn("h-9 w-auto shrink-0", markClassName)} />
+      {mark ?? (
+        <LogoMark className={cn("h-9 w-auto shrink-0", markClassName)} />
+      )}
       {trade ? (
         // On a narrow line the name breaks before its trade line, never
         // inside either, and the bar between them goes. The bar hangs off
