@@ -929,3 +929,71 @@ button {
     }
   }
 }
+
+/*
+ * Rendered pictures (spec 0021.1, AC-R6, AC-R13). Both theme versions are in
+ * the page; the one with `display: none` never loads. The box holds its shape
+ * before the picture arrives.
+ */
+@layer components {
+  .rendered-art {
+    inline-size: 100%;
+  }
+
+  .rendered-art-dark {
+    display: var(--art-show-dark);
+    block-size: 100%;
+  }
+
+  .rendered-art-light {
+    display: var(--art-show-light);
+    block-size: 100%;
+  }
+
+  .rendered-art img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  /* A card shows the middle square; its cut sides melt like the others do. */
+  .rendered-art-crop {
+    aspect-ratio: 1;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 12%,
+      black 88%,
+      transparent
+    );
+  }
+
+  /*
+   * The entrance, once. The finished picture is the rule and the start frame
+   * the exception: it applies only while the trigger has not answered yet, so
+   * at `still`, with reduced motion or with no JavaScript the art just shows.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    html:is([data-motion="full"], [data-motion="light"])
+      .rendered-art[data-art-state="rest"] {
+      opacity: 0;
+    }
+
+    html[data-motion="full"] .rendered-art:not([data-art-state="rest"]) {
+      animation: rendered-art-rise var(--motion-duration-reveal)
+        var(--motion-ease-out) both;
+    }
+
+    html[data-motion="light"] .rendered-art:not([data-art-state="rest"]) {
+      animation: art-fade 400ms var(--motion-ease-out) both;
+    }
+  }
+
+  @keyframes rendered-art-rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+}

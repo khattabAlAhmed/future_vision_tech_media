@@ -48,5 +48,8 @@ next-env.d.ts
 schema.json
 .sanity
 
+# full size art renders (spec 0021.1), made again with npm run art:render
+/art/masters/
+
 # map source data (spec 0020.3), downloaded by hand for scripts/maps/simplify.ts
 /scripts/maps/source/

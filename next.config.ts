@@ -22,7 +22,20 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   async headers() {
-    return noindexHeaders;
+    return [
+      ...noindexHeaders,
+      // The rendered pictures carry a hash of their content in their name
+      // (spec 0021.1, AC-R6), so a browser may keep them for good.
+      {
+        source: "/art/r/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+    ];
   },
   partialPrefetching: true,
   // The share images read their fonts with fs, by a path the tracer cannot

@@ -1,0 +1,140 @@
+# Rendered art
+
+Every picture here is a small 3D scene written in code, lit by real light, drawn once on our own machine and shipped as an ordinary image. The site never runs any of this. The contract is [spec 0021](../docs/specs/0021-brand-art-real-light/index.md); this file is how to work.
+
+| Path | What |
+|---|---|
+| `art/pieces.mjs` | The list of pieces, their samples and exposure, the weight budgets, the `look` numbers |
+| `art/scenes/<piece>.glsl` | One scene: its shapes, materials and camera |
+| `art/studio/lib/` | Shared helpers: samples and colours, shapes, materials, the two worlds, the renderer |
+| `art/source.mjs` | Builds the shader, and the hash that says a picture is out of date |
+| `art/masters/` | Finished renders, 1920 by 1440, and `drafts/`. Not in git |
+| `public/art/r/` | The shipped files. In git |
+
+## The loop
+
+```bash
+npm run art:render -- web --theme=dark --scale=0.5 --spp=32   # a draft, about 10 seconds
+npm run art:render -- web                                     # both masters
+npm run art:export -- web                                     # the shipped files and the manifest
+npx vitest run src/lib/brand src/components/brand/art
+```
+
+`art:render` starts the studio if it is not running and draws in a hidden Chrome or Edge already on the machine. A draft lands in `art/masters/drafts/<piece>-<theme>.png`; look at it, change the scene, run it again.
+
+To watch a picture form instead, run `npm run art:studio` and open `http://localhost:8123`. It lists the pieces. `/?piece=web&theme=dark&scale=0.5&spp=32` draws one, and `/batch?only=web,mobile` draws and saves. Options for all of these: `scale`, `spp`, `theme`, `raw=1` (skip the grain cleaning), `show=albedo` (flat colours only, good for checking materials). Restart the studio after editing `art/pieces.mjs`.
+
+**One render at a time.** They share one graphics chip, so `art:render` waits when another one is running. Do not draw in a browser tab meanwhile.
+
+## Add a piece
+
+1. Write `art/scenes/<name>.glsl`. The name is the service glyph.
+2. Add it to `pieces` in `art/pieces.mjs` with `draft: true`. A draft draws in the studio but is not exported or tested.
+3. Draft, look, repeat, in both themes, at full size and at 320 wide.
+4. Remove `draft`, and take the name out of `waitingGlyphs`.
+5. Render the masters, export, run the tests, look at the page.
+
+Nothing else changes: `ServiceScene` shows the rendered picture as soon as the manifest has it.
+
+## Write a scene
+
+The smallest one that works:
+
+```glsl
+// A brass ball on a teal block.
+const vec3 BOX_MIN = vec3(-1., 0., -1.);
+const vec3 BOX_MAX = vec3(1., 2., 1.);
+
+#define BLOCK 0
+#define BALL 1
+
+void shapes(vec3 p) {
+  add(box(p - vec3(0, .5, 0), vec3(.9, .5, .9), .03), BLOCK);
+  add(length(p - vec3(0, 1.5, 0)) - .48, BALL);
+}
+
+Mat material(int id, vec3 p, vec3 n) {
+  if (id == BALL) return BRASS;
+  return TEAL_ENAMEL;
+}
+
+void camera() { look(vec3(5., 3., 7.), vec3(0, .9, 0), 2.7); }
+```
+
+- **Space**: y is up, the floor is y = 0, and the floor is always there. Build the object 2 to 3 units wide, round the origin, touching the floor.
+- **`BOX_MIN`, `BOX_MAX`**: a box that holds every shape. Nothing outside it is drawn. Keep it tight: rays that miss it cost nothing.
+- **`shapes(p)`**: call `add(distance, id)` for each solid and `addGlass(distance, id)` for clear or stained glass. A distance is negative inside the shape. Glass may overlap a solid: a bar half sunk in a sheet is fine.
+- **`material(id, p, n)`**: what each id is made of. `p` and `n` let one shape carry two materials, or fine marks cut into its surface (see the measuring marks and the drawing grid in `web.glsl`). Marks made here cost almost nothing; the same marks as shapes cost a lot.
+- **`camera()`**: `look(from, at, lens)`. Lens 2 is wide, 2.7 is a calm product shot, 5 is flat. Every piece needs its own angle (table in spec 0021.1).
+
+### Shapes
+
+All in `lib/shapes.glsl`. A flat outline ends in `2` and takes a `vec2`; give it thickness with `extrude(outline, z, halfThickness, bevel)`.
+
+`rect2` `ring2` `segment2` `hexagon2` `triangle2` `cutRect2` (the brand's cut corner) · `box` `cylinder` `capsule` `torus` `extrude` `chamferMax` · `rot(angle)` to turn a pair of coordinates.
+
+Sizes are always half sizes. `min(a, b)` joins, `max(a, b)` keeps the overlap, `max(a, -b)` cuts.
+
+**The V**: `vFacet2` (four flat facets), `foldedV` (cut metal, each facet at its own slope), `eyeRing2`, `eyePupil2`, `aboveV2`. They carry the logo's true corners and a test compares them with the site's geometry. Never mirror it or move a corner. It appears only where spec 0021 AC-3 allows.
+
+### Settings a scene may define at its top
+
+| Name | Default | What |
+|---|---|---|
+| `POOL` | `vec4(0, 0, 0, 4.)` | Centre and reach of the pool of light on the ground |
+| `POOL_GAIN` | `1.` | How bright that pool is in the dark theme |
+| `KEY_FROM` | `vec3(.80, .85, .42)` | The key light on screen: (left, up, toward the viewer) |
+| `RIM_FROM` | `vec3(-1., .40, -.12)` | The rim light, same way round |
+| `KEY_SOFT` | `.10` | How soft shadows are. `.015` is hard sun |
+| `WALL_Z` | none | Puts a wall at this z. Also write `bool wallHole(vec2 p)`, true where it is open |
+| `WINDOW_LIGHT` | none | Light theme only: colours thrown by a window, instead of shadows |
+| `BEAM` | none | Dust in the air, so light shows. Try `.02` to `.04` |
+
+Lamps are placed by what the viewer sees, so the key light comes from the upper left whatever the camera does. Adjust it, but keep it there. A window scene is the exception: its lamp is the sun behind the wall (`seen-emblem.glsl`).
+
+## The two worlds
+
+`world` in `art/pieces.mjs` picks the lamps, the ground and the ready made materials. Themes are handled for you; use `#ifdef LIGHT` only where one theme needs another colour (white words on a paper ground, for example).
+
+**Built**, a dark workshop: `INK_ENAMEL` `TEAL_ENAMEL` `TURQUOISE_ENAMEL` `PAPER_ENAMEL` `AMBER_ENAMEL` · `INK_METAL` `TEAL_METAL` `BRASS` · `CLEAR_GLASS`. One amber part, and it is the hero part or sits on it.
+
+**Seen**, a plaster room: `PLASTER` `PLASTER_SMOOTH` · `CORAL_ENAMEL` `AMBER_ENAMEL` `TEAL_ENAMEL` `TURQUOISE_ENAMEL` · `BRASS` · `CLEAR_GLASS` `CORAL_GLASS` `AMBER_GLASS` `TURQUOISE_GLASS` `TEAL_GLASS` · stained panes with `pane(glassTone(0 to 4), brightness)`: they glow as if lit from behind, and colour the light that passes.
+
+For anything else: `solid(colour, rough, coat)`, `metal(colour, rough)`, `glass(tint)`, `glowing(colour, brightness)`. Take colours from the names in `lib/core.glsl` or `hex(0x1F5C5A)`; stay inside the brand list.
+
+What made `web` look real, and works anywhere:
+
+- **Bevels**. A round edge of .010 to .018 catches a line of light. A sharp edge looks like a drawing.
+- **Thickness and layers**. Raise a part .03 to .06 off the one behind it, so it throws a small shadow.
+- **Low shine on the hero part**. A coat over .03 on a big flat face mirrors the lamp and washes the colour to grey.
+- **The cut edge of glass**: return a rough turquoise `solid` where the normal points along the sheet. A polished edge breaks into black and white bars.
+- **Contact**. Sink the object .01 into the floor. A gap leaves a ragged black line.
+
+## The ground
+
+You do not draw it. The floor and the background are exactly the page colour, plus the pool of light, minus shadows and the soft reflection. The pool also dies away before the border, so the picture has no visible box. The export measures the border and stops if it is more than 3 of 255 away.
+
+`fills` in the log is how much of the board the object takes on its longer side: 70 to 88%. Change the lens to move it.
+
+## When a picture is out of date
+
+The manifest keeps a hash of what each picture was drawn from, and a test compares it. In the hash: the scene file without comments and spacing, the picture's size, its exposure, and two numbers from `look` in `art/pieces.mjs` (the shared one and its world's).
+
+The text of `art/studio/lib/` is **not** in it, on purpose: a new helper for one scene must not send sixteen others back to be drawn. The price is that you decide. If your change to the lib is meant to change how finished pieces look (a lamp, a ready made material, the tone curve), raise the number in `look`, and render every piece it marks. If not, leave it. When you are unsure, draft one finished piece before and after and compare. The sample count is not in the hash either: it changes the grain, not the picture.
+
+## Time and size
+
+On the laptop's own graphics chip (Intel UHD 630), for `web`: a half size draft at 32 samples takes about 10 seconds; a master at 64 samples about 70 to 90 seconds, at 256 about 4 minutes. If the log stays on `tile 16`, something is wrong: stop and look, a master should not take an hour. Use 64, 128 or 256 samples: the pattern of rays is only even at those numbers, and it repeats after 256.
+
+Budgets: AVIF 25 KB at 480, 60 KB at 960, 130 KB at 1440; WebP 110 KB at 960. The export lowers the quality step by step to fit, and stops when it cannot. Fine texture over large areas is what costs bytes.
+
+## Pitfalls
+
+- **Names**. GLSL keeps names that start with `gl_`, hold two underscores, or are words like `half`, `input`, `output`, `sample`, `filter`, `common`, `active`, `packed`.
+- **No `a ? b : c` between two `Mat` values**. WebGL refuses it; use `if`.
+- **Dark notches or missing chips on a surface**: a distance claims more room than there is, so a ray jumps in. Usual causes: a repeated pattern (`round`, `floor`, `fract`) that ignores the copy next door, or `chamferMax` on faces that do not meet at a right angle. Multiply the distance by .7, or take `min` with the gap to the next cell (the cards and words in `web.glsl`).
+- **Slow scene**: wrap a detailed part in `if (!skip(box(...)))`, so rays far from it only ask about the box. The box must hold all of it.
+- **The chip is reset**: the scene is too heavy. Use `skip`, shorten loops, move marks from shapes to `material()`.
+- **Use `art:render`, not a normal browser tab, on Windows**. The default there (Direct3D) needs a minute or more to build a scene and is about thirty times slower to draw it, and after a few resets the whole browser runs without its graphics chip until it is restarted. `art:render` asks for Vulkan, in a browser of its own. `ART_BROWSER` and `ART_ANGLE` change the browser and the driver.
+- **In `trace.glsl`, `field()` is called from one place only.** Each extra call copies the whole scene into the program again.
+- **Grain that will not clear**: a lamp only reached by luck. Do not make small bright `glowing` parts light the scene; give the part a glow and let the key light do the work.

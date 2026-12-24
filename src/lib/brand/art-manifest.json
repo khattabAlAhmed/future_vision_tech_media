@@ -1,0 +1,69 @@
+{
+  "pieces": {
+    "web": {
+      "source": "4f3eb366821b9fdc",
+      "dark": {
+        "samples": 256,
+        "fill": 0.856,
+        "ground": 1,
+        "avif": [
+          {
+            "file": "web-dark-480.338def5979.avif",
+            "width": 480,
+            "height": 360,
+            "bytes": 15224
+          },
+          {
+            "file": "web-dark-960.cc75ba3e73.avif",
+            "width": 960,
+            "height": 720,
+            "bytes": 36046
+          },
+          {
+            "file": "web-dark-1440.328887c278.avif",
+            "width": 1440,
+            "height": 1080,
+            "bytes": 59539
+          }
+        ],
+        "webp": {
+          "file": "web-dark-960.f7c74254bd.webp",
+          "width": 960,
+          "height": 720,
+          "bytes": 60466
+        }
+      },
+      "light": {
+        "samples": 256,
+        "fill": 0.856,
+        "ground": 1,
+        "avif": [
+          {
+            "file": "web-light-480.83e6445ebb.avif",
+            "width": 480,
+            "height": 360,
+            "bytes": 15157
+          },
+          {
+            "file": "web-light-960.4dd9f20138.avif",
+            "width": 960,
+            "height": 720,
+            "bytes": 34918
+          },
+          {
+            "file": "web-light-1440.74eb0cc4b8.avif",
+            "width": 1440,
+            "height": 1080,
+            "bytes": 56008
+          }
+        ],
+        "webp": {
+          "file": "web-light-960.ff536f507b.webp",
+          "width": 960,
+          "height": 720,
+          "bytes": 58988
+        }
+      }
+    }
+  }
+}
