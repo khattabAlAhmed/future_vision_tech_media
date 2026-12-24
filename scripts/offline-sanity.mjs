@@ -68,7 +68,9 @@ async function uploadAsset(spec, assets) {
       _type: "sanity.fileAsset",
       extension: ext,
       mimeType: mimeByExt[ext],
-      url: `http://localhost:${port}/files/offline/${sha1}.${ext}`,
+      // Sanity's host kept in the path: the Web Vitals checks find the hero
+      // clip's requests by `cdn.sanity.io/files/`.
+      url: `http://localhost:${port}/cdn.sanity.io/files/offline/${sha1}.${ext}`,
     });
     return id;
   }
@@ -273,8 +275,10 @@ const server = createServer(async (req, res) => {
     if (parts[0] === "images" && parts.length === 4) {
       return await serveImage(req, res, parts[3], url.searchParams);
     }
-    // /files/<project>/<sha1>.<ext>
-    if (parts[0] === "files") return serveFile(req, res, parts.at(-1));
+    // /cdn.sanity.io/files/<project>/<sha1>.<ext>
+    if (parts[0] === "cdn.sanity.io" && parts[1] === "files") {
+      return serveFile(req, res, parts.at(-1));
+    }
 
     sendJson(res, 404, { error: "Not found", path: url.pathname });
   } catch (error) {

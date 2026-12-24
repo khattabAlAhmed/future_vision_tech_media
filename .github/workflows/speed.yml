@@ -1,0 +1,62 @@
+name: Speed
+
+# The Web Vitals checks (e2e/motion-vitals.spec.ts) on a quiet machine, against
+# the offline test content, so no secrets are needed. Start it by hand, or push
+# a commit with [speed] in its message: GitHub only offers the manual start once
+# this file is on the default branch.
+on:
+  workflow_dispatch:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  vitals:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[speed]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # On the job, not the workflow, and never cancelling: an ordinary push to the
+    # same branch must not stop a measurement.
+    concurrency:
+      group: speed-${{ github.ref }}
+      cancel-in-progress: false
+    # Placeholders only. The content comes from scripts/offline-sanity.mjs.
+    env:
+      NEXT_PUBLIC_SITE_URL: http://localhost:3100
+      NEXT_PUBLIC_SANITY_PROJECT_ID: offline
+      NEXT_PUBLIC_SANITY_DATASET: development
+      NEXT_PUBLIC_SANITY_API_VERSION: "2026-10-01"
+      NEXT_PUBLIC_SANITY_STUDIO_URL: /studio
+      NEXT_PUBLIC_SANITY_API_HOST: http://localhost:3333
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # Stays up for the build and the tests; the job's end stops it.
+      - name: Start the offline content server
+        run: |
+          npm run offline:content > "$RUNNER_TEMP/offline-content.log" 2>&1 &
+          curl --silent --show-error --fail --output /dev/null \
+            --retry 30 --retry-delay 1 --retry-connrefused \
+            "$NEXT_PUBLIC_SANITY_API_HOST/v$NEXT_PUBLIC_SANITY_API_VERSION/data/query/development?query=1"
+      # One build and one server, then the whole set three times in a row. A
+      # failed case never stops the rest; the last step decides the result.
+      - name: Build and measure
+        continue-on-error: true
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/vitals.json
+        run: >-
+          npx playwright test -c playwright.prod.config.ts
+          --project=vitals --no-deps --workers=1 --repeat-each=3
+          --global-timeout=2700000 --reporter=list,json
+      - name: Report every run
+        run: node scripts/speed-summary.mjs "$RUNNER_TEMP/vitals.json" --runs 3
+      - name: Offline content log
+        if: failure()
+        run: cat "$RUNNER_TEMP/offline-content.log"
