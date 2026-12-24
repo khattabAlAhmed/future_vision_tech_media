@@ -54,8 +54,8 @@ describe("ServiceScene", () => {
     expect(scene("web")).not.toContain("<svg");
     // Cards show the whole picture too (AC-R6).
     expect(scene("web")).toContain("aspect-ratio:960 / 720");
-    expect(scene("mobile")).toContain("<svg");
-    expect(scene("mobile")).not.toContain("/art/r/");
+    expect(scene("writing")).toContain("<svg");
+    expect(scene("writing")).not.toContain("/art/r/");
     expect(scene("nothing")).toBe("");
     expect(scene(null)).toBe("");
   });

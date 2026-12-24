@@ -72,7 +72,6 @@ export const pieces = [
     world: "built",
     samples: { dark: 128, light: 128 },
     exposure: { dark: 1, light: 1 },
-    draft: true,
   },
   {
     name: "store",
@@ -80,7 +79,6 @@ export const pieces = [
     world: "built",
     samples: { dark: 128, light: 128 },
     exposure: { dark: 1, light: 1 },
-    draft: true,
   },
   {
     name: "design",
@@ -88,7 +86,6 @@ export const pieces = [
     world: "built",
     samples: { dark: 128, light: 128 },
     exposure: { dark: 1, light: 1 },
-    draft: true,
   },
   {
     name: "agent",
@@ -96,7 +93,6 @@ export const pieces = [
     world: "built",
     samples: { dark: 128, light: 128 },
     exposure: { dark: 1, light: 1 },
-    draft: true,
   },
   {
     name: "system",
@@ -104,7 +100,6 @@ export const pieces = [
     world: "built",
     samples: { dark: 128, light: 128 },
     exposure: { dark: 1, light: 1 },
-    draft: true,
   },
   {
     name: "integration",
@@ -112,7 +107,6 @@ export const pieces = [
     world: "built",
     samples: { dark: 128, light: 128 },
     exposure: { dark: 1, light: 1 },
-    draft: true,
   },
   {
     name: "seo",
@@ -120,7 +114,6 @@ export const pieces = [
     world: "built",
     samples: { dark: 128, light: 128 },
     exposure: { dark: 1, light: 1 },
-    draft: true,
   },
   {
     name: "hosting",
@@ -128,7 +121,6 @@ export const pieces = [
     world: "built",
     samples: { dark: 128, light: 128 },
     exposure: { dark: 1, light: 1 },
-    draft: true,
   },
   {
     name: "support",
@@ -136,7 +128,6 @@ export const pieces = [
     world: "built",
     samples: { dark: 128, light: 128 },
     exposure: { dark: 1, light: 1 },
-    draft: true,
   },
   {
     name: "identity",
@@ -150,7 +141,7 @@ export const pieces = [
     name: "film",
     layer: "scene",
     world: "seen",
-    samples: { dark: 128, light: 128 },
+    samples: { dark: 256, light: 256 },
     exposure: { dark: 1, light: 1 },
     draft: true,
   },
@@ -158,7 +149,7 @@ export const pieces = [
     name: "motion",
     layer: "scene",
     world: "seen",
-    samples: { dark: 128, light: 128 },
+    samples: { dark: 256, light: 256 },
     exposure: { dark: 1, light: 1 },
     draft: true,
   },
@@ -182,7 +173,7 @@ export const pieces = [
     name: "writing",
     layer: "scene",
     world: "seen",
-    samples: { dark: 128, light: 128 },
+    samples: { dark: 256, light: 256 },
     exposure: { dark: 1, light: 1 },
     draft: true,
   },
@@ -196,15 +187,6 @@ export const shippedPieces = pieces.filter((piece) => !piece.draft);
  * Take a name out when its piece ships. When the list is empty, delete it.
  */
 export const waitingGlyphs = [
-  "mobile",
-  "store",
-  "design",
-  "agent",
-  "system",
-  "integration",
-  "seo",
-  "hosting",
-  "support",
   "identity",
   "film",
   "motion",

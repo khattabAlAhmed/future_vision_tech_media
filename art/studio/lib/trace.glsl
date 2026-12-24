@@ -48,6 +48,10 @@ layout(location = 2) out vec4 outNormal;  // surface direction, and depth
 //   from that side, for polished surfaces only. Metal needs something dark.
 // BEAM_DUST: write `float beamDust(vec3 p)`, how thick the dust is there.
 // BEAM_MIN, BEAM_MAX: a box that holds the beams, so no ray is wasted.
+// HAZE: write `vec3 haze(vec3 p)`, light that hangs in the air at each point,
+//   placed by hand and stopped by nothing (a projector's cone, a lit panel).
+//   HAZE_MIN, HAZE_MAX hold it. In the light theme it tints the air instead.
+// FLOOR_GLOW: write `vec3 floorGlow(vec2 xz)`, coloured light on the floor.
 // MOVING, set by the studio, draws only the light that moves (AC-R12).
 #ifndef BEAM_SOFT
 #define BEAM_SOFT KEY_SOFT
@@ -60,6 +64,10 @@ layout(location = 2) out vec4 outNormal;  // surface direction, and depth
 #endif
 #ifndef BOUNCES
 #define BOUNCES 3
+#endif
+// How deep the colour of glass is: thin sheets want 20 or more to show it.
+#ifndef GLASS_DEPTH
+#define GLASS_DEPTH 1.
 #endif
 // The most looks at the scene one ray may take, all bounces together.
 #ifndef STEPS
@@ -104,6 +112,16 @@ vec3 groundAt(vec3 p, vec3 light, bool wall) {
     float cut = mix(1., floorCut(p.xz), min(1., 2.5 * k));
     g *= cut;
     light *= cut;
+  }
+#endif
+#ifdef FLOOR_GLOW
+  if (!wall) {
+    vec3 glow = floorGlow(p.xz) * frameFade;
+#ifdef LIGHT
+    g *= exp(glow - maxOf(glow));
+#else
+    g += glow;
+#endif
   }
 #endif
 #ifdef LIGHT
@@ -209,6 +227,19 @@ vec3 radiance(vec3 ro, vec3 rd, inout vec4 albedo, inout vec4 normal) {
         p = ro + rd * t;
         path += t;
         if (side < 0.) left *= exp(-inGlass * min(t, 4.));
+#ifdef HAZE
+        if (turns == 0) {
+          vec3 ka = (HAZE_MIN - ro) / rd, kb = (HAZE_MAX - ro) / rd, lo = min(ka, kb), hi = max(ka, kb);
+          float from = max(max(lo.x, max(lo.y, lo.z)), 0.);
+          float far = max(min(t, min(hi.x, min(hi.y, hi.z))) - from, 0.);
+          vec3 air = far * haze(ro + rd * (from + rand2().x * far));
+#if defined(LIGHT)
+          left *= exp(air - maxOf(air));
+#else
+          sum += air;
+#endif
+        }
+#endif
 #ifdef BEAM
         if (turns == 0) {
           // Dust in the air shows the light: one point along the first stretch.
@@ -369,7 +400,8 @@ vec3 radiance(vec3 ro, vec3 rd, inout vec4 albedo, inout vec4 normal) {
           next = through;
           ro = p - n * .0025;
           side = -side;
-          inGlass = -log(max(m.color, vec3(.004)));
+          inGlass = -log(max(m.color, vec3(.004))) * GLASS_DEPTH;
+          if (side < 0.) sum += left * m.glow;
         }
       } else {
         sum += left * m.glow;

@@ -39,9 +39,14 @@ export function LayerGrid({
               {ui.worlds.layers[layer].line}
             </span>
           </LayerHeading>
-          <ul className="grid grid-cols-1 gap-px border border-line-subtle bg-line-subtle sm:grid-cols-2 lg:col-span-9 xl:grid-cols-3">
+          {/* The lines belong to the cells, so a row that is not full leaves
+              open page beside it, never a filled block. */}
+          <ul className="grid grid-cols-1 gap-px p-px sm:grid-cols-2 lg:col-span-9 xl:grid-cols-3">
             {services.map(({ item, index }) => (
-              <li key={item.slug} className="bg-surface">
+              <li
+                key={item.slug}
+                className="bg-surface outline outline-line-subtle"
+              >
                 <Link
                   href={hrefFor(item.slug)}
                   className="group flex h-full min-h-11 flex-col gap-3 p-5 outline-offset-[-2px] transition-colors duration-(--door-duration-base) ease-(--door-ease) hover:bg-surface-raised"
@@ -52,15 +57,15 @@ export function LayerGrid({
                     </span>
                     <ServiceGlyph glyph={item.glyph} side="built" />
                   </span>
-                  {/* Grid cards never show an image, so each shows its scene's
-                      card crop (spec 0020.2, AC-S4). */}
+                  {/* Grid cards never show an image, so each shows its scene,
+                      as wide as the card (spec 0021.1, AC-R6). */}
                   <ServiceScene
                     glyph={item.glyph}
                     words={art}
                     rendering="drawn"
                     crop
                     deferred
-                    className="max-w-40"
+                    sizes="(min-width: 80rem) 18rem, (min-width: 40rem) 45vw, 90vw"
                   />
                   <CellHeading className="text-heading-4 font-semibold text-ink underline-offset-4 group-hover:underline">
                     {item.title}

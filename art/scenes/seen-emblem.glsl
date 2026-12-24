@@ -21,7 +21,7 @@ const vec3 BOX_MAX = vec3(2.02, 2.95, .26);
 #ifdef LIGHT
 #define BEAM 1.4
 #else
-#define BEAM .50
+#define BEAM .42
 #endif
 #define BEAM_SOFT .045
 #define BEAM_DUST
@@ -163,18 +163,27 @@ vec3 sunThrough(vec2 p) {
   vec3 c = glassTone(tone);
   return pow(c, vec3(1.15)) * (1.25 - .38 * thickness(p, tone));
 }
-// Five soft beams, each from the panes of its own colour.
+// The beams: soft, of uneven width and strength, running into one another,
+// each from the panes of its own colour. Fine streaks follow the light.
 vec3 beamThrough(vec2 p) {
   vec2 q = p - CENTRE;
-  vec2 l = vec2(abs(q.x), q.y);
-#define SHAFT(x, y, r) smoothstep(r * 1.2, 0., length(l - vec2(x, y)))
-  return hex(0xF79A22) * SHAFT(.0, .36, .32) + hex(0x35C4D6) * SHAFT(.54, .62, .29)
-       + hex(0xFF4F2E) * SHAFT(1.04, .20, .29);
+  vec3 c = hex(0xFFE6C4) * .10 * smoothstep(1.55, .9, reach2(q));
+#define SHAFT(x, y, r, k, tone) { vec2 l = q - vec2(x, y); c += tone * k * exp(-dot(l, l) / (r * r)); }
+  SHAFT(-1.02, .18, .30, .70, hex(0xFF4F2E))
+  SHAFT(-.66, .40, .20, .46, hex(0xF79A22))
+  SHAFT(-.40, .62, .24, .62, hex(0x35C4D6))
+  SHAFT(.04, .30, .37, .92, hex(0xF79A22))
+  SHAFT(.40, .16, .15, .42, hex(0xFF4F2E))
+  SHAFT(.76, .52, .34, .62, hex(0x35C4D6))
+  SHAFT(1.13, .12, .13, .50, hex(0xFF4F2E))
+#undef SHAFT
+  return c * (.55 + .9 * noise2(q * vec2(11., 2.5) + 4.));
 }
 float beamDust(vec3 p) {
-  // Slow clouds of dust, thinning out toward the floor.
+  // Slow clouds of dust.
   float n = noise2(p.xy * 2.1 + p.z * vec2(1.3, -.8)) * .6 + noise2(p.xy * 5.3 - p.zx * 2.) * .4;
-  return (.55 + .9 * n) * mix(.5, 1., smoothstep(0., .9, p.y))
+  // Brightest under the sill, and almost gone where it meets the floor.
+  return (.45 + 1.1 * n) * mix(.04, 1., smoothstep(.02, .72, p.y))
     // Thin right at the glass, so its colours stay deep.
     * mix(.40, 1.15, smoothstep(.1, 1.1, p.z));
 }
