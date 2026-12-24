@@ -239,7 +239,7 @@ function Art({ copy, locale }: { copy: PreviewCopy; locale: Locale }) {
             <>
               <div className="grid gap-6 sm:grid-cols-3">
                 <SectorFrame image={null} />
-                <SectorFrame image={null} rendering="lit" />
+                <SectorFrame image={null} side="seen" />
                 <div className="relative">
                   <div className="aspect-[4/3] bg-surface-raised" />
                   <CornerFacets sides={["built", "seen"]} />

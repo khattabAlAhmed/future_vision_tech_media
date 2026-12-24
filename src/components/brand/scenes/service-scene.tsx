@@ -4,7 +4,6 @@ import { RenderedArt } from "@/components/brand/art/rendered-art";
 import { BuiltEmblem } from "@/components/brand/emblems/built-emblem";
 import { SeenEmblem } from "@/components/brand/emblems/seen-emblem";
 import type { ServiceGlyph } from "@/lib/brand/glyph-names";
-import { isRendered } from "@/lib/brand/rendered-art";
 
 import type { SceneProps } from "./parts";
 
@@ -23,16 +22,15 @@ const cardSizes = "14rem";
 
 /**
  * A service's scene, picked by `service.glyph` (spec 0021.1, AC-R7), inside
- * the in view trigger: its rendered picture, or the drawing of spec 0020 for
- * a piece that is not rendered yet. A service with no scene of its own shows
- * its door's emblem when `side` is given, and nothing without it.
+ * the in view trigger. A service with no scene of its own shows its door's
+ * emblem when `side` is given, and nothing without it.
  */
 export function ServiceScene({
   glyph,
   className,
   sizes,
   side,
-  ...props
+  crop,
 }: SceneProps & {
   glyph: string | null | undefined;
   /** An `<img sizes>` value, where the picture shows at another width. */
@@ -49,20 +47,12 @@ export function ServiceScene({
       </ArtTrigger>
     );
   }
-  if (isRendered(glyph)) {
-    return (
-      <ArtTrigger className={className}>
-        <RenderedArt
-          piece={glyph}
-          sizes={sizes ?? (props.crop ? cardSizes : heroSizes)}
-        />
-      </ArtTrigger>
-    );
-  }
-  const Scene = sceneComponents[glyph];
   return (
     <ArtTrigger className={className}>
-      <Scene {...props} />
+      <RenderedArt
+        piece={glyph}
+        sizes={sizes ?? (crop ? cardSizes : heroSizes)}
+      />
     </ArtTrigger>
   );
 }

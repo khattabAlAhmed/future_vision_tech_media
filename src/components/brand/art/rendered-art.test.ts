@@ -49,13 +49,11 @@ describe("ServiceScene", () => {
     );
 
   // covers: AC-R7 (spec 0021.1)
-  it("shows the rendered picture where there is one, the drawing elsewhere", () => {
+  it("shows the rendered picture, and nothing for a glyph with none", () => {
     expect(scene("web")).toContain("/art/r/web-dark-960");
     expect(scene("web")).not.toContain("<svg");
     // Cards show the whole picture too (AC-R6).
     expect(scene("web")).toContain("aspect-ratio:960 / 720");
-    expect(scene("writing")).toContain("<svg");
-    expect(scene("writing")).not.toContain("/art/r/");
     expect(scene("nothing")).toBe("");
     expect(scene(null)).toBe("");
   });

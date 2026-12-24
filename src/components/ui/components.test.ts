@@ -67,8 +67,10 @@ describe("Stat", () => {
     );
     expect(html).toMatch(/<dt[^>]*>years<\/dt>/);
     expect(html).toMatch(
-      /<dd[^>]*><svg aria-hidden="true"[^]*?<\/svg><bdi dir="ltr">5<\/bdi><\/dd>/,
+      /<dd[^>]*><div [^]*data-art="number-neutral"[^]*<\/div><bdi dir="ltr">5<\/bdi><\/dd>/,
     );
+    // The block behind it says nothing: the value is the number alone.
+    expect(html.match(/<dd[^]*<\/dd>/)?.[0].replace(/<[^>]*>/g, "")).toBe("5");
   });
 });
 

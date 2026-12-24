@@ -67,7 +67,7 @@ export function ChapterReel({
             // A chapter with no image shows its scene's card crop (spec
             // 0020.2, AC-S4), centred in the same 16:9 frame.
             <Letterbox ratio="16/9">
-              <div className="flex size-full items-center justify-center">
+              <div className="flex size-full items-center justify-center bg-surface">
                 <ServiceScene
                   glyph={frame.glyph}
                   words={art}

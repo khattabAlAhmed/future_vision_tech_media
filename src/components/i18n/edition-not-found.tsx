@@ -1,5 +1,4 @@
-import { ArtTrigger } from "@/components/brand/art/art-trigger";
-import { NotFoundArt } from "@/components/brand/states/not-found-art";
+import { StateArt } from "@/components/brand/states/state-art";
 import { Container } from "@/components/ui/container";
 import { Heading } from "@/components/ui/heading";
 import { Section } from "@/components/ui/section";
@@ -51,9 +50,11 @@ export async function EditionNotFound() {
                 </a>
               </p>
             </div>
-            <ArtTrigger className="w-full max-w-[40rem] lg:col-span-6">
-              <NotFoundArt />
-            </ArtTrigger>
+            <StateArt
+              state="not-found"
+              sizes="(min-width: 64rem) 40rem, 100vw"
+              className="w-full max-w-[40rem] lg:col-span-6"
+            />
           </Container>
         </Section>
       </main>

@@ -354,33 +354,6 @@ button {
     color: var(--color-coral-400);
   }
 
-  /* The two tone wash: grey image, multiplied on the light tone, lifted to the dark. */
-  .sector-wash {
-    position: relative;
-    display: block;
-    --wash-light: var(--color-turquoise-400);
-    --wash-dark: var(--color-teal-700);
-    background: var(--wash-light);
-  }
-
-  .sector-wash-lit {
-    --wash-light: var(--color-amber-400);
-    --wash-dark: var(--color-coral-400);
-  }
-
-  .sector-wash img {
-    filter: grayscale(1) contrast(1.1);
-    mix-blend-mode: multiply;
-  }
-
-  .sector-wash::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--wash-dark);
-    mix-blend-mode: lighten;
-  }
-
   /*
    * Pattern tiles (spec 0021.2, AC-I9): cut pieces with uneven gaps. Trim is
    * a mask over the line colour, so it follows the theme; glass keeps its
@@ -880,5 +853,83 @@ button {
     to {
       transform: translateX(-75%);
     }
+  }
+}
+
+/*
+ * The small rendered art: process stages and number blocks (spec 0021.1,
+ * AC-R8, AC-R9).
+ */
+@layer components {
+  .process-art {
+    --process-gap: 1.25rem;
+    column-gap: var(--process-gap);
+  }
+
+  @media (width >= 40rem) {
+    .process-art {
+      --process-gap: clamp(0.75rem, 2vw, 2rem);
+    }
+  }
+
+  /*
+   * The line that joins the row, from each picture to the next, level with
+   * the foot the object stands on. It never runs where a picture will be, so
+   * it does not show through one that has not come in yet.
+   */
+  .process-stage:not(:last-child)::after {
+    --half-picture: min(50%, 11rem);
+    content: "";
+    position: absolute;
+    inset-inline-start: calc(50% + var(--half-picture));
+    inline-size: calc(100% - 2 * var(--half-picture) + var(--process-gap));
+    /* A stage is a picture, then 1.75rem of gap and number. */
+    inset-block-start: calc((100% - 1.75rem) * 0.84);
+    border-block-start: 1px solid var(--art-line);
+  }
+
+  .process-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .process-stage > [data-art-trigger] {
+    inline-size: 100%;
+    max-inline-size: 22rem;
+  }
+
+  .process-number {
+    line-height: 1.25rem;
+    color: var(--drawing-label, var(--ink-muted));
+  }
+
+  /*
+   * The number stands in front of its block. The block is about 1.7 times the
+   * digits' height and reaches past the number's end, so its top edge and its
+   * end edge always show; a short number starts level with the block instead.
+   * It ends above the label, and `Stat` leaves room for it under the rule.
+   * The opacity is measured: the number keeps 4.5:1 over the worst pixel.
+   */
+  .number-block {
+    --block-width: 2.05em;
+    position: absolute;
+    z-index: -10;
+    inset-inline-start: max(-0.36em, 100% + 0.6em - var(--block-width));
+    inset-block-end: -0.04em;
+    inline-size: var(--block-width);
+    pointer-events: none;
+    /* Soft edges: the footer's pattern runs right up to the block. */
+    mask-image:
+      linear-gradient(to right, transparent, black 13%, black 86%, transparent),
+      linear-gradient(to bottom, transparent, black 11%, black 88%, transparent);
+    mask-composite: intersect;
+  }
+
+  /* Arabic lines are taller, so the digits stand higher in theirs. */
+  .number-block:lang(ar) {
+    inset-block-end: 0.01em;
   }
 }

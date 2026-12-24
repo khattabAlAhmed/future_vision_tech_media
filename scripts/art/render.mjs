@@ -10,20 +10,13 @@
 // without it until it is restarted. A hidden one can fail alone.
 
 import { spawn } from "node:child_process";
-import {
-  existsSync,
-  mkdtempSync,
-  openSync,
-  closeSync,
-  readFileSync,
-  rmSync,
-  writeSync,
-} from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { pieces } from "../../art/pieces.mjs";
+import { holdLock } from "./lock.mjs";
 
 const HOST = "http://127.0.0.1:8123";
 const browsers = [
@@ -65,44 +58,8 @@ for (const arg of args.filter((item) => item.startsWith("--"))) {
   query.set(key, value);
 }
 
-// One render at a time: they share one graphics chip. Whoever comes second
-// waits. A lock whose owner is gone is taken over.
-const lock = join(tmpdir(), "future-vision-art-render.lock");
-const alive = (pid) => {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    return error.code === "EPERM";
-  }
-};
-const takeLock = () => {
-  try {
-    const file = openSync(lock, "wx");
-    writeSync(file, String(process.pid));
-    closeSync(file);
-    return true;
-  } catch (error) {
-    if (error.code !== "EEXIST") throw error;
-    return false;
-  }
-};
-const owner = () => {
-  try {
-    return Number(readFileSync(lock, "utf8"));
-  } catch {
-    return 0;
-  }
-};
-for (let waited = 0; !takeLock(); waited++) {
-  if (waited === 0) console.log("waiting for another render to finish");
-  const pid = owner();
-  if (pid && !alive(pid)) rmSync(lock, { force: true });
-  await wait(1000);
-}
-process.on("exit", () => rmSync(lock, { force: true }));
-for (const signal of ["SIGINT", "SIGTERM"])
-  process.on(signal, () => process.exit(1));
+// They all share one graphics chip.
+await holdLock("render");
 
 let server = null;
 if (!(await answers())) {

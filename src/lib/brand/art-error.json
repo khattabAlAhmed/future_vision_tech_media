@@ -1,0 +1,48 @@
+{
+  "piece": {
+    "dark": {
+      "avif": [
+        {
+          "file": "error-dark-480.475e827b5d.avif",
+          "width": 480,
+          "height": 360,
+          "bytes": 8010
+        },
+        {
+          "file": "error-dark-960.48736759d4.avif",
+          "width": 960,
+          "height": 720,
+          "bytes": 17813
+        }
+      ],
+      "webp": {
+        "file": "error-dark-960.33bc609659.webp",
+        "width": 960,
+        "height": 720,
+        "bytes": 28282
+      }
+    },
+    "light": {
+      "avif": [
+        {
+          "file": "error-light-480.782fcc3306.avif",
+          "width": 480,
+          "height": 360,
+          "bytes": 7925
+        },
+        {
+          "file": "error-light-960.cc665e400d.avif",
+          "width": 960,
+          "height": 720,
+          "bytes": 16984
+        }
+      ],
+      "webp": {
+        "file": "error-light-960.4fa3f95625.webp",
+        "width": 960,
+        "height": 720,
+        "bytes": 27498
+      }
+    }
+  }
+}

@@ -36,9 +36,9 @@ Camera heights and turns differ on purpose. "Hero part" is the one thing the eye
 | `seo` | A field of dark standing cards, with a lens throwing one beam that lights a single card | Wide, from above | The lit card |
 | `hosting` | A tower of stacked server slabs shaped like a Sana'a tower house, with small arched windows lit warm | Low, looking up | The lit windows |
 | `support` | A brass wrench on a large nut, in an open ring of parts laid in order | Straight down | The nut, amber |
-| `identity` | A round window being assembled: half its glass is set in the plaster, the other pieces lie sorted beside it, the V at its centre | From above, on a table | The V |
-| `film` | A camera lens on its side throwing a cone of light through three glass frames onto a wall | Side view | The bright frame on the wall |
-| `motion` | A ring of upright glass panes, each holding the V one step further through a turn, casting a circle of colour | Three quarter, high | The front pane |
+| `identity` | A round window being assembled: a rosette of long glass petals round the eye, the V across it, four petals not in yet and lying beside it | From above, on a table | The V |
+| `film` | A projector with two reels, its lens throwing a cone of light through three glass film frames onto a wall that shows tower houses at sunset | Side view | The bright frame on the wall |
+| `motion` | A ring of upright glass panes, each holding the V one step further through a swing of about 46 degrees each way, never upside down or mirrored, casting a circle of colour | Three quarter, high | The front pane |
 | `social` | A wall of small square plaster niches, each with a glass piece lit from behind, one opened out like a shutter | Straight on, slight turn | The open niche |
 | `ads` | A big lit panel on two brass legs at dusk, pouring coral light on the ground, with a tiny step ladder for scale | Low, wide | The panel |
 | `writing` | A cut reed pen (qalam) leaving one thick coral stroke raised on plaster. The stroke is a curve, not a letter | Very close | The wet end of the stroke |

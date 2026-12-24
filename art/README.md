@@ -32,8 +32,10 @@ To watch a picture form instead, run `npm run art:studio` and open `http://local
 1. Write `art/scenes/<name>.glsl`. The name is the service glyph.
 2. Add it to `pieces` in `art/pieces.mjs` with `draft: true`. A draft draws in the studio but is not exported or tested.
 3. Draft, look, repeat, in both themes, at full size and at 320 wide.
-4. Remove `draft`, and take the name out of `waitingGlyphs`.
+4. Remove `draft`.
 5. Render the masters, export, run the tests, look at the page.
+
+**A set drawn from one scene** (the six process stages, the number blocks): give each piece the same `scene` and its own `variant`. The scene reads it as `VARIANT`, from 1, and leaves parts out with `#if`. The variant is in the hash; a change to the shared scene marks the whole set out of date.
 
 Nothing else changes: `ServiceScene` shows the rendered picture as soon as the manifest has it.
 

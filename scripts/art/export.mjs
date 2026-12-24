@@ -3,8 +3,9 @@
 //
 // For each master in art/masters/ it checks the render, removes stray bright
 // dots, fades the outer edge to transparent, writes AVIF at 480, 960 and 1440
-// wide and one WebP at 960 into public/art/r/, and updates the manifest. A
-// piece with no master on this machine keeps the files it already has.
+// wide (small art has no 1440) and one WebP at 960 into public/art/r/, and
+// updates the manifest. A piece with no master on this machine keeps the
+// files it already has. One export runs at a time.
 //
 // An emblem (`moving` in art/pieces.mjs) also gives its moving light, as one
 // AVIF on nothing, and two JPEG copies for the share images in src/assets/art/.
@@ -23,6 +24,7 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 import {
+  avifWidths,
   budgets,
   layers,
   movingBudget,
@@ -31,12 +33,14 @@ import {
   themes,
 } from "../../art/pieces.mjs";
 import { sourceHash } from "../../art/source.mjs";
+import { holdLock } from "./lock.mjs";
 
 const root = (path) => fileURLToPath(new URL(`../../${path}`, import.meta.url));
 const MASTERS = root("art/masters/");
 const OUT = root("public/art/r/");
 const SHARE = root("src/assets/art/");
 const MANIFEST = root("src/lib/brand/art-manifest.json");
+const ERROR_ENTRY = root("src/lib/brand/art-error.json");
 
 const grounds = { dark: [0x0e, 0x1f, 0x21], light: [0xf5, 0xf3, 0xef] };
 /** The outer part of the picture that fades out, as a share of its height. */
@@ -298,7 +302,7 @@ async function exportTheme(piece, theme) {
     `${name}: border within ${ground}, fills ${Math.round(info.fill * 100)}%, ${removed} dots removed`,
   );
   const avif = [];
-  for (const width of Object.keys(budgets.avif).map(Number))
+  for (const width of avifWidths(piece.layer))
     avif.push(await picture(width, "avif"));
   return {
     samples: info.samples,
@@ -318,6 +322,10 @@ if (unknown.length) {
   console.error(`No finished piece called ${unknown.join(", ")}`);
   process.exit(1);
 }
+
+// Each export reads the manifest, writes it whole, then deletes what it does
+// not name, so two at once would lose each other's pictures.
+await holdLock("export");
 
 mkdirSync(OUT, { recursive: true });
 mkdirSync(SHARE, { recursive: true });
@@ -355,6 +363,17 @@ try {
 }
 
 writeFileSync(MANIFEST, `${JSON.stringify({ pieces: after }, null, 2)}\n`);
+
+// The error page is a client component. It gets the addresses of its own
+// picture in a file of their own, so its code never holds the manifest.
+const pictures = ({ avif, webp }) => ({ avif, webp });
+const errorPiece = after.error
+  ? { dark: pictures(after.error.dark), light: pictures(after.error.light) }
+  : null;
+writeFileSync(
+  ERROR_ENTRY,
+  `${JSON.stringify({ piece: errorPiece }, null, 2)}\n`,
+);
 
 // Only now, with the new manifest in place, remove what nothing names.
 const used = new Set(

@@ -12,12 +12,13 @@ import { useUiText } from "@/components/ui/ui-provider";
 import { isEdition } from "@/lib/i18n/editions";
 import { editionPath } from "@/lib/i18n/paths";
 
-// The drawing downloads only when something breaks, so no healthy page pays
-// for it. If that download fails too, the page stands without it.
-const ErrorArt = lazy<ComponentType>(() =>
-  import("@/components/brand/states/error-art")
+// The art downloads only when something breaks, so no healthy page pays for
+// it. If that download fails too, the page stands without it. It brings its
+// own picture's addresses and never the manifest of all the others.
+const ErrorState = lazy<ComponentType>(() =>
+  import("@/components/brand/states/error-state")
     .then((module): { default: ComponentType } => ({
-      default: module.ErrorArt,
+      default: module.ErrorState,
     }))
     .catch(() => ({ default: () => null })),
 );
@@ -79,7 +80,7 @@ export default function EditionError({ retry }: { retry: () => void }) {
           <div className="aspect-4/3 w-full max-w-[40rem] lg:col-span-6">
             <Suspense fallback={null}>
               <ArtTrigger>
-                <ErrorArt />
+                <ErrorState />
               </ArtTrigger>
             </Suspense>
           </div>

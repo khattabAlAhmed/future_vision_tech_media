@@ -1,7 +1,7 @@
 // The list of rendered pieces (spec 0021). The studio, the export and the
 // tests all read this one list. How to add a piece: art/README.md.
 
-/** Master sizes by layer, in pixels. */
+/** Master sizes by layer, in pixels. `state` is for all small art. */
 export const layers = {
   hero: { width: 1920, height: 1440 },
   scene: { width: 1920, height: 1440 },
@@ -14,6 +14,11 @@ export const budgets = {
   avif: { 480: 25 * KB, 960: 60 * KB, 1440: 130 * KB },
   webp: { 960: 110 * KB },
 };
+/** The AVIF widths a layer ships: never wider than its master. */
+export const avifWidths = (/** @type {keyof typeof layers} */ layer) =>
+  Object.keys(budgets.avif)
+    .map(Number)
+    .filter((width) => width <= layers[layer].width);
 /** The most an emblem's moving light may weigh, at 960 wide (AC-R12). */
 export const movingBudget = 40 * KB;
 /** The share images' copy of an emblem (AC-R14). */
@@ -31,7 +36,9 @@ export const look = { shared: 1, built: 1, seen: 1 };
 
 /**
  * @typedef {object} Piece
- * @property {string} name The scene file, art/scenes/<name>.glsl.
+ * @property {string} name The scene file, art/scenes/<name>.glsl, unless `scene` names another.
+ * @property {string} [scene] The scene file a set of pieces shares.
+ * @property {number} [variant] Which one of that set this is, from 1: `VARIANT` in the scene.
  * @property {keyof typeof layers} layer
  * @property {"built" | "seen"} world
  * @property {{ dark: number, light: number }} samples Light samples a pixel: 64, 128 or 256.
@@ -40,6 +47,48 @@ export const look = { shared: 1, built: 1, seen: 1 };
  *   light (AC-R12), and a copy for the share images (AC-R14).
  * @property {boolean} [draft] Draws in the studio, but is not exported or tested yet.
  */
+
+/** How many stages a door's process art has (AC-R8). */
+export const processStages = 6;
+
+/** @type {readonly Piece[]} */
+const builtProcess = Array.from({ length: processStages }, (_, i) => ({
+  name: `built-process-${i + 1}`,
+  scene: "built-process",
+  variant: i + 1,
+  layer: "state",
+  world: "built",
+  samples: { dark: 128, light: 128 },
+  exposure: { dark: 1, light: 1 },
+}));
+
+/** The Seen set, and the picture for a page that is not there (AC-R11). */
+/** @type {readonly Piece[]} */
+const seenProcess = [
+  ...Array.from({ length: processStages }, (_, i) => `seen-process-${i + 1}`),
+  "not-found",
+].map((name, i) => ({
+  name,
+  scene: "seen-process",
+  variant: i + 1,
+  layer: "state",
+  world: "seen",
+  samples: { dark: 128, light: 128 },
+  exposure: { dark: 1, light: 1 },
+  draft: true,
+}));
+
+/** The blocks behind the shared numbers (AC-R9). */
+/** @type {readonly Piece[]} */
+const numberBlocks = ["built", "seen", "neutral"].map((name, i) => ({
+  name: `number-${name}`,
+  scene: "number",
+  variant: i + 1,
+  layer: "state",
+  world: "built",
+  samples: { dark: 128, light: 128 },
+  exposure: { dark: 1, light: 1 },
+}));
 
 /** @type {readonly Piece[]} */
 export const pieces = [
@@ -135,7 +184,6 @@ export const pieces = [
     world: "seen",
     samples: { dark: 128, light: 128 },
     exposure: { dark: 1, light: 1 },
-    draft: true,
   },
   {
     name: "film",
@@ -143,7 +191,6 @@ export const pieces = [
     world: "seen",
     samples: { dark: 256, light: 256 },
     exposure: { dark: 1, light: 1 },
-    draft: true,
   },
   {
     name: "motion",
@@ -151,7 +198,6 @@ export const pieces = [
     world: "seen",
     samples: { dark: 256, light: 256 },
     exposure: { dark: 1, light: 1 },
-    draft: true,
   },
   {
     name: "social",
@@ -159,7 +205,6 @@ export const pieces = [
     world: "seen",
     samples: { dark: 128, light: 128 },
     exposure: { dark: 1, light: 1 },
-    draft: true,
   },
   {
     name: "ads",
@@ -167,7 +212,6 @@ export const pieces = [
     world: "seen",
     samples: { dark: 128, light: 128 },
     exposure: { dark: 1, light: 1 },
-    draft: true,
   },
   {
     name: "writing",
@@ -175,22 +219,25 @@ export const pieces = [
     world: "seen",
     samples: { dark: 256, light: 256 },
     exposure: { dark: 1, light: 1 },
-    draft: true,
+  },
+  ...builtProcess,
+  ...seenProcess,
+  ...numberBlocks,
+  {
+    name: "error",
+    layer: "state",
+    world: "built",
+    samples: { dark: 128, light: 128 },
+    exposure: { dark: 1, light: 1 },
+  },
+  {
+    name: "empty",
+    layer: "state",
+    world: "built",
+    samples: { dark: 128, light: 128 },
+    exposure: { dark: 1, light: 1 },
   },
 ];
 
 /** The pieces the site ships: everything but the drafts. */
 export const shippedPieces = pieces.filter((piece) => !piece.draft);
-
-/**
- * Service glyphs whose scene is still the old drawing (spec 0021, migration).
- * Take a name out when its piece ships. When the list is empty, delete it.
- */
-export const waitingGlyphs = [
-  "identity",
-  "film",
-  "motion",
-  "social",
-  "ads",
-  "writing",
-];

@@ -31,22 +31,27 @@ export const codeOnly = (/** @type {string} */ glsl) =>
     .filter(Boolean)
     .join("\n");
 
+/** The scene file: a set of pictures drawn from one scene shares it. */
+const sceneOf = (/** @type {Piece} */ piece) =>
+  read(`./scenes/${piece.scene ?? piece.name}.glsl`);
+
 const sha = (/** @type {string} */ text) =>
   createHash("sha256").update(text).digest("hex").slice(0, 16);
 
 /**
- * What a picture was made from: the scene file, its size and exposure, and
- * the two `look` numbers. Not the lib's text (see `look` in pieces.mjs), and
+ * What a picture was made from: the scene file, its size and exposure, the
+ * two `look` numbers, and which one of a set it is. Not the lib's text (see `look` in pieces.mjs), and
  * not the sample count, which changes the grain but not the picture.
  */
 export function sourceHash(/** @type {Piece} */ piece) {
   return sha(
     JSON.stringify([
-      codeOnly(read(`./scenes/${piece.name}.glsl`)),
+      codeOnly(sceneOf(piece)),
       layers[piece.layer],
       themes.map((theme) => piece.exposure[theme]),
       look.shared,
       look[piece.world],
+      ...(piece.variant ? [piece.variant] : []),
     ]),
   );
 }
@@ -67,8 +72,9 @@ export function shaderFor(
     "precision highp int;",
     theme === "light" ? "#define LIGHT" : "#define DARK",
     moving ? "#define MOVING" : "",
+    piece.variant ? `#define VARIANT ${piece.variant}` : "",
     ...libFiles(piece.world).map(lib),
-    read(`./scenes/${piece.name}.glsl`),
+    sceneOf(piece),
     lib("trace"),
   ].join("\n");
 }

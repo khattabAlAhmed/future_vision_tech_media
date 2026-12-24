@@ -5,9 +5,9 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
 import { vCorners, vEye } from "@/components/hero/v3d/geometry";
-import { sceneComponents } from "@/components/brand/art/registry";
 
 import {
+  avifWidths,
   budgets,
   layers,
   movingBudget,
@@ -15,10 +15,10 @@ import {
   shareSize,
   shippedPieces,
   themes,
-  waitingGlyphs,
 } from "../../../art/pieces.mjs";
 import { codeOnly, sourceHash } from "../../../art/source.mjs";
 import { builtServiceGlyphs, seenServiceGlyphs } from "./glyph-names";
+import errorFiles from "./art-error.json";
 import { isRendered, renderedPieces, type ArtFile } from "./rendered-art";
 
 // The rendered pictures as they ship (spec 0021.1, AC-R5): files, weight,
@@ -50,14 +50,9 @@ describe("the list of pieces", () => {
   });
 
   // covers: AC-R5 (spec 0021.1)
-  it("gives every service glyph a piece, or says it still waits for one", () => {
-    const answered = [...pieceNames, ...waitingGlyphs];
-    expect(glyphs.filter((glyph) => !answered.includes(glyph))).toEqual([]);
-    expect(waitingGlyphs.filter((glyph) => isRendered(glyph))).toEqual([]);
-    // Until it is rendered, a waiting glyph shows its old drawing.
-    expect(
-      waitingGlyphs.filter((glyph) => !Object.hasOwn(sceneComponents, glyph)),
-    ).toEqual([]);
+  it("gives every service glyph a rendered piece", () => {
+    expect(glyphs.filter((glyph) => !pieceNames.includes(glyph))).toEqual([]);
+    expect(glyphs.filter((glyph) => !isRendered(glyph))).toEqual([]);
   });
 
   it("names each piece once", () => {
@@ -82,6 +77,31 @@ describe("the source of each picture", () => {
     const scene = "float a = 1.; // one\n\n  /* two\n lines */ float b = 2.;";
     expect(codeOnly(scene)).toBe("float a = 1.;\nfloat b = 2.;");
     expect(codeOnly(scene.replace("2.", "3."))).not.toBe(codeOnly(scene));
+  });
+});
+
+describe("a set of pictures from one scene", () => {
+  // covers: AC-R5, AC-R8 (spec 0021.1)
+  it("marks each picture by which one of the set it is", () => {
+    const stages = pieces.filter((piece) => piece.scene === "built-process");
+    expect(stages.map((piece) => piece.variant)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(new Set(stages.map(sourceHash)).size).toBe(stages.length);
+  });
+});
+
+describe("the error page's own entry", () => {
+  // covers: AC-R11 (spec 0021.1): the client code never holds the manifest
+  it("is the manifest's entry for that piece, or nothing yet", () => {
+    const name: string = "error";
+    if (!isRendered(name)) {
+      expect(errorFiles.piece).toBeNull();
+      return;
+    }
+    const { dark, light } = renderedPieces[name];
+    expect(errorFiles.piece).toEqual({
+      dark: { avif: dark.avif, webp: dark.webp },
+      light: { avif: light.avif, webp: light.webp },
+    });
   });
 });
 
@@ -139,9 +159,10 @@ describe("the files", () => {
   // covers: AC-5 (spec 0021)
   it.each(shipped.map((entry) => [entry.piece, entry.theme, entry] as const))(
     "%s in %s comes at every width",
-    (_piece, _theme, { art }) => {
+    (piece, _theme, { art }) => {
       const widths = (list: readonly ArtFile[]) => list.map((p) => p.width);
-      expect(widths(art.avif)).toEqual(Object.keys(budgets.avif).map(Number));
+      const layer = pieces.find((item) => item.name === piece)?.layer;
+      expect(widths(art.avif)).toEqual(avifWidths(layer ?? "scene"));
       expect(art.webp.width).toBe(960);
     },
   );

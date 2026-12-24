@@ -1,5 +1,4 @@
-import { ArtTrigger } from "@/components/brand/art/art-trigger";
-import { ProcessStrip } from "@/components/brand/diagrams/process-strip";
+import { ProcessArt } from "@/components/brand/diagrams/process-art";
 import { cn } from "@/lib/cn";
 
 import { stepColumns, twoDigits } from "../indexes";
@@ -13,7 +12,7 @@ const columns = {
 
 /**
  * The door steps along a ruler, numbered 01 to 0n (spec 0019.1, AC-D4),
- * under the process strip (spec 0020.2, AC-S5).
+ * under the process art (spec 0021.1, AC-R8).
  */
 export function BuiltSteps({
   steps,
@@ -25,9 +24,11 @@ export function BuiltSteps({
   if (steps.length === 0) return null;
   return (
     <div className="flex flex-col gap-10">
-      <ArtTrigger>
-        <ProcessStrip titles={steps.map((step) => step.title)} rtl={rtl} />
-      </ArtTrigger>
+      <ProcessArt
+        titles={steps.map((step) => step.title)}
+        side="built"
+        rtl={rtl}
+      />
       <ol
         className={cn(
           "grid gap-x-8 gap-y-10 sm:grid-cols-2",

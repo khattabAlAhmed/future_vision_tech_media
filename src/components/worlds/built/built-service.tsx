@@ -201,11 +201,13 @@ export function BuiltService({
               index="03"
               title={t.sections.deliverables}
             />
-            <ol className="grid gap-px border border-line-subtle bg-line-subtle sm:grid-cols-2 lg:grid-cols-4">
+            {/* The lines belong to the cells, so a row that is not full leaves
+                open page beside it, never a filled block. */}
+            <ol className="grid gap-px p-px sm:grid-cols-2 lg:grid-cols-4">
               {service.deliverables.map((item, position) => (
                 <li
                   key={item.key}
-                  className="flex flex-col gap-3 bg-surface p-6"
+                  className="flex flex-col gap-3 bg-surface p-6 outline outline-line-subtle"
                 >
                   <span className="label-mono text-caption text-(--drawing-label)">
                     {`D-${twoDigits(position + 1)}`}
@@ -299,9 +301,12 @@ export function BuiltService({
             <Heading level={2} size="heading-1" id="service-others">
               {t.sections.other}
             </Heading>
-            <ul className="grid gap-px border border-line-subtle bg-line-subtle sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="grid gap-px p-px sm:grid-cols-2 lg:grid-cols-4">
               {others.map((other) => (
-                <li key={other.slug} className="bg-surface">
+                <li
+                  key={other.slug}
+                  className="bg-surface outline outline-line-subtle"
+                >
                   <Link
                     href={hrefFor(other.slug)}
                     className="group flex h-full min-h-11 flex-col gap-3 p-5 outline-offset-[-2px] hover:bg-surface-raised"

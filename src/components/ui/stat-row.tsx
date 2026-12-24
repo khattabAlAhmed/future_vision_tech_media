@@ -11,7 +11,11 @@ export interface StatRowProps {
   className?: string;
 }
 
-/** The three shared numbers as a list. Renders nothing unless all are set. */
+/**
+ * The three shared numbers as a list, each over its own glass block: they
+ * count both doors' work, so the row holds one of each (spec 0021.1, AC-R9).
+ * Renders nothing unless all are set.
+ */
 export function StatRow({ stats, locale, className }: StatRowProps) {
   if (!stats) return null;
   const { ui } = dictionaryFor(locale);
@@ -23,9 +27,15 @@ export function StatRow({ stats, locale, className }: StatRowProps) {
         label={ui.stats.projects}
         locale={locale}
         plus
+        tone="built"
       />
       <Stat value={stats.years} label={ui.stats.years} locale={locale} />
-      <Stat value={stats.clients} label={ui.stats.clients} locale={locale} />
+      <Stat
+        value={stats.clients}
+        label={ui.stats.clients}
+        locale={locale}
+        tone="seen"
+      />
     </dl>
   );
 }

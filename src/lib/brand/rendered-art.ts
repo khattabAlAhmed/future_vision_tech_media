@@ -1,16 +1,10 @@
+import type { ArtFile, ArtPictures } from "./art-files";
 import manifest from "./art-manifest.json";
+
+export * from "./art-files";
 
 // The rendered pictures (spec 0021). The manifest is written by
 // `npm run art:export`; a page names a piece and this answers with its files.
-
-export type ArtTheme = "dark" | "light";
-
-export interface ArtFile {
-  file: string;
-  width: number;
-  height: number;
-  bytes: number;
-}
 
 export interface RenderedPiece {
   /** The hash of the scene source the picture was drawn from. */
@@ -21,14 +15,12 @@ export interface RenderedPiece {
   share?: Record<"ltr" | "rtl", ArtFile>;
 }
 
-export interface RenderedTheme {
+export interface RenderedTheme extends ArtPictures {
   samples: number;
   /** How much of the board the object fills on its longer side, 0 to 1. */
   fill: number;
   /** The largest gap between the picture's border and the page colour, of 255. */
   ground: number;
-  avif: readonly ArtFile[];
-  webp: ArtFile;
   /** Only the light that moves, on nothing (AC-R12). */
   moving?: ArtFile;
 }
@@ -43,9 +35,3 @@ export const isRendered = (
   name: string | null | undefined,
 ): name is RenderedName =>
   Boolean(name && Object.hasOwn(manifest.pieces, name));
-
-/** Where the browser finds a picture. */
-export const artUrl = (picture: ArtFile): string => `/art/r/${picture.file}`;
-
-export const artSrcSet = (pictures: readonly ArtFile[]): string =>
-  pictures.map((picture) => `${artUrl(picture)} ${picture.width}w`).join(", ");
