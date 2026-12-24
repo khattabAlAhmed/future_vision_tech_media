@@ -1,12 +1,6 @@
-import {
-  CaretDownIcon,
-  ListIcon,
-  MoonIcon,
-  SunIcon,
-  WhatsappLogoIcon,
-} from "@phosphor-icons/react/ssr";
+import { WhatsappLogoIcon } from "@phosphor-icons/react/ssr";
 
-import { Glyph } from "@/components/brand/glyph";
+import { BrandIcon } from "@/components/brand/icons/brand-icon";
 import { LogoMark } from "@/components/brand/logo-mark";
 import { spriteId } from "@/components/ui/sprite";
 
@@ -23,19 +17,19 @@ export function ShellSprite({ whatsapp = false }: { whatsapp?: boolean }) {
     <svg aria-hidden="true" data-sprite="" className="absolute size-0">
       <defs>
         <LogoMark svgId={spriteId("logo")} />
-        <Glyph id={spriteId("built")} name="built" />
-        <Glyph id={spriteId("seen")} name="seen" />
+        <BrandIcon id={spriteId("built")} name="built" />
+        <BrandIcon id={spriteId("seen")} name="seen" />
         {whatsapp ? (
           <WhatsappLogoIcon id={spriteId("whatsapp")} size={20} />
         ) : (
-          <Glyph id={spriteId("chat")} name="chat" />
+          <BrandIcon id={spriteId("chat")} name="chat" />
         )}
         {/* Mirrored in RTL where it is used, not here. */}
-        <Glyph id={spriteId("arrow-out")} name="arrow-out" mirror={false} />
-        <CaretDownIcon id={spriteId("caret")} size={16} />
-        <ListIcon id={spriteId("list")} size={24} />
-        <SunIcon id={spriteId("sun")} size={20} />
-        <MoonIcon id={spriteId("moon")} size={20} />
+        <BrandIcon id={spriteId("arrow-out")} name="arrow-out" mirror={false} />
+        <BrandIcon id={spriteId("caret")} name="caret" size="xs" />
+        <BrandIcon id={spriteId("menu")} name="menu" />
+        <BrandIcon id={spriteId("sun")} name="sun" />
+        <BrandIcon id={spriteId("moon")} name="moon" />
         <filter
           id="fv-blur"
           x="0"

@@ -223,7 +223,7 @@ export async function SiteHeader() {
             aria-label={ui.menu}
             className="island-chip text-ink"
           >
-            <SpriteIcon name="list" />
+            <SpriteIcon name="menu" />
             <span aria-hidden="true" className="island-chip-label">
               {ui.menu}
             </span>

@@ -13,7 +13,7 @@ import { dictionaryFor } from "@/lib/i18n/dictionary";
 import type { Edition, Locale } from "@/lib/i18n/editions";
 import { editionPath } from "@/lib/i18n/paths";
 
-import { ServiceGlyph } from "@/components/brand/glyph";
+import { ServiceGlyph } from "@/components/brand/icons/brand-icon";
 import { ServiceScene } from "@/components/brand/scenes/service-scene";
 import { chapterOf, otherServices } from "../indexes";
 import { ServiceFaq, type WorldServicePage } from "../service-parts";
@@ -80,6 +80,7 @@ export function SeenService({
               // at the inline end, never under the text (spec 0020.2, AC-S4).
               <ServiceScene
                 glyph={service.glyph}
+                side="seen"
                 words={art}
                 rendering="lit"
                 className="max-w-md self-end md:absolute md:inset-y-0 md:end-0 md:my-auto md:h-fit md:w-[45%] md:max-w-none"
@@ -107,7 +108,6 @@ export function SeenService({
                     mode="dialog"
                     sizes="20rem"
                     locale={locale}
-                    rendering="lit"
                   />
                   <span className="text-caption font-semibold text-ink">
                     {t.playReel}

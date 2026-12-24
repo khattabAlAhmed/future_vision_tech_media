@@ -1,13 +1,6 @@
 "use client";
 
 import {
-  ClosedCaptioningIcon,
-  CornersInIcon,
-  CornersOutIcon,
-  SpeakerHighIcon,
-  SpeakerSlashIcon,
-} from "@phosphor-icons/react";
-import {
   useCallback,
   useEffect,
   useId,
@@ -19,10 +12,9 @@ import {
 } from "react";
 import { Slider, SliderThumb, SliderTrack } from "react-aria-components";
 
-import { Glyph } from "@/components/brand/glyph";
+import { ControlIcon } from "@/components/brand/icons/control-icon";
 import { MediaDialog } from "@/components/ui/dialog";
 import { FacetLayer } from "@/components/ui/facet-layer";
-import { Icon } from "@/components/ui/icon";
 import { MediaFrame } from "@/components/ui/media-frame";
 import { cn } from "@/lib/cn";
 import type { Direction, Locale } from "@/lib/i18n/editions";
@@ -620,7 +612,7 @@ export function VideoPlayerClient({
       {active && busy ? null : (
         <span className="facet facet-sm relative isolate flex size-16 items-center justify-center text-on-accent [--facet-border:var(--accent-edge)] [--facet-fill:var(--accent)] group-hover:text-surface group-hover:[--facet-border:var(--ink)] group-hover:[--facet-fill:var(--ink)]">
           <FacetLayer />
-          <Glyph name="play" size="md" />
+          <ControlIcon name="play" size="md" />
         </span>
       )}
     </button>
@@ -713,7 +705,7 @@ export function VideoPlayerClient({
         aria-label={status === "playing" ? text.pause : text.play}
         className={controlClass}
       >
-        <Glyph name={status === "playing" ? "pause" : "play"} size="md" />
+        <ControlIcon name={status === "playing" ? "pause" : "play"} />
       </button>
       {total > 0 ? (
         <>
@@ -769,7 +761,7 @@ export function VideoPlayerClient({
         aria-label={muted ? text.unmute : text.mute}
         className={controlClass}
       >
-        <Icon icon={muted ? SpeakerSlashIcon : SpeakerHighIcon} />
+        <ControlIcon name={muted ? "volume-off" : "volume"} />
       </button>
       {device && !device.coarse ? (
         <Slider
@@ -803,7 +795,7 @@ export function VideoPlayerClient({
           aria-label={captions === "on" ? text.captionsOff : text.captionsOn}
           className={controlClass}
         >
-          <Icon icon={ClosedCaptioningIcon} />
+          <ControlIcon name="captions" />
         </button>
       ) : null}
       {device?.fullscreenEnabled ? (
@@ -814,7 +806,7 @@ export function VideoPlayerClient({
           aria-label={fullscreen ? text.exitFullscreen : text.fullscreen}
           className={controlClass}
         >
-          <Icon icon={fullscreen ? CornersInIcon : CornersOutIcon} />
+          <ControlIcon name={fullscreen ? "collapse" : "expand"} />
         </button>
       ) : null}
     </div>

@@ -1,15 +1,7 @@
 import { vCorners, vEye } from "@/components/hero/v3d/geometry";
 
-import {
-  band,
-  disc,
-  endAtLine,
-  logoV,
-  polar,
-  pupil,
-  ringPiece,
-  type XY,
-} from "./draw";
+import { band, disc, endAtLine, polar, ringPiece, type XY } from "./draw";
+import { logoV, pupil } from "./draw-logo";
 
 // The state icons (spec 0021.2, AC-I8), cut like the rest of the family on
 // the same 24 grid. The form's states and the loader are the logo's V, at

@@ -1,12 +1,12 @@
 import { WhatsappLogoIcon } from "@phosphor-icons/react/ssr";
 
 import { ArtTrigger } from "@/components/brand/art/art-trigger";
-import { Glyph } from "@/components/brand/glyph";
+import { BrandIcon } from "@/components/brand/icons/brand-icon";
 import {
-  FailedArt,
-  SendingArt,
-  SentArt,
-} from "@/components/brand/states/form-art";
+  FailedIcon,
+  SendingIcon,
+  SentIcon,
+} from "@/components/brand/icons/state-icon";
 import {
   CountryMapSection,
   type MapContent,
@@ -73,7 +73,7 @@ export function ContactBody({
           key: "email",
           href: email,
           external: false,
-          icon: <Glyph name="email" className="size-10 text-highlight" />,
+          icon: <BrandIcon name="email" className="size-10 text-highlight" />,
           label: text.email,
           hint: text.emailHint,
           value: contact.email,
@@ -139,7 +139,7 @@ export function ContactBody({
                             {channel.hint}
                           </span>
                         </span>
-                        <Glyph
+                        <BrandIcon
                           name="arrow-out"
                           className="shrink-0 text-ink-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 max-sm:hidden rtl:group-hover:-translate-x-0.5"
                         />
@@ -174,17 +174,17 @@ export function ContactBody({
                 art={{
                   sending: (
                     <ArtTrigger>
-                      <SendingArt />
+                      <SendingIcon />
                     </ArtTrigger>
                   ),
                   sent: (
                     <ArtTrigger>
-                      <SentArt label={art.states.sent} />
+                      <SentIcon label={art.states.sent} />
                     </ArtTrigger>
                   ),
                   failed: (
                     <ArtTrigger className="shrink-0">
-                      <FailedArt />
+                      <FailedIcon />
                     </ArtTrigger>
                   ),
                 }}

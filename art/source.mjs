@@ -51,10 +51,14 @@ export function sourceHash(/** @type {Piece} */ piece) {
   );
 }
 
-/** The whole fragment shader for one piece and theme. */
+/**
+ * The whole fragment shader for one piece and theme. `moving` asks for the
+ * picture that holds only its moving light (spec 0021.1, AC-R12).
+ */
 export function shaderFor(
   /** @type {Piece} */ piece,
   /** @type {(typeof themes)[number]} */ theme,
+  moving = false,
 ) {
   const lib = (/** @type {string} */ name) => read(`./studio/lib/${name}.glsl`);
   return [
@@ -62,6 +66,7 @@ export function shaderFor(
     "precision highp float;",
     "precision highp int;",
     theme === "light" ? "#define LIGHT" : "#define DARK",
+    moving ? "#define MOVING" : "",
     ...libFiles(piece.world).map(lib),
     read(`./scenes/${piece.name}.glsl`),
     lib("trace"),

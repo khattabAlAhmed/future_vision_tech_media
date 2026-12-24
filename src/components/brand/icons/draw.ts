@@ -1,13 +1,15 @@
-import { vCorners, vEye, vFacets } from "@/components/hero/v3d/geometry";
-
 // The small set of tools the icons are cut with. Every one returns SVG path
 // data in absolute commands (M, L, H, V, C, Q, A, Z), so a test can read any
-// icon back as points. Units are the 24 grid of the icons.
+// icon back as points. Units are the 24 grid of the icons. The logo's own
+// parts are in draw-logo.ts, so a control's icon never brings the logo along.
+
+/** The grid the icons are drawn on; the art stays between 1.5 and 22.5. */
+export const ICON_GRID = 24;
 
 export type XY = readonly [number, number];
 
-const n = (value: number): string => String(Number(value.toFixed(2)));
-const pair = ([x, y]: XY): string => `${n(x)} ${n(y)}`;
+export const n = (value: number): string => String(Number(value.toFixed(2)));
+export const pair = ([x, y]: XY): string => `${n(x)} ${n(y)}`;
 
 /** A closed shape with straight sides. */
 export const poly = (...points: readonly XY[]): string =>
@@ -110,40 +112,3 @@ export const placed =
       origin[1] + scale * (u * Math.sin(a) + v * Math.cos(a)),
     ];
   };
-
-/** The logo's own V, never mirrored, by its centre and half width. */
-export function logoV([cx, cy]: XY, half: number) {
-  const top = vCorners.rightTip[1];
-  const bottom = vCorners.point[1];
-  const at = ([x, y]: XY): XY => [
-    cx + x * half,
-    cy + ((top + bottom) / 2 - y) * half,
-  ];
-  const facet = (name: (typeof vFacets)[number]["name"]): string =>
-    poly(...(vFacets.find((f) => f.name === name)?.corners ?? []).map(at));
-  return {
-    /** The two lit facets. */
-    lit: facet("leftOuter") + facet("rightInner"),
-    /** The two facets turned away from the light. */
-    turned: facet("leftInner") + facet("rightOuter"),
-    facet,
-    at,
-  };
-}
-
-/** The eye's pupil with its round highlight cut out, as in the logo. */
-export function pupil([cx, cy]: XY, r: number): string {
-  const k = r / vEye.pupil.r;
-  const hx = cx + (vEye.highlight.cx - vEye.pupil.cx) * k;
-  const hy = cy - (vEye.highlight.cy - vEye.pupil.cy) * k;
-  const hr = vEye.highlight.r * k;
-  const dx = hx - cx;
-  const dy = hy - cy;
-  const d = Math.hypot(dx, dy);
-  const along = (r * r - hr * hr + d * d) / (2 * d);
-  const across = Math.sqrt(Math.max(r * r - along * along, 0));
-  const [mx, my] = [cx + (dx * along) / d, cy + (dy * along) / d];
-  const p1: XY = [mx - (across * dy) / d, my + (across * dx) / d];
-  const p2: XY = [mx + (across * dy) / d, my - (across * dx) / d];
-  return `M${pair(p1)}A${n(r)} ${n(r)} 0 1 1 ${pair(p2)}A${n(hr)} ${n(hr)} 0 0 0 ${pair(p1)}Z`;
-}

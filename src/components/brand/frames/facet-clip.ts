@@ -1,4 +1,4 @@
-import { edge } from "@/components/brand/art/geometry";
+import { V_EDGE } from "./v-edge";
 
 // The facet frame (spec 0020.2, AC-S7, AC-S8): a box with its top end and
 // bottom start corners cut, as a CSS `clip-path` polygon. The cuts are
@@ -21,7 +21,7 @@ export function facetClip(
   width: number,
   height: number,
   cut = 0.08,
-  angle: number = edge.a,
+  angle: number = V_EDGE,
 ): FacetClip {
   const across = cut * 100;
   const down =

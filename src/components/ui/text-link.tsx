@@ -2,7 +2,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { Glyph } from "@/components/brand/glyph";
+import { BrandIcon } from "@/components/brand/icons/brand-icon";
 import { cn } from "@/lib/cn";
 import { getDictionary } from "@/lib/i18n/dictionary";
 
@@ -62,7 +62,7 @@ export async function TextLink({
         className={classes}
       >
         {children}
-        <Glyph
+        <BrandIcon
           name="arrow-out"
           size="sm"
           className="ms-1 inline-block align-[-0.125em]"

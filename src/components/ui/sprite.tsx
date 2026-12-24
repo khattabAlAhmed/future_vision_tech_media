@@ -2,9 +2,9 @@ import { vViewBox } from "@/components/hero/v3d/geometry";
 import { cn } from "@/lib/cn";
 
 const sizes = {
+  xs: "sprite-icon-xs",
+  logo: "sprite-icon-logo",
   sm: "sprite-icon-sm",
-  md: "sprite-icon-md",
-  lg: "sprite-icon-lg",
 } as const;
 
 export type SpriteName =
@@ -13,7 +13,7 @@ export type SpriteName =
   | "chat"
   | "arrow-out"
   | "caret"
-  | "list"
+  | "menu"
   | "sun"
   | "moon"
   | "whatsapp";
@@ -28,11 +28,11 @@ export const spriteId = (name: SpriteName | "logo") => `fv-${name}`;
  */
 export function SpriteIcon({
   name,
-  size = "lg",
+  size = "sm",
   className,
 }: {
   name: SpriteName;
-  /** 16, 20 or 24 CSS px, the same steps as `Icon`. */
+  /** 16 or 24 CSS px, as `BrandIcon`; `logo` is 20, for a company's logo. */
   size?: keyof typeof sizes;
   className?: string;
 }) {

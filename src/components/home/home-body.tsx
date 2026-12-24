@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { Glyph } from "@/components/brand/glyph";
+import { BrandIcon } from "@/components/brand/icons/brand-icon";
 import { VHero } from "@/components/hero/v-hero";
 import { AmbientVideo } from "@/components/media/ambient-video";
 import { CountryMapSection } from "@/components/maps/country-map";
@@ -179,7 +179,7 @@ export function HomeBody({
                     <DoorPanelWorld side={side} />
                     <div className="flex flex-col gap-4">
                       <Eyebrow>
-                        <Glyph name={side} size="md" />
+                        <BrandIcon name={side} size="md" />
                         {door.hint}
                       </Eyebrow>
                       <h3 className="font-display text-display-2 text-highlight latin:leading-none">
@@ -212,7 +212,7 @@ export function HomeBody({
                         {ui.overview.visit[side]}
                       </span>
                       <span className="grid size-11 place-items-center rounded-full border border-line transition-colors duration-200 group-hover/door:border-highlight group-hover/door:bg-highlight group-hover/door:text-surface">
-                        <Glyph name="arrow-out" />
+                        <BrandIcon name="arrow-out" />
                       </span>
                     </Link>
                   </div>
@@ -296,7 +296,7 @@ export function HomeBody({
                 >
                   <FacetLayer />
                   <figure className="flex h-full flex-col gap-8">
-                    <Glyph name="quote" className="text-highlight" />
+                    <BrandIcon name="quote" className="text-highlight" />
                     <blockquote className="font-display text-heading-3 text-ink">
                       <p>{item.quote}</p>
                     </blockquote>

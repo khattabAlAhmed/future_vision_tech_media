@@ -9,7 +9,6 @@ import {
 } from "@phosphor-icons/react/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 
-import { Icon } from "@/components/ui/icon";
 import { textLinkStyles } from "@/components/ui/text-link";
 import { VisuallyHidden } from "@/components/ui/visually-hidden";
 import { cn } from "@/lib/cn";
@@ -48,7 +47,7 @@ export function SocialLinks({
 
   return (
     <ul className="flex flex-wrap gap-x-6 gap-y-2">
-      {shown.map(({ icon, name, url }) => (
+      {shown.map(({ icon: Logo, name, url }) => (
         <li key={url}>
           <a
             href={url}
@@ -59,7 +58,7 @@ export function SocialLinks({
               "inline-flex min-h-11 items-center gap-2",
             )}
           >
-            <Icon icon={icon} />
+            <Logo size={20} aria-hidden="true" className="shrink-0" />
             {name}
             <VisuallyHidden>{` ${newTabLabel}`}</VisuallyHidden>
           </a>

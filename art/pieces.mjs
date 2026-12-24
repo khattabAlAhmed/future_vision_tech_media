@@ -14,6 +14,10 @@ export const budgets = {
   avif: { 480: 25 * KB, 960: 60 * KB, 1440: 130 * KB },
   webp: { 960: 110 * KB },
 };
+/** The most an emblem's moving light may weigh, at 960 wide (AC-R12). */
+export const movingBudget = 40 * KB;
+/** The share images' copy of an emblem (AC-R14). */
+export const shareSize = { width: 1200, height: 630 };
 
 export const themes = /** @type {const} */ (["dark", "light"]);
 
@@ -32,6 +36,8 @@ export const look = { shared: 1, built: 1, seen: 1 };
  * @property {"built" | "seen"} world
  * @property {{ dark: number, light: number }} samples Light samples a pixel: 64, 128 or 256.
  * @property {{ dark: number, light: number }} exposure
+ * @property {boolean} [moving] An emblem: it has a second picture holding only its moving
+ *   light (AC-R12), and a copy for the share images (AC-R14).
  * @property {boolean} [draft] Draws in the studio, but is not exported or tested yet.
  */
 
@@ -50,15 +56,15 @@ export const pieces = [
     world: "built",
     samples: { dark: 128, light: 128 },
     exposure: { dark: 1, light: 1 },
-    draft: true,
+    moving: true,
   },
   {
     name: "seen-emblem",
     layer: "hero",
     world: "seen",
-    samples: { dark: 128, light: 128 },
+    samples: { dark: 256, light: 256 },
     exposure: { dark: 1, light: 1 },
-    draft: true,
+    moving: true,
   },
   {
     name: "mobile",

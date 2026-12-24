@@ -1,3 +1,5 @@
+import type { CSSProperties, ReactNode } from "react";
+
 import { cn } from "@/lib/cn";
 import {
   artSrcSet,
@@ -18,18 +20,18 @@ const themes = ["dark", "light"] as const satisfies readonly ArtTheme[];
 export function RenderedArt({
   piece,
   sizes,
-  crop = false,
   label,
   className,
+  children,
 }: {
   piece: RenderedName;
   /** The width the picture shows at, as an `<img sizes>` value. */
   sizes: string;
-  /** Show the middle square, for cards. */
-  crop?: boolean;
   /** Accessible name, only when the art says what the text does not. */
   label?: string;
   className?: string;
+  /** Laid over the picture: an emblem's moving light. */
+  children?: ReactNode;
 }) {
   const art = renderedPieces[piece];
   const { width, height } = art.dark.webp;
@@ -37,8 +39,8 @@ export function RenderedArt({
     <div
       data-art={piece}
       data-art-state="rest"
-      className={cn("rendered-art", crop && "rendered-art-crop", className)}
-      style={crop ? undefined : { aspectRatio: `${width} / ${height}` }}
+      className={cn("rendered-art", className)}
+      style={{ aspectRatio: `${width} / ${height}` }}
     >
       {themes.map((theme) => (
         <picture key={theme} className={`rendered-art-${theme}`}>
@@ -59,6 +61,29 @@ export function RenderedArt({
           />
         </picture>
       ))}
+      {children}
     </div>
   );
+}
+
+/**
+ * An emblem's moving light (spec 0021.1, AC-R12), to lay over its picture.
+ * Only the address travels in the page: art.css makes it a background at the
+ * full level alone, while the piece is in view, so no other level loads it.
+ */
+export function RenderedLight({ piece }: { piece: RenderedName }) {
+  const art = renderedPieces[piece];
+  return themes.map((theme) => {
+    const { moving } = art[theme];
+    return moving ? (
+      <span
+        key={theme}
+        aria-hidden="true"
+        className={`rendered-light rendered-art-${theme}`}
+        style={
+          { "--moving-light": `url("${artUrl(moving)}")` } as CSSProperties
+        }
+      />
+    ) : null;
+  });
 }

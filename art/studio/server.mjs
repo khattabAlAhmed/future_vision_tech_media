@@ -5,7 +5,7 @@
 //
 // Security: it listens on 127.0.0.1 only, answers only to its own address (so
 // another site cannot reach it by pointing a name here), serves a fixed list
-// of files, and writes only two files per piece in art/pieces.mjs.
+// of files, and writes only its own few files per piece in art/pieces.mjs.
 
 import {
   mkdirSync,
@@ -54,7 +54,10 @@ function pick(params) {
   const piece = pieces.find((item) => item.name === params.get("piece"));
   const theme = themes.find((item) => item === params.get("theme"));
   if (!piece || !theme) throw new Refused(404, "No such piece or theme");
-  return { piece, theme };
+  const moving = params.has("moving");
+  if (moving && !piece.moving)
+    throw new Refused(404, "This piece has no moving light");
+  return { piece, theme, moving };
 }
 
 async function bodyOf(request) {
@@ -76,7 +79,7 @@ function writeWhole(path, data) {
 
 /** The body is one line of JSON (what was drawn, and how), then the PNG. */
 async function save(request, params) {
-  const { piece, theme } = pick(params);
+  const { piece, theme, moving } = pick(params);
   const body = await bodyOf(request);
   const split = body.indexOf(10);
   const image = body.subarray(split + 1);
@@ -95,7 +98,7 @@ async function save(request, params) {
   const number = (value) => (Number.isFinite(value) ? value : null);
   const folder = here(master ? "../masters/" : "../masters/drafts/");
   mkdirSync(folder, { recursive: true });
-  const name = `${piece.name}-${theme}`;
+  const name = `${piece.name}-${theme}${moving ? "-moving" : ""}`;
   writeWhole(`${folder}${name}.png`, image);
   writeWhole(
     `${folder}${name}.json`,
@@ -137,12 +140,12 @@ async function answer(request) {
       body: JSON.stringify({ pieces, layers, themes }),
     };
   if (url.pathname === "/shader") {
-    const { piece, theme } = pick(url.searchParams);
+    const { piece, theme, moving } = pick(url.searchParams);
     return {
       type: "application/json",
       body: JSON.stringify({
         source: sourceHash(piece),
-        glsl: shaderFor(piece, theme),
+        glsl: shaderFor(piece, theme, moving),
       }),
     };
   }

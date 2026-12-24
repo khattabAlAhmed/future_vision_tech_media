@@ -262,84 +262,6 @@
     html[data-motion="full"] .art-web:hover [data-part="code"] {
       transform: translateY(16px);
     }
-
-    /* Built emblem: a hovered facet lifts and lights its corner angles. */
-    html[data-motion="full"] .art-built-emblem [data-part^="facet-"] {
-      transition: transform var(--motion-duration-fast) var(--motion-ease-out);
-    }
-
-    html[data-motion="full"] .art-built-emblem [data-part^="facet-"]:hover {
-      transform: translateY(-4px);
-    }
-
-    html[data-motion="full"] .art-built-emblem .art-facet-angle {
-      transition: opacity var(--motion-duration-fast) var(--motion-ease-out);
-    }
-
-    html[data-motion="full"]
-      .art-built-emblem:has([data-part="facet-0"]:hover)
-      [data-angle-of="0"],
-    html[data-motion="full"]
-      .art-built-emblem:has([data-part="facet-1"]:hover)
-      [data-angle-of="1"],
-    html[data-motion="full"]
-      .art-built-emblem:has([data-part="facet-2"]:hover)
-      [data-angle-of="2"],
-    html[data-motion="full"]
-      .art-built-emblem:has([data-part="facet-3"]:hover)
-      [data-angle-of="3"] {
-      opacity: 1;
-    }
-
-    /* Seen emblem: a hovered pane glows brighter. */
-    html[data-motion="full"] .art-seen-emblem .art-qamariya .art-fill:hover {
-      fill-opacity: 1;
-    }
-  }
-
-  /* The Built emblem (spec 0020.2, AC-S1): a faint grid, corner angles. */
-  .art-built-emblem [data-part="grid"] {
-    opacity: 0.14;
-  }
-
-  /* A facet's corner angles show while it is hovered; the caption lists them. */
-  .art-built-emblem .art-facet-angle {
-    opacity: 0;
-  }
-
-  /* The Seen emblem (AC-S2): the light sweep, hub outwards, every 9s. */
-  @media (prefers-reduced-motion: no-preference) {
-    html[data-motion="full"]
-      .art-seen-emblem[data-art-state="in"]
-      :is([data-part="inner"], [data-part="outer"])
-      .art-fill {
-      animation:
-        art-fade calc(var(--art-enter) * 0.5) var(--motion-ease-out) both
-          calc(var(--i, 0) * var(--art-step) + var(--art-enter) * 0.4),
-        art-sweep 9s ease-in-out infinite calc(var(--art-enter) * 2);
-    }
-
-    html[data-motion="full"] .art-seen-emblem [data-part="outer"] .art-fill {
-      animation-delay:
-        calc(var(--i, 0) * var(--art-step) + var(--art-enter) * 0.4),
-        calc(var(--art-enter) * 2 + 0.6s);
-    }
-
-    .art-seen-emblem[data-art-state="out"] .art-fill {
-      animation-play-state: paused;
-    }
-  }
-
-  @keyframes art-sweep {
-    0%,
-    70%,
-    100% {
-      fill-opacity: 0.85;
-    }
-
-    80% {
-      fill-opacity: 1;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -407,19 +329,29 @@ button {
     z-index: 1;
     width: 2.5rem;
     height: auto;
+    overflow: visible;
     pointer-events: none;
+  }
+
+  /* Folded over: the outside of the fold is in shade, the flap in light. */
+  .corner-facet-shade {
+    fill: color-mix(in srgb, currentColor 52%, var(--color-ink-950));
+  }
+
+  .corner-facet-lit {
+    fill: currentColor;
   }
 
   .corner-facet-built {
     top: 0;
     left: 0;
-    fill: var(--color-amber-400);
+    color: var(--color-amber-400);
   }
 
   .corner-facet-seen {
     right: 0;
     bottom: 0;
-    fill: var(--color-coral-400);
+    color: var(--color-coral-400);
   }
 
   /* The two tone wash: grey image, multiplied on the light tone, lifted to the dark. */
@@ -450,11 +382,11 @@ button {
   }
 
   /*
-   * Facet pattern tiles (spec 0020.2, AC-S9). Trim is a mask over the line
-   * colour, so it follows the theme; glass keeps its own pane colours. Both
-   * sit under the content at 10% or less, so text contrast is unchanged.
-   * Glass is drawn at twice its size and rises from the section's foot,
-   * fading out before the top, so the art in front keeps a clear ground.
+   * Pattern tiles (spec 0021.2, AC-I9): cut pieces with uneven gaps. Trim is
+   * a mask over the line colour, so it follows the theme; glass keeps its
+   * own colours. Both sit under the content at 10% or less, so text contrast
+   * is unchanged. Glass rises from the section's foot and fades out before
+   * the top, so the art in front keeps a clear ground.
    */
   .art-pattern {
     position: relative;
@@ -473,155 +405,16 @@ button {
   .art-pattern-trim::before {
     background-color: var(--art-line);
     mask-image: url("/art/trim.svg");
-    mask-size: 240px 240px;
+    mask-size: 880px 620px;
+    opacity: 0.06;
   }
 
   .art-pattern-glass::before {
     opacity: 0.1;
     background-image: url("/art/glass.svg");
     background-position: 0 100%;
-    background-size: 480px 480px;
+    background-size: 880px 620px;
     mask-image: linear-gradient(to top, #000, transparent 75%);
-  }
-}
-
-/*
- * The country map (spec 0020.3). A dot field in the coast's shape, facet
- * pins, and one amber ring on the pressed city. Its viewBox is up to 960
- * wide, so the names grow on narrow containers to stay at 11px or more.
- */
-@layer components {
-  .map-dot {
-    fill: var(--art-line);
-    fill-opacity: 0.55;
-  }
-
-  .map-coast {
-    fill: none;
-    stroke: var(--art-line);
-    stroke-width: var(--art-stroke);
-    stroke-linejoin: round;
-    vector-effect: non-scaling-stroke;
-  }
-
-  .map-highlight circle {
-    fill: none;
-    stroke: var(--art-note);
-    stroke-width: var(--art-stroke);
-    vector-effect: non-scaling-stroke;
-  }
-
-  .map-city .art-facet .art-fill {
-    fill: var(--art-line);
-  }
-
-  .map-city[data-on] .art-facet .art-fill {
-    fill: var(--art-note);
-  }
-
-  /* Names sit over dots and coast, so each carries a halo of the ground. */
-  .art-country-map .art-label {
-    font-family: var(--font-sans);
-    font-weight: 600;
-    fill: var(--ink);
-    stroke: var(--art-lead);
-    stroke-width: 6px;
-    stroke-linejoin: round;
-    paint-order: stroke;
-  }
-
-  .art-country-map .map-studio {
-    fill: var(--art-note);
-  }
-
-  @container (width < 640px) {
-    .art-country-map .map-city:is([data-main], [data-on]) .art-label {
-      display: block;
-      font-size: 32px;
-    }
-
-    .art-country-map .map-city .art-facet {
-      transform: scale(1.4);
-      transform-box: fill-box;
-      transform-origin: 50% 38%;
-    }
-
-    /* The capital's pin stays inside its own ring. */
-    .art-country-map .map-city[data-main] .art-facet {
-      transform: scale(1.1);
-    }
-  }
-
-  @container (width < 360px) {
-    .art-country-map .map-city:is([data-main], [data-on]) .art-label {
-      font-size: 38px;
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    html:is([data-motion="full"], [data-motion="light"])
-      .art-country-map[data-art-state="rest"]
-      :is(.map-wave, .map-highlight circle) {
-      opacity: 0;
-    }
-
-    /* Outwards from the main city: 1550ms at full, 1050ms at light. */
-    html:is([data-motion="full"], [data-motion="light"])
-      .art-country-map:not([data-art-state="rest"])
-      :is(.map-wave, .map-highlight circle) {
-      animation: art-fade var(--map-fade) var(--motion-ease-out) both;
-      animation-delay: calc(var(--i, 0) * var(--map-step));
-    }
-
-    html[data-motion="full"] .art-country-map {
-      --map-fade: 500ms;
-      --map-step: 150ms;
-    }
-
-    html[data-motion="light"] .art-country-map {
-      --map-fade: 350ms;
-      --map-step: 100ms;
-    }
-
-    html[data-motion="full"] .art-country-map .map-highlight {
-      transition: transform var(--motion-duration-page) var(--motion-ease-out);
-    }
-
-    /* The main city's ring, once every 3s after the dots have landed. */
-    html[data-motion="full"]
-      .art-country-map:not([data-art-state="rest"])
-      [data-part="main-ring"] {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: map-pulse 3s var(--motion-ease-in-out) 1.6s infinite;
-    }
-
-    .art-country-map[data-art-state="out"] [data-part="main-ring"] {
-      animation-play-state: paused;
-    }
-  }
-
-  @keyframes map-pulse {
-    0%,
-    60%,
-    100% {
-      opacity: 1;
-    }
-
-    30% {
-      opacity: 0.25;
-    }
-  }
-
-  /* A list item under the pointer or focus previews its pin, at full. */
-  html[data-motion="full"] .map-city[data-preview] .art-facet .art-fill {
-    fill: var(--art-note);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    html[data-motion="full"] .map-city {
-      cursor: pointer;
-    }
   }
 }
 
@@ -937,6 +730,7 @@ button {
  */
 @layer components {
   .rendered-art {
+    position: relative;
     inline-size: 100%;
   }
 
@@ -957,16 +751,12 @@ button {
     object-fit: cover;
   }
 
-  /* A card shows the middle square; its cut sides melt like the others do. */
-  .rendered-art-crop {
-    aspect-ratio: 1;
-    mask-image: linear-gradient(
-      to right,
-      transparent,
-      black 12%,
-      black 88%,
-      transparent
-    );
+  /* On the drawing grid, the picture's own ground clears a soft space. */
+  .measured-grid .rendered-art {
+    mask-image:
+      linear-gradient(to right, transparent, black 10%, black 90%, transparent),
+      linear-gradient(to bottom, transparent, black 7%, black 93%, transparent);
+    mask-composite: intersect;
   }
 
   /*
@@ -994,6 +784,101 @@ button {
     from {
       opacity: 0;
       transform: translateY(12px);
+    }
+  }
+
+  /*
+   * An emblem's moving light (spec 0021.1, AC-R12). It is a background only at
+   * full and only while the piece is in view, so no other level asks for the
+   * file, and the finished picture never needs it. Transforms and opacity
+   * alone, so it costs no paint.
+   */
+  .rendered-light {
+    /* How strong the moving light gets. Paper shows it sooner than ink. */
+    --light-peak: 0.65;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .rendered-light.rendered-art-light {
+    --light-peak: 0.4;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-motion="full"]
+      .rendered-art[data-art-state="in"]
+      .rendered-light::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--moving-light) center / 100% 100% no-repeat;
+    }
+
+    /* Seen: the sun moves a little, and its colours swell and sink. */
+    html[data-motion="full"]
+      .rendered-art[data-art="seen-emblem"][data-art-state="in"]
+      .rendered-light {
+      animation: light-drift 12s ease-in-out 700ms infinite;
+    }
+
+    /*
+     * Built: a highlight runs along the edges. A soft window crosses the
+     * board while the light inside it is held still by the opposite move.
+     */
+    html[data-motion="full"]
+      .rendered-art[data-art="built-emblem"][data-art-state="in"]
+      .rendered-light {
+      opacity: 1;
+      mask-image: linear-gradient(
+        100deg,
+        transparent 32%,
+        black 48%,
+        black 52%,
+        transparent 68%
+      );
+      animation: light-run 12s linear 700ms infinite both;
+    }
+
+    html[data-motion="full"]
+      .rendered-art[data-art="built-emblem"][data-art-state="in"]
+      .rendered-light::before {
+      animation: light-hold 12s linear 700ms infinite both;
+    }
+  }
+
+  @keyframes light-drift {
+    0%,
+    100% {
+      opacity: 0;
+      transform: translate(-0.8%, -0.2%);
+    }
+
+    50% {
+      opacity: var(--light-peak);
+      transform: translate(0.8%, 0.3%);
+    }
+  }
+
+  @keyframes light-run {
+    from {
+      transform: translateX(-75%);
+    }
+
+    to {
+      transform: translateX(75%);
+    }
+  }
+
+  @keyframes light-hold {
+    from {
+      transform: translateX(75%);
+    }
+
+    to {
+      transform: translateX(-75%);
     }
   }
 }

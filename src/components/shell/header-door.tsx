@@ -103,7 +103,7 @@ export function HeaderDoor({
           )}
         >
           {overview ? <span className="sr-only">{text.open}</span> : label}
-          <SpriteIcon name="caret" size="sm" className="shell-caret" />
+          <SpriteIcon name="caret" size="xs" className="shell-caret" />
         </summary>
         <div className="door-panel shell-panel">
           <Container className="door-columns">

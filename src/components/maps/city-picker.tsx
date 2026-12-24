@@ -43,6 +43,11 @@ const timeIn = (minute: number, timeZone: string, locale: Locale) =>
     timeZone,
   }).format(minute * MINUTE);
 
+// The list's marks on a 12 grid: a stud, and the eye it opens into.
+const SHUT = "M3.5 6A2.5 2.5 0 1 1 8.5 6A2.5 2.5 0 1 1 3.5 6Z";
+const OPEN =
+  "M0 6A6 6 0 1 1 12 6A6 6 0 1 1 0 6ZM1.8 6A4.2 4.2 0 1 0 10.2 6A4.2 4.2 0 1 0 1.8 6ZM3.6 6A2.4 2.4 0 1 1 8.4 6A2.4 2.4 0 1 1 3.6 6Z";
+
 /** How near a pin a click counts, in the map's own units. */
 const REACH = 44;
 
@@ -177,19 +182,16 @@ export function CityPicker({
                       on ? "font-semibold text-ink" : "text-ink-muted",
                     )}
                   >
+                    {/* The pressed city's mark is an open eye, as on the map. */}
                     <svg
                       viewBox="0 0 12 12"
                       aria-hidden="true"
-                      className={cn(
-                        "size-3 shrink-0",
-                        on ? "text-accent" : "text-line",
-                      )}
+                      focusable="false"
+                      fill="currentColor"
+                      fillRule="evenodd"
+                      className="city-mark size-3.5 shrink-0"
                     >
-                      <path
-                        d="M6 12 1.06 0H12.04Z"
-                        fill={on ? "currentColor" : "none"}
-                        stroke="currentColor"
-                      />
+                      <path d={on ? OPEN : SHUT} />
                     </svg>
                     <span className="min-w-0 wrap-anywhere">
                       {item.name}

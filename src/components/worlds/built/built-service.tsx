@@ -11,7 +11,7 @@ import { dictionaryFor } from "@/lib/i18n/dictionary";
 import type { Edition, Locale } from "@/lib/i18n/editions";
 import { editionPath } from "@/lib/i18n/paths";
 
-import { ServiceGlyph } from "@/components/brand/glyph";
+import { ServiceGlyph } from "@/components/brand/icons/brand-icon";
 import { ServiceScene } from "@/components/brand/scenes/service-scene";
 import {
   builtIndexOf,
@@ -131,6 +131,7 @@ export function BuiltService({
           ) : (
             <ServiceScene
               glyph={service.glyph}
+              side="built"
               words={art}
               className="split:col-span-6"
             />

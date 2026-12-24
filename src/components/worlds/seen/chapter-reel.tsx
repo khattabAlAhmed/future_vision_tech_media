@@ -1,9 +1,10 @@
 import Link from "next/link";
 
 import { SanityImage } from "@/components/media/sanity-image";
+import { isRendered } from "@/lib/brand/rendered-art";
 import type { ImageProjection } from "@/sanity/lib/image";
 
-import { ServiceGlyph } from "@/components/brand/glyph";
+import { ServiceGlyph } from "@/components/brand/icons/brand-icon";
 import {
   hasScene,
   ServiceScene,
@@ -73,7 +74,12 @@ export function ChapterReel({
                   rendering="lit"
                   crop
                   deferred
-                  className="aspect-square h-full w-auto"
+                  // A rendered picture shows whole, never as a square slice.
+                  className={
+                    isRendered(frame.glyph)
+                      ? "aspect-[4/3] h-full"
+                      : "aspect-square h-full w-auto"
+                  }
                 />
               </div>
             </Letterbox>

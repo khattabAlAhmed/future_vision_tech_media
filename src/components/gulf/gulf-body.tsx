@@ -1,4 +1,5 @@
-import { Glyph, type GlyphName } from "@/components/brand/glyph";
+import { BrandIcon } from "@/components/brand/icons/brand-icon";
+import type { TopicIcon } from "@/components/brand/icons/shapes";
 import {
   CountryMapSection,
   type MapContent,
@@ -24,8 +25,8 @@ type Contact = { whatsapp?: string | null; email?: string | null };
 const filled = (value: string | null | undefined): value is string =>
   typeof value === "string" && value.trim() !== "";
 
-/** Each topic key's mark (spec 0020.1, AC-K4; spec 0020.4, AC-Y9). */
-const topicMarks: Record<string, GlyphName> = {
+/** Each topic key's icon (spec 0021.2, AC-I3). */
+const topicMarks: Record<string, TopicIcon> = {
   contract: "contract",
   payment: "payment",
   meetings: "meetings",
@@ -98,7 +99,7 @@ export function GulfBody({
                     key={item._key}
                     className="grid gap-4 border-b border-line-subtle py-10 md:grid-cols-12 md:gap-x-fit-md-8 md:gap-y-8"
                   >
-                    <Glyph
+                    <BrandIcon
                       name={mark}
                       size="lg"
                       className="text-highlight md:col-span-1"

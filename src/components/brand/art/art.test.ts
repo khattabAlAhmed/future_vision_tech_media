@@ -117,7 +117,9 @@ describe("the logo's own facets", () => {
 describe("computed numbers", () => {
   // Node and the browser differ in the last digit of a sine or a cosine, so
   // an unrounded one is a hydration mismatch.
-  const unrounded = (markup: string) => markup.match(/\d\.\d{4,}/g) ?? [];
+  const unrounded = (markup: string) =>
+    // A picture's address ends in a hash, which may well be all digits.
+    markup.replace(/\/art\/r\/[\w.-]+/g, "").match(/\d\.\d{4,}/g) ?? [];
 
   it.each(artPieces.map((piece) => [piece.name, piece] as const))(
     "%s writes at most three decimals into its markup",

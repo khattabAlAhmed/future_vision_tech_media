@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { FacetMark } from "@/components/brand/frames/facet-mark";
 import { cn, type TypeLevel } from "@/lib/cn";
 
 type HeadingSize = Exclude<TypeLevel, "body-lg" | "body" | "small" | "caption">;
@@ -34,7 +35,7 @@ const sizeClass: Record<HeadingSize, string> = {
   "heading-4": "font-sans text-heading-4",
 };
 
-/** A short label with the V facet angle line beside it. */
+/** A short label with a small solid facet beside it. */
 export function Eyebrow({
   className,
   children,
@@ -49,10 +50,7 @@ export function Eyebrow({
         className,
       )}
     >
-      <span
-        aria-hidden="true"
-        className="block h-0.5 w-5 shrink-0 -rotate-30 bg-(--highlight-rule) rtl:rotate-30"
-      />
+      <FacetMark className="h-auto w-5 shrink-0 text-(--highlight-rule) rtl:-scale-x-100" />
       {children}
     </p>
   );

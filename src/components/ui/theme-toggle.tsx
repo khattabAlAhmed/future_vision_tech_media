@@ -79,13 +79,13 @@ export function ThemeToggle({
       )}
     >
       <span className="contents theme-light:hidden">
-        <SpriteIcon name="sun" size="md" />
+        <SpriteIcon name="sun" />
         <span className={showLabel ? undefined : "sr-only"}>
           {text.toLight}
         </span>
       </span>
       <span className="hidden theme-light:contents">
-        <SpriteIcon name="moon" size="md" />
+        <SpriteIcon name="moon" />
         <span className={showLabel ? undefined : "sr-only"}>{text.toDark}</span>
       </span>
     </button>

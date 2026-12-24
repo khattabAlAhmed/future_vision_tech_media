@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { Glyph } from "@/components/brand/glyph";
+import { ControlIcon } from "@/components/brand/icons/control-icon";
 import { useLevel } from "@/components/motion/use-motion-level";
 import { whenIdleAfterLoad } from "@/components/motion/when-idle";
 import { FacetLayer } from "@/components/ui/facet-layer";
@@ -169,7 +169,7 @@ function FullClip({
           className="facet facet-sm absolute end-3 bottom-3 isolate flex size-11 cursor-pointer items-center justify-center text-ink [--facet-border:var(--line)] [--facet-fill:var(--surface)] hover:[--facet-border:var(--ink)]"
         >
           <FacetLayer />
-          <Glyph name={userPaused ? "play" : "pause"} />
+          <ControlIcon name={userPaused ? "play" : "pause"} />
         </button>
       ) : null}
     </div>

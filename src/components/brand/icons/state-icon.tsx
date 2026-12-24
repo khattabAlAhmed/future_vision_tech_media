@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 
 import { cn } from "@/lib/cn";
 
-import { ICON_GRID } from "./shapes";
+import { ICON_GRID } from "./draw";
 import {
   stateShapes,
   type StateIconName,

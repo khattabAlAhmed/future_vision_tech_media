@@ -4,7 +4,8 @@
 //   /batch?only=web,mobile            draws both themes of each and saves them
 // Options for both: scale=0.5 (a fast draft), spp=16 (samples), raw=1 (skip
 // the grain cleaning), theme=dark (batch: one theme only). `save=1` on the
-// first address saves too. A smaller size saves to art/masters/drafts/.
+// first address saves too. layer=still or layer=moving draws only that picture
+// of a piece that has moving light. A smaller size saves to art/masters/drafts/.
 
 import { render } from "./renderer.js";
 
@@ -36,11 +37,19 @@ const wanted = only.length
   : batch
     ? pieces.filter((piece) => !piece.draft)
     : [];
+const onlyMoving = params.get("layer") === "moving";
 const jobs = wanted.flatMap((piece) =>
-  wantedThemes.map((theme) => ({ piece, theme })),
+  wantedThemes.flatMap((theme) =>
+    // An emblem has a second picture: only its moving light (AC-R12).
+    (piece.moving ? [false, true] : [false])
+      .filter((moving) => !params.has("layer") || moving === onlyMoving)
+      .map((moving) => ({ piece, theme, moving })),
+  ),
 );
 
-async function run({ piece, theme }, log) {
+async function run({ piece, theme, moving }, log) {
+  const name = `${piece.name} ${theme}${moving ? " moving" : ""}`;
+  const query = `piece=${piece.name}&theme=${theme}${moving ? "&moving=1" : ""}`;
   document.body.dataset.theme = theme;
   // A new canvas each time: one piece can never leave anything in the next.
   const old = document.getElementById("view");
@@ -49,8 +58,8 @@ async function run({ piece, theme }, log) {
   old.replaceWith(canvas);
   const scale = Math.min(1, Number(params.get("scale") ?? 1));
   const size = layers[piece.layer];
-  say([...log, `${piece.name} ${theme}: building`].join("\n"));
-  const answer = await fetch(`/shader?piece=${piece.name}&theme=${theme}`);
+  say([...log, `${name}: building`].join("\n"));
+  const answer = await fetch(`/shader?${query}`);
   const { glsl, source } = await answer.json();
   const result = await render({
     canvas,
@@ -63,9 +72,7 @@ async function run({ piece, theme }, log) {
     raw: params.has("raw"),
     show: params.get("show") ?? "picture",
     onProgress: (done, total, note) =>
-      say(
-        [...log, `${piece.name} ${theme} ${done}/${total}, ${note}`].join("\n"),
-      ),
+      say([...log, `${name} ${done}/${total}, ${note}`].join("\n")),
   });
   let saved = "";
   if (batch || params.has("save")) {
@@ -78,14 +85,14 @@ async function run({ piece, theme }, log) {
       seconds: result.seconds,
       fill: result.fill,
     };
-    const response = await fetch(`/save?piece=${piece.name}&theme=${theme}`, {
+    const response = await fetch(`/save?${query}`, {
       method: "PUT",
       body: new Blob([JSON.stringify(info), "\n", image]),
     });
     if (!response.ok) throw new Error(await response.text());
     saved = `, saved as a ${(await response.text()).split(" ")[0]}`;
   }
-  return `${piece.name} ${theme}: ${result.seconds} s (and ${result.buildSeconds} s to build), fills ${Math.round(result.fill * 100)}%${saved}`;
+  return `${name}: ${result.seconds} s (and ${result.buildSeconds} s to build), fills ${Math.round(result.fill * 100)}%${saved}`;
 }
 
 /** With nothing named, a list of links, so opening the page starts no work. */

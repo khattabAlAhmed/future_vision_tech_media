@@ -1,6 +1,6 @@
-import { WarningCircleIcon } from "@phosphor-icons/react";
 import { useId, type InputHTMLAttributes } from "react";
 
+import { ControlIcon } from "@/components/brand/icons/control-icon";
 import { controlClass } from "@/components/ui/field-parts";
 import { cn } from "@/lib/cn";
 
@@ -99,11 +99,7 @@ export function NativeField({
           id={errorId}
           className="flex items-start gap-2 text-small text-danger"
         >
-          <WarningCircleIcon
-            size={16}
-            aria-hidden="true"
-            className="mt-[0.2em] shrink-0"
-          />
+          <ControlIcon name="warning" size="xs" className="mt-[0.2em]" />
           <span className="min-w-0 wrap-anywhere">{errorMessage}</span>
         </p>
       ) : null}

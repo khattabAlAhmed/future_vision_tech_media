@@ -347,16 +347,16 @@ test.describe("the contact form's states", () => {
       await setUp(page, "still", theme);
       const release = await holdSend(page);
       await page.goto(path);
-      for (const name of ["sending", "sent", "failed"]) {
+      for (const name of ["icon-sending", "icon-sent", "icon-failed"]) {
         await expect(art(page, name)).toHaveCount(0);
       }
       await fillAsBot(page);
       await form(page).locator("button[type=submit]").click();
-      await expect(art(page, "sending")).toBeVisible();
+      await expect(art(page, "icon-sending")).toBeVisible();
       // One facet filled and the others waiting, with nothing moving.
-      expect(await animationsOf(page, "sending")).toEqual([]);
-      const filled = await art(page, "sending")
-        .locator("[data-part]")
+      expect(await animationsOf(page, "icon-sending")).toEqual([]);
+      const filled = await art(page, "icon-sending")
+        .locator('[data-part^="facet-"]')
         .evaluateAll((parts) =>
           parts.map((part) => getComputedStyle(part).opacity === "1"),
         );
@@ -367,7 +367,7 @@ test.describe("the contact form's states", () => {
         page.getByRole("main").getByRole("img", { name: label }),
       ).toBeVisible();
       await expect(page.getByRole("main").locator("h3").first()).toBeFocused();
-      await expect(art(page, "sending")).toHaveCount(0);
+      await expect(art(page, "icon-sending")).toHaveCount(0);
       expect(await axe(page)).toEqual([]);
     });
   }
@@ -381,7 +381,7 @@ test.describe("the contact form's states", () => {
     await expect(
       page.getByText("Some fields need your attention."),
     ).toBeVisible();
-    for (const name of ["sending", "sent", "failed"]) {
+    for (const name of ["icon-sending", "icon-sent", "icon-failed"]) {
       await expect(art(page, name)).toHaveCount(0);
     }
   });
@@ -393,8 +393,11 @@ test.describe("the contact form's states", () => {
     await page.goto("/en/contact");
     await fillAsBot(page);
     await form(page).locator("button[type=submit]").click();
-    await expect(art(page, "sending")).toHaveAttribute("data-art-state", "in");
-    const loops = (await animationsOf(page, "sending")).filter(
+    await expect(art(page, "icon-sending")).toHaveAttribute(
+      "data-art-state",
+      "in",
+    );
+    const loops = (await animationsOf(page, "icon-sending")).filter(
       (animation) => animation.loops,
     );
     expect(loops).toHaveLength(3);
@@ -404,7 +407,7 @@ test.describe("the contact form's states", () => {
   });
 
   // covers: AC-Y3 (the "sent" answer is rewritten, so no lead is needed)
-  test("failed: one amber facet beside the alert's own words", async ({
+  test("failed: the fallen facet beside the alert's own words", async ({
     page,
   }) => {
     await setUp(page, "still");
@@ -420,13 +423,10 @@ test.describe("the contact form's states", () => {
     release();
     const alert = form(page).getByRole("alert");
     await expect(alert).toContainText("could not be sent right now");
-    const failed = alert.locator('[data-art="failed"]');
+    const failed = alert.locator('[data-art="icon-failed"]');
     await expect(failed).toBeVisible();
     await expect(failed).toHaveAttribute("aria-hidden", "true");
-    const fills = await failed
-      .locator(".art-fill")
-      .evaluateAll((els) => els.map((el) => getComputedStyle(el).fill));
-    expect(fills.slice(0, 3)).not.toContain(fills[3]);
+    await expect(failed.locator('[data-part="facet-3"]')).toHaveCount(1);
     expect(await axe(page)).toEqual([]);
   });
 });
@@ -451,7 +451,7 @@ test.describe("the video loader", () => {
       const waiting = page.locator("[data-video-waiting]");
       await expect(waiting).toBeVisible();
       await expect(waiting).toHaveAttribute("aria-hidden", "true");
-      const mark = waiting.locator('[data-art="loader"]');
+      const mark = waiting.locator('[data-art="icon-loader"]');
       const box = await mark.boundingBox();
       expect(Math.round(box?.width ?? 0)).toBe(48);
       const running = await mark.evaluate(

@@ -1,4 +1,3 @@
-import { CaretDownIcon } from "@phosphor-icons/react/ssr";
 import {
   Children,
   cloneElement,
@@ -7,9 +6,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { ControlIcon } from "@/components/brand/icons/control-icon";
 import { cn } from "@/lib/cn";
-
-import { Icon } from "./icon";
 
 export interface DisclosureProps {
   title: ReactNode;
@@ -39,8 +37,9 @@ export function Disclosure({
     >
       <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-6 py-5 text-heading-4 text-ink [&::-webkit-details-marker]:hidden">
         <span className="min-w-0 wrap-break-word">{title}</span>
-        <Icon
-          icon={CaretDownIcon}
+        <ControlIcon
+          name="caret"
+          size="xs"
           className="text-ink-muted transition-transform duration-200 group-open:rotate-180"
         />
       </summary>

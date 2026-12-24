@@ -8,7 +8,7 @@ import type { Locale } from "@/lib/i18n/editions";
  * Bump this when the art, a title or the brand name changes: the images are
  * cached for a year, so only a new URL reaches people.
  */
-export const SHARE_ART_VERSION = 1;
+export const SHARE_ART_VERSION = 2;
 
 /** `default`: the V and the name. `built` and `seen`: the door emblems. */
 export const shareKinds = ["default", "built", "seen"] as const;

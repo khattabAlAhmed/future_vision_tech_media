@@ -31,6 +31,28 @@ layout(location = 2) out vec4 outNormal;  // surface direction, and depth
 #define KEY_SOFT .10
 #endif
 
+// More for a scene that wants it, all off unless it defines them:
+// FLOOR_CUT: marks cut in the floor. Write `float floorCut(vec2 xz)`: 1 leaves
+//   the floor alone, less is darker, more is brighter. The pool fades them out.
+// SUN_WINDOW: the sun behind the wall comes through a flat window. Write
+//   `vec3 sunThrough(vec2 xy)`, the light left at that point of the wall. Far
+//   quicker than walking each ray through the tracery, and never broken up.
+//   Then the wall is lit by the rim lamp, and in the light theme the room lies
+//   in shade (ROOM_SHADE) so the colours show. With it, SUN_Z is the glass.
+//   SUN_POOL (x, z, reach in x, reach in z) is where its light lies on the
+//   floor: the room is only drawn round it and melts away toward the corner
+//   between wall and floor, so no line of the room shows.
+// BEAM_THROUGH: write `vec3 beamThrough(vec2 xy)`, the colour of the beams at
+//   each point of the window, for fewer and softer beams than sunThrough gives.
+// SURROUND: write `float surround(vec3 d)`: how much of the room's light comes
+//   from that side, for polished surfaces only. Metal needs something dark.
+// BEAM_DUST: write `float beamDust(vec3 p)`, how thick the dust is there.
+// BEAM_MIN, BEAM_MAX: a box that holds the beams, so no ray is wasted.
+// MOVING, set by the studio, draws only the light that moves (AC-R12).
+#ifndef BEAM_SOFT
+#define BEAM_SOFT KEY_SOFT
+#endif
+
 #define FLOOR_ID -2
 #define WALL_ID -3
 #ifndef DEPTH
@@ -47,6 +69,22 @@ layout(location = 2) out vec4 outNormal;  // surface direction, and depth
 // The pool also dies away before the picture's border, so the outermost pixels
 // are always the page colour. Set for each pixel in main().
 float frameFade = 1.;
+#ifdef SUN_WINDOW
+// The lit part of the wall is a round of its own (WALL_POOL), so no edge shows.
+float wallPoolAt(vec3 p) {
+  vec3 d = p - WALL_POOL.xyz;
+  float r = max(0., 1. - dot(d, d) / (WALL_POOL.w * WALL_POOL.w));
+  return r * r * frameFade;
+}
+float roomMelt(vec3 p, bool wall) {
+  if (wall) return smoothstep(.0, 1.05, p.y);
+  float r = length((p.xz - SUN_POOL.xy) / SUN_POOL.zw);
+  return smoothstep(1., .15, r) * smoothstep(0., .5, p.z);
+}
+#endif
+#ifndef BEAM_THROUGH
+#define beamThrough sunThrough
+#endif
 float poolAt(vec3 p) {
   vec3 d = p - POOL.xyz;
   float r = max(0., 1. - dot(d, d) / (POOL.w * POOL.w));
@@ -54,18 +92,38 @@ float poolAt(vec3 p) {
 }
 // The floor (and the wall): exactly the page colour, plus the pool of light,
 // minus the light the object takes away.
-vec3 groundAt(vec3 p, vec3 light) {
+vec3 groundAt(vec3 p, vec3 light, bool wall) {
   float k = poolAt(p);
   vec3 g = GROUND / exposure;
+#ifdef SUN_WINDOW
+  float melt = roomMelt(p, wall);
+  if (wall) k = wallPoolAt(p) * melt;
+#endif
+#ifdef FLOOR_CUT
+  if (!wall) {
+    float cut = mix(1., floorCut(p.xz), min(1., 2.5 * k));
+    g *= cut;
+    light *= cut;
+  }
+#endif
 #ifdef LIGHT
   // Paper cannot get brighter than the page, so light shows as its shadow.
-#ifdef WINDOW_LIGHT
+#ifdef SUN_WINDOW
+  // The room is in shade, so the coloured light has something to stand on.
+  float s = smoothstep(0., .62, k), lit = maxOf(light);
+  vec3 shade = 1. - s * (wall ? 1. : melt) * ROOM_SHADE;
+  if (wall) return g * mix(1. - s * WALL_SHADOW, shade, lit);
+  return g * mix(shade, light / max(lit, 1e-3), s * min(1., lit * SUN_ON_FLOOR));
+#elif defined(WINDOW_LIGHT)
   float lit = maxOf(light);
   return g * (1. - .75 * k * lit * (1. - light / max(lit, 1e-3)));
 #else
   return g * (1. - POOL_SHADE * min(1., 1.4 * k) * (1. - light));
 #endif
 #else
+#ifdef SUN_WINDOW
+  if (wall) return g + WALL_LIGHT * k * light;
+#endif
   return g + POOL_LIGHT * POOL_GAIN * k * light;
 #endif
 }
@@ -155,17 +213,33 @@ vec3 radiance(vec3 ro, vec3 rd, inout vec4 albedo, inout vec4 normal) {
         if (turns == 0) {
           // Dust in the air shows the light: one point along the first stretch.
           vec2 r = rand2();
-          float far = min(t, 14.);
-          askFrom = ro + rd * r.x * far;
-          askDir = coneDir(keyDir, KEY_SOFT, rand2());
+          float from = 0., far = min(t, 14.);
+#ifdef BEAM_MIN
+          // Only the stretch the light can cross: far less grain.
+          vec3 ka = (BEAM_MIN - ro) / rd, kb = (BEAM_MAX - ro) / rd, lo = min(ka, kb), hi = max(ka, kb);
+          from = max(max(lo.x, max(lo.y, lo.z)), 0.);
+          far = max(min(far, min(hi.x, min(hi.y, hi.z))) - from, 0.);
+#endif
+          askFrom = ro + rd * (from + r.x * far);
+          askDir = coneDir(keyDir, BEAM_SOFT, rand2());
           askLight = BEAM * far * KEY_COLOR * poolAt(askFrom);
+#ifdef BEAM_DUST
+          askLight *= beamDust(askFrom);
+#endif
           askGround = false; askSide = 1.; ends = false;
           light = vec3(1);
           after = state;
           state = ASK;
           vec2 s = span(askFrom, askDir);
           t = max(s.x, .002); end = s.y;
-#ifdef WALL_Z
+#ifdef SUN_WINDOW
+          light = beamThrough((askFrom + askDir * ((SUN_Z - askFrom.z) / askDir.z)).xy); end = 0.;
+#if defined(LIGHT) && !defined(MOVING)
+          // Paper cannot get brighter, so there the air takes the light's tint.
+          left *= 1. - min(askLight, vec3(3.)) * (maxOf(light) - light);
+          askLight = vec3(0);
+#endif
+#elif defined(WALL_Z)
           if (askDir.z < 0. && !wallHole((askFrom + askDir * ((WALL_Z - askFrom.z) / askDir.z)).xy)) { light = vec3(0); end = 0.; }
 #endif
         }
@@ -188,13 +262,33 @@ vec3 radiance(vec3 ro, vec3 rd, inout vec4 albedo, inout vec4 normal) {
         t += .006;
       } else t += d;
       if (done) {
-        sum += askLight * (askGround ? groundAt(p, light) : light);
+        sum += askLight * (askGround ? groundAt(p, light, id == WALL_ID) : light);
         if (ends) break;
         state = after;
       }
     }
 
     if (state != SHADE) continue;
+
+#ifdef MOVING
+    // Only the light that moves, on black: no surface, no bounce.
+    if (!noted) albedo += vec4(1);
+#ifdef SUN_WINDOW
+    normal += vec4(0, 0, 1, 1);
+    if (id == FLOOR_ID) {
+      vec3 d = coneDir(keyDir, KEY_SOFT, rand2());
+      sum += MOVING_FLOOR * poolAt(p) * sunThrough((p + d * ((SUN_Z - p.z) / d.z)).xy);
+    }
+#else
+    normal += vec4(n, 1.);
+    if (id >= 0) {
+      Mat m = material(id, p, n);
+      vec3 h = ggxHalf(-rd, n, .012, rand2());
+      sum += gleam(reflect(rd, h)) * (m.kind == KIND_METAL ? m.color : m.kind == KIND_GLASS ? vec3(.3) : mix(vec3(1), m.color, .4));
+    }
+#endif
+    break;
+#endif
 
     // Arrived: what is here, what does it answer, and where to next.
     vec2 r1 = rand2(), r2 = rand2(), r3 = rand2();
@@ -207,20 +301,39 @@ vec3 radiance(vec3 ro, vec3 rd, inout vec4 albedo, inout vec4 normal) {
       if (direct) {
         sum += left * GROUND / exposure;
         if (!noted) albedo += vec4(1);
-      } else sum += left * (ambient(rd) + (shiny ? lamps(rd) : vec3(0)));
+      } else {
+        vec3 room = ambient(rd);
+        if (shiny) room += lamps(rd);
+#ifdef SURROUND
+        if (shiny) room *= surround(rd);
+#endif
+        sum += left * room;
+      }
       break;
     } else if (id <= FLOOR_ID) {
       n = id == FLOOR_ID ? vec3(0, 1, 0) : vec3(0, 0, 1);
       ro = p + n * .0015;
       askGround = true;
       askLight = left;
+#ifdef SUN_WINDOW
+      if (id == WALL_ID) askDir = rimDir;
+#endif
       ends = !direct;
+#ifdef SURROUND
+      if (!direct && shiny) askLight *= surround(rd);
+#endif
       if (direct) {
         lens = KEY_SOFT;
+#ifdef SUN_WINDOW
+        if (id == WALL_ID) lens = .22;
+#endif
         if (!noted) { albedo += vec4(1); normal += vec4(n, path); noted = true; }
         // Half the rays look for the soft reflection, half for open sky.
         // Where either meets nothing, the ground stays as it is.
         float k = poolAt(p);
+#ifdef SUN_WINDOW
+        k *= roomMelt(p, id == WALL_ID);
+#endif
         ends = k <= 0.;
         if (r1.x < .5) {
           vec3 h = ggxHalf(-rd, n, FLOOR_ROUGH * FLOOR_ROUGH, r2);
@@ -311,7 +424,9 @@ vec3 radiance(vec3 ro, vec3 rd, inout vec4 albedo, inout vec4 normal) {
       vec2 s = span(askFrom, askDir);
       t = max(s.x, .002);
       end = s.y;
-#ifdef WALL_Z
+#ifdef SUN_WINDOW
+      if (askDir.z < 0. && askFrom.z > SUN_Z) { light = sunThrough((askFrom + askDir * ((SUN_Z - askFrom.z) / askDir.z)).xy); end = 0.; }
+#elif defined(WALL_Z)
       if (askDir.z < 0. && askFrom.z > WALL_Z && !wallHole((askFrom + askDir * ((WALL_Z - askFrom.z) / askDir.z)).xy)) { light = vec3(0); end = 0.; }
 #endif
       after = START;

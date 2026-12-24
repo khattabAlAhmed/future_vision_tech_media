@@ -35,9 +35,7 @@ describe("RenderedArt", () => {
     expect(markup()).toContain('data-art="web" data-art-state="rest"');
   });
 
-  it("shows the middle square as a crop, and a name only when given one", () => {
-    expect(markup({ crop: true })).toContain("rendered-art-crop");
-    expect(markup({ crop: true })).not.toContain("aspect-ratio");
+  it("has a name only when given one", () => {
     expect(markup({ label: "A page taken apart" })).toContain(
       'alt="A page taken apart"',
     );
@@ -54,6 +52,8 @@ describe("ServiceScene", () => {
   it("shows the rendered picture where there is one, the drawing elsewhere", () => {
     expect(scene("web")).toContain("/art/r/web-dark-960");
     expect(scene("web")).not.toContain("<svg");
+    // Cards show the whole picture too (AC-R6).
+    expect(scene("web")).toContain("aspect-ratio:960 / 720");
     expect(scene("mobile")).toContain("<svg");
     expect(scene("mobile")).not.toContain("/art/r/");
     expect(scene("nothing")).toBe("");
@@ -95,6 +95,31 @@ describe("the theme and motion rules", () => {
     expect(art).toMatch(
       /html\[data-motion="light"\] \.rendered-art[^}]*art-fade 400ms/,
     );
-    expect(art).not.toMatch(/rendered-art[^}]*infinite/);
+  });
+
+  // covers: AC-6, AC-R12 (spec 0021)
+  it("loads and moves an emblem's light only at full, only in view", () => {
+    // Every rule as [selector, body], with the comments out of the way.
+    const rules = [
+      ...art
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .matchAll(/([^{};]+)\{([^{}]*)\}/g),
+    ].map(([, selector = "", body = ""]) => ({
+      selector: selector.replace(/\s+/g, " ").trim(),
+      body,
+    }));
+    const lit = rules.filter(({ body }) => body.includes("--moving-light"));
+    expect(lit).toHaveLength(1);
+    const loops = rules.filter(
+      ({ selector, body }) =>
+        selector.includes(".rendered-") && body.includes("infinite"),
+    );
+    expect(loops).toHaveLength(3);
+    for (const { selector } of [...lit, ...loops]) {
+      expect(selector).toMatch(/^html\[data-motion="full"\] /);
+      expect(selector).toContain('[data-art-state="in"]');
+      expect(selector).toContain(".rendered-light");
+    }
+    for (const { body } of loops) expect(body).toMatch(/ 12s /);
   });
 });

@@ -3,26 +3,11 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-// The icon allowlist (spec 0020.4, AC-Y9): Phosphor stays only for plain UI,
-// the video controls other than play and pause, and third party logos.
-// Everything a door, a service or a brand action shows is a brand mark.
+// The icon allowlist (spec 0021.2, AC-I6): Phosphor stays only for the logos
+// of other companies, which must not be redrawn. Every other icon on the
+// site is one of the family's own (components/brand/icons).
 
 const allowed = new Set([
-  // plain UI
-  "CaretDown",
-  "List",
-  "X",
-  "Check",
-  "WarningCircle",
-  "Sun",
-  "Moon",
-  // video controls other than play and pause
-  "SpeakerHigh",
-  "SpeakerSlash",
-  "CornersOut",
-  "CornersIn",
-  "ClosedCaptioning",
-  // third party marks that must not be redrawn
   "WhatsappLogo",
   "XLogo",
   "LinkedinLogo",
@@ -66,7 +51,7 @@ function phosphorImports(source: string): string[] {
   );
 }
 
-describe("the icon allowlist (spec 0020.4, AC-Y9)", () => {
+describe("the icon allowlist (spec 0021.2, AC-I6)", () => {
   it("imports no Phosphor icon outside the list", () => {
     const outside = sourceFiles(root).flatMap((file) =>
       phosphorImports(readFileSync(file, "utf8"))
@@ -74,6 +59,19 @@ describe("the icon allowlist (spec 0020.4, AC-Y9)", () => {
         .map((name) => `${name} in ${file.slice(root.length + 1)}`),
     );
     expect(outside).toEqual([]);
+  });
+
+  // covers: AC-I6 (an import the first test cannot read must not slip by)
+  it("reaches Phosphor by named imports only", () => {
+    const files = sourceFiles(root).map((file) => readFileSync(file, "utf8"));
+    const mentions = files.join("\n").match(/["']@phosphor-icons\/[^"']+["']/g);
+    const named = files
+      .join("\n")
+      .match(
+        /import\s+(?:type\s+)?\{[^}]*\}\s+from\s+["']@phosphor-icons\/react(?:\/ssr)?["']/g,
+      );
+    expect(mentions?.length).toBeGreaterThan(0);
+    expect(named).toHaveLength(mentions?.length ?? 0);
   });
 
   it("finds icon imports, so the scan itself works", () => {

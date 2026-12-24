@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "../../components/brand/art/art.css";
 @import "../../components/brand/icons/state-icons.css";
+@import "../../components/maps/map.css";
 
 /*
  * The design system tokens (spec 0004). This file is the one source of every
@@ -212,6 +213,55 @@
   --art-glass-5-edge: transparent;
   --art-lead: var(--surface);
   --art-stroke: 2px;
+  /*
+   * The solid pieces drawn in code (spec 0021.2, AC-I9, AC-I10): the metal
+   * slab, lit from the upper left, and brass. The same materials as the
+   * rendered pictures, so they sit together on one page.
+   */
+  --slab-lit: color-mix(in srgb, var(--color-turquoise-400) 88%, white);
+  --slab-face-1: color-mix(
+    in srgb,
+    var(--color-turquoise-400) 26%,
+    var(--color-teal-700)
+  );
+  --slab-face-2: color-mix(
+    in srgb,
+    var(--color-turquoise-400) 10%,
+    var(--color-teal-700)
+  );
+  --slab-face-3: color-mix(
+    in srgb,
+    var(--color-teal-700) 78%,
+    var(--color-ink-950)
+  );
+  --slab-side-1: color-mix(
+    in srgb,
+    var(--color-turquoise-400) 22%,
+    var(--color-teal-700)
+  );
+  --slab-side-2: color-mix(
+    in srgb,
+    var(--color-teal-700) 72%,
+    var(--color-ink-950)
+  );
+  --slab-side-3: color-mix(
+    in srgb,
+    var(--color-teal-700) 48%,
+    var(--color-ink-950)
+  );
+  --slab-hole: color-mix(in srgb, var(--color-ink-950) 82%, black);
+  --slab-lip: color-mix(
+    in srgb,
+    var(--color-turquoise-400) 55%,
+    var(--color-teal-700)
+  );
+  --slab-ink: var(--color-paper-50);
+  --slab-shadow: color-mix(in srgb, black 70%, transparent);
+  --brass-1: color-mix(in srgb, var(--color-amber-400) 55%, white);
+  --brass-2: var(--color-amber-400);
+  --brass-3: var(--color-amber-800);
+  /* Brass as a small flat sign on the page itself: 3:1 on every ground. */
+  --brass-mark: var(--color-amber-400);
   /* Selected text (spec 0020.4, AC-Y8). */
   --selection: color-mix(in srgb, var(--color-turquoise-400) 35%, transparent);
   /*
@@ -237,8 +287,8 @@
   --letterbox: #000000;
   /*
    * Set per tone above: --accent-edge (the edge of an accent fill: the fill
-   * itself on dark, an ink line on light) and --highlight-rule (the angle
-   * line beside an eyebrow: decoration, follows the door).
+   * itself on dark, an ink line on light) and --highlight-rule (the small
+   * facet beside an eyebrow: decoration, follows the door).
    */
   /* Dialog backdrop. */
   --scrim: color-mix(in srgb, var(--color-ink-950) 70%, transparent);
@@ -308,6 +358,9 @@
   --art-glass-5: var(--color-paper-200);
   --art-glass-5-edge: var(--line);
   --art-lead: var(--surface);
+  /* On paper the slab is the same metal; only its shadow is softer. */
+  --brass-mark: var(--color-amber-700);
+  --slab-shadow: color-mix(in srgb, var(--color-ink-950) 38%, transparent);
   --selection: color-mix(in srgb, var(--color-teal-700) 20%, transparent);
   --art-show-dark: none;
   --art-show-light: block;
@@ -970,12 +1023,16 @@ html:lang(en) [lang="ar"] {
     border-block-end: 1px solid var(--line-subtle);
   }
 
-  /* Built: an image inside four corner crop marks. */
+  /*
+   * Built: an image held by four solid corners. Each arm is lit on top or on
+   * the left and in shade on the right or below, in both directions.
+   */
   .crop-mark {
     position: absolute;
     inline-size: 1rem;
     block-size: 1rem;
-    border-color: var(--art-line);
+    border-color: var(--slab-lit) var(--slab-side-2) var(--slab-side-2)
+      var(--slab-lit);
     pointer-events: none;
   }
 
@@ -1232,17 +1289,17 @@ html:lang(en) [lang="ar"] {
   }
 
   /* SpriteIcon: the box its drawing (shell-sprite.tsx) is shown in. */
-  .sprite-icon-sm,
-  .sprite-icon-md,
-  .sprite-icon-lg {
+  .sprite-icon-xs,
+  .sprite-icon-logo,
+  .sprite-icon-sm {
     @apply size-[16px] shrink-0;
   }
 
-  .sprite-icon-md {
+  .sprite-icon-logo {
     @apply size-[20px];
   }
 
-  .sprite-icon-lg {
+  .sprite-icon-sm {
     @apply size-[24px];
   }
 

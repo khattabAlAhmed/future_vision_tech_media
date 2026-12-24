@@ -10,7 +10,9 @@ import { sceneComponents } from "@/components/brand/art/registry";
 import {
   budgets,
   layers,
+  movingBudget,
   pieces,
+  shareSize,
   shippedPieces,
   themes,
   waitingGlyphs,
@@ -36,6 +38,7 @@ const files = shipped.flatMap(({ piece, theme, art }) => [
   ...art.avif.map((picture) => ({ piece, theme, format: "avif", picture })),
   { piece, theme, format: "webp", picture: art.webp },
 ]);
+const lights = shipped.flatMap(({ art }) => (art.moving ? [art.moving] : []));
 const named = files.map((entry) => [entry.picture.file, entry] as const);
 
 describe("the list of pieces", () => {
@@ -145,8 +148,70 @@ describe("the files", () => {
 
   it("leaves nothing in the folder that no page can show", () => {
     expect(readdirSync(folder).toSorted()).toEqual(
-      files.map((entry) => entry.picture.file).toSorted(),
+      [
+        ...files.map((entry) => entry.picture.file),
+        ...lights.map((light) => light.file),
+      ].toSorted(),
     );
+  });
+});
+
+describe("an emblem's moving light", () => {
+  // covers: AC-R12 (spec 0021.1)
+  it("comes with every emblem in both themes, and with nothing else", () => {
+    const emblems = shippedPieces.filter((piece) => piece.moving);
+    expect(emblems.map((piece) => piece.name)).toEqual([
+      "built-emblem",
+      "seen-emblem",
+    ]);
+    expect(lights).toHaveLength(emblems.length * themes.length);
+  });
+
+  // covers: AC-R12 (spec 0021.1)
+  it.each(lights.map((light) => [light.file, light] as const))(
+    "%s is light on nothing, in budget",
+    async (file, light) => {
+      const path = join(folder, file);
+      expect(statSync(path).size).toBe(light.bytes);
+      expect(light.bytes).toBeLessThanOrEqual(movingBudget);
+      const { data, info } = await sharp(path)
+        .ensureAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      expect([info.width, info.height]).toEqual([light.width, light.height]);
+      const solid = Array.from(
+        { length: info.width * info.height },
+        (_, i) => data[i * info.channels + 3] ?? 0,
+      );
+      const clear = solid.filter((alpha) => alpha <= 2).length;
+      expect(clear / solid.length).toBeGreaterThan(0.4);
+      expect(Math.max(...solid.filter((_, i) => i % 7 === 0))).toBeGreaterThan(
+        90,
+      );
+    },
+  );
+});
+
+describe("the share images' copies", () => {
+  const copies = Object.entries(renderedPieces).flatMap(([piece, art]) =>
+    art.share ? Object.values(art.share).map((copy) => ({ piece, copy })) : [],
+  );
+
+  // covers: AC-R14 (spec 0021.1)
+  it("are 1200 by 630 JPEGs of both emblems, one for each direction", async () => {
+    expect(copies).toHaveLength(4);
+    for (const { copy } of copies) {
+      const path = join(process.cwd(), "src/assets/art", copy.file);
+      const meta = await sharp(path).metadata();
+      expect(meta.format).toBe("jpeg");
+      expect([meta.width, meta.height]).toEqual([
+        shareSize.width,
+        shareSize.height,
+      ]);
+      // They are read for every card the server draws.
+      expect(copy.bytes).toBeLessThanOrEqual(120 * 1024);
+      expect(statSync(path).size).toBe(copy.bytes);
+    }
   });
 });
 

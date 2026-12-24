@@ -2,28 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import { ControlIcon } from "@/components/brand/icons/control-icon";
 import { cn } from "@/lib/cn";
-
-/** A drawn chevron pointing to the inline end (mirrored in RTL). */
-function Chevron({ back = false }: { back?: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      focusable="false"
-      className={cn(
-        "size-5 rtl:-scale-x-100",
-        back && "-scale-x-100 rtl:scale-x-100",
-      )}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinejoin="miter"
-    >
-      <polyline points="9,5 16,12 9,19" />
-    </svg>
-  );
-}
 
 /**
  * Previous and next for a chapter reel (spec 0019.1, AC-D8): shown only
@@ -67,11 +47,11 @@ export function ReelButtons({
   return (
     <div className="flex gap-2">
       <button type="button" className={button} onClick={() => move(-1)}>
-        <Chevron back />
+        <ControlIcon name="caret" size="xs" mirror className="rotate-90" />
         <span className="sr-only">{previous}</span>
       </button>
       <button type="button" className={cn(button)} onClick={() => move(1)}>
-        <Chevron />
+        <ControlIcon name="caret" size="xs" mirror className="-rotate-90" />
         <span className="sr-only">{next}</span>
       </button>
     </div>

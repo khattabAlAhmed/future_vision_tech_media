@@ -1,12 +1,10 @@
 "use client";
 
-import { CaretDownIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { Glyph } from "@/components/brand/glyph";
 import { Dialog } from "@/components/ui/dialog";
-import { Icon } from "@/components/ui/icon";
+import { SpriteIcon } from "@/components/ui/sprite";
 
 /** What the sheet gets per door: names and links only, never image data. */
 export interface SheetDoor {
@@ -54,14 +52,14 @@ export function MobileSheet({
                 className="group/door border-b border-line-subtle"
               >
                 <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 py-3 [&::-webkit-details-marker]:hidden">
-                  <Glyph name={door.side} className="text-highlight" />
+                  <SpriteIcon name={door.side} className="text-highlight" />
                   <span className="font-display text-heading-2 font-semibold">
                     {door.name}
                   </span>
                   <span className="text-small text-ink-muted">{door.hint}</span>
-                  <Icon
-                    icon={CaretDownIcon}
-                    size="sm"
+                  <SpriteIcon
+                    name="caret"
+                    size="xs"
                     className="ms-auto text-ink-muted transition-transform duration-200 group-open/door:rotate-180"
                   />
                 </summary>

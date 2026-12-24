@@ -17,6 +17,8 @@ export interface RenderedPiece {
   source: string;
   dark: RenderedTheme;
   light: RenderedTheme;
+  /** The copies the share images use, 1200 by 630, by reading direction. */
+  share?: Record<"ltr" | "rtl", ArtFile>;
 }
 
 export interface RenderedTheme {
@@ -27,6 +29,8 @@ export interface RenderedTheme {
   ground: number;
   avif: readonly ArtFile[];
   webp: ArtFile;
+  /** Only the light that moves, on nothing (AC-R12). */
+  moving?: ArtFile;
 }
 
 export type RenderedName = keyof typeof manifest.pieces;

@@ -1,0 +1,267 @@
+/*
+ * The country map (spec 0021.2, AC-I10; its behaviour is spec 0020.3): one
+ * slab of metal, small brass eyes, and a brass ring on the pressed city. The
+ * materials are the --slab-* and --brass-* tokens of globals.css. The board
+ * is up to 960 wide, so the names and pins grow on narrow containers: a name
+ * is never under 11px.
+ */
+@layer components {
+  .map-box {
+    container-type: inline-size;
+    content-visibility: auto;
+    inline-size: 100%;
+    max-inline-size: 960px;
+    min-block-size: 0;
+  }
+
+  .country-map {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .map-shadow {
+    fill: var(--slab-shadow);
+  }
+
+  .map-side {
+    fill: var(--slab-side-2);
+  }
+
+  .map-side-1 {
+    fill: var(--slab-side-1);
+  }
+
+  .map-side-3 {
+    fill: var(--slab-side-3);
+  }
+
+  .map-edge-lit {
+    fill: var(--slab-lit);
+  }
+
+  .map-edge-dark {
+    fill: var(--slab-side-3);
+  }
+
+  .map-face-1 {
+    stop-color: var(--slab-face-1);
+  }
+
+  .map-face-2 {
+    stop-color: var(--slab-face-2);
+  }
+
+  .map-face-3 {
+    stop-color: var(--slab-face-3);
+  }
+
+  /* A hole: dark, with the light on its lower right lip. */
+  .map-holes {
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  /* Small near the coast, larger inland. */
+  .map-hole-1 {
+    stroke-width: 2.8px;
+  }
+
+  .map-hole-2 {
+    stroke-width: 4.2px;
+  }
+
+  .map-hole-3 {
+    stroke-width: 5.6px;
+  }
+
+  .map-hole {
+    stroke: var(--slab-hole);
+  }
+
+  .map-hole-lit {
+    stroke: var(--slab-lip);
+  }
+
+  .map-brass-1 {
+    stop-color: var(--brass-1);
+  }
+
+  .map-brass-2 {
+    stop-color: var(--brass-2);
+  }
+
+  .map-brass-3 {
+    stop-color: var(--brass-3);
+  }
+
+  .map-seat,
+  .map-well {
+    fill: var(--slab-hole);
+  }
+
+  .map-seat {
+    fill-opacity: 0.55;
+  }
+
+  .map-pupil {
+    fill: var(--brass-2);
+  }
+
+  /* The pressed city's eye lights up. */
+  .map-city[data-on] .map-pin {
+    --brass-2: var(--brass-1);
+  }
+
+  .map-ring,
+  .map-highlight circle {
+    fill: none;
+    stroke: var(--brass-2);
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .map-highlight circle {
+    stroke: var(--brass-1);
+    stroke-width: 3px;
+  }
+
+  .map-city[data-main] .map-pin {
+    transform: scale(1.5);
+  }
+
+  /*
+   * A name on the slab is light on both themes; one out at sea takes the
+   * page's own ink. Each carries a halo of what it sits on.
+   */
+  .map-label {
+    font-family: var(--font-sans);
+    font-size: 19px;
+    font-weight: 600;
+    fill: var(--slab-ink);
+    stroke: var(--slab-face-2);
+    stroke-width: 6px;
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+
+  .map-city[data-sea] .map-label {
+    fill: var(--ink);
+    stroke: var(--surface);
+  }
+
+  /* The city list's marks. */
+  .city-mark {
+    color: var(--line);
+  }
+
+  [aria-pressed="true"] > .city-mark {
+    color: var(--brass-mark);
+  }
+
+  .map-studio {
+    font-size: 0.8em;
+  }
+
+  @container (width < 640px) {
+    .map-label {
+      display: none;
+      font-size: 32px;
+    }
+
+    .map-city:is([data-main], [data-on]) .map-label {
+      display: block;
+    }
+
+    .map-pin {
+      transform: scale(1.6);
+    }
+
+    .map-city[data-main] .map-pin {
+      transform: scale(1.75);
+    }
+  }
+
+  @container (width < 360px) {
+    .map-label {
+      font-size: 38px;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:is([data-motion="full"], [data-motion="light"])
+      .country-map[data-art-state="rest"]
+      :is(.map-wave, .map-highlight circle, .map-label) {
+      opacity: 0;
+    }
+
+    /* Outwards from the main city: 1550ms at full, 1050ms at light. */
+    html:is([data-motion="full"], [data-motion="light"])
+      .country-map:not([data-art-state="rest"])
+      :is(.map-wave, .map-highlight circle, .map-label) {
+      animation: map-fade var(--map-fade) var(--motion-ease-out) both;
+      animation-delay: calc(var(--i, 0) * var(--map-step));
+    }
+
+    html[data-motion="full"] .country-map {
+      --map-fade: 500ms;
+      --map-step: 150ms;
+    }
+
+    html[data-motion="light"] .country-map {
+      --map-fade: 350ms;
+      --map-step: 100ms;
+    }
+
+    html[data-motion="full"] .country-map .map-highlight {
+      transition: transform var(--motion-duration-page) var(--motion-ease-out);
+    }
+
+    /* The main city's ring, once every 3s after the holes have landed. */
+    html[data-motion="full"]
+      .country-map:not([data-art-state="rest"])
+      .map-ring {
+      animation: map-pulse 3s var(--motion-ease-in-out) 1.6s infinite;
+    }
+
+    html[data-motion="full"] .country-map[data-art-state="out"] .map-ring {
+      animation-play-state: paused;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .country-map * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+  @keyframes map-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes map-pulse {
+    0%,
+    60%,
+    100% {
+      opacity: 1;
+    }
+
+    30% {
+      opacity: 0.25;
+    }
+  }
+
+  /* A list item under the pointer or focus previews its pin, at full. */
+  html[data-motion="full"] .map-city[data-preview] .map-pin {
+    --brass-2: var(--brass-1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    html[data-motion="full"] .map-city {
+      cursor: pointer;
+    }
+  }
+}

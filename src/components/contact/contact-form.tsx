@@ -1,6 +1,5 @@
 "use client";
 
-import { CheckIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import {
   useActionState,
   useEffect,
@@ -12,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { ControlIcon } from "@/components/brand/icons/control-icon";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { FacetLayer } from "@/components/ui/facet-layer";
 import { useUiText } from "@/components/ui/ui-provider";
@@ -40,7 +40,7 @@ export interface ContactFormProps {
   /** A fresh page of the form, for "send another request". */
   resetHref: string;
   /**
-   * The state art (spec 0020.4, AC-Y3), rendered on the server and handed
+   * The state icons (spec 0021.2, AC-I8), rendered on the server and handed
    * in, so the drawings add nothing to this island's code.
    */
   art: { sending: ReactNode; sent: ReactNode; failed: ReactNode };
@@ -177,7 +177,7 @@ export function ContactForm({
 
   if (state.status === "sent") {
     return (
-      <div className="flex flex-col gap-6 border border-line bg-surface-raised p-8 [--art-lead:var(--surface-raised)] md:p-10">
+      <div className="flex flex-col gap-6 border border-line bg-surface-raised p-8 md:p-10">
         {art.sent}
         <h3
           ref={sentRef}
@@ -266,11 +266,7 @@ export function ContactForm({
             id={summaryId}
             className="flex items-start gap-3 border border-danger p-4 text-body text-ink"
           >
-            <WarningCircleIcon
-              size={20}
-              aria-hidden="true"
-              className="mt-[0.2em] shrink-0 text-danger"
-            />
+            <ControlIcon name="warning" className="text-danger" />
             {text.errors.summary}
           </p>
         ) : null}
@@ -389,11 +385,7 @@ export function ContactForm({
             id={interestErrorId}
             className="flex items-start gap-2 text-small text-danger"
           >
-            <WarningCircleIcon
-              size={16}
-              aria-hidden="true"
-              className="mt-[0.2em] shrink-0"
-            />
+            <ControlIcon name="warning" size="xs" className="mt-[0.2em]" />
             {error("interest")}
           </p>
         ) : null}
@@ -429,10 +421,9 @@ export function ContactForm({
                 consentError && "border-danger",
               )}
             />
-            <CheckIcon
-              size={16}
-              weight="bold"
-              aria-hidden="true"
+            <ControlIcon
+              name="check"
+              size="xs"
               className="pointer-events-none absolute inset-1 hidden text-surface peer-checked:block"
             />
           </span>
@@ -449,11 +440,7 @@ export function ContactForm({
             id={consentErrorId}
             className="flex items-start gap-2 ps-9 text-small text-danger"
           >
-            <WarningCircleIcon
-              size={16}
-              aria-hidden="true"
-              className="mt-[0.2em] shrink-0"
-            />
+            <ControlIcon name="warning" size="xs" className="mt-[0.2em]" />
             {consentError}
           </p>
         ) : null}

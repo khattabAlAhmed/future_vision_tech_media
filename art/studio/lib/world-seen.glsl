@@ -57,7 +57,8 @@ vec3 lamps(vec3 d) {
 #define TEAL_GLASS glass(vec3(.08, .46, .44))
 
 vec3 glassTone(int i) {
+  if (i == 5) return hex(0xF0701C);  // a deeper amber, for the eye itself
   i = i % 5;
-  return i == 0 ? hex(0xFF5A36) : i == 1 ? hex(0xF79A22) : i == 2 ? hex(0x38B9C8)
-       : i == 3 ? hex(0x17837D) : hex(0xFFF0D2);
+  return i == 0 ? hex(0xFF5A36) : i == 1 ? hex(0xF79A22) : i == 2 ? hex(0x4CCBD8)
+       : i == 3 ? hex(0x1E9890) : hex(0xFFF0D2);
 }

@@ -2,19 +2,28 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-import { artProblems } from "@/components/brand/art/checks";
 import { ar } from "@/lib/i18n/dictionaries/ar";
 import { en } from "@/lib/i18n/dictionaries/en";
 import { countryMaps, type CountryMapData } from "@/lib/maps";
 
 import { CountryMapSection, studioCityOn } from "./country-map";
 import { MapArt } from "./map-art";
-import { shapes } from "./map-shapes";
+import {
+  DEPTH,
+  HOLE_STEP,
+  holesOf,
+  insideLand,
+  mapGeometry,
+  PIN,
+  RING,
+  toCoast,
+} from "./map-shapes";
 
 // The dictionary module reads the route's edition, which only Next provides.
 vi.mock("next/root-params", () => ({ edition: vi.fn() }));
 
-// Spec 0020.3: the drawing, its budget, its words and when it shows.
+// Spec 0021.2, AC-I10, and spec 0020.3: the slab, its budget, its words and
+// when it shows.
 
 const countries: CountryMapData[] = Object.values(countryMaps);
 const languages = [
@@ -29,12 +38,72 @@ const section = (props: Parameters<typeof CountryMapSection>[0]) =>
 describe.each(countries.map((c) => [c.code, c] as const))(
   "the %s map",
   (_, country) => {
-    // covers: AC-1 (spec 0020), AC-M3
-    it("draws its pins from the kit, on the V's angles", () => {
-      expect(artProblems(shapes(country), "hero")).toEqual([]);
+    const map = mapGeometry(country);
+    const area = (ring: (typeof map.rings)[number]) =>
+      ring.reduce((sum, [x, y], i) => {
+        const [u, v] = ring[(i + 1) % ring.length] ?? [x, y];
+        return sum + (x * v - u * y) / 2;
+      }, 0);
+
+    // covers: AC-I10 (spec 0021.2)
+    it("keeps every piece of land, islands too, on the board", () => {
+      expect(map.rings).toHaveLength(country.outline.length);
+      for (const ring of map.rings) {
+        expect(area(ring)).toBeGreaterThan(0);
+        for (const [x, y] of ring) {
+          expect(x).toBeGreaterThanOrEqual(0);
+          expect(y).toBeGreaterThanOrEqual(0);
+          // The side below it is on the board as well.
+          expect(x + DEPTH[0]).toBeLessThanOrEqual(map.width);
+          expect(y + DEPTH[1]).toBeLessThanOrEqual(map.height);
+        }
+      }
     });
 
-    // covers: AC-6 (spec 0020), AC-M8, AC-M3
+    // covers: AC-I10 (spec 0021.2): the light is at the upper left.
+    it("shows its side in three tones, only below and to the right", () => {
+      expect(DEPTH[0]).toBeGreaterThan(0);
+      expect(DEPTH[1]).toBeGreaterThan(0);
+      for (const tone of map.sides) {
+        expect(tone).toMatch(/^M/);
+        expect(tone).not.toMatch(/NaN|undefined|\./);
+      }
+    });
+
+    // covers: AC-I10 (spec 0021.2)
+    it("cuts its holes whole: inside the coast and clear of every pin", () => {
+      const pins = map.cities.map(({ city, at }) => ({
+        at,
+        r: city.main ? RING.main : PIN.city,
+      }));
+      const holes = holesOf(map.rings, pins, map).flatMap((run) => run.holes);
+      expect(holes.length).toBeGreaterThan(300);
+      for (const hole of holes) {
+        expect(insideLand(hole, map.rings)).toBe(true);
+        expect(toCoast(hole, map.rings)).toBeGreaterThan(5.6 / 2 + 2);
+        for (const { at, r } of pins) {
+          expect(Math.hypot(at[0] - hole[0], at[1] - hole[1])).toBeGreaterThan(
+            r + 5.6 / 2,
+          );
+        }
+      }
+      expect(map.holes.join("")).toContain(`h${HOLE_STEP + 1}`);
+    });
+
+    // covers: AC-M3, AC-I10
+    it("sets each city's eye on its own place, the capital first", () => {
+      expect(map.cities[0]?.city.main).toBe(true);
+      expect(map.cities[0]?.at).toEqual(map.origin);
+      for (const { at, city, label } of map.cities) {
+        expect(
+          insideLand(at, map.rings) || toCoast(at, map.rings) < PIN.city,
+          city.id,
+        ).toBe(true);
+        expect(label[0] > at[0]).toBe(city.label === "east");
+      }
+    });
+
+    // covers: AC-I10 (spec 0021.2), AC-M8, AC-M3
     it.each(languages)(
       "stays within 16 KB, named and unmirrored (%s)",
       (locale, words) => {
@@ -48,6 +117,9 @@ describe.each(countries.map((c) => [c.code, c] as const))(
         expect(markup).toContain('direction="ltr"');
         expect(markup.match(/data-city=/g)).toHaveLength(8);
         expect(markup.match(/data-on=/g)).toHaveLength(1);
+        // One eye is drawn, and shown once per city.
+        expect(markup.match(/class="map-pin"/g)).toHaveLength(8);
+        expect(markup.match(/class="map-pupil"/g)).toHaveLength(1);
       },
     );
 

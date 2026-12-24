@@ -23,7 +23,7 @@ import { Disclosure, DisclosureGroup } from "@/components/ui/disclosure";
 import { FacetDivider } from "@/components/ui/facet-divider";
 import { FacetLayer } from "@/components/ui/facet-layer";
 import { Eyebrow, Heading } from "@/components/ui/heading";
-import { Glyph } from "@/components/brand/glyph";
+import { BrandIcon } from "@/components/brand/icons/brand-icon";
 import { MediaFrame } from "@/components/ui/media-frame";
 import { Menu } from "@/components/ui/menu";
 import { contrastRatio, resolveTokens } from "@/components/ui/resolve-tokens";
@@ -270,7 +270,7 @@ function ButtonSet({ copy, home }: { copy: PreviewCopy; home: string }) {
       <div className="flex flex-wrap items-center gap-4">
         <Button size="sm">{copy.buttonLabels.primary}</Button>
         <Button size="lg">{copy.buttonLabels.primary}</Button>
-        <Button variant="secondary" icon={<Glyph name="email" size="sm" />}>
+        <Button variant="secondary" icon={<BrandIcon name="email" size="sm" />}>
           {copy.buttonLabels.secondary}
         </Button>
       </div>

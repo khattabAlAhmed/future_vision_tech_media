@@ -193,7 +193,7 @@ test.describe("contact page", () => {
       const alert = contact.getByRole("alert");
       await expect(alert).toContainText("could not be sent right now");
       await expect(alert).toBeInViewport();
-      await expect(alert.locator('[data-art="failed"]')).toBeVisible();
+      await expect(alert.locator('[data-art="icon-failed"]')).toBeVisible();
       await expect(
         alert.locator("a[href^='https://wa.me/967700000001']"),
       ).toHaveCount(1);

@@ -5,17 +5,16 @@ import { ImageResponse } from "next/og";
 import type { CSSProperties, ReactElement } from "react";
 
 import { brandHex } from "@/lib/brand/colors";
-import { svgDataUri } from "@/lib/brand/mark-svg";
 import { dictionaryFor } from "@/lib/i18n/dictionary";
 import { editions, type Locale } from "@/lib/i18n/editions";
 import { compactBrand } from "@/lib/nav/nav";
 
 import { visualText } from "./arabic-visual";
 import type { ShareKind } from "./share-art";
-import { shareDrawing } from "./share-drawing";
+import { sharePicture } from "./share-drawing";
 import { shareImageSize } from "./share-image";
 
-// The art share image itself (spec 0020.4, AC-Y7): one drawing, one short
+// The art share image itself (spec 0021.1, AC-R14): one picture, one short
 // title and the brand name. No claim, number, office or price.
 
 const fontFiles = [
@@ -147,13 +146,39 @@ function words(kind: ShareKind, locale: Locale, brand: string): ReactElement {
   );
 }
 
+export interface ShareCard {
+  body: ArrayBuffer | Uint8Array<ArrayBuffer>;
+  type: "image/png" | "image/jpeg";
+}
+
+/**
+ * The generator only writes PNG, and a rendered emblem makes that 400 to 800
+ * KB; WhatsApp drops previews over about 300. So a card with an emblem goes
+ * out as a JPEG. sharp comes with Next.js; where it cannot load, the heavier
+ * PNG still shows.
+ */
+async function lighten(png: ArrayBuffer): Promise<ShareCard> {
+  try {
+    const { default: sharp } = await import("sharp");
+    const jpeg = await sharp(png)
+      .flatten({ background: brandHex["ink-950"] })
+      .jpeg({ quality: 84, chromaSubsampling: "4:4:4", progressive: true })
+      .toBuffer();
+    return { body: new Uint8Array(jpeg), type: "image/jpeg" };
+  } catch (error) {
+    console.error("Writing the share image as a JPEG failed.", error);
+    return { body: png, type: "image/png" };
+  }
+}
+
 /** Draws the picture and waits for its bytes, so a failure throws here. */
 export async function renderShareCard(
   kind: ShareKind,
   locale: Locale,
   brand: string,
-): Promise<ArrayBuffer> {
+): Promise<ShareCard> {
   const { dir } = editions[locale];
+  const picture = await sharePicture(kind, dir);
   const image = new ImageResponse(
     <div
       style={{
@@ -170,7 +195,7 @@ export async function renderShareCard(
       {/* eslint-disable-next-line @next/next/no-img-element -- drawn by satori, not a page */}
       <img
         alt=""
-        src={svgDataUri(shareDrawing(kind, dir))}
+        src={picture}
         width={shareImageSize.width}
         height={shareImageSize.height}
         style={{ position: "absolute", top: 0, left: 0 }}
@@ -186,5 +211,6 @@ export async function renderShareCard(
       })),
     },
   );
-  return image.arrayBuffer();
+  const png = await image.arrayBuffer();
+  return kind === "default" ? { body: png, type: "image/png" } : lighten(png);
 }

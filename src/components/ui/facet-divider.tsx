@@ -1,37 +1,31 @@
+import {
+  FacetMark,
+  MARK,
+  MARK_PEAK,
+} from "@/components/brand/frames/facet-mark";
 import { cn } from "@/lib/cn";
 
 /**
- * A 1px rule that steps up at 30 degrees, like an edge of the V. Drawn in
- * three parts so the angle never stretches with the width; mirrors in RTL.
+ * A 1px rule that steps up over a small solid facet (spec 0021.2, AC-I9).
+ * Drawn in three parts so the angle never stretches with the width; mirrors
+ * in RTL, so it always steps up along the reading direction.
  */
 export function FacetDivider({ className }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
       className={cn(
-        "flex h-3 w-full items-stretch text-line-subtle rtl:-scale-x-100",
+        "flex h-4 w-full items-stretch text-(--highlight-rule) rtl:-scale-x-100",
         className,
       )}
     >
-      <span className="w-1/4 self-end border-b border-current" />
-      <svg
-        viewBox="0 0 21 12"
-        width="21"
-        height="12"
-        className="shrink-0 overflow-visible"
-        focusable="false"
-      >
-        <line
-          x1="0"
-          y1="11.5"
-          x2="20.78"
-          y2="0.5"
-          stroke="currentColor"
-          strokeWidth="1"
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
-      <span className="flex-1 self-start border-t border-current" />
+      <span className="w-1/4 self-end border-b border-line-subtle" />
+      <FacetMark className="shrink-0" />
+      {/* The upper rule starts at the facet's peak, over its far face. */}
+      <span
+        className="flex-1 self-start border-t border-line-subtle"
+        style={{ marginInlineStart: `${MARK_PEAK - MARK.width}px` }}
+      />
     </div>
   );
 }

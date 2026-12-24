@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { defineArrayMember, defineField, defineType } from "sanity";
 
-import { ServiceGlyph } from "@/components/brand/glyph";
+import { ServiceGlyph } from "@/components/brand/icons/brand-icon";
 import {
   builtServiceGlyphs,
   seenServiceGlyphs,

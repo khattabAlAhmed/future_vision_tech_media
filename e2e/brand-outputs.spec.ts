@@ -6,7 +6,6 @@ import { expect, test, type APIRequestContext } from "@playwright/test";
 interface Png {
   width: number;
   height: number;
-  bytes: number;
 }
 
 function readPng(body: Buffer): Png {
@@ -14,7 +13,6 @@ function readPng(body: Buffer): Png {
   return {
     width: body.readUInt32BE(16),
     height: body.readUInt32BE(20),
-    bytes: body.byteLength,
   };
 }
 
@@ -101,17 +99,23 @@ test.describe("app icons", () => {
 test.describe("art share images", () => {
   for (const kind of ["default", "built", "seen"]) {
     // covers: AC-Y7
-    test(`${kind} is a light 1200 by 630 PNG in both languages`, async ({
+    test(`${kind} is a light 1200 by 630 image in both languages`, async ({
       request,
     }) => {
       const bodies: string[] = [];
       for (const locale of ["ar", "en"]) {
         const url = `/api/share/${kind}?l=${locale}&v=1`;
-        const png = await fetchPng(request, url);
-        expect([png.width, png.height], url).toEqual([1200, 630]);
-        // WhatsApp drops heavy previews.
-        expect(png.bytes, url).toBeLessThan(300_000);
         const response = await request.get(url);
+        if (kind === "default") {
+          const png = await fetchPng(request, url);
+          expect([png.width, png.height], url).toEqual([1200, 630]);
+        } else {
+          // The door emblems are rendered pictures, too heavy as a PNG
+          // (spec 0021.1, AC-R14). A unit test reads their size.
+          expect(response.headers()["content-type"], url).toBe("image/jpeg");
+        }
+        // WhatsApp drops heavy previews.
+        expect((await response.body()).length, url).toBeLessThan(300_000);
         expect(response.headers()["cache-control"], url).toBe(
           "public, max-age=31536000, immutable",
         );

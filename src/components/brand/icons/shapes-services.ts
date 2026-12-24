@@ -7,14 +7,13 @@ import {
   cut,
   disc,
   endAtLine,
-  logoV,
   placed,
   polar,
   poly,
-  pupil,
   ringPiece,
   type XY,
 } from "./draw";
+import { logoV, pupil } from "./draw-logo";
 import type { IconShape } from "./shapes";
 
 const n = (p: XY) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`;

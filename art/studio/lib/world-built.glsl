@@ -57,3 +57,23 @@ vec3 lamps(vec3 d) {
 #define TEAL_METAL metal(hex(0x4FA3A0), .26)
 #define BRASS metal(hex(0xF1B360), .20)
 #define CLEAR_GLASS glass(vec3(.52, .88, .88))
+
+// Brass for a large part, in a room set for it. In the dark theme an upright
+// face mirrors the dark side of the room and turns olive, so it keeps a little
+// `warmth` of its own (about .14 to .24). In the light theme the room is white
+// all round and metal looks like orange plastic, so black cards stand at its
+// sides and along the horizon, as in a photographer's tent. Pass `p` and `n`.
+Mat warmBrass(vec3 color, float rough, float warmth, vec3 p, vec3 n) {
+#ifdef LIGHT
+  vec3 r = reflect(normalize(p - camPos), n);
+  float side = dot(r, camRight);
+  float card = .80 * smoothstep(.42, .86, abs(side + .10));
+  card = max(card, .62 * smoothstep(.16, .30, side) * smoothstep(.56, .40, side));
+  card = max(card, .74 * smoothstep(-.50, -.32, r.y) * smoothstep(.10, -.10, r.y));
+  return metal(mix(color, color * vec3(.26, .17, .10), card), rough);
+#else
+  Mat m = metal(color, rough);
+  m.glow = color * vec3(.62, .44, .20) * warmth;
+  return m;
+#endif
+}

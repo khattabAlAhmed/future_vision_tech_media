@@ -11,7 +11,7 @@ Search and AI reader basics, built once and reused by every page. Governed by [s
 | `metadata.ts` | `pageMetadata()`, the one way a page builds its `Metadata` (title template, description, share image, canonical, hreflang, OG locale, robots) |
 | `share-image.ts` | `shareImageUrl()`, the 1200×630 JPEG share image from a Sanity image |
 | `share-art.ts` | The art share images (spec 0020.4): `SHARE_ART_VERSION` (bump it when the art, a title or the brand name changes), the kinds and their URL, used when neither the page nor the site default has a CMS image |
-| `share-drawing.ts`, `share-card.tsx`, `arabic-visual.ts` | What `/api/share/[kind]` draws: the emblem shapes as SVG, the card, and Arabic shaping (satori cannot lay out Arabic) |
+| `share-drawing.ts`, `share-card.tsx`, `arabic-visual.ts` | What `/api/share/[kind]` draws: the rendered emblems (`src/assets/art/`, made by `npm run art:export`) or the mark, the card, and Arabic shaping (satori cannot lay out Arabic) |
 | `indexable.ts` | `isIndexable()` (true only when `VERCEL_ENV === "production"`, read on call) and `noindexRobots` |
 | `routes.ts` | The SEO route registry: every indexable page, feeding `sitemap.xml` and `llms.txt` |
 | `sitemap.ts`, `llms.ts` | Pure builders behind `src/app/sitemap.ts` and `src/app/llms.txt/route.ts` |

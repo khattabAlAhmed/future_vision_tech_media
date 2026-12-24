@@ -1,6 +1,5 @@
 "use client";
 
-import { XIcon } from "@phosphor-icons/react";
 import { useEffect, type ReactElement, type ReactNode } from "react";
 import {
   Button,
@@ -11,6 +10,7 @@ import {
   ModalOverlay,
 } from "react-aria-components";
 
+import { ControlIcon } from "@/components/brand/icons/control-icon";
 import { cn } from "@/lib/cn";
 
 import { useUiText } from "./ui-provider";
@@ -87,7 +87,7 @@ export function Dialog({
                   aria-label={closeLabel}
                   className={closeButtonClass}
                 >
-                  <XIcon size={20} aria-hidden="true" />
+                  <ControlIcon name="close" />
                 </Button>
               </div>
               <div className="text-body text-ink-muted">{children}</div>
@@ -166,7 +166,7 @@ export function MediaDialog({
                   aria-label={closeLabel ?? sharedClose}
                   className={closeButtonClass}
                 >
-                  <XIcon size={20} aria-hidden="true" />
+                  <ControlIcon name="close" />
                 </Button>
               </div>
               {children}

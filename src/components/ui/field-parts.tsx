@@ -1,9 +1,9 @@
 "use client";
 
-import { WarningCircleIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { FieldError, Label, Text } from "react-aria-components";
 
+import { ControlIcon } from "@/components/brand/icons/control-icon";
 import { cn } from "@/lib/cn";
 
 import { useUiText } from "./ui-provider";
@@ -56,11 +56,7 @@ export function FieldDescription({ children }: { children?: ReactNode }) {
 export function FieldErrorText({ children }: { children?: ReactNode }) {
   return (
     <FieldError className="flex items-start gap-2 text-small text-danger">
-      <WarningCircleIcon
-        size={16}
-        aria-hidden="true"
-        className="mt-[0.2em] shrink-0"
-      />
+      <ControlIcon name="warning" size="xs" className="mt-[0.2em]" />
       <span className="min-w-0 wrap-anywhere">{children}</span>
     </FieldError>
   );

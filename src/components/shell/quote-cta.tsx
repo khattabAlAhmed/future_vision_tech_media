@@ -47,7 +47,7 @@ export function QuoteIconButton({
     <>
       <FacetLayer />
       {target.kind === "whatsapp" ? (
-        <SpriteIcon name="whatsapp" size="md" />
+        <SpriteIcon name="whatsapp" size="logo" />
       ) : (
         <SpriteIcon name="chat" />
       )}

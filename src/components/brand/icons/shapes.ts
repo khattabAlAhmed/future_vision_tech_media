@@ -11,6 +11,8 @@ import { interfaceShapes } from "./shapes-interface";
 import { serviceShapes } from "./shapes-services";
 import { topicShapes } from "./shapes-topics";
 
+export { ICON_GRID } from "./draw";
+
 export type DoorIcon = "built" | "seen";
 export type BrandActionIcon =
   | "play"
@@ -51,9 +53,6 @@ export interface IconShape {
   /** The one part in `--icon-accent`. It never carries meaning alone. */
   accent?: string;
 }
-
-/** The grid the icons are drawn on; the art stays between 1.5 and 22.5. */
-export const ICON_GRID = 24;
 
 export const iconShapes: Readonly<Record<IconName, IconShape>> = {
   ...brandShapes,

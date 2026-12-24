@@ -28,9 +28,10 @@ export async function GET(
     });
   }
   try {
-    return new Response(await renderShareCard(kind, locale, brand), {
+    const card = await renderShareCard(kind, locale, brand);
+    return new Response(card.body, {
       headers: {
-        "Content-Type": "image/png",
+        "Content-Type": card.type,
         "Cache-Control": "public, max-age=31536000, immutable",
       },
     });

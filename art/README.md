@@ -10,6 +10,7 @@ Every picture here is a small 3D scene written in code, lit by real light, drawn
 | `art/source.mjs` | Builds the shader, and the hash that says a picture is out of date |
 | `art/masters/` | Finished renders, 1920 by 1440, and `drafts/`. Not in git |
 | `public/art/r/` | The shipped files. In git |
+| `src/assets/art/` | The emblems' copies for the share images. In git |
 
 ## The loop
 
@@ -89,14 +90,26 @@ Sizes are always half sizes. `min(a, b)` joins, `max(a, b)` keeps the overlap, `
 | `WALL_Z` | none | Puts a wall at this z. Also write `bool wallHole(vec2 p)`, true where it is open |
 | `WINDOW_LIGHT` | none | Light theme only: colours thrown by a window, instead of shadows |
 | `BEAM` | none | Dust in the air, so light shows. Try `.02` to `.04` |
+| `BEAM_DUST` | none | Also write `float beamDust(vec3 p)`: how much dust hangs at each point |
+| `BEAM_MIN`, `BEAM_MAX` | none | The box the beams cross. Much less grain |
+| `FLOOR_CUT` | none | Also write `float floorCut(vec2 xz)`, 0 to 1: lines cut in the floor |
+| `SUN_WINDOW` | none | A lit window as the lamp. Also write `vec3 sunThrough(vec2 xy)`, the colour at each point of it, and set `SUN_Z` |
 
 Lamps are placed by what the viewer sees, so the key light comes from the upper left whatever the camera does. Adjust it, but keep it there. A window scene is the exception: its lamp is the sun behind the wall (`seen-emblem.glsl`).
+
+## An emblem's moving light
+
+A piece with `moving: true` is an emblem (spec 0021.1, AC-R12). `art:render` draws two pictures for each theme: the still one, complete by itself, and `<piece>-<theme>-moving`, the same scene drawn with `MOVING` defined, where everything is black except the light that moves. For a `SUN_WINDOW` scene that is its beams and its colours on the floor. Any other scene writes `vec3 gleam(vec3 reflected)`, a lamp only its edges can catch (`built-emblem.glsl`). `--layer=still` or `--layer=moving` draws only one of them.
+
+The export turns black into nothing, keeps it within 40 KB, and lists it as `moving` in the manifest. The page names the file in a custom property, and `art.css` makes it a background only at full motion and only in view, so no other visitor loads it.
+
+The export also makes the two copies the share images use, 1200 by 630, one for each reading direction. The image generator cannot read AVIF. After a new emblem, raise `SHARE_ART_VERSION` in `src/lib/seo/share-art.ts`.
 
 ## The two worlds
 
 `world` in `art/pieces.mjs` picks the lamps, the ground and the ready made materials. Themes are handled for you; use `#ifdef LIGHT` only where one theme needs another colour (white words on a paper ground, for example).
 
-**Built**, a dark workshop: `INK_ENAMEL` `TEAL_ENAMEL` `TURQUOISE_ENAMEL` `PAPER_ENAMEL` `AMBER_ENAMEL` · `INK_METAL` `TEAL_METAL` `BRASS` · `CLEAR_GLASS`. One amber part, and it is the hero part or sits on it.
+**Built**, a dark workshop: `INK_ENAMEL` `TEAL_ENAMEL` `TURQUOISE_ENAMEL` `PAPER_ENAMEL` `AMBER_ENAMEL` · `INK_METAL` `TEAL_METAL` `BRASS` (and `warmBrass(colour, rough, warmth, p, n)` for large brass parts: no olive in the dark, no flat orange in the light) · `CLEAR_GLASS`. One amber part, and it is the hero part or sits on it.
 
 **Seen**, a plaster room: `PLASTER` `PLASTER_SMOOTH` · `CORAL_ENAMEL` `AMBER_ENAMEL` `TEAL_ENAMEL` `TURQUOISE_ENAMEL` · `BRASS` · `CLEAR_GLASS` `CORAL_GLASS` `AMBER_GLASS` `TURQUOISE_GLASS` `TEAL_GLASS` · stained panes with `pane(glassTone(0 to 4), brightness)`: they glow as if lit from behind, and colour the light that passes.
 

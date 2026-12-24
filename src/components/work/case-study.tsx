@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { stegaClean } from "next-sanity";
 
-import { Glyph } from "@/components/brand/glyph";
+import { BrandIcon } from "@/components/brand/icons/brand-icon";
 import { RichText } from "@/components/content/rich-text";
 import { SanityImage } from "@/components/media/sanity-image";
 import { VideoPlayer } from "@/components/media/video-player";
@@ -314,7 +314,7 @@ export function CaseStudy({
                         </span>
                         {side ? <Tag tone={side}>{ui.side[side]}</Tag> : null}
                       </span>
-                      <Glyph name="arrow-out" />
+                      <BrandIcon name="arrow-out" />
                     </Link>
                   </li>
                 );

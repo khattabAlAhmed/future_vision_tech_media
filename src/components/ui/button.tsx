@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactElement, ReactNode } from "react";
 
-import { Glyph } from "@/components/brand/glyph";
+import { BrandIcon } from "@/components/brand/icons/brand-icon";
 import { cn } from "@/lib/cn";
 import { getDictionary } from "@/lib/i18n/dictionary";
 
@@ -17,7 +17,7 @@ import { VisuallyHidden } from "./visually-hidden";
 interface BaseProps {
   variant?: ButtonVariant;
   size?: ButtonSize;
-  /** An <Icon /> or <Glyph /> element. With `iconPosition="end"` and no icon, the brand arrow. */
+  /** A <BrandIcon /> element. With `iconPosition="end"` and no icon, the brand arrow. */
   icon?: ReactElement;
   iconPosition?: "start" | "end";
   className?: string;
@@ -52,7 +52,8 @@ export async function Button(props: ButtonProps) {
   } = props;
 
   const glyph =
-    icon ?? (iconPosition === "end" ? <Glyph name="arrow" size="sm" /> : null);
+    icon ??
+    (iconPosition === "end" ? <BrandIcon name="arrow" size="sm" /> : null);
   const content = (
     <>
       {variant === "ghost" ? null : <FacetLayer />}

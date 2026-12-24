@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Locale } from "@/lib/i18n/editions";
 import { dictionaryFor } from "@/lib/i18n/dictionary";
 
-import { ServiceGlyph } from "@/components/brand/glyph";
+import { ServiceGlyph } from "@/components/brand/icons/brand-icon";
 import { ServiceScene } from "@/components/brand/scenes/service-scene";
 import type { LayerRow } from "../indexes";
 import type { WorldService } from "../types";

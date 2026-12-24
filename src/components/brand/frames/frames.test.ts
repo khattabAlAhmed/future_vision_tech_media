@@ -10,9 +10,13 @@ import {
   titleBudget,
 } from "@/components/brand/diagrams/process-strip";
 
-import { CornerFacets } from "./corner-facet";
+import { FacetDivider } from "@/components/ui/facet-divider";
+import { Eyebrow } from "@/components/ui/heading";
+
+import { CornerFacets, cornerPoints } from "./corner-facet";
 import { cutAngle, facetClip } from "./facet-clip";
 import { numberFacetPoints } from "./number-facet";
+import { V_EDGE } from "./v-edge";
 
 const angleOf = ([x1, y1]: number[], [x2, y2]: number[]) => {
   const degrees = (Math.atan2(-(y2! - y1!), x2! - x1!) * 180) / Math.PI;
@@ -54,16 +58,51 @@ describe("the small facets", () => {
     expect(edgesAllowed(pointsOf(numberFacetPoints))).toBe(true);
   });
 
-  // covers: AC-S8 (spec 0020.2)
-  it("draws one corner facet per door, on the V's angles", () => {
+  // covers: AC-I9 (spec 0021.2)
+  it("folds one corner per door along the V's edge, lit and in shade", () => {
     const markup = renderToStaticMarkup(
       createElement(CornerFacets, { sides: ["built", "seen"] }),
     );
     expect(markup).toContain("corner-facet-built");
     expect(markup).toContain("corner-facet-seen");
-    for (const [, points] of markup.matchAll(/points="([^"]+)"/g)) {
-      expect(edgesAllowed(pointsOf(points!))).toBe(true);
+    expect(markup).not.toMatch(/stroke/);
+    expect(markup.match(/corner-facet-lit/g)).toHaveLength(2);
+    for (const side of ["built", "seen"] as const) {
+      const [corner, end, start] = cornerPoints(side, "shade");
+      const [, flap] = cornerPoints(side, "lit");
+      const slope = Math.abs((end![1] - start![1]) / (end![0] - start![0]));
+      expect((Math.atan(slope) * 180) / Math.PI).toBeCloseTo(V_EDGE, 0);
+      // The flap is the corner itself, turned over: as far from both ends.
+      for (const tip of [start!, end!]) {
+        const far = (p: readonly number[]) =>
+          Math.hypot(p[0]! - tip[0], p[1]! - tip[1]);
+        expect(far(flap!)).toBeCloseTo(far(corner!), 0);
+      }
     }
+  });
+
+  // covers: AC-I9 (spec 0021.2)
+  it("steps the divider over a solid facet at the V's edge", () => {
+    const markup = renderToStaticMarkup(createElement(FacetDivider));
+    expect(markup).not.toMatch(/stroke/);
+    const [, height, x] = /d="M0 (\d+)L([\d.]+) 0/.exec(markup) ?? [];
+    expect((Math.atan2(Number(height), Number(x)) * 180) / Math.PI).toBeCloseTo(
+      V_EDGE,
+      1,
+    );
+    expect(markup.match(/<path /g)).toHaveLength(2);
+    expect(V_EDGE).toBeCloseTo(35.7, 1);
+  });
+
+  // covers: AC-I9 (spec 0021.2)
+  it("sets the same solid facet beside an eyebrow, hidden from readers", () => {
+    const markup = renderToStaticMarkup(
+      createElement(Eyebrow, null, "Request a quote"),
+    );
+    expect(markup).not.toMatch(/stroke|rotate/);
+    expect(markup.match(/<path /g)).toHaveLength(2);
+    expect(markup).toContain('aria-hidden="true"');
+    expect(markup).toContain("rtl:-scale-x-100");
   });
 });
 

@@ -31,7 +31,7 @@ export function MarketMenu({
       <summary className="flex min-h-11 items-center gap-1.5 px-2 text-small whitespace-nowrap select-none">
         <span className="sr-only">{`${dictionary.marketSwitchLabel}: `}</span>
         {dictionary.market[market]}
-        <SpriteIcon name="caret" size="sm" className="shell-caret" />
+        <SpriteIcon name="caret" size="xs" className="shell-caret" />
       </summary>
       <nav
         aria-label={dictionary.marketSwitchLabel}

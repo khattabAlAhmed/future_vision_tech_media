@@ -105,18 +105,21 @@ export const scenes: readonly ArtPiece[] = (
   };
 });
 
-/** The two door emblems (spec 0020.2, AC-S1, AC-S2). */
+/**
+ * The two door emblems (spec 0021.1). They are rendered pictures, so they have
+ * no kit shapes to check: src/lib/brand/rendered-art.test.ts checks the files.
+ */
 export const emblems: readonly ArtPiece[] = [
   {
     name: "built-emblem",
     layer: "hero",
-    shapes: () => builtEmblem.shapes(),
+    shapes: () => [],
     render: (words) => <builtEmblem.BuiltEmblem words={words} />,
   },
   {
     name: "seen-emblem",
     layer: "hero",
-    shapes: seenEmblem.shapes,
+    shapes: () => [],
     render: () => <seenEmblem.SeenEmblem />,
   },
 ];

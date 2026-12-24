@@ -5,6 +5,9 @@
 // dots, fades the outer edge to transparent, writes AVIF at 480, 960 and 1440
 // wide and one WebP at 960 into public/art/r/, and updates the manifest. A
 // piece with no master on this machine keeps the files it already has.
+//
+// An emblem (`moving` in art/pieces.mjs) also gives its moving light, as one
+// AVIF on nothing, and two JPEG copies for the share images in src/assets/art/.
 
 import { createHash } from "node:crypto";
 import {
@@ -19,12 +22,20 @@ import { fileURLToPath } from "node:url";
 
 import sharp from "sharp";
 
-import { budgets, layers, shippedPieces, themes } from "../../art/pieces.mjs";
+import {
+  budgets,
+  layers,
+  movingBudget,
+  shareSize,
+  shippedPieces,
+  themes,
+} from "../../art/pieces.mjs";
 import { sourceHash } from "../../art/source.mjs";
 
 const root = (path) => fileURLToPath(new URL(`../../${path}`, import.meta.url));
 const MASTERS = root("art/masters/");
 const OUT = root("public/art/r/");
+const SHARE = root("src/assets/art/");
 const MANIFEST = root("src/lib/brand/art-manifest.json");
 
 const grounds = { dark: [0x0e, 0x1f, 0x21], light: [0xf5, 0xf3, 0xef] };
@@ -116,8 +127,10 @@ async function encode(pixels, width, height, format, budget, name) {
   );
 }
 
-async function exportTheme(piece, theme) {
-  const name = `${piece.name}-${theme}`;
+/** A master's pixels, once it is known to be the scene as it is now. */
+async function readMaster(piece, name) {
+  if (!existsSync(`${MASTERS}${name}.json`))
+    throw new Stop(`${name} has no master. Render it`);
   const info = JSON.parse(readFileSync(`${MASTERS}${name}.json`, "utf8"));
   const size = layers[piece.layer];
   if (info.source !== sourceHash(piece))
@@ -128,6 +141,121 @@ async function exportTheme(piece, theme) {
     .toBuffer({ resolveWithObject: true });
   if (got.width !== size.width || got.height !== size.height)
     throw new Stop(`${name} is ${got.width} by ${got.height}, not a master`);
+  return { info, size, data };
+}
+
+const shortHash = (file) =>
+  createHash("sha256").update(file).digest("hex").slice(0, 10);
+
+/**
+ * The moving light, drawn on black, as light alone: how bright a pixel is
+ * becomes how solid it is, and its colour is kept at full strength.
+ */
+async function exportMoving(piece, theme) {
+  const name = `${piece.name}-${theme}-moving`;
+  const { data, size } = await readMaster(piece, name);
+  const width = 960;
+  const height = Math.round((width * size.height) / size.width);
+  const { clean } = withoutDots(data, size.width, size.height);
+  const rgb = await sharp(clean, { raw: { ...size, channels: 3 } })
+    .resize(width, height, { kernel: "lanczos3" })
+    // The light has no hard edges to keep, and grain is what weighs.
+    .blur(piece.world === "seen" ? 1.2 : 0.5)
+    .raw()
+    .toBuffer();
+  const mask = fadeMask(width, height);
+  const pixels = Buffer.alloc(width * height * 4);
+  for (let i = 0; i < width * height; i++) {
+    const [r, g, b] = [rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]];
+    const peak = Math.max(r, g, b);
+    // Under 6 of 255 it is only grain.
+    const solid = smooth((peak - 6) / 24) * peak;
+    const k = peak > 0 ? 255 / peak : 0;
+    pixels[i * 4] = Math.round(r * k);
+    pixels[i * 4 + 1] = Math.round(g * k);
+    pixels[i * 4 + 2] = Math.round(b * k);
+    pixels[i * 4 + 3] = Math.round((solid * mask[i]) / 255);
+    // Colour nobody sees still costs bytes, so it is laid flat.
+    if (pixels[i * 4 + 3] < 2) pixels.fill(255, i * 4, i * 4 + 3);
+  }
+  const { file, quality } = await encode(
+    pixels,
+    width,
+    height,
+    "avif",
+    movingBudget,
+    name,
+  );
+  const path = `${name}-${width}.${shortHash(file)}.avif`;
+  writeFileSync(`${OUT}${path}`, file);
+  console.log(
+    `  ${path}  ${(file.length / 1024).toFixed(1)} of ${movingBudget / 1024} KB, quality ${quality}`,
+  );
+  return { file: path, width, height, bytes: file.length };
+}
+
+/**
+ * The share images' copies, from the dark master: the emblem and its light on
+ * the page colour, near the edge away from the words. Never mirrored, only
+ * placed: at the right for a language read from the left, and the other way.
+ */
+async function exportShare(piece) {
+  const { data, size } = await readMaster(piece, `${piece.name}-dark`);
+  const [w, h] = [shareSize.width, shareSize.height];
+  // Where the emblem is: everything plainly not the page colour.
+  let [left, right, top, bottom] = [size.width, 0, size.height, 0];
+  for (let y = 0; y < size.height; y += 2)
+    for (let x = 0; x < size.width; x += 2) {
+      const at = (y * size.width + x) * 3;
+      const gap = Math.max(
+        ...grounds.dark.map((value, c) => Math.abs(data[at + c] - value)),
+      );
+      if (gap < 40) continue;
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y);
+    }
+  const scale = Math.min(570 / (bottom - top), 660 / (right - left));
+  const art = await sharp(data, { raw: { ...size, channels: 3 } })
+    .resize(Math.round(size.width * scale), null, { kernel: "lanczos3" })
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const y = Math.round(h / 2 - ((top + bottom) / 2) * scale);
+  const place = async (dir) => {
+    const x = Math.round(
+      dir === "ltr" ? w - 36 - right * scale : 36 - left * scale,
+    );
+    const board = Buffer.alloc(w * h * 3);
+    for (let i = 0; i < board.length; i++) board[i] = grounds.dark[i % 3];
+    const from = Math.max(0, x);
+    const until = Math.min(w, x + art.info.width);
+    for (let row = 0; row < h; row++) {
+      const source = row - y;
+      if (source < 0 || source >= art.info.height) continue;
+      art.data.copy(
+        board,
+        (row * w + from) * 3,
+        (source * art.info.width + from - x) * 3,
+        (source * art.info.width + until - x) * 3,
+      );
+    }
+    const file = await sharp(board, {
+      raw: { width: w, height: h, channels: 3 },
+    })
+      .jpeg({ quality: 84, chromaSubsampling: "4:4:4", mozjpeg: true })
+      .toBuffer();
+    const path = `${piece.name}-share-${dir}.jpg`;
+    writeFileSync(`${SHARE}${path}`, file);
+    console.log(`  ${path}  ${(file.length / 1024).toFixed(1)} KB`);
+    return { file: path, width: w, height: h, bytes: file.length };
+  };
+  return { ltr: await place("ltr"), rtl: await place("rtl") };
+}
+
+async function exportTheme(piece, theme) {
+  const name = `${piece.name}-${theme}`;
+  const { info, size, data } = await readMaster(piece, name);
   const ground = groundGap(data, size.width, size.height, grounds[theme]);
   if (ground > 3)
     throw new Stop(
@@ -158,8 +286,7 @@ async function exportTheme(piece, theme) {
       budget,
       `${name}.${format}`,
     );
-    const hash = createHash("sha256").update(file).digest("hex").slice(0, 10);
-    const path = `${name}-${width}.${hash}.${format}`;
+    const path = `${name}-${width}.${shortHash(file)}.${format}`;
     writeFileSync(`${OUT}${path}`, file);
     console.log(
       `  ${path}  ${(file.length / 1024).toFixed(1)} of ${budget / 1024} KB, quality ${quality}`,
@@ -179,6 +306,7 @@ async function exportTheme(piece, theme) {
     ground,
     avif,
     webp: await picture(960, "webp"),
+    ...(piece.moving ? { moving: await exportMoving(piece, theme) } : {}),
   };
 }
 
@@ -192,6 +320,7 @@ if (unknown.length) {
 }
 
 mkdirSync(OUT, { recursive: true });
+mkdirSync(SHARE, { recursive: true });
 const before = existsSync(MANIFEST)
   ? JSON.parse(readFileSync(MANIFEST, "utf8")).pieces
   : {};
@@ -216,6 +345,7 @@ try {
       source: sourceHash(piece),
       dark: await exportTheme(piece, "dark"),
       light: await exportTheme(piece, "light"),
+      ...(piece.moving ? { share: await exportShare(piece) } : {}),
     };
   }
 } catch (error) {
@@ -230,7 +360,9 @@ writeFileSync(MANIFEST, `${JSON.stringify({ pieces: after }, null, 2)}\n`);
 const used = new Set(
   Object.values(after).flatMap((piece) =>
     themes.flatMap((theme) =>
-      [...piece[theme].avif, piece[theme].webp].map((picture) => picture.file),
+      [...piece[theme].avif, piece[theme].webp, piece[theme].moving]
+        .filter(Boolean)
+        .map((picture) => picture.file),
     ),
   ),
 );

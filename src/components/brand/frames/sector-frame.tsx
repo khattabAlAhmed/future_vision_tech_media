@@ -13,8 +13,8 @@ import { facetClip } from "./facet-clip";
 
 // The sector art (spec 0020.2, AC-S7): the sector's CMS image in a fixed
 // 4:3 facet frame, washed in two tones (teal and turquoise when drawn,
-// coral and amber when lit). A sector with no image shows the door
-// emblem's small variant instead. Ready for the sector cards and pages
+// coral and amber when lit). A sector with no image shows the door's
+// emblem instead (spec 0021.1, AC-R10). Ready for the sector cards and pages
 // (feature 25); the design page shows it today.
 
 const clip = facetClip(4, 3, 0.08);
@@ -42,12 +42,12 @@ export function SectorFrame({
   return (
     <div
       className={cn(
-        "frame-clip grid aspect-[4/3] place-items-center bg-surface-raised",
+        "frame-clip grid aspect-[4/3] place-items-center bg-surface",
         className,
       )}
       style={{ "--frame-cut": clip.cut } as CSSProperties}
     >
-      <ArtTrigger className="w-1/2">
+      <ArtTrigger className="w-full">
         {rendering === "lit" ? <SeenEmblem small /> : <BuiltEmblem small />}
       </ArtTrigger>
     </div>

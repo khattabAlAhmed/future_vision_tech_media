@@ -1,5 +1,6 @@
 import { block, disc, placed, poly, ringPiece } from "./draw";
 import type { BrandActionIcon, DoorIcon, IconShape } from "./shapes";
+import { playerShapes } from "./shapes-player";
 
 const fan = [12, 15.4] as const;
 const handset = placed([10.1, 13.9], 225, 1.02);
@@ -9,6 +10,7 @@ const h = (u: number, w: number) =>
     .join(" ");
 
 export const brandShapes: Record<DoorIcon | BrandActionIcon, IconShape> = {
+  ...playerShapes,
   // The Built door is a stone gate with a V cut from its top, down to the arch
   // of the doorway. One half is lit, the other is in shade, and the amber
   // keystone hangs just above the cut, about to lock the two together.
@@ -27,16 +29,6 @@ export const brandShapes: Record<DoorIcon | BrandActionIcon, IconShape> = {
       ringPiece(fan, 5.2, 10.5, 288, 324, { from: 1.3, to: 1.3 }) +
       ringPiece(fan, 5.2, 10.5, 324, 360, { from: 1.3 }),
     accent: "M8.2 15.4A3.8 3.8 0 0 1 15.8 15.4Z",
-  },
-  play: {
-    face: poly([4.4, 1.8], [22, 12], [4.4, 12]),
-    shade: poly([4.4, 12], [22, 12], [4.4, 22.2]),
-  },
-  pause: {
-    face: block(3.4, 2, 7.9, 22) + block(13.4, 2, 17.9, 22),
-    shade:
-      poly([7.9, 2], [10.6, 4], [10.6, 20], [7.9, 22]) +
-      poly([17.9, 2], [20.6, 4], [20.6, 20], [17.9, 22]),
   },
   quote: {
     face: block(1.8, 11.5, 10.6, 20.4) + block(13.2, 11.5, 22, 20.4),

@@ -1,188 +1,180 @@
-import { edge, meet, segmentAngle } from "@/components/brand/art/geometry";
-import type { ArtPoint } from "@/components/brand/art/kit";
+// The two pattern tiles (spec 0021.2, AC-I9), as SVG text: small pieces cut
+// from one block and left where they fell, each with a lit face and a side
+// in shade. Sizes, turns and gaps are all uneven and a piece may run over
+// the tile's edge, so no grid shows where the tile repeats. The files in
+// public/art/ are file snapshots of these strings:
+// `npx vitest run -u src/lib/brand` rewrites them.
 
-// The two facet pattern tiles (spec 0020.2, AC-S9), as SVG text. A 240 by
-// 240 tile (ten cells of the 24 grid) whose shapes stay inside it, so it
-// repeats with no seam. The files in public/art/ are file snapshots of
-// these strings: `npx vitest run -u src/lib/brand` rewrites them.
+export type TilePoint = readonly [number, number];
 
-export const TILE = 240;
-const CELL = 24;
+export const TILE = { width: 880, height: 620 } as const;
 
-const n = (value: number) => String(Math.round(value * 10) / 10);
-const pts = (points: readonly ArtPoint[]) =>
-  points.map(([x, y]) => `${n(x)},${n(y)}`).join(" ");
+/** The outlines the pieces are cut to, one unit from the middle to the tips. */
+const cuts = {
+  /** The logo's wing: a long facet. */
+  wing: [
+    [-1, -0.36],
+    [0.92, -0.5],
+    [-0.42, 0.78],
+  ],
+  /** A block with one corner cut off, as on the site's buttons. */
+  block: [
+    [-0.86, -0.56],
+    [0.5, -0.56],
+    [0.86, -0.2],
+    [0.86, 0.56],
+    [-0.86, 0.56],
+  ],
+  wedge: [
+    [-0.7, -0.72],
+    [0.82, -0.3],
+    [0.42, 0.76],
+    [-0.86, 0.46],
+  ],
+  bar: [
+    [-1, -0.2],
+    [1, -0.2],
+    [0.8, 0.2],
+    [-1, 0.2],
+  ],
+} as const satisfies Record<string, readonly TilePoint[]>;
 
-/** A downward wedge like the V's point: flat top, sides at edges e and a. */
-function wedge([x, y]: ArtPoint, width: number): ArtPoint[] {
-  const tl: ArtPoint = [x, y];
-  const tr: ArtPoint = [x + width, y];
-  return [tl, tr, meet(tl, edge.e, tr, edge.a)];
+export interface TilePiece {
+  cut: keyof typeof cuts;
+  at: TilePoint;
+  /** From its middle to its furthest tip. */
+  size: number;
+  /** Degrees, clockwise. */
+  turn: number;
 }
 
-/** Trim (Built, drawn): facet outlines on grid nodes, in a half drop. */
-export function trimTile(): string {
-  const spots: [number, number, number][] = [
-    [1, 1, 3],
-    [6, 1, 2],
-    [3, 5, 2],
-    [7, 6, 2],
-    [1, 8, 2],
-    [5, 8, 3],
-  ];
-  const wedges = spots
-    .map(([cx, cy, w]) => {
-      const points = wedge([cx * CELL, cy * CELL], w * CELL);
-      const apex = points[2] ?? [0, 0];
-      return `<polygon points="${pts(points)}"/><path d="M${n(apex[0])} ${n(cy * CELL)}V${n(apex[1])}"/>`;
-    })
-    .join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${TILE}" height="${TILE}" viewBox="0 0 ${TILE} ${TILE}" fill="none" stroke="#000" stroke-width="1.5">${wedges}</svg>`;
-}
+const piece = (
+  cut: keyof typeof cuts,
+  x: number,
+  y: number,
+  size: number,
+  turn: number,
+): TilePiece => ({ cut, at: [x, y], size, turn });
 
-/** The glass tones, fixed in the file (an SVG file cannot read CSS). */
-const tone = { turquoise: "#5ec6d0", teal: "#1f5c5a", coral: "#ff7a59" };
+/** Trim (Built, the footer): offcuts on a workshop floor. */
+export const trimPieces: readonly TilePiece[] = [
+  piece("wedge", 393, 176, 54, 138),
+  piece("bar", 766, 214, 48, 159),
+  piece("wing", 299, 380, 43, 122),
+  piece("block", 725, 32, 39, 176),
+  piece("bar", 589, 499, 36, 323),
+  piece("block", 161, 206, 33, 137),
+  piece("block", 816, 361, 30, 271),
+  piece("wing", 811, 493, 28, 231),
+  piece("block", 52, 63, 26, 261),
+  piece("wing", 240, 602, 24, 77),
+  piece("block", 413, 487, 22, 90),
+  piece("wedge", 491, 246, 21, 19),
+  piece("wedge", 173, 432, 20, 301),
+  piece("wedge", 652, 377, 19, 290),
+  piece("wing", 63, 453, 18, 147),
+  piece("wing", 377, 42, 17, 67),
+  piece("bar", 536, 26, 16, 295),
+  piece("wing", 440, 590, 15, 205),
+  piece("wedge", 545, 352, 15, 303),
+  piece("wing", 119, 339, 14, 280),
+  piece("wedge", 96, 562, 13, 223),
+  piece("wing", 17, 193, 13, 4),
+];
 
-export interface GlassPane {
-  points: ArtPoint[];
-  fill: string;
-  /** How much light the pane lets through, 0 to 1. */
-  light: number;
-}
+/** Glass (Seen, the state pages): larger pieces, further apart. */
+export const glassPieces: readonly TilePiece[] = [
+  piece("block", 293, 137, 96, 29),
+  piece("wing", 68, 604, 80, 224),
+  piece("wedge", 325, 454, 66, 315),
+  piece("wedge", 648, 577, 56, 353),
+  piece("wedge", 694, 167, 48, 271),
+  piece("wedge", 53, 387, 42, 100),
+  piece("bar", 796, 427, 36, 200),
+  piece("wing", 5, 149, 31, 182),
+  piece("bar", 642, 376, 27, 311),
+  piece("wedge", 520, 266, 23, 128),
+  piece("wing", 543, 464, 20, 50),
+  piece("wing", 519, 120, 18, 131),
+  piece("wedge", 779, 294, 16, 231),
+];
 
-/** A lead line across the tile: down along one V edge, up along another. */
-interface Crease {
-  /** The first peak. Peaks repeat every tile, so the line never ends. */
-  peak: ArtPoint;
-  down: number;
-  up: number;
-}
+/** How deep a piece is, down and to the right: the light is upper left. */
+const depthOf = (size: number): TilePoint => [2 + size * 0.12, 3 + size * 0.24];
 
-/** A crease's peaks and valleys, a few tiles past both sides. */
-function corners({ peak, down, up }: Crease): ArtPoint[] {
-  const next: ArtPoint = [peak[0] + TILE, peak[1]];
-  const valley = meet(peak, down, next, up);
-  return [-2, -1, 0, 1, 2].flatMap((k): ArtPoint[] => [
-    [peak[0] + k * TILE, peak[1]],
-    [valley[0] + k * TILE, valley[1]],
+/** The piece's lit face, clockwise, with y down. */
+export function faceOf({ cut, at, size, turn }: TilePiece): TilePoint[] {
+  const a = (turn * Math.PI) / 180;
+  return cuts[cut].map(([x, y]) => [
+    at[0] + size * (x * Math.cos(a) - y * Math.sin(a)),
+    at[1] + size * (x * Math.sin(a) + y * Math.cos(a)),
   ]);
 }
 
-/** Where a cut from `from` at `angle` lands on a crease, nearest first. */
-function land(from: ArtPoint, angle: number, line: ArtPoint[]): ArtPoint {
-  const hits = line.slice(1).flatMap((b, i): ArtPoint[] => {
-    const a = line[i] ?? b;
-    const hit = meet(from, angle, a, segmentAngle(a, b));
-    return hit[0] >= a[0] && hit[0] <= b[0] ? [hit] : [];
-  });
-  const far = (p: ArtPoint) => Math.hypot(p[0] - from[0], p[1] - from[1]);
-  return hits.sort((p, q) => far(p) - far(q))[0] ?? from;
-}
-
-type Light = readonly [fill: string, light: number];
-
-/**
- * The panes between two creases: one cut from each of their four corners in
- * a tile (the upper line's peak and valley, then the lower line's), so every
- * pane has straight sides and shares each of them with a neighbour.
- */
-function band(
-  upper: Crease,
-  lower: Crease,
-  cuts: readonly [number, number, number, number],
-  lights: readonly Light[],
-): GlassPane[] {
-  const top = corners(upper);
-  const bottom = corners(lower);
-  const at = (line: ArtPoint[], i: number): ArtPoint => line[i] ?? [0, 0];
-  const lines = [
-    ...[4, 5].map((i, k) => {
-      const from = at(top, i);
-      return [from, land(from, cuts[k] ?? 90, bottom)] as const;
-    }),
-    ...[4, 5].map((i, k) => {
-      const from = at(bottom, i);
-      return [land(from, cuts[k + 2] ?? 90, top), from] as const;
-    }),
-  ]
-    // Into one tile's run, in reading order along the upper line.
-    .map(([a, b]) => {
-      const shift = Math.floor((a[0] - upper.peak[0]) / TILE + 1e-6) * TILE;
-      return [
-        [a[0] - shift, a[1]] as ArtPoint,
-        [b[0] - shift, b[1]] as ArtPoint,
-      ] as const;
-    })
-    .sort((p, q) => p[0][0] - q[0][0] || p[1][0] - q[1][0]);
-
-  return lines.map(([a, b], i) => {
-    const wrap = i === lines.length - 1;
-    const [c, d] = lines[(i + 1) % lines.length] ?? [a, b];
-    const x = wrap ? TILE : 0;
-    const [fill, light] = lights[i] ?? [tone.teal, 0];
-    return {
-      points: [a, [c[0] + x, c[1]], [d[0] + x, d[1]], b],
-      fill,
-      light,
-    };
+/** The sides you can see, one below each edge turned away from the light. */
+export function sideOf(tile: TilePiece): TilePoint[][] {
+  const face = faceOf(tile);
+  const [dx, dy] = depthOf(tile.size);
+  return face.flatMap((a, i) => {
+    const b = face[(i + 1) % face.length] ?? a;
+    // The face runs clockwise, so its outside is on the left of each edge.
+    const out = (b[1] - a[1]) * dx - (b[0] - a[0]) * dy;
+    return out > 0
+      ? [[b, a, [a[0] + dx, a[1] + dy], [b[0] + dx, b[1] + dy]]]
+      : [];
   });
 }
 
-/** One tile's worth of glass: eight panes that share every edge. */
-export function glassPanes(): GlassPane[] {
-  const first: Crease = { peak: [20, 4], down: edge.f, up: edge.a };
-  const second: Crease = { peak: [84, 118], down: edge.e, up: edge.b };
-  const third: Crease = {
-    ...first,
-    peak: [first.peak[0], first.peak[1] + TILE],
-  };
-  return [
-    ...band(
-      first,
-      second,
-      [edge.d, edge.d, edge.c, 90],
-      [
-        [tone.turquoise, 0.8],
-        [tone.teal, 0.5],
-        [tone.turquoise, 0.35],
-        [tone.turquoise, 0.1],
-      ],
-    ),
-    ...band(
-      second,
-      third,
-      [edge.c, edge.d, edge.d, edge.c],
-      [
-        [tone.teal, 0.6],
-        [tone.turquoise, 0.55],
-        [tone.coral, 0.3],
-        [tone.turquoise, 0.2],
-      ],
-    ),
-  ];
-}
+const n = (value: number) => String(Math.round(value));
+const path = (shapes: readonly (readonly TilePoint[])[]) =>
+  shapes
+    .map((points) => `M${points.map(([x, y]) => `${n(x)} ${n(y)}`).join("L")}Z`)
+    .join("");
 
-/**
- * Glass (Seen, lit): one sheet of large facets, cut along the V's edges and
- * joined by thin leads. A pane that runs past the tile's side is drawn again
- * on the other side, so the sheet repeats with no seam.
- */
-export function glassTile(): string {
-  const shifts = [-TILE, 0, TILE];
-  const panes = glassPanes().flatMap(({ points, fill, light }) =>
-    shifts.flatMap((dx) =>
-      shifts.flatMap((dy) => {
-        const moved = points.map(([x, y]): ArtPoint => [x + dx, y + dy]);
-        const inside = ([0, 1] as const).every(
-          (axis) =>
-            Math.max(...moved.map((p) => p[axis])) > 0 &&
-            Math.min(...moved.map((p) => p[axis])) < TILE,
-        );
-        return inside
-          ? `<polygon fill="${fill}" fill-opacity="${light}" points="${pts(moved)}"/>`
-          : [];
-      }),
-    ),
+/** Each shape again on every side of the tile it runs over. */
+export function wrapped(shape: readonly TilePoint[]): TilePoint[][] {
+  const { width, height } = TILE;
+  return [-width, 0, width].flatMap((dx) =>
+    [-height, 0, height].flatMap((dy) => {
+      const moved = shape.map(([x, y]): TilePoint => [x + dx, y + dy]);
+      const xs = moved.map(([x]) => x);
+      const ys = moved.map(([, y]) => y);
+      const seen =
+        Math.max(...xs) > 0 &&
+        Math.min(...xs) < width &&
+        Math.max(...ys) > 0 &&
+        Math.min(...ys) < height;
+      return seen ? [moved] : [];
+    }),
   );
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${TILE}" height="${TILE}" viewBox="0 0 ${TILE} ${TILE}" stroke="${tone.turquoise}" stroke-width=".75">${panes.join("")}</svg>`;
 }
+
+const svg = (body: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${TILE.width}" height="${TILE.height}" viewBox="0 0 ${TILE.width} ${TILE.height}">${body}</svg>`;
+
+/** One layer of the tile: the sides at `side`, the faces at `face`. */
+const layer = (
+  pieces: readonly TilePiece[],
+  { fill = "", face = 1, side = 0.4 },
+) =>
+  `<path${fill} opacity="${side}" d="${path(pieces.flatMap(sideOf).flatMap(wrapped))}"/>` +
+  `<path${fill} opacity="${face}" d="${path(pieces.map(faceOf).flatMap(wrapped))}"/>`;
+
+/** Trim is a mask, so it holds light only: the page gives it its colour. */
+export const trimTile = (): string => svg(layer(trimPieces, {}));
+
+/** The glass tones, fixed in the file (an SVG file cannot read CSS). */
+const glassTones = ["#5ec6d0", "#5ec6d0", "#2f8a8a", "#ff7a59"] as const;
+
+/** Glass lets light through its face and holds it in its cut side. */
+export const glassTile = (): string =>
+  svg(
+    glassTones
+      .map((tone, k) =>
+        layer(
+          glassPieces.filter((_, i) => i % glassTones.length === k),
+          { fill: ` fill="${tone}"`, face: k === 1 ? 0.35 : 0.6, side: 1 },
+        ),
+      )
+      .join(""),
+  );

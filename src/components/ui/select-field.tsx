@@ -1,6 +1,5 @@
 "use client";
 
-import { CaretDownIcon, CheckIcon } from "@phosphor-icons/react";
 import {
   Button,
   ListBox,
@@ -12,6 +11,7 @@ import {
   type SelectProps,
 } from "react-aria-components";
 
+import { ControlIcon } from "@/components/brand/icons/control-icon";
 import { cn } from "@/lib/cn";
 
 import {
@@ -74,11 +74,7 @@ export function SelectField({
         )}
       >
         <SelectValue className="truncate data-placeholder:text-ink-muted" />
-        <CaretDownIcon
-          size={20}
-          aria-hidden="true"
-          className="shrink-0 text-ink-muted"
-        />
+        <ControlIcon name="caret" size="xs" className="text-ink-muted" />
       </Button>
       <FieldDescription>{description}</FieldDescription>
       <FieldErrorText>{errorMessage}</FieldErrorText>
@@ -102,9 +98,9 @@ export function SelectField({
                 <>
                   <span>{item.label}</span>
                   {isSelected ? (
-                    <CheckIcon
-                      size={16}
-                      aria-hidden="true"
+                    <ControlIcon
+                      name="check"
+                      size="xs"
                       className="text-highlight"
                     />
                   ) : null}

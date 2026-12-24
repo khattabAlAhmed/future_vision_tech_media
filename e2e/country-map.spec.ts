@@ -122,7 +122,7 @@ test.describe("picking a city", () => {
   }) => {
     test.skip(isMobile, "needs a fine pointer");
     const clickPin = async () => {
-      const pin = drawing(page).locator('[data-city="mukalla"] .art-facet');
+      const pin = drawing(page).locator('[data-city="mukalla"] .map-pin');
       await pin.scrollIntoViewIfNeeded();
       const box = await pin.boundingBox();
       if (!box) throw new Error("no pin");
@@ -158,7 +158,7 @@ test.describe("the drawing", () => {
     await openAt(page, "/sa", "still");
     const left = (id: string) =>
       drawing(page)
-        .locator(`[data-city="${id}"] .art-facet`)
+        .locator(`[data-city="${id}"] .map-pin`)
         .evaluate((el) => el.getBoundingClientRect().left);
     expect(await left("jeddah")).toBeLessThan(await left("riyadh"));
     expect(await left("riyadh")).toBeLessThan(await left("dammam"));

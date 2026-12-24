@@ -6,7 +6,7 @@ import type { ImageProjection } from "@/sanity/lib/image";
 
 /**
  * The screening room's iris (spec 0019.1, AC-D6, AC-D7): a still (or the
- * Seen emblem when there is none, spec 0020.2 AC-S2), a dark layer with a round
+ * Seen emblem when there is none), a dark layer with a round
  * opening on the inline end side, a ring on its edge and a dotted accent
  * ring just outside it, and a film grain at full only. Decorative and
  * server rendered; it fills its positioned parent. With `open`, the opening
@@ -42,10 +42,10 @@ export function Iris({
         className={cn("iris", small && "iris-sm")}
       >
         {image?.image?.asset ? null : (
-          // No still: the Seen emblem lights the opening (spec 0020.2, AC-S2).
+          // No still: the Seen emblem fills the opening (spec 0021.1, AC-R7).
           <span className="iris-ring grid place-items-center border-0!">
-            <ArtTrigger className="w-[82%]">
-              <SeenEmblem small />
+            <ArtTrigger className="w-full">
+              <SeenEmblem sizes="(min-width: 85rem) 34rem, 40vw" />
             </ArtTrigger>
           </span>
         )}

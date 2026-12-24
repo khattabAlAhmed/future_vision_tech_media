@@ -104,7 +104,7 @@ export function SiteMenu({
     >
       <details className="group/menu">
         <summary className="flex size-11 items-center justify-center">
-          <SpriteIcon name="list" />
+          <SpriteIcon name="menu" />
           <span className="sr-only">{ui.menu}</span>
         </summary>
         <div className="shell-panel max-h-[calc(100dvh-var(--header-h))] overflow-y-auto">
@@ -128,7 +128,7 @@ export function SiteMenu({
                         </span>
                         <SpriteIcon
                           name="caret"
-                          size="sm"
+                          size="xs"
                           className="shell-caret ms-auto"
                         />
                       </summary>

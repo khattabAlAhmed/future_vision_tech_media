@@ -188,8 +188,8 @@ S-01 (a Built service), Chapter 01 (a Seen service) and D-01 (a deliverable) com
 
 | Piece | World | What it is |
 |---|---|---|
-| `BuiltEmblem` (`src/components/brand/emblems/`) | Built | The V as a measured drawing: solid facets, corners A to F with coordinates, dimension lines, edge angles, and the angles again as a caption list. Labels sit on clear ground, tied to their corner by a leader where needed; a test checks it. Always LTR. `small` shows only the V, for door panels |
-| `SeenEmblem` (same folder) | Seen | The qamariya, lit, over a thin screen line. `small` shows only the window |
+| `BuiltEmblem` (`src/components/brand/emblems/`) | Built | A rendered picture (`art/scenes/built-emblem.glsl`): the V as a machined monument in a brass measuring frame. With `words` it lists the V's angles below. `small` picks a lighter file, for door panels |
+| `SeenEmblem` (same folder) | Seen | A rendered picture (`art/scenes/seen-emblem.glsl`): the qamariya in carved plaster, with the V and its eye in the glass, laying its colours on the floor. `small` picks a lighter file |
 | `Ruler`, `MeasuredRule`, `CropPlate`, `.measured-grid` | Built | The ruler strip, the measured rule under a title, an image plate with crop marks, the drawing grid |
 | `LayerGrid`, `BuiltSteps`, `AsideIndex`, `TitleBlock` | Built | Services by layer (interfaces, logic, ground) with S indexes, numbered steps, the section index at the inline start, the drawing's title block in the closing |
 | `Iris`, `Letterbox` | Seen | The iris over the Seen still (or the small qamariya when there is none), the letterbox bars around a frame |
@@ -213,6 +213,7 @@ Each door has its own tokens under `[data-door]`, kept in step with `motionToken
 | `--door-stagger` | 40ms | 120ms |
 
 - The emblems follow the art system's motion (Art system, Motion). At full, the iris opens on load; at light and still it sits finished.
+- At full, an emblem in view also moves its light over 12 seconds: the Seen one's beams and floor colours swell and drift, a highlight runs along the Built one's edges. It is a second picture that no other motion level loads.
 - Door crossings (`PageTransition`, at full only): entering Built from outside it, the V's four facets fly in from their own side, assemble, and open the new page (four mask layers from `vFacets`, set on `<html>` as `--door-facet-1` to `--door-facet-4`). Entering Seen from outside it, an iris opens at 80% of the inline size and 40% of the height (20% in RTL). Between pages of the same door and into shared pages, the usual crossfade and slide. The door of a page comes from its path or the `slugDoors` map; no request is made.
 - The crossings only mask the new page's snapshot; the page itself is in the DOM at once.
 

@@ -1,9 +1,9 @@
 "use client";
 
-import { CheckIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { useId, type ReactNode } from "react";
 import { Checkbox, type CheckboxProps } from "react-aria-components";
 
+import { ControlIcon } from "@/components/brand/icons/control-icon";
 import { cn } from "@/lib/cn";
 
 import { useUiText } from "./ui-provider";
@@ -18,7 +18,7 @@ export interface CheckboxFieldProps extends Omit<
   className?: string;
 }
 
-/** A 24px box with a Check icon; the error sits below the label. */
+/** A 24px box with the check icon; the error sits below the label. */
 export function CheckboxField({
   children,
   errorMessage,
@@ -52,7 +52,7 @@ export function CheckboxField({
                 isSelected && "border-ink bg-ink text-surface",
               )}
             >
-              {isSelected ? <CheckIcon size={16} weight="bold" /> : null}
+              {isSelected ? <ControlIcon name="check" size="xs" /> : null}
             </span>
             <span>
               {children}
@@ -73,11 +73,7 @@ export function CheckboxField({
           id={errorId}
           className="flex items-start gap-2 ps-9 text-small text-danger"
         >
-          <WarningCircleIcon
-            size={16}
-            aria-hidden="true"
-            className="mt-[0.2em] shrink-0"
-          />
+          <ControlIcon name="warning" size="xs" className="mt-[0.2em]" />
           <span className="min-w-0 wrap-anywhere">{errorMessage}</span>
         </p>
       ) : null}
