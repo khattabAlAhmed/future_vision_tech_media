@@ -1,480 +1,1748 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" dir="ltr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Design rules · Future Vision | Tech & Media</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Arabic:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
-<style>
-/* Values copied from src/app/(site)/globals.css and design.md. This page documents them; it is not the source. */
-:root {
-  --ink-950:#0E1F21; --ink-900:#16302F; --ink-800:#24403F;
-  --slate-600:#6A807E; --slate-500:#8FA3A1; --slate-300:#B4C3C1;
-  --slate-700:#6F7C7A; --slate-800:#4D5F5E; --slate-900:#3F5251;
-  --paper-50:#F5F3EF; --paper-100:#EAE6DF; --paper-200:#DCD7CE;
-  --teal-700:#1F5C5A; --turq-400:#5EC6D0; --amber-400:#F2A541; --coral-400:#FF7A59;
-  --red-300:#FF8A80; --red-700:#B3261E;
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Design rules · Future Vision | Tech & Media</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Arabic:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Values copied from src/app/(site)/globals.css and design.md. This page documents them; it is not the source. */
+      :root {
+        --ink-950: #0e1f21;
+        --ink-900: #16302f;
+        --ink-800: #24403f;
+        --slate-600: #6a807e;
+        --slate-500: #8fa3a1;
+        --slate-300: #b4c3c1;
+        --slate-700: #6f7c7a;
+        --slate-800: #4d5f5e;
+        --slate-900: #3f5251;
+        --paper-50: #f5f3ef;
+        --paper-100: #eae6df;
+        --paper-200: #dcd7ce;
+        --teal-700: #1f5c5a;
+        --turq-400: #5ec6d0;
+        --amber-400: #f2a541;
+        --coral-400: #ff7a59;
+        --red-300: #ff8a80;
+        --red-700: #b3261e;
 
-  --surface:var(--ink-950); --raised:var(--ink-900); --ink:var(--paper-50);
-  --muted:var(--slate-500); --line:var(--slate-600); --line-subtle:var(--ink-800);
-  --link:var(--turq-400); --accent:var(--amber-400); --highlight:var(--turq-400);
+        --surface: var(--ink-950);
+        --raised: var(--ink-900);
+        --ink: var(--paper-50);
+        --muted: var(--slate-500);
+        --line: var(--slate-600);
+        --line-subtle: var(--ink-800);
+        --link: var(--turq-400);
+        --accent: var(--amber-400);
+        --highlight: var(--turq-400);
 
-  --gutter:clamp(1rem,.5rem + 2.5vw,3rem);
-  --section:clamp(4rem,2rem + 8vw,10rem);
-  --facet-sm:.5rem; --facet-lg:2rem;
-  --ease-out:cubic-bezier(.22,1,.36,1); --ease-io:cubic-bezier(.65,0,.35,1);
-  --display:"Alexandria",system-ui,sans-serif;
-  --sans:"IBM Plex Sans","IBM Plex Sans Arabic",system-ui,sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,monospace;
-  color-scheme:dark;
-}
-[data-tone="light"]{ --surface:var(--paper-50); --raised:var(--paper-100); --ink:var(--ink-950);
-  --muted:var(--slate-800); --line:var(--slate-700); --line-subtle:var(--paper-200); --link:var(--teal-700); --highlight:var(--teal-700); color-scheme:light }
-[data-door="seen"]{ --highlight:var(--accent) }
-[data-tone="light"][data-door="seen"]{ --highlight:var(--ink) }
+        --gutter: clamp(1rem, 0.5rem + 2.5vw, 3rem);
+        --section: clamp(4rem, 2rem + 8vw, 10rem);
+        --facet-sm: 0.5rem;
+        --facet-lg: 2rem;
+        --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+        --display: "Alexandria", system-ui, sans-serif;
+        --sans: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+        --mono: "IBM Plex Mono", ui-monospace, monospace;
+        color-scheme: dark;
+      }
+      [data-tone="light"] {
+        --surface: var(--paper-50);
+        --raised: var(--paper-100);
+        --ink: var(--ink-950);
+        --muted: var(--slate-800);
+        --line: var(--slate-700);
+        --line-subtle: var(--paper-200);
+        --link: var(--teal-700);
+        --highlight: var(--teal-700);
+        color-scheme: light;
+      }
+      [data-door="seen"] {
+        --highlight: var(--accent);
+      }
+      [data-tone="light"][data-door="seen"] {
+        --highlight: var(--ink);
+      }
 
-*{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
-body{background:var(--surface);color:var(--ink);font:400 1rem/1.55 var(--sans);-webkit-font-smoothing:antialiased}
-a{color:var(--link);text-underline-offset:.2em}
-:focus-visible{outline:2px solid var(--turq-400);outline-offset:2px}
-.wrap{max-width:88rem;margin-inline:auto;padding-inline:var(--gutter)}
-section{padding-block:clamp(3.5rem,2rem + 5vw,7rem);background:var(--surface);color:var(--ink)}
-.rule{border:0;border-block-start:1px solid var(--line-subtle)}
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        * {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+      body {
+        background: var(--surface);
+        color: var(--ink);
+        font: 400 1rem/1.55 var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+      a {
+        color: var(--link);
+        text-underline-offset: 0.2em;
+      }
+      :focus-visible {
+        outline: 2px solid var(--turq-400);
+        outline-offset: 2px;
+      }
+      .wrap {
+        max-width: 88rem;
+        margin-inline: auto;
+        padding-inline: var(--gutter);
+      }
+      section {
+        padding-block: clamp(3.5rem, 2rem + 5vw, 7rem);
+        background: var(--surface);
+        color: var(--ink);
+      }
+      .rule {
+        border: 0;
+        border-block-start: 1px solid var(--line-subtle);
+      }
 
-/* type */
-.d1{font:700 clamp(2.75rem,1.333rem + 6.296vw,7rem)/1 var(--display);letter-spacing:-.02em}
-.d2{font:700 clamp(2.25rem,1.5rem + 3.333vw,4.5rem)/1.05 var(--display);letter-spacing:-.02em}
-.h1{font:600 clamp(2rem,1.583rem + 1.852vw,3.25rem)/1.15 var(--display)}
-.h2{font:600 clamp(1.625rem,1.333rem + 1.296vw,2.5rem)/1.2 var(--display)}
-.h3{font:600 clamp(1.375rem,1.208rem + .741vw,1.875rem)/1.25 var(--sans)}
-.h4{font:600 clamp(1.125rem,1.042rem + .37vw,1.375rem)/1.3 var(--sans)}
-.lg{font-size:clamp(1.125rem,1.083rem + .185vw,1.25rem);line-height:1.55}
-.small{font-size:.875rem}
-.cap{font:600 .8125rem/1.45 var(--sans)}
-.muted{color:var(--muted)}
-[lang="ar"]{letter-spacing:0!important;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
-[lang="ar"].d1,[lang="ar"].d2,[lang="ar"].h1,[lang="ar"].h2{font-family:"Alexandria",system-ui,sans-serif}
-[lang="ar"].d1{line-height:1.25}[lang="ar"].d2{line-height:1.3}
-h1,h2,h3{text-wrap:balance}
+      /* type */
+      .d1 {
+        font: 700 clamp(2.75rem, 1.333rem + 6.296vw, 7rem)/1 var(--display);
+        letter-spacing: -0.02em;
+      }
+      .d2 {
+        font: 700 clamp(2.25rem, 1.5rem + 3.333vw, 4.5rem)/1.05 var(--display);
+        letter-spacing: -0.02em;
+      }
+      .h1 {
+        font: 600 clamp(2rem, 1.583rem + 1.852vw, 3.25rem)/1.15 var(--display);
+      }
+      .h2 {
+        font: 600 clamp(1.625rem, 1.333rem + 1.296vw, 2.5rem)/1.2 var(--display);
+      }
+      .h3 {
+        font: 600 clamp(1.375rem, 1.208rem + 0.741vw, 1.875rem)/1.25 var(--sans);
+      }
+      .h4 {
+        font: 600 clamp(1.125rem, 1.042rem + 0.37vw, 1.375rem)/1.3 var(--sans);
+      }
+      .lg {
+        font-size: clamp(1.125rem, 1.083rem + 0.185vw, 1.25rem);
+        line-height: 1.55;
+      }
+      .small {
+        font-size: 0.875rem;
+      }
+      .cap {
+        font: 600 0.8125rem/1.45 var(--sans);
+      }
+      .muted {
+        color: var(--muted);
+      }
+      [lang="ar"] {
+        letter-spacing: 0 !important;
+        font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+      }
+      [lang="ar"].d1,
+      [lang="ar"].d2,
+      [lang="ar"].h1,
+      [lang="ar"].h2 {
+        font-family: "Alexandria", system-ui, sans-serif;
+      }
+      [lang="ar"].d1 {
+        line-height: 1.25;
+      }
+      [lang="ar"].d2 {
+        line-height: 1.3;
+      }
+      h1,
+      h2,
+      h3 {
+        text-wrap: balance;
+      }
 
-.eyebrow{display:inline-flex;align-items:center;gap:.6rem;font:600 .8125rem/1.45 var(--sans);text-transform:uppercase;letter-spacing:.08em;color:var(--highlight)}
-.eyebrow::before{content:"";inline-size:1.1rem;block-size:2px;background:var(--highlight);transform:rotate(-30deg)}
-.num{font-family:var(--mono);font-size:.8125rem;color:var(--muted)}
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        font: 600 0.8125rem/1.45 var(--sans);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--highlight);
+      }
+      .eyebrow::before {
+        content: "";
+        inline-size: 1.1rem;
+        block-size: 2px;
+        background: var(--highlight);
+        transform: rotate(-30deg);
+      }
+      .num {
+        font-family: var(--mono);
+        font-size: 0.8125rem;
+        color: var(--muted);
+      }
 
-/* section head */
-.head{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;margin-block-end:3rem}
-@media (min-width:64rem){.head{grid-template-columns:6rem minmax(0,7fr) minmax(0,4fr);align-items:end;gap:2rem}}
-.head .num{padding-block-end:.6rem}
+      /* section head */
+      .head {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+        margin-block-end: 3rem;
+      }
+      @media (min-width: 64rem) {
+        .head {
+          grid-template-columns: 6rem minmax(0, 7fr) minmax(0, 4fr);
+          align-items: end;
+          gap: 2rem;
+        }
+      }
+      .head .num {
+        padding-block-end: 0.6rem;
+      }
 
-/* facet cut: inline end, block start corner */
-.facet{--f:var(--facet-lg);position:relative;isolation:isolate}
-.facet::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--line);
-  clip-path:polygon(0 0,calc(100% - var(--f)) 0,100% var(--f),100% 100%,0 100%)}
-.facet::after{content:"";position:absolute;inset:1px;z-index:-1;background:var(--fill,var(--raised));
-  clip-path:polygon(0 0,calc(100% - var(--f) + .4px) 0,100% calc(var(--f) - .4px),100% 100%,0 100%)}
-[dir="rtl"] .facet::before{clip-path:polygon(var(--f) 0,100% 0,100% 100%,0 100%,0 var(--f))}
-[dir="rtl"] .facet::after{clip-path:polygon(calc(var(--f) - .4px) 0,100% 0,100% 100%,0 100%,0 calc(var(--f) - .4px))}
-.facet.sm{--f:var(--facet-sm)}
+      /* facet cut: inline end, block start corner */
+      .facet {
+        --f: var(--facet-lg);
+        position: relative;
+        isolation: isolate;
+      }
+      .facet::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: var(--line);
+        clip-path: polygon(
+          0 0,
+          calc(100% - var(--f)) 0,
+          100% var(--f),
+          100% 100%,
+          0 100%
+        );
+      }
+      .facet::after {
+        content: "";
+        position: absolute;
+        inset: 1px;
+        z-index: -1;
+        background: var(--fill, var(--raised));
+        clip-path: polygon(
+          0 0,
+          calc(100% - var(--f) + 0.4px) 0,
+          100% calc(var(--f) - 0.4px),
+          100% 100%,
+          0 100%
+        );
+      }
+      [dir="rtl"] .facet::before {
+        clip-path: polygon(var(--f) 0, 100% 0, 100% 100%, 0 100%, 0 var(--f));
+      }
+      [dir="rtl"] .facet::after {
+        clip-path: polygon(
+          calc(var(--f) - 0.4px) 0,
+          100% 0,
+          100% 100%,
+          0 100%,
+          0 calc(var(--f) - 0.4px)
+        );
+      }
+      .facet.sm {
+        --f: var(--facet-sm);
+      }
 
-/* cover */
-.cover{min-block-size:92svh;display:grid;align-content:end;position:relative;overflow:hidden;padding-block:6rem 4rem;
-  background:var(--ink-950)}
-.cover svg.v{position:absolute;inset-block-start:6%;inset-inline-end:3%;inline-size:min(34vw,26rem);opacity:.9}
-.cover .wrap{position:relative;z-index:1;inline-size:100%}
-.cover .meta{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-block-start:2.5rem}
-.cover .meta div{border-inline-start:1px solid var(--line-subtle);padding-inline-start:1rem}
-.toc{display:flex;flex-wrap:wrap;gap:.5rem;margin-block-start:2.5rem}
-.toc a{color:var(--ink);text-decoration:none;border:1px solid var(--line);padding:.5rem .9rem;font-size:.875rem;transition:background .2s var(--ease-out),border-color .2s}
-.toc a:hover{background:var(--raised);border-color:var(--ink)}
+      /* cover */
+      .cover {
+        min-block-size: 92svh;
+        display: grid;
+        align-content: end;
+        position: relative;
+        overflow: hidden;
+        padding-block: 6rem 4rem;
+        background: var(--ink-950);
+      }
+      .cover svg.v {
+        position: absolute;
+        inset-block-start: 6%;
+        inset-inline-end: 3%;
+        inline-size: min(34vw, 26rem);
+        opacity: 0.9;
+      }
+      .cover .wrap {
+        position: relative;
+        z-index: 1;
+        inline-size: 100%;
+      }
+      .cover .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 2rem;
+        margin-block-start: 2.5rem;
+      }
+      .cover .meta div {
+        border-inline-start: 1px solid var(--line-subtle);
+        padding-inline-start: 1rem;
+      }
+      .toc {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-block-start: 2.5rem;
+      }
+      .toc a {
+        color: var(--ink);
+        text-decoration: none;
+        border: 1px solid var(--line);
+        padding: 0.5rem 0.9rem;
+        font-size: 0.875rem;
+        transition:
+          background 0.2s var(--ease-out),
+          border-color 0.2s;
+      }
+      .toc a:hover {
+        background: var(--raised);
+        border-color: var(--ink);
+      }
 
-/* character */
-.principles{display:grid;gap:1px;background:var(--line-subtle);border:1px solid var(--line-subtle)}
-@media (min-width:48rem){.principles{grid-template-columns:repeat(3,1fr)}}
-.principles div{background:var(--surface);padding:2rem}
-.principles b{display:block;margin-block-end:.5rem;font:600 1.25rem/1.3 var(--display)}
+      /* character */
+      .principles {
+        display: grid;
+        gap: 1px;
+        background: var(--line-subtle);
+        border: 1px solid var(--line-subtle);
+      }
+      @media (min-width: 48rem) {
+        .principles {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+      .principles div {
+        background: var(--surface);
+        padding: 2rem;
+      }
+      .principles b {
+        display: block;
+        margin-block-end: 0.5rem;
+        font: 600 1.25rem/1.3 var(--display);
+      }
 
-/* color */
-.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:1rem}
-.sw{border:1px solid var(--line-subtle)}
-.sw i{display:block;block-size:6.5rem}
-.sw div{padding:.75rem}
-.sw code{font:400 .75rem var(--mono);color:var(--muted)}
-.brand-row{display:grid;gap:1rem;margin-block-end:2.5rem}
-@media (min-width:48rem){.brand-row{grid-template-columns:2fr 1fr 1fr 1fr}}
-.brand-row .sw i{block-size:11rem}
-.pair{display:grid;gap:0;border:1px solid var(--line-subtle)}
-@media (min-width:56rem){.pair{grid-template-columns:1fr 1fr}}
-.pair > div{padding:2rem}
-table{inline-size:100%;border-collapse:collapse;font-size:.9rem}
-th,td{text-align:start;padding:.65rem .5rem;border-block-end:1px solid var(--line-subtle);vertical-align:middle}
-th{font:600 .75rem/1 var(--sans);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
-.dot{display:inline-block;inline-size:1rem;block-size:1rem;vertical-align:-.15rem;margin-inline-end:.5rem;border:1px solid var(--line)}
-.scroll{overflow-x:auto}
+      /* color */
+      .swatches {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+        gap: 1rem;
+      }
+      .sw {
+        border: 1px solid var(--line-subtle);
+      }
+      .sw i {
+        display: block;
+        block-size: 6.5rem;
+      }
+      .sw div {
+        padding: 0.75rem;
+      }
+      .sw code {
+        font: 400 0.75rem var(--mono);
+        color: var(--muted);
+      }
+      .brand-row {
+        display: grid;
+        gap: 1rem;
+        margin-block-end: 2.5rem;
+      }
+      @media (min-width: 48rem) {
+        .brand-row {
+          grid-template-columns: 2fr 1fr 1fr 1fr;
+        }
+      }
+      .brand-row .sw i {
+        block-size: 11rem;
+      }
+      .pair {
+        display: grid;
+        gap: 0;
+        border: 1px solid var(--line-subtle);
+      }
+      @media (min-width: 56rem) {
+        .pair {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      .pair > div {
+        padding: 2rem;
+      }
+      table {
+        inline-size: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+      th,
+      td {
+        text-align: start;
+        padding: 0.65rem 0.5rem;
+        border-block-end: 1px solid var(--line-subtle);
+        vertical-align: middle;
+      }
+      th {
+        font: 600 0.75rem/1 var(--sans);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+      .dot {
+        display: inline-block;
+        inline-size: 1rem;
+        block-size: 1rem;
+        vertical-align: -0.15rem;
+        margin-inline-end: 0.5rem;
+        border: 1px solid var(--line);
+      }
+      .scroll {
+        overflow-x: auto;
+      }
 
-/* type */
-.faces{display:grid;gap:1rem}
-@media (min-width:56rem){.faces{grid-template-columns:repeat(3,1fr)}}
-.face{padding:2rem 2rem 1.75rem}
-.face .big{font-size:5rem;line-height:1;margin-block-end:1.5rem}
-.scale-row{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem 2rem;padding-block:1.5rem;border-block-end:1px solid var(--line-subtle);align-items:baseline}
-@media (min-width:64rem){.scale-row{grid-template-columns:9rem minmax(0,1.2fr) minmax(0,1fr)}}
-.scale-row .ar{text-align:end}
+      /* type */
+      .faces {
+        display: grid;
+        gap: 1rem;
+      }
+      @media (min-width: 56rem) {
+        .faces {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+      .face {
+        padding: 2rem 2rem 1.75rem;
+      }
+      .face .big {
+        font-size: 5rem;
+        line-height: 1;
+        margin-block-end: 1.5rem;
+      }
+      .scale-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.5rem 2rem;
+        padding-block: 1.5rem;
+        border-block-end: 1px solid var(--line-subtle);
+        align-items: baseline;
+      }
+      @media (min-width: 64rem) {
+        .scale-row {
+          grid-template-columns: 9rem minmax(0, 1.2fr) minmax(0, 1fr);
+        }
+      }
+      .scale-row .ar {
+        text-align: end;
+      }
 
-/* spacing */
-.space{display:grid;gap:.9rem}
-.space div{display:grid;grid-template-columns:10rem 1fr;align-items:center;gap:1rem}
-.space span.bar{block-size:1.25rem;background:var(--teal-700);border-inline-end:2px solid var(--turq-400)}
+      /* spacing */
+      .space {
+        display: grid;
+        gap: 0.9rem;
+      }
+      .space div {
+        display: grid;
+        grid-template-columns: 10rem 1fr;
+        align-items: center;
+        gap: 1rem;
+      }
+      .space span.bar {
+        block-size: 1.25rem;
+        background: var(--teal-700);
+        border-inline-end: 2px solid var(--turq-400);
+      }
 
-/* facets demo */
-.facets{display:grid;gap:1.25rem}
-@media (min-width:56rem){.facets{grid-template-columns:1.3fr 1fr 1fr}}
-.demo{padding:2rem;min-block-size:16rem;display:flex;flex-direction:column;justify-content:space-between;gap:1.5rem}
-.btn{display:inline-flex;align-items:center;gap:.6rem;min-block-size:44px;padding:.7rem 1.25rem;font:600 .95rem/1 var(--sans);text-decoration:none;color:var(--ink-950);--fill:var(--accent);--f:var(--facet-sm);transition:transform .2s var(--ease-out)}
-.btn.facet::before{background:var(--accent)}
-.btn:hover{--fill:var(--paper-50)}
-.btn.sec{color:var(--ink);--fill:var(--surface)}
-.btn.sec.facet::before{background:var(--line)}
-.btn.sec:hover{--fill:var(--raised)}
-.tag{display:inline-flex;padding:.3rem .7rem;font:600 .75rem/1.2 var(--sans);--f:var(--facet-sm)}
-.tag.b{color:var(--turq-400);--fill:var(--surface)}.tag.b.facet::before{background:var(--turq-400)}
-.tag.s{color:var(--ink-950);--fill:var(--accent)}.tag.s.facet::before{background:var(--accent)}
-.divider{block-size:28px}
+      /* facets demo */
+      .facets {
+        display: grid;
+        gap: 1.25rem;
+      }
+      @media (min-width: 56rem) {
+        .facets {
+          grid-template-columns: 1.3fr 1fr 1fr;
+        }
+      }
+      .demo {
+        padding: 2rem;
+        min-block-size: 16rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.5rem;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        min-block-size: 44px;
+        padding: 0.7rem 1.25rem;
+        font: 600 0.95rem/1 var(--sans);
+        text-decoration: none;
+        color: var(--ink-950);
+        --fill: var(--accent);
+        --f: var(--facet-sm);
+        transition: transform 0.2s var(--ease-out);
+      }
+      .btn.facet::before {
+        background: var(--accent);
+      }
+      .btn:hover {
+        --fill: var(--paper-50);
+      }
+      .btn.sec {
+        color: var(--ink);
+        --fill: var(--surface);
+      }
+      .btn.sec.facet::before {
+        background: var(--line);
+      }
+      .btn.sec:hover {
+        --fill: var(--raised);
+      }
+      .tag {
+        display: inline-flex;
+        padding: 0.3rem 0.7rem;
+        font: 600 0.75rem/1.2 var(--sans);
+        --f: var(--facet-sm);
+      }
+      .tag.b {
+        color: var(--turq-400);
+        --fill: var(--surface);
+      }
+      .tag.b.facet::before {
+        background: var(--turq-400);
+      }
+      .tag.s {
+        color: var(--ink-950);
+        --fill: var(--accent);
+      }
+      .tag.s.facet::before {
+        background: var(--accent);
+      }
+      .divider {
+        block-size: 28px;
+      }
 
-/* components */
-.comps{display:grid;gap:1rem}
-@media (min-width:48rem){.comps{grid-template-columns:repeat(4,1fr)}}
-.comps div{border-block-start:2px solid var(--highlight);padding-block-start:1rem}
-.comps ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.4rem;margin-block-start:.75rem}
-.comps li{font:400 .78rem var(--mono);border:1px solid var(--line-subtle);padding:.25rem .5rem;color:var(--muted)}
+      /* components */
+      .comps {
+        display: grid;
+        gap: 1rem;
+      }
+      @media (min-width: 48rem) {
+        .comps {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+      .comps div {
+        border-block-start: 2px solid var(--highlight);
+        padding-block-start: 1rem;
+      }
+      .comps ul {
+        list-style: none;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-block-start: 0.75rem;
+      }
+      .comps li {
+        font: 400 0.78rem var(--mono);
+        border: 1px solid var(--line-subtle);
+        padding: 0.25rem 0.5rem;
+        color: var(--muted);
+      }
 
-/* motion */
-.levels{display:grid;gap:1rem}
-@media (min-width:56rem){.levels{grid-template-columns:repeat(3,1fr)}}
-.levels .facet{padding:2rem}
-.track{position:relative;block-size:2.5rem;border-block-end:1px solid var(--line-subtle);margin-block:.75rem}
-.track i{position:absolute;inset-block-end:-.45rem;inset-inline-start:0;inline-size:.9rem;block-size:.9rem;background:var(--turq-400);transform:rotate(45deg)}
-.motion-demo:hover .track i,.motion-demo:focus-within .track i{inset-inline-start:calc(100% - .9rem)}
-.track.fast i{transition:inset-inline-start 200ms var(--ease-out)}
-.track.page i{transition:inset-inline-start 320ms var(--ease-out)}
-.track.reveal i{transition:inset-inline-start 700ms var(--ease-out)}
-.track.head i{transition:inset-inline-start 900ms var(--ease-io)}
-.motion-demo{padding:2rem;border:1px dashed var(--line);cursor:pointer}
+      /* motion */
+      .levels {
+        display: grid;
+        gap: 1rem;
+      }
+      @media (min-width: 56rem) {
+        .levels {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+      .levels .facet {
+        padding: 2rem;
+      }
+      .track {
+        position: relative;
+        block-size: 2.5rem;
+        border-block-end: 1px solid var(--line-subtle);
+        margin-block: 0.75rem;
+      }
+      .track i {
+        position: absolute;
+        inset-block-end: -0.45rem;
+        inset-inline-start: 0;
+        inline-size: 0.9rem;
+        block-size: 0.9rem;
+        background: var(--turq-400);
+        transform: rotate(45deg);
+      }
+      .motion-demo:hover .track i,
+      .motion-demo:focus-within .track i {
+        inset-inline-start: calc(100% - 0.9rem);
+      }
+      .track.fast i {
+        transition: inset-inline-start 200ms var(--ease-out);
+      }
+      .track.page i {
+        transition: inset-inline-start 320ms var(--ease-out);
+      }
+      .track.reveal i {
+        transition: inset-inline-start 700ms var(--ease-out);
+      }
+      .track.head i {
+        transition: inset-inline-start 900ms var(--ease-io);
+      }
+      .motion-demo {
+        padding: 2rem;
+        border: 1px dashed var(--line);
+        cursor: pointer;
+      }
 
-/* rules */
-.rules{display:grid;gap:1px;background:var(--line-subtle);border:1px solid var(--line-subtle);counter-reset:r}
-@media (min-width:48rem){.rules{grid-template-columns:1fr 1fr}}
-.rules p{background:var(--surface);padding:1.5rem 1.5rem 1.5rem 4rem;position:relative;counter-increment:r}
-.rules p::before{content:counter(r,decimal-leading-zero);position:absolute;inset-inline-start:1.5rem;inset-block-start:1.6rem;font:400 .8rem var(--mono);color:var(--highlight)}
+      /* rules */
+      .rules {
+        display: grid;
+        gap: 1px;
+        background: var(--line-subtle);
+        border: 1px solid var(--line-subtle);
+        counter-reset: r;
+      }
+      @media (min-width: 48rem) {
+        .rules {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      .rules p {
+        background: var(--surface);
+        padding: 1.5rem 1.5rem 1.5rem 4rem;
+        position: relative;
+        counter-increment: r;
+      }
+      .rules p::before {
+        content: counter(r, decimal-leading-zero);
+        position: absolute;
+        inset-inline-start: 1.5rem;
+        inset-block-start: 1.6rem;
+        font: 400 0.8rem var(--mono);
+        color: var(--highlight);
+      }
 
-/* verdict */
-.verdict{display:grid;gap:3rem}
-@media (min-width:64rem){.verdict{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
-.score{font:700 clamp(7rem,4rem + 12vw,15rem)/.85 var(--display);letter-spacing:-.04em;color:var(--ink-950)}
-.score small{font-size:.25em;letter-spacing:0;color:var(--slate-800)}
-.meter{display:grid;gap:1rem}
-.meter div{display:grid;grid-template-columns:minmax(0,10rem) minmax(0,1fr) 2.5rem;gap:1rem;align-items:center;font-size:.95rem}
-.meter .bar{block-size:.6rem;background:var(--paper-200);position:relative}
-.meter .bar b{position:absolute;inset-block:0;inset-inline-start:0;background:var(--ink-950)}
-.meter .bar b.hi{background:var(--red-700)}
-.meter em{font:600 .9rem var(--mono);font-style:normal;text-align:end}
-.why{margin-block-start:2rem;display:grid;gap:1.25rem}
-@media (min-width:48rem){.why{grid-template-columns:1fr 1fr}}
-.why h3{font:600 1rem/1.3 var(--sans);margin-block-end:.5rem}
-.why ul{padding-inline-start:1.1rem;display:grid;gap:.4rem;font-size:.95rem}
+      /* verdict */
+      .verdict {
+        display: grid;
+        gap: 3rem;
+      }
+      @media (min-width: 64rem) {
+        .verdict {
+          grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        }
+      }
+      .score {
+        font: 700 clamp(7rem, 4rem + 12vw, 15rem)/0.85 var(--display);
+        letter-spacing: -0.04em;
+        color: var(--ink-950);
+      }
+      .score small {
+        font-size: 0.25em;
+        letter-spacing: 0;
+        color: var(--slate-800);
+      }
+      .meter {
+        display: grid;
+        gap: 1rem;
+      }
+      .meter div {
+        display: grid;
+        grid-template-columns: minmax(0, 10rem) minmax(0, 1fr) 2.5rem;
+        gap: 1rem;
+        align-items: center;
+        font-size: 0.95rem;
+      }
+      .meter .bar {
+        block-size: 0.6rem;
+        background: var(--paper-200);
+        position: relative;
+      }
+      .meter .bar b {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        background: var(--ink-950);
+      }
+      .meter .bar b.hi {
+        background: var(--red-700);
+      }
+      .meter em {
+        font: 600 0.9rem var(--mono);
+        font-style: normal;
+        text-align: end;
+      }
+      .why {
+        margin-block-start: 2rem;
+        display: grid;
+        gap: 1.25rem;
+      }
+      @media (min-width: 48rem) {
+        .why {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      .why h3 {
+        font: 600 1rem/1.3 var(--sans);
+        margin-block-end: 0.5rem;
+      }
+      .why ul {
+        padding-inline-start: 1.1rem;
+        display: grid;
+        gap: 0.4rem;
+        font-size: 0.95rem;
+      }
 
-/* suggestions */
-.sugg{display:grid;gap:1px;background:var(--line-subtle);border:1px solid var(--line-subtle)}
-@media (min-width:56rem){.sugg{grid-template-columns:repeat(2,1fr)}}
-.sugg article{background:var(--surface);padding:2rem;display:grid;grid-template-columns:3rem minmax(0,1fr);gap:0 1rem}
-.sugg .n{font:700 1.75rem/1 var(--display);color:var(--accent)}
-.sugg h3{font:600 1.2rem/1.3 var(--display);margin-block-end:.5rem}
-.sugg p{color:var(--muted);font-size:.95rem}
-.sugg .imp{display:inline-block;margin-block-start:.75rem;font:600 .7rem/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--turq-400)}
-.sugg article.top{background:var(--raised)}
+      /* suggestions */
+      .sugg {
+        display: grid;
+        gap: 1px;
+        background: var(--line-subtle);
+        border: 1px solid var(--line-subtle);
+      }
+      @media (min-width: 56rem) {
+        .sugg {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      .sugg article {
+        background: var(--surface);
+        padding: 2rem;
+        display: grid;
+        grid-template-columns: 3rem minmax(0, 1fr);
+        gap: 0 1rem;
+      }
+      .sugg .n {
+        font: 700 1.75rem/1 var(--display);
+        color: var(--accent);
+      }
+      .sugg h3 {
+        font: 600 1.2rem/1.3 var(--display);
+        margin-block-end: 0.5rem;
+      }
+      .sugg p {
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+      .sugg .imp {
+        display: inline-block;
+        margin-block-start: 0.75rem;
+        font: 600 0.7rem/1 var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--turq-400);
+      }
+      .sugg article.top {
+        background: var(--raised);
+      }
 
-footer{padding-block:4rem;border-block-start:1px solid var(--line-subtle)}
-footer .sig{font:700 clamp(2rem,1rem + 4vw,4.5rem)/1.05 var(--display)}
-footer .sig span:first-child{color:var(--turq-400)} footer .sig span:last-child{color:var(--accent)}
-</style>
-</head>
-<body>
-
-<!-- COVER -->
-<header class="cover">
-  <svg class="v" viewBox="0 0 400 400" aria-hidden="true">
-    <polygon points="40,40 140,40 200,250 170,330" fill="#5EC6D0"/>
-    <polygon points="140,40 200,40 230,150 200,250" fill="#1F5C5A"/>
-    <polygon points="360,40 260,40 200,250 230,330" fill="#2B7C79" opacity=".9"/>
-    <polygon points="170,330 200,250 230,330 200,372" fill="#F2A541"/>
-  </svg>
-  <div class="wrap">
-
-    <h1 class="d1" style="margin-block:1.5rem 1rem;max-inline-size:min(11ch,62vw)">Built to work. Made to be seen.</h1>
-    <p class="h2" lang="ar" dir="rtl" style="inline-size:fit-content">نصنع ما يُبنى… وما يُرى</p>
-    <div class="meta small muted">
-      <div>Design rules · v1<br><span style="color:var(--ink)">from design.md</span></div>
-      <div>Source of truth<br><code style="color:var(--ink)">design.md</code> · <code style="color:var(--ink)">globals.css</code></div>
-      <div>Decided in<br><span style="color:var(--ink)">Specs 0004, 0005, 0007, 0009, 0011, 0012</span></div>
-      <div>Live preview<br><span style="color:var(--ink)">/en/design (dev only)</span></div>
-    </div>
-    <nav class="toc" aria-label="Sections">
-      <a href="#character">Character</a><a href="#color">Color</a><a href="#type">Type</a><a href="#space">Space</a><a href="#facets">V facets</a><a href="#components">Components</a><a href="#motion">Motion</a><a href="#rules">Rules</a><a href="#verdict">AI‑slop score</a><a href="#awwwards">Awwwards plan</a>
-    </nav>
-  </div>
-</header>
-
-<!-- CHARACTER -->
-<section id="character">
-  <div class="wrap">
-    <div class="head"><span class="num">01</span><h2 class="h1">Character</h2><p class="muted">Luxurious, bold, technical. References: Active Theory (hero), Monks (structure), Locomotive (motion), Pentagram (work).</p></div>
-    <div class="principles">
-      <div><b>Dark first</b><span class="muted">Every first visit is dark. Light sections are for long reading. Visitors can switch to a light theme.</span></div>
-      <div><b>Square and flat</b><span class="muted">Square corners and no shadows. Depth comes from a raised surface and small cuts taken from the V.</span></div>
-      <div><b>Editorial scale</b><span class="muted">Big display headlines and wide quiet spacing. Fluid sizes from a 360px to a 1440px screen.</span></div>
-      <div><b>Two doors</b><span class="muted">Built (ما يُبنى, tech) is marked in turquoise. Seen (ما يُرى, media) is marked in the amber accent.</span></div>
-      <div><b>Arabic by design</b><span class="muted">Arabic gets its own line heights and its own first typeface. No letter spacing, no mirrored afterthought.</span></div>
-      <div><b>Motion is a bonus</b><span class="muted">The server HTML is the final state. Motion has three levels: full, light and still.</span></div>
-    </div>
-  </div>
-</section>
-
-<!-- COLOR -->
-<section id="color" style="background:var(--ink-900)">
-  <div class="wrap">
-    <div class="head"><span class="num">02</span><h2 class="h1">Color</h2><p class="muted">Primitives live only in <code>globals.css</code>. Components use semantic tokens that remap by tone and door.</p></div>
-    <div class="brand-row">
-      <div class="sw"><i style="background:var(--ink-950)"></i><div><b>Ink 950</b><br><code>#0E1F21 · dark surface</code></div></div>
-      <div class="sw"><i style="background:var(--teal-700)"></i><div><b>Deep teal</b><br><code>#1F5C5A · brand</code></div></div>
-      <div class="sw"><i style="background:var(--turq-400)"></i><div><b>Turquoise</b><br><code>#5EC6D0 · Built</code></div></div>
-      <div class="sw"><i style="background:var(--amber-400)"></i><div><b>Amber</b><br><code>#F2A541 · accent, Seen</code></div></div>
-    </div>
-    <div class="swatches" style="margin-block-end:3rem">
-      <div class="sw"><i style="background:#16302F"></i><div><b>Ink 900</b><br><code>#16302F raised</code></div></div>
-      <div class="sw"><i style="background:#24403F"></i><div><b>Ink 800</b><br><code>#24403F line</code></div></div>
-      <div class="sw"><i style="background:#6A807E"></i><div><b>Slate 600</b><br><code>#6A807E border</code></div></div>
-      <div class="sw"><i style="background:#8FA3A1"></i><div><b>Slate 500</b><br><code>#8FA3A1 muted</code></div></div>
-      <div class="sw"><i style="background:#F5F3EF"></i><div><b>Paper 50</b><br><code>#F5F3EF light</code></div></div>
-      <div class="sw"><i style="background:#EAE6DF"></i><div><b>Paper 100</b><br><code>#EAE6DF raised</code></div></div>
-      <div class="sw"><i style="background:#DCD7CE"></i><div><b>Paper 200</b><br><code>#DCD7CE line</code></div></div>
-      <div class="sw"><i style="background:#FF7A59"></i><div><b>Coral</b><br><code>#FF7A59 alternate</code></div></div>
-      <div class="sw"><i style="background:#FF8A80"></i><div><b>Red 300</b><br><code>#FF8A80 dark danger</code></div></div>
-      <div class="sw"><i style="background:#B3261E"></i><div><b>Red 700</b><br><code>#B3261E light danger</code></div></div>
-    </div>
-
-    <div class="pair">
-      <div data-door="built">
-        <span class="eyebrow">Dark tone · Built door</span>
-        <p class="h2" style="margin-block:1rem .5rem">Websites that keep working.</p>
-        <p class="muted">Muted text is 6.41:1 on the surface. <a href="#color">Links are 8.46:1.</a></p>
+      footer {
+        padding-block: 4rem;
+        border-block-start: 1px solid var(--line-subtle);
+      }
+      footer .sig {
+        font: 700 clamp(2rem, 1rem + 4vw, 4.5rem)/1.05 var(--display);
+      }
+      footer .sig span:first-child {
+        color: var(--turq-400);
+      }
+      footer .sig span:last-child {
+        color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- COVER -->
+    <header class="cover">
+      <svg class="v" viewBox="0 0 400 400" aria-hidden="true">
+        <polygon points="40,40 140,40 200,250 170,330" fill="#5EC6D0" />
+        <polygon points="140,40 200,40 230,150 200,250" fill="#1F5C5A" />
+        <polygon
+          points="360,40 260,40 200,250 230,330"
+          fill="#2B7C79"
+          opacity=".9"
+        />
+        <polygon points="170,330 200,250 230,330 200,372" fill="#F2A541" />
+      </svg>
+      <div class="wrap">
+        <h1
+          class="d1"
+          style="margin-block: 1.5rem 1rem; max-inline-size: min(11ch, 62vw)"
+        >
+          Built to work. Made to be seen.
+        </h1>
+        <p class="h2" lang="ar" dir="rtl" style="inline-size: fit-content">
+          نصنع ما يُبنى… وما يُرى
+        </p>
+        <div class="meta small muted">
+          <div>
+            Design rules · v1<br /><span style="color: var(--ink)"
+              >from design.md</span
+            >
+          </div>
+          <div>
+            Source of truth<br /><code style="color: var(--ink)"
+              >design.md</code
+            >
+            · <code style="color: var(--ink)">globals.css</code>
+          </div>
+          <div>
+            Decided in<br /><span style="color: var(--ink)"
+              >Specs 0004, 0005, 0007, 0009, 0011, 0012</span
+            >
+          </div>
+          <div>
+            Live preview<br /><span style="color: var(--ink)"
+              >/en/design (dev only)</span
+            >
+          </div>
+        </div>
+        <nav class="toc" aria-label="Sections">
+          <a href="#character">Character</a><a href="#color">Color</a
+          ><a href="#type">Type</a><a href="#space">Space</a
+          ><a href="#facets">V facets</a><a href="#components">Components</a
+          ><a href="#motion">Motion</a><a href="#rules">Rules</a
+          ><a href="#verdict">AI‑slop score</a
+          ><a href="#awwwards">Awwwards plan</a>
+        </nav>
       </div>
-      <div data-tone="light" data-door="seen">
-        <span class="eyebrow">Light tone · Seen door</span>
-        <p class="h2" style="margin-block:1rem .5rem">Films people remember.</p>
-        <p class="muted">On light, amber is a fill or decoration only. <a href="#color">Never text (1.85:1).</a></p>
-      </div>
-    </div>
+    </header>
 
-    <div class="scroll" role="region" aria-label="Semantic tokens" tabindex="0" style="margin-block-start:2.5rem">
-      <table>
-        <thead><tr><th>Token</th><th>Dark</th><th>Light</th><th>Use</th></tr></thead>
-        <tbody>
-          <tr><td><code>surface</code></td><td><span class="dot" style="background:#0E1F21"></span>#0E1F21</td><td><span class="dot" style="background:#F5F3EF"></span>#F5F3EF</td><td class="muted">Page and section background</td></tr>
-          <tr><td><code>surface-raised</code></td><td><span class="dot" style="background:#16302F"></span>#16302F</td><td><span class="dot" style="background:#EAE6DF"></span>#EAE6DF</td><td class="muted">Cards, popovers, dialogs</td></tr>
-          <tr><td><code>ink</code></td><td><span class="dot" style="background:#F5F3EF"></span>#F5F3EF</td><td><span class="dot" style="background:#0E1F21"></span>#0E1F21</td><td class="muted">Text</td></tr>
-          <tr><td><code>ink-muted</code></td><td><span class="dot" style="background:#8FA3A1"></span>#8FA3A1</td><td><span class="dot" style="background:#4D5F5E"></span>#4D5F5E</td><td class="muted">Secondary text, labels</td></tr>
-          <tr><td><code>line</code></td><td><span class="dot" style="background:#6A807E"></span>#6A807E</td><td><span class="dot" style="background:#6F7C7A"></span>#6F7C7A</td><td class="muted">Control borders (3:1 or more)</td></tr>
-          <tr><td><code>link · focus</code></td><td><span class="dot" style="background:#5EC6D0"></span>#5EC6D0</td><td><span class="dot" style="background:#1F5C5A"></span>#1F5C5A</td><td class="muted">Inline links, the focus ring</td></tr>
-          <tr><td><code>accent</code></td><td><span class="dot" style="background:#F2A541"></span>#F2A541</td><td><span class="dot" style="background:#F2A541"></span>#F2A541</td><td class="muted">Primary button fill, Seen fills</td></tr>
-          <tr><td><code>highlight</code></td><td>Turquoise (Built) / amber (Seen)</td><td>Teal (Built) / ink (Seen)</td><td class="muted">Eyebrows, highlighted figures</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
-<!-- TYPE -->
-<section id="type">
-  <div class="wrap">
-    <div class="head"><span class="num">03</span><h2 class="h1">Typography</h2><p class="muted">Three self hosted faces. At most 5 font files in the first view. Digits are Latin in both languages.</p></div>
-    <div class="faces">
-      <div class="face facet"><p class="big" style="font-family:var(--display);font-weight:700">Aa <span lang="ar">بب</span></p><b>Alexandria</b><p class="small muted">Display levels, heading 1 and 2. Weights 600 and 700.</p></div>
-      <div class="face facet"><p class="big" lang="ar" style="font-weight:600">أبجد</p><b>IBM Plex Sans Arabic</b><p class="small muted">Arabic body and UI text. Weights 400 and 600, at least 1.7 line height.</p></div>
-      <div class="face facet"><p class="big" style="font-family:'IBM Plex Sans';font-weight:600">Aa 09</p><b>IBM Plex Sans</b><p class="small muted">Latin body, UI and every digit. Weights 400 and 600, one variable file.</p></div>
-    </div>
-
-    <div style="margin-block-start:3rem">
-      <div class="scale-row"><code class="num">display-1 · 44–112px</code><p class="d1">Made to be seen</p><p class="d1 ar" lang="ar" dir="rtl">ما يُرى</p></div>
-      <div class="scale-row"><code class="num">display-2 · 36–72px</code><p class="d2">Built to work</p><p class="d2 ar" lang="ar" dir="rtl">ما يُبنى</p></div>
-      <div class="scale-row"><code class="num">heading-1 · 32–52px</code><p class="h1">Two doors, one studio</p><p class="h1 ar" lang="ar" dir="rtl">بابان، واستوديو واحد</p></div>
-      <div class="scale-row"><code class="num">heading-2 · 26–40px</code><p class="h2">Selected work</p><p class="h2 ar" lang="ar" dir="rtl">أعمال مختارة</p></div>
-      <div class="scale-row"><code class="num">heading-3 · 22–30px</code><p class="h3">How we work</p><p class="h3 ar" lang="ar" dir="rtl" style="line-height:1.5">كيف نعمل</p></div>
-      <div class="scale-row"><code class="num">body-lg · 18–20px</code><p class="lg">We build websites and apps that keep working, and make the films people remember.</p><p class="lg ar" lang="ar" dir="rtl" style="line-height:1.8">نبني مواقع وتطبيقات تبقى تعمل، ونصنع أفلامًا يتذكرها الناس.</p></div>
-      <div class="scale-row"><code class="num">caption · 13px</code><p><span class="eyebrow" style="color:var(--turq-400)">Eyebrow · uppercase, 0.08em</span></p><p class="cap ar" lang="ar" dir="rtl">بدون تباعد للأحرف في العربية</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- SPACE -->
-<section id="space" style="background:var(--ink-900)">
-  <div class="wrap">
-    <div class="head"><span class="num">04</span><h2 class="h1">Spacing and layout</h2><p class="muted">Tailwind’s 0.25rem step, a fluid gutter, fluid section padding and two container widths. Breakpoints at 40, 48, 64 and 80rem.</p></div>
-    <div class="space">
-      <div><code class="num">--spacing · 4px</code><span class="bar" style="inline-size:4px"></span></div>
-      <div><code class="num">gutter · 16–48px</code><span class="bar" style="inline-size:var(--gutter)"></span></div>
-      <div><code class="num">section · 64–160px</code><span class="bar" style="inline-size:var(--section)"></span></div>
-      <div><code class="num">prose · 42rem</code><span class="bar" style="inline-size:min(42rem,100%)"></span></div>
-      <div><code class="num">site · 88rem</code><span class="bar" style="inline-size:100%"></span></div>
-    </div>
-  </div>
-</section>
-
-<!-- FACETS -->
-<section id="facets">
-  <div class="wrap">
-    <div class="head"><span class="num">05</span><h2 class="h1">The V facets</h2><p class="muted">Quiet details taken from the V in the logo. A 45° cut on the inline end, block start corner, and an angle line at 30°. Both mirror in Arabic.</p></div>
-    <div class="facets">
-      <div class="demo facet">
-        <div><span class="eyebrow">Card · facet-lg (2rem)</span><p class="h2" style="margin-block-start:1rem">A case study card with the cut corner.</p></div>
-        <div style="display:flex;flex-wrap:wrap;gap:.75rem;align-items:center">
-          <a class="btn facet" href="#facets">Request a quote →</a>
-          <a class="btn sec facet" href="#facets">See the work</a>
+    <!-- CHARACTER -->
+    <section id="character">
+      <div class="wrap">
+        <div class="head">
+          <span class="num">01</span>
+          <h2 class="h1">Character</h2>
+          <p class="muted">
+            Luxurious, bold, technical. References: Active Theory (hero), Monks
+            (structure), Locomotive (motion), Pentagram (work).
+          </p>
+        </div>
+        <div class="principles">
+          <div>
+            <b>Dark first</b
+            ><span class="muted"
+              >Every first visit is dark. Light sections are for long reading.
+              Visitors can switch to a light theme.</span
+            >
+          </div>
+          <div>
+            <b>Square and flat</b
+            ><span class="muted"
+              >Square corners and no shadows. Depth comes from a raised surface
+              and small cuts taken from the V.</span
+            >
+          </div>
+          <div>
+            <b>Editorial scale</b
+            ><span class="muted"
+              >Big display headlines and wide quiet spacing. Fluid sizes from a
+              360px to a 1440px screen.</span
+            >
+          </div>
+          <div>
+            <b>Two doors</b
+            ><span class="muted"
+              >Built (ما يُبنى, tech) is marked in turquoise. Seen (ما يُرى,
+              media) is marked in the amber accent.</span
+            >
+          </div>
+          <div>
+            <b>Arabic by design</b
+            ><span class="muted"
+              >Arabic gets its own line heights and its own first typeface. No
+              letter spacing, no mirrored afterthought.</span
+            >
+          </div>
+          <div>
+            <b>Motion is a bonus</b
+            ><span class="muted"
+              >The server HTML is the final state. Motion has three levels:
+              full, light and still.</span
+            >
+          </div>
         </div>
       </div>
-      <div class="demo facet" dir="rtl" lang="ar">
-        <div><span class="eyebrow" style="letter-spacing:0">بطاقة · بالعربية</span><p class="h2" style="margin-block-start:1rem;line-height:1.45">القَطع ينعكس في اليسار.</p></div>
-        <div style="display:flex;gap:.5rem"><span class="tag b facet">تقنية</span><span class="tag s facet">إعلام</span></div>
-      </div>
-      <div class="demo" style="border:1px solid var(--line-subtle)">
-        <div><span class="eyebrow">Divider · 30° step</span>
-          <svg class="divider" viewBox="0 0 400 28" preserveAspectRatio="none" style="inline-size:100%;margin-block-start:1.5rem" aria-hidden="true"><path d="M0 24 H180 L196 4 H400" fill="none" stroke="#24403F" stroke-width="1.5"/></svg>
+    </section>
+
+    <!-- COLOR -->
+    <section id="color" style="background: var(--ink-900)">
+      <div class="wrap">
+        <div class="head">
+          <span class="num">02</span>
+          <h2 class="h1">Color</h2>
+          <p class="muted">
+            Primitives live only in <code>globals.css</code>. Components use
+            semantic tokens that remap by tone and door.
+          </p>
         </div>
-        <p class="small muted">Facet cuts sit on background layers, never on the focusable element, so the focus ring is never clipped. Under forced colors they become a square 1px border.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- COMPONENTS -->
-<section id="components" style="background:var(--ink-900)">
-  <div class="wrap">
-    <div class="head"><span class="num">06</span><h2 class="h1">Components</h2><p class="muted">In <code>src/components/ui/</code>. Core and content components are server components and ship no JavaScript. Forms and overlays use React Aria.</p></div>
-    <div class="comps">
-      <div><b>Core</b><ul><li>Container</li><li>Section</li><li>Heading</li><li>Text</li><li>Button</li><li>TriggerButton</li><li>TextLink</li><li>Icon</li><li>SkipLink</li><li>ThemeToggle</li><li>Wordmark</li></ul></div>
-      <div data-door="seen"><b>Content</b><ul><li>Card</li><li>MediaFrame</li><li>Stat · StatRow</li><li>Tag</li><li>FacetDivider</li><li>Disclosure</li></ul></div>
-      <div><b>Forms · Overlays</b><ul><li>TextField</li><li>SelectField</li><li>CheckboxField</li><li>Dialog</li><li>MediaDialog</li><li>Menu</li><li>UiProvider</li></ul></div>
-      <div data-door="seen"><b>Media · Motion</b><ul><li>SanityImage</li><li>VideoPlayer</li><li>AmbientVideo</li><li>VHero</li><li>Reveal</li><li>SplitHeadline</li><li>PinSection</li><li>Magnetic</li><li>MediaCursor</li><li>PageTransition</li></ul></div>
-    </div>
-  </div>
-</section>
-
-<!-- MOTION -->
-<section id="motion">
-  <div class="wrap">
-    <div class="head"><span class="num">07</span><h2 class="h1">Motion</h2><p class="muted">Three levels picked per visitor. Only opacity and transform animate. GSAP and Lenis load at <b>full</b> only, after idle.</p></div>
-    <div class="levels">
-      <div class="facet"><span class="eyebrow">Full</span><p class="small muted" style="margin-block-start:1rem">Lenis smooth scroll, GSAP scroll entries, split headlines, pinned tracks, magnetic buttons, the 3D V and the hero clip. For devices with no weak signal.</p></div>
-      <div class="facet"><span class="eyebrow">Light</span><p class="small muted" style="margin-block-start:1rem">Hover and focus transitions, CSS scroll reveals and the page crossfade, with no motion JavaScript. For slow networks, Save‑Data and devices with 4 GB of memory or less.</p></div>
-      <div class="facet"><span class="eyebrow">Still</span><p class="small muted" style="margin-block-start:1rem">Nothing moves, and everything is in its final state. Used for reduced motion. Visitors can choose Auto, Light or Full.</p></div>
-    </div>
-    <div class="motion-demo" tabindex="0" style="margin-block-start:2rem" aria-label="Hover or focus to play the motion tokens">
-      <p class="cap muted">Hover or focus here to play the duration tokens</p>
-      <div style="display:grid;grid-template-columns:9rem 1fr;gap:0 1rem;align-items:end">
-        <code class="num">fast · 200ms</code><div class="track fast"><i></i></div>
-        <code class="num">page · 320ms</code><div class="track page"><i></i></div>
-        <code class="num">reveal · 700ms</code><div class="track reveal"><i></i></div>
-        <code class="num">headline · 900ms</code><div class="track head"><i></i></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- RULES -->
-<section id="rules" style="background:var(--ink-900)">
-  <div class="wrap">
-    <div class="head"><span class="num">08</span><h2 class="h1">Usage rules</h2><p class="muted">Enforced by lint, contrast tests and Playwright with axe.</p></div>
-    <div class="rules">
-      <p>Use semantic tokens only in components. Primitives and hex values belong in <code>globals.css</code> alone.</p>
-      <p>Use logical directions only (<code>ms me ps pe start end</code>). Lint rejects left and right.</p>
-      <p>Accent, turquoise and coral are never text, or a control’s only boundary, on the light tone.</p>
-      <p>No letter spacing on Arabic. Negative tracking is for Latin display text only.</p>
-      <p>Digits are Latin. Numbers, phones and URLs inside Arabic sit in a <code>&lt;bdi dir="ltr"&gt;</code>.</p>
-      <p>No empty boxes, placeholder images, fake numbers or links to <code>#</code>.</p>
-      <p>Images go through SanityImage, videos through VideoPlayer and clips through AmbientVideo.</p>
-      <p>Only one <code>lcp</code> image per page. Never a reveal on the hero or the largest first paint.</p>
-      <p>The focus ring is 2px with a 2px offset, at 3:1 or more. Never clip a focusable element.</p>
-      <p>No prices anywhere. The primary action is “Request a quote”.</p>
-    </div>
-  </div>
-</section>
-
-<!-- VERDICT -->
-<section id="verdict" data-tone="light">
-  <div class="wrap">
-    <div class="head"><span class="num" style="color:var(--slate-800)">09</span><h2 class="h1">AI‑slop score</h2><p class="muted">0 means unmistakably art directed. 10 means it could be any AI generated agency site. Scored from the live build on 18 Dec 2026 (seed content).</p></div>
-    <div class="verdict">
-      <div>
-        <p class="score">5<small>/10</small></p>
-        <p class="h3" style="margin-block-start:1.5rem;max-inline-size:22ch">The engineering is excellent. The look is still mostly template.</p>
-        <p class="muted" style="margin-block-start:1rem">The rules are stricter than most studios’ (contrast tests, Arabic first, motion levels, honesty rules). But on screen, most pages follow one pattern: eyebrow, big heading, muted line, card grid. Only the hero breaks it.</p>
-      </div>
-      <div>
-        <div class="meter" role="list">
-          <div role="listitem"><span>Color palette</span><span class="bar"><b style="inline-size:30%"></b></span><em>3</em></div>
-          <div role="listitem"><span>Typography</span><span class="bar"><b style="inline-size:45%"></b></span><em>4.5</em></div>
-          <div role="listitem"><span>Layout rhythm</span><span class="bar"><b class="hi" style="inline-size:70%"></b></span><em>7</em></div>
-          <div role="listitem"><span>Copy and headings</span><span class="bar"><b class="hi" style="inline-size:60%"></b></span><em>6</em></div>
-          <div role="listitem"><span>Signature moments</span><span class="bar"><b style="inline-size:40%"></b></span><em>4</em></div>
-          <div role="listitem"><span>Imagery (now)</span><span class="bar"><b class="hi" style="inline-size:80%"></b></span><em>8</em></div>
-          <div role="listitem"><span>Motion</span><span class="bar"><b style="inline-size:40%"></b></span><em>4</em></div>
-          <div role="listitem"><span>Built vs Seen identity</span><span class="bar"><b class="hi" style="inline-size:70%"></b></span><em>7</em></div>
+        <div class="brand-row">
+          <div class="sw">
+            <i style="background: var(--ink-950)"></i>
+            <div><b>Ink 950</b><br /><code>#0E1F21 · dark surface</code></div>
+          </div>
+          <div class="sw">
+            <i style="background: var(--teal-700)"></i>
+            <div><b>Deep teal</b><br /><code>#1F5C5A · brand</code></div>
+          </div>
+          <div class="sw">
+            <i style="background: var(--turq-400)"></i>
+            <div><b>Turquoise</b><br /><code>#5EC6D0 · Built</code></div>
+          </div>
+          <div class="sw">
+            <i style="background: var(--amber-400)"></i>
+            <div><b>Amber</b><br /><code>#F2A541 · accent, Seen</code></div>
+          </div>
         </div>
-        <div class="why">
-          <div><h3>What reads as crafted</h3><ul>
-            <li>An owned palette: teal and amber, not the default purple gradient</li>
-            <li>Arabic designed for, not mirrored</li>
-            <li>The V facet language and the 3D V hero</li>
-            <li>Square, shadowless and disciplined</li>
-            <li>Header island and the footer signature</li></ul></div>
-          <div><h3>What reads as AI‑generic</h3><ul>
-            <li>An eyebrow with an angle line on almost every section</li>
-            <li>Two‑up cards with a round arrow link, repeated</li>
-            <li>Built and Seen pages are one template with a color swap and an outline icon</li>
-            <li>Gradient placeholder covers, and “[Test]” copy</li>
-            <li>Stock style headings (“Two doors, one studio”, “Every technology service”)</li></ul></div>
+        <div class="swatches" style="margin-block-end: 3rem">
+          <div class="sw">
+            <i style="background: #16302f"></i>
+            <div><b>Ink 900</b><br /><code>#16302F raised</code></div>
+          </div>
+          <div class="sw">
+            <i style="background: #24403f"></i>
+            <div><b>Ink 800</b><br /><code>#24403F line</code></div>
+          </div>
+          <div class="sw">
+            <i style="background: #6a807e"></i>
+            <div><b>Slate 600</b><br /><code>#6A807E border</code></div>
+          </div>
+          <div class="sw">
+            <i style="background: #8fa3a1"></i>
+            <div><b>Slate 500</b><br /><code>#8FA3A1 muted</code></div>
+          </div>
+          <div class="sw">
+            <i style="background: #f5f3ef"></i>
+            <div><b>Paper 50</b><br /><code>#F5F3EF light</code></div>
+          </div>
+          <div class="sw">
+            <i style="background: #eae6df"></i>
+            <div><b>Paper 100</b><br /><code>#EAE6DF raised</code></div>
+          </div>
+          <div class="sw">
+            <i style="background: #dcd7ce"></i>
+            <div><b>Paper 200</b><br /><code>#DCD7CE line</code></div>
+          </div>
+          <div class="sw">
+            <i style="background: #ff7a59"></i>
+            <div><b>Coral</b><br /><code>#FF7A59 alternate</code></div>
+          </div>
+          <div class="sw">
+            <i style="background: #ff8a80"></i>
+            <div><b>Red 300</b><br /><code>#FF8A80 dark danger</code></div>
+          </div>
+          <div class="sw">
+            <i style="background: #b3261e"></i>
+            <div><b>Red 700</b><br /><code>#B3261E light danger</code></div>
+          </div>
+        </div>
+
+        <div class="pair">
+          <div data-door="built">
+            <span class="eyebrow">Dark tone · Built door</span>
+            <p class="h2" style="margin-block: 1rem 0.5rem">
+              Websites that keep working.
+            </p>
+            <p class="muted">
+              Muted text is 6.41:1 on the surface.
+              <a href="#color">Links are 8.46:1.</a>
+            </p>
+          </div>
+          <div data-tone="light" data-door="seen">
+            <span class="eyebrow">Light tone · Seen door</span>
+            <p class="h2" style="margin-block: 1rem 0.5rem">
+              Films people remember.
+            </p>
+            <p class="muted">
+              On light, amber is a fill or decoration only.
+              <a href="#color">Never text (1.85:1).</a>
+            </p>
+          </div>
+        </div>
+
+        <div
+          class="scroll"
+          role="region"
+          aria-label="Semantic tokens"
+          tabindex="0"
+          style="margin-block-start: 2.5rem"
+        >
+          <table>
+            <thead>
+              <tr>
+                <th>Token</th>
+                <th>Dark</th>
+                <th>Light</th>
+                <th>Use</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>surface</code></td>
+                <td>
+                  <span class="dot" style="background: #0e1f21"></span>#0E1F21
+                </td>
+                <td>
+                  <span class="dot" style="background: #f5f3ef"></span>#F5F3EF
+                </td>
+                <td class="muted">Page and section background</td>
+              </tr>
+              <tr>
+                <td><code>surface-raised</code></td>
+                <td>
+                  <span class="dot" style="background: #16302f"></span>#16302F
+                </td>
+                <td>
+                  <span class="dot" style="background: #eae6df"></span>#EAE6DF
+                </td>
+                <td class="muted">Cards, popovers, dialogs</td>
+              </tr>
+              <tr>
+                <td><code>ink</code></td>
+                <td>
+                  <span class="dot" style="background: #f5f3ef"></span>#F5F3EF
+                </td>
+                <td>
+                  <span class="dot" style="background: #0e1f21"></span>#0E1F21
+                </td>
+                <td class="muted">Text</td>
+              </tr>
+              <tr>
+                <td><code>ink-muted</code></td>
+                <td>
+                  <span class="dot" style="background: #8fa3a1"></span>#8FA3A1
+                </td>
+                <td>
+                  <span class="dot" style="background: #4d5f5e"></span>#4D5F5E
+                </td>
+                <td class="muted">Secondary text, labels</td>
+              </tr>
+              <tr>
+                <td><code>line</code></td>
+                <td>
+                  <span class="dot" style="background: #6a807e"></span>#6A807E
+                </td>
+                <td>
+                  <span class="dot" style="background: #6f7c7a"></span>#6F7C7A
+                </td>
+                <td class="muted">Control borders (3:1 or more)</td>
+              </tr>
+              <tr>
+                <td><code>link · focus</code></td>
+                <td>
+                  <span class="dot" style="background: #5ec6d0"></span>#5EC6D0
+                </td>
+                <td>
+                  <span class="dot" style="background: #1f5c5a"></span>#1F5C5A
+                </td>
+                <td class="muted">Inline links, the focus ring</td>
+              </tr>
+              <tr>
+                <td><code>accent</code></td>
+                <td>
+                  <span class="dot" style="background: #f2a541"></span>#F2A541
+                </td>
+                <td>
+                  <span class="dot" style="background: #f2a541"></span>#F2A541
+                </td>
+                <td class="muted">Primary button fill, Seen fills</td>
+              </tr>
+              <tr>
+                <td><code>highlight</code></td>
+                <td>Turquoise (Built) / amber (Seen)</td>
+                <td>Teal (Built) / ink (Seen)</td>
+                <td class="muted">Eyebrows, highlighted figures</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<!-- AWWWARDS -->
-<section id="awwwards">
-  <div class="wrap">
-    <div class="head"><span class="num">10</span><h2 class="h1">Toward an Awwwards site</h2><p class="muted">Awwwards juries score Design 40%, Usability 30%, Creativity 20% and Content 10%. The usability and engineering work is already done. These suggestions target the other three, in order of impact.</p></div>
-    <div class="sugg">
-      <article class="top"><span class="n">01</span><div><h3>Make Built and Seen two worlds</h3><p>Built is a blueprint: grid lines, mono numerals, precise linear motion, turquoise. Seen is a lens: full bleed film, grain, letterbox, slow cinematic easing, amber. The shell, the V and the tokens stay shared. This is the strongest idea the brand already has.</p><span class="imp">Highest impact</span></div></article>
-      <article class="top"><span class="n">02</span><div><h3>Real art direction, not placeholders</h3><p>Shoot the team and studio in Yemen: hands, screens, sets, light. Use real case study footage. Awwwards rejects gradient covers instantly, and Content is scored on its own.</p><span class="imp">Highest impact</span></div></article>
-      <article class="top"><span class="n">03</span><div><h3>Arabic typography as the hero</h3><p>Let Arabic lead a typographic moment that Latin sites can’t copy, such as kashida that stretches with scroll (no letter spacing involved), or يُبنى and يُرى interlocking at display‑1. Think about a licensed Arabic display face (29LT or Fustat style) for a signature voice.</p><span class="imp">Distinctive</span></div></article>
-      <article><span class="n">04</span><div><h3>Break the section rhythm</h3><p>Use the eyebrow pattern in only one of three sections. Mix full bleed, asymmetric 5/7 splits, marginalia, oversized numerals and pinned horizontal reels, so no two consecutive sections share a shape.</p><span class="imp">Design score</span></div></article>
-      <article><span class="n">05</span><div><h3>A facet page transition</h3><p>Carry the V cut across routes: a diagonal facet wipe in the door color, mirrored in RTL, at full only. Pages would feel like one continuous object (Locomotive‑level).</p><span class="imp">Creativity</span></div></article>
-      <article><span class="n">06</span><div><h3>Work page with live previews</h3><p>On hover, play a muted 3s loop with a slight WebGL displacement. Add a list or grid toggle. The case study opens from the card rect (a view transition), as Pentagram meets Active Theory.</p><span class="imp">Creativity</span></div></article>
-      <article><span class="n">07</span><div><h3>Custom iconography</h3><p>Replace the outline Phosphor cube and eye on the door heroes with drawn 3D facets built from the V geometry. Generic icons are the fastest tell of a template.</p><span class="imp">Design score</span></div></article>
-      <article><span class="n">08</span><div><h3>Copy with a point of view</h3><p>Use claims only Future Vision can make, such as “Yemeni talent, Gulf standards”, delivery promises and real numbers. Cut the category labels like “Every technology service”.</p><span class="imp">Content score</span></div></article>
-      <article><span class="n">09</span><div><h3>A once‑per‑session intro</h3><p>Let the V assemble in under 1.2s and hand off to the hero. Make it skippable, never on repeat visits, and never at light or still. It sets the tone before the first scroll.</p><span class="imp">First impression</span></div></article>
-      <article><span class="n">10</span><div><h3>Keep the Developer Award in reach</h3><p>Keep the current budgets (5 font files, lazy GSAP, light level), so every addition stays mobile CWV “good”. That earns the separate Developer award that most flashy sites miss.</p><span class="imp">Already strong</span></div></article>
-    </div>
-  </div>
-</section>
+    <!-- TYPE -->
+    <section id="type">
+      <div class="wrap">
+        <div class="head">
+          <span class="num">03</span>
+          <h2 class="h1">Typography</h2>
+          <p class="muted">
+            Three self hosted faces. At most 5 font files in the first view.
+            Digits are Latin in both languages.
+          </p>
+        </div>
+        <div class="faces">
+          <div class="face facet">
+            <p
+              class="big"
+              style="font-family: var(--display); font-weight: 700"
+            >
+              Aa <span lang="ar">بب</span>
+            </p>
+            <b>Alexandria</b>
+            <p class="small muted">
+              Display levels, heading 1 and 2. Weights 600 and 700.
+            </p>
+          </div>
+          <div class="face facet">
+            <p class="big" lang="ar" style="font-weight: 600">أبجد</p>
+            <b>IBM Plex Sans Arabic</b>
+            <p class="small muted">
+              Arabic body and UI text. Weights 400 and 600, at least 1.7 line
+              height.
+            </p>
+          </div>
+          <div class="face facet">
+            <p
+              class="big"
+              style="font-family: &quot;IBM Plex Sans&quot;; font-weight: 600"
+            >
+              Aa 09
+            </p>
+            <b>IBM Plex Sans</b>
+            <p class="small muted">
+              Latin body, UI and every digit. Weights 400 and 600, one variable
+              file.
+            </p>
+          </div>
+        </div>
 
-<footer>
-  <div class="wrap">
-    <p class="sig"><span>Built to work.</span><br><span>Made to be seen.</span></p>
-    <p class="small muted" style="margin-block-start:1.5rem">Generated from design.md and globals.css · The live components are at /en/design in development.</p>
-  </div>
-</footer>
-</body>
+        <div style="margin-block-start: 3rem">
+          <div class="scale-row">
+            <code class="num">display-1 · 44–112px</code>
+            <p class="d1">Made to be seen</p>
+            <p class="d1 ar" lang="ar" dir="rtl">ما يُرى</p>
+          </div>
+          <div class="scale-row">
+            <code class="num">display-2 · 36–72px</code>
+            <p class="d2">Built to work</p>
+            <p class="d2 ar" lang="ar" dir="rtl">ما يُبنى</p>
+          </div>
+          <div class="scale-row">
+            <code class="num">heading-1 · 32–52px</code>
+            <p class="h1">Two doors, one studio</p>
+            <p class="h1 ar" lang="ar" dir="rtl">بابان، واستوديو واحد</p>
+          </div>
+          <div class="scale-row">
+            <code class="num">heading-2 · 26–40px</code>
+            <p class="h2">Selected work</p>
+            <p class="h2 ar" lang="ar" dir="rtl">أعمال مختارة</p>
+          </div>
+          <div class="scale-row">
+            <code class="num">heading-3 · 22–30px</code>
+            <p class="h3">How we work</p>
+            <p class="h3 ar" lang="ar" dir="rtl" style="line-height: 1.5">
+              كيف نعمل
+            </p>
+          </div>
+          <div class="scale-row">
+            <code class="num">body-lg · 18–20px</code>
+            <p class="lg">
+              We build websites and apps that keep working, and make the films
+              people remember.
+            </p>
+            <p class="lg ar" lang="ar" dir="rtl" style="line-height: 1.8">
+              نبني مواقع وتطبيقات تبقى تعمل، ونصنع أفلامًا يتذكرها الناس.
+            </p>
+          </div>
+          <div class="scale-row">
+            <code class="num">caption · 13px</code>
+            <p>
+              <span class="eyebrow" style="color: var(--turq-400)"
+                >Eyebrow · uppercase, 0.08em</span
+              >
+            </p>
+            <p class="cap ar" lang="ar" dir="rtl">
+              بدون تباعد للأحرف في العربية
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SPACE -->
+    <section id="space" style="background: var(--ink-900)">
+      <div class="wrap">
+        <div class="head">
+          <span class="num">04</span>
+          <h2 class="h1">Spacing and layout</h2>
+          <p class="muted">
+            Tailwind’s 0.25rem step, a fluid gutter, fluid section padding and
+            two container widths. Breakpoints at 40, 48, 64 and 80rem.
+          </p>
+        </div>
+        <div class="space">
+          <div>
+            <code class="num">--spacing · 4px</code
+            ><span class="bar" style="inline-size: 4px"></span>
+          </div>
+          <div>
+            <code class="num">gutter · 16–48px</code
+            ><span class="bar" style="inline-size: var(--gutter)"></span>
+          </div>
+          <div>
+            <code class="num">section · 64–160px</code
+            ><span class="bar" style="inline-size: var(--section)"></span>
+          </div>
+          <div>
+            <code class="num">prose · 42rem</code
+            ><span class="bar" style="inline-size: min(42rem, 100%)"></span>
+          </div>
+          <div>
+            <code class="num">site · 88rem</code
+            ><span class="bar" style="inline-size: 100%"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FACETS -->
+    <section id="facets">
+      <div class="wrap">
+        <div class="head">
+          <span class="num">05</span>
+          <h2 class="h1">The V facets</h2>
+          <p class="muted">
+            Quiet details taken from the V in the logo. A 45° cut on the inline
+            end, block start corner, and an angle line at 30°. Both mirror in
+            Arabic.
+          </p>
+        </div>
+        <div class="facets">
+          <div class="demo facet">
+            <div>
+              <span class="eyebrow">Card · facet-lg (2rem)</span>
+              <p class="h2" style="margin-block-start: 1rem">
+                A case study card with the cut corner.
+              </p>
+            </div>
+            <div
+              style="
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.75rem;
+                align-items: center;
+              "
+            >
+              <a class="btn facet" href="#facets">Request a quote →</a>
+              <a class="btn sec facet" href="#facets">See the work</a>
+            </div>
+          </div>
+          <div class="demo facet" dir="rtl" lang="ar">
+            <div>
+              <span class="eyebrow" style="letter-spacing: 0"
+                >بطاقة · بالعربية</span
+              >
+              <p class="h2" style="margin-block-start: 1rem; line-height: 1.45">
+                القَطع ينعكس في اليسار.
+              </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem">
+              <span class="tag b facet">تقنية</span
+              ><span class="tag s facet">إعلام</span>
+            </div>
+          </div>
+          <div class="demo" style="border: 1px solid var(--line-subtle)">
+            <div>
+              <span class="eyebrow">Divider · 30° step</span>
+              <svg
+                class="divider"
+                viewBox="0 0 400 28"
+                preserveAspectRatio="none"
+                style="inline-size: 100%; margin-block-start: 1.5rem"
+                aria-hidden="true"
+              >
+                <path
+                  d="M0 24 H180 L196 4 H400"
+                  fill="none"
+                  stroke="#24403F"
+                  stroke-width="1.5"
+                />
+              </svg>
+            </div>
+            <p class="small muted">
+              Facet cuts sit on background layers, never on the focusable
+              element, so the focus ring is never clipped. Under forced colors
+              they become a square 1px border.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPONENTS -->
+    <section id="components" style="background: var(--ink-900)">
+      <div class="wrap">
+        <div class="head">
+          <span class="num">06</span>
+          <h2 class="h1">Components</h2>
+          <p class="muted">
+            In <code>src/components/ui/</code>. Core and content components are
+            server components and ship no JavaScript. Forms and overlays use
+            React Aria.
+          </p>
+        </div>
+        <div class="comps">
+          <div>
+            <b>Core</b>
+            <ul>
+              <li>Container</li>
+              <li>Section</li>
+              <li>Heading</li>
+              <li>Text</li>
+              <li>Button</li>
+              <li>TriggerButton</li>
+              <li>TextLink</li>
+              <li>Icon</li>
+              <li>SkipLink</li>
+              <li>ThemeToggle</li>
+              <li>Wordmark</li>
+            </ul>
+          </div>
+          <div data-door="seen">
+            <b>Content</b>
+            <ul>
+              <li>Card</li>
+              <li>MediaFrame</li>
+              <li>Stat · StatRow</li>
+              <li>Tag</li>
+              <li>FacetDivider</li>
+              <li>Disclosure</li>
+            </ul>
+          </div>
+          <div>
+            <b>Forms · Overlays</b>
+            <ul>
+              <li>TextField</li>
+              <li>SelectField</li>
+              <li>CheckboxField</li>
+              <li>Dialog</li>
+              <li>MediaDialog</li>
+              <li>Menu</li>
+              <li>UiProvider</li>
+            </ul>
+          </div>
+          <div data-door="seen">
+            <b>Media · Motion</b>
+            <ul>
+              <li>SanityImage</li>
+              <li>VideoPlayer</li>
+              <li>AmbientVideo</li>
+              <li>VHero</li>
+              <li>Reveal</li>
+              <li>SplitHeadline</li>
+              <li>PinSection</li>
+              <li>Magnetic</li>
+              <li>MediaCursor</li>
+              <li>PageTransition</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MOTION -->
+    <section id="motion">
+      <div class="wrap">
+        <div class="head">
+          <span class="num">07</span>
+          <h2 class="h1">Motion</h2>
+          <p class="muted">
+            Three levels picked per visitor. Only opacity and transform animate.
+            GSAP and Lenis load at <b>full</b> only, after idle.
+          </p>
+        </div>
+        <div class="levels">
+          <div class="facet">
+            <span class="eyebrow">Full</span>
+            <p class="small muted" style="margin-block-start: 1rem">
+              Lenis smooth scroll, GSAP scroll entries, split headlines, pinned
+              tracks, magnetic buttons, the 3D V and the hero clip. For devices
+              with no weak signal.
+            </p>
+          </div>
+          <div class="facet">
+            <span class="eyebrow">Light</span>
+            <p class="small muted" style="margin-block-start: 1rem">
+              Hover and focus transitions, CSS scroll reveals and the page
+              crossfade, with no motion JavaScript. For slow networks, Save‑Data
+              and devices with 4 GB of memory or less.
+            </p>
+          </div>
+          <div class="facet">
+            <span class="eyebrow">Still</span>
+            <p class="small muted" style="margin-block-start: 1rem">
+              Nothing moves, and everything is in its final state. Used for
+              reduced motion. Visitors can choose Auto, Light or Full.
+            </p>
+          </div>
+        </div>
+        <div
+          class="motion-demo"
+          tabindex="0"
+          style="margin-block-start: 2rem"
+          aria-label="Hover or focus to play the motion tokens"
+        >
+          <p class="cap muted">
+            Hover or focus here to play the duration tokens
+          </p>
+          <div
+            style="
+              display: grid;
+              grid-template-columns: 9rem 1fr;
+              gap: 0 1rem;
+              align-items: end;
+            "
+          >
+            <code class="num">fast · 200ms</code>
+            <div class="track fast"><i></i></div>
+            <code class="num">page · 320ms</code>
+            <div class="track page"><i></i></div>
+            <code class="num">reveal · 700ms</code>
+            <div class="track reveal"><i></i></div>
+            <code class="num">headline · 900ms</code>
+            <div class="track head"><i></i></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RULES -->
+    <section id="rules" style="background: var(--ink-900)">
+      <div class="wrap">
+        <div class="head">
+          <span class="num">08</span>
+          <h2 class="h1">Usage rules</h2>
+          <p class="muted">
+            Enforced by lint, contrast tests and Playwright with axe.
+          </p>
+        </div>
+        <div class="rules">
+          <p>
+            Use semantic tokens only in components. Primitives and hex values
+            belong in <code>globals.css</code> alone.
+          </p>
+          <p>
+            Use logical directions only (<code>ms me ps pe start end</code>).
+            Lint rejects left and right.
+          </p>
+          <p>
+            Accent, turquoise and coral are never text, or a control’s only
+            boundary, on the light tone.
+          </p>
+          <p>
+            No letter spacing on Arabic. Negative tracking is for Latin display
+            text only.
+          </p>
+          <p>
+            Digits are Latin. Numbers, phones and URLs inside Arabic sit in a
+            <code>&lt;bdi dir="ltr"&gt;</code>.
+          </p>
+          <p>
+            No empty boxes, placeholder images, fake numbers or links to
+            <code>#</code>.
+          </p>
+          <p>
+            Images go through SanityImage, videos through VideoPlayer and clips
+            through AmbientVideo.
+          </p>
+          <p>
+            Only one <code>lcp</code> image per page. Never a reveal on the hero
+            or the largest first paint.
+          </p>
+          <p>
+            The focus ring is 2px with a 2px offset, at 3:1 or more. Never clip
+            a focusable element.
+          </p>
+          <p>No prices anywhere. The primary action is “Request a quote”.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VERDICT -->
+    <section id="verdict" data-tone="light">
+      <div class="wrap">
+        <div class="head">
+          <span class="num" style="color: var(--slate-800)">09</span>
+          <h2 class="h1">AI‑slop score</h2>
+          <p class="muted">
+            0 means unmistakably art directed. 10 means it could be any AI
+            generated agency site. Scored from the live build on 18 Dec 2026
+            (seed content).
+          </p>
+        </div>
+        <div class="verdict">
+          <div>
+            <p class="score">5<small>/10</small></p>
+            <p
+              class="h3"
+              style="margin-block-start: 1.5rem; max-inline-size: 22ch"
+            >
+              The engineering is excellent. The look is still mostly template.
+            </p>
+            <p class="muted" style="margin-block-start: 1rem">
+              The rules are stricter than most studios’ (contrast tests, Arabic
+              first, motion levels, honesty rules). But on screen, most pages
+              follow one pattern: eyebrow, big heading, muted line, card grid.
+              Only the hero breaks it.
+            </p>
+          </div>
+          <div>
+            <div class="meter" role="list">
+              <div role="listitem">
+                <span>Color palette</span
+                ><span class="bar"><b style="inline-size: 30%"></b></span
+                ><em>3</em>
+              </div>
+              <div role="listitem">
+                <span>Typography</span
+                ><span class="bar"><b style="inline-size: 45%"></b></span
+                ><em>4.5</em>
+              </div>
+              <div role="listitem">
+                <span>Layout rhythm</span
+                ><span class="bar"
+                  ><b class="hi" style="inline-size: 70%"></b></span
+                ><em>7</em>
+              </div>
+              <div role="listitem">
+                <span>Copy and headings</span
+                ><span class="bar"
+                  ><b class="hi" style="inline-size: 60%"></b></span
+                ><em>6</em>
+              </div>
+              <div role="listitem">
+                <span>Signature moments</span
+                ><span class="bar"><b style="inline-size: 40%"></b></span
+                ><em>4</em>
+              </div>
+              <div role="listitem">
+                <span>Imagery (now)</span
+                ><span class="bar"
+                  ><b class="hi" style="inline-size: 80%"></b></span
+                ><em>8</em>
+              </div>
+              <div role="listitem">
+                <span>Motion</span
+                ><span class="bar"><b style="inline-size: 40%"></b></span
+                ><em>4</em>
+              </div>
+              <div role="listitem">
+                <span>Built vs Seen identity</span
+                ><span class="bar"
+                  ><b class="hi" style="inline-size: 70%"></b></span
+                ><em>7</em>
+              </div>
+            </div>
+            <div class="why">
+              <div>
+                <h3>What reads as crafted</h3>
+                <ul>
+                  <li>
+                    An owned palette: teal and amber, not the default purple
+                    gradient
+                  </li>
+                  <li>Arabic designed for, not mirrored</li>
+                  <li>The V facet language and the 3D V hero</li>
+                  <li>Square, shadowless and disciplined</li>
+                  <li>Header island and the footer signature</li>
+                </ul>
+              </div>
+              <div>
+                <h3>What reads as AI‑generic</h3>
+                <ul>
+                  <li>An eyebrow with an angle line on almost every section</li>
+                  <li>Two‑up cards with a round arrow link, repeated</li>
+                  <li>
+                    Built and Seen pages are one template with a color swap and
+                    an outline icon
+                  </li>
+                  <li>Gradient placeholder covers, and “[Test]” copy</li>
+                  <li>
+                    Stock style headings (“Two doors, one studio”, “Every
+                    technology service”)
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AWWWARDS -->
+    <section id="awwwards">
+      <div class="wrap">
+        <div class="head">
+          <span class="num">10</span>
+          <h2 class="h1">Toward an Awwwards site</h2>
+          <p class="muted">
+            Awwwards juries score Design 40%, Usability 30%, Creativity 20% and
+            Content 10%. The usability and engineering work is already done.
+            These suggestions target the other three, in order of impact.
+          </p>
+        </div>
+        <div class="sugg">
+          <article class="top">
+            <span class="n">01</span>
+            <div>
+              <h3>Make Built and Seen two worlds</h3>
+              <p>
+                Built is a blueprint: grid lines, mono numerals, precise linear
+                motion, turquoise. Seen is a lens: full bleed film, grain,
+                letterbox, slow cinematic easing, amber. The shell, the V and
+                the tokens stay shared. This is the strongest idea the brand
+                already has.
+              </p>
+              <span class="imp">Highest impact</span>
+            </div>
+          </article>
+          <article class="top">
+            <span class="n">02</span>
+            <div>
+              <h3>Real art direction, not placeholders</h3>
+              <p>
+                Shoot the team and studio in Yemen: hands, screens, sets, light.
+                Use real case study footage. Awwwards rejects gradient covers
+                instantly, and Content is scored on its own.
+              </p>
+              <span class="imp">Highest impact</span>
+            </div>
+          </article>
+          <article class="top">
+            <span class="n">03</span>
+            <div>
+              <h3>Arabic typography as the hero</h3>
+              <p>
+                Let Arabic lead a typographic moment that Latin sites can’t
+                copy, such as kashida that stretches with scroll (no letter
+                spacing involved), or يُبنى and يُرى interlocking at display‑1.
+                Think about a licensed Arabic display face (29LT or Fustat
+                style) for a signature voice.
+              </p>
+              <span class="imp">Distinctive</span>
+            </div>
+          </article>
+          <article>
+            <span class="n">04</span>
+            <div>
+              <h3>Break the section rhythm</h3>
+              <p>
+                Use the eyebrow pattern in only one of three sections. Mix full
+                bleed, asymmetric 5/7 splits, marginalia, oversized numerals and
+                pinned horizontal reels, so no two consecutive sections share a
+                shape.
+              </p>
+              <span class="imp">Design score</span>
+            </div>
+          </article>
+          <article>
+            <span class="n">05</span>
+            <div>
+              <h3>A facet page transition</h3>
+              <p>
+                Carry the V cut across routes: a diagonal facet wipe in the door
+                color, mirrored in RTL, at full only. Pages would feel like one
+                continuous object (Locomotive‑level).
+              </p>
+              <span class="imp">Creativity</span>
+            </div>
+          </article>
+          <article>
+            <span class="n">06</span>
+            <div>
+              <h3>Work page with live previews</h3>
+              <p>
+                On hover, play a muted 3s loop with a slight WebGL displacement.
+                Add a list or grid toggle. The case study opens from the card
+                rect (a view transition), as Pentagram meets Active Theory.
+              </p>
+              <span class="imp">Creativity</span>
+            </div>
+          </article>
+          <article>
+            <span class="n">07</span>
+            <div>
+              <h3>Custom iconography</h3>
+              <p>
+                Replace the outline Phosphor cube and eye on the door heroes
+                with drawn 3D facets built from the V geometry. Generic icons
+                are the fastest tell of a template.
+              </p>
+              <span class="imp">Design score</span>
+            </div>
+          </article>
+          <article>
+            <span class="n">08</span>
+            <div>
+              <h3>Copy with a point of view</h3>
+              <p>
+                Use claims only Future Vision can make, such as “Yemeni talent,
+                Gulf standards”, delivery promises and real numbers. Cut the
+                category labels like “Every technology service”.
+              </p>
+              <span class="imp">Content score</span>
+            </div>
+          </article>
+          <article>
+            <span class="n">09</span>
+            <div>
+              <h3>A once‑per‑session intro</h3>
+              <p>
+                Let the V assemble in under 1.2s and hand off to the hero. Make
+                it skippable, never on repeat visits, and never at light or
+                still. It sets the tone before the first scroll.
+              </p>
+              <span class="imp">First impression</span>
+            </div>
+          </article>
+          <article>
+            <span class="n">10</span>
+            <div>
+              <h3>Keep the Developer Award in reach</h3>
+              <p>
+                Keep the current budgets (5 font files, lazy GSAP, light level),
+                so every addition stays mobile CWV “good”. That earns the
+                separate Developer award that most flashy sites miss.
+              </p>
+              <span class="imp">Already strong</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap">
+        <p class="sig">
+          <span>Built to work.</span><br /><span>Made to be seen.</span>
+        </p>
+        <p class="small muted" style="margin-block-start: 1.5rem">
+          Generated from design.md and globals.css · The live components are at
+          /en/design in development.
+        </p>
+      </div>
+    </footer>
+  </body>
 </html>
