@@ -1,5 +1,4 @@
-import type { ServiceGlyph as ServiceGlyphName } from "@/lib/brand/glyph-names";
-import { serviceGlyphsFor } from "@/lib/brand/glyph-names";
+import { isServiceGlyph } from "@/lib/brand/glyph-names";
 
 import { IconSvg, type IconBaseProps, type IconSize } from "./icon-svg";
 import {
@@ -36,14 +35,6 @@ export function BrandIcon({
   );
 }
 
-const services = new Set<string>([
-  ...serviceGlyphsFor("built"),
-  ...serviceGlyphsFor("seen"),
-]);
-
-const isService = (name: string | null | undefined): name is ServiceGlyphName =>
-  Boolean(name && services.has(name));
-
 /**
  * A service's icon, or its door's when it has none. A stored name that is
  * not a service icon (an old or mistyped value) also falls back to the door,
@@ -62,7 +53,7 @@ export function ServiceGlyph({
 }) {
   return (
     <BrandIcon
-      name={isService(glyph) ? glyph : side}
+      name={isServiceGlyph(glyph) ? glyph : side}
       size={size}
       className={className}
     />

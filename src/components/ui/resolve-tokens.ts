@@ -11,10 +11,7 @@ import { colorTokens } from "@/lib/cn";
  */
 export const worldColorTokens = [
   "drawing-line",
-  "drawing-face",
   "drawing-label",
-  "art-line",
-  "art-note",
   "iris-ring",
   "letterbox",
   "icon-accent",

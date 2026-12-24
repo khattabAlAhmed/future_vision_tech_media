@@ -82,22 +82,21 @@ describe("the source of each picture", () => {
 
 describe("a set of pictures from one scene", () => {
   // covers: AC-R5, AC-R8 (spec 0021.1)
-  it("marks each picture by which one of the set it is", () => {
-    const stages = pieces.filter((piece) => piece.scene === "built-process");
-    expect(stages.map((piece) => piece.variant)).toEqual([1, 2, 3, 4, 5, 6]);
+  it.each([
+    ["built-process", [1, 2, 3, 4, 5, 6]],
+    // The seventh is `not-found`: the same window, its glass on the floor.
+    ["seen-process", [1, 2, 3, 4, 5, 6, 7]],
+  ])("marks each picture of %s by which one it is", (scene, variants) => {
+    const stages = pieces.filter((piece) => piece.scene === scene);
+    expect(stages.map((piece) => piece.variant)).toEqual(variants);
     expect(new Set(stages.map(sourceHash)).size).toBe(stages.length);
   });
 });
 
 describe("the error page's own entry", () => {
   // covers: AC-R11 (spec 0021.1): the client code never holds the manifest
-  it("is the manifest's entry for that piece, or nothing yet", () => {
-    const name: string = "error";
-    if (!isRendered(name)) {
-      expect(errorFiles.piece).toBeNull();
-      return;
-    }
-    const { dark, light } = renderedPieces[name];
+  it("is the manifest's entry for that piece", () => {
+    const { dark, light } = renderedPieces.error;
     expect(errorFiles.piece).toEqual({
       dark: { avif: dark.avif, webp: dark.webp },
       light: { avif: light.avif, webp: light.webp },

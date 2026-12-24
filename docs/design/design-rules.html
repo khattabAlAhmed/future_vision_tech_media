@@ -183,10 +183,14 @@
       }
       .eyebrow::before {
         content: "";
-        inline-size: 1.1rem;
-        block-size: 2px;
-        background: var(--highlight);
-        transform: rotate(-30deg);
+        inline-size: 1.0625rem;
+        block-size: 0.5rem;
+        background: linear-gradient(
+          to right,
+          var(--highlight) 55%,
+          color-mix(in srgb, var(--highlight) 45%, var(--surface)) 55%
+        );
+        clip-path: polygon(0 100%, 65% 0, 100% 100%);
       }
       .num {
         font-family: var(--mono);
@@ -246,10 +250,15 @@
           0 100%
         );
       }
-      [dir="rtl"] .facet::before {
+      [dir="rtl"] .eyebrow::before {
+        transform: scaleX(-1);
+      }
+      [dir="rtl"] .facet::before,
+      .facet[dir="rtl"]::before {
         clip-path: polygon(var(--f) 0, 100% 0, 100% 100%, 0 100%, 0 var(--f));
       }
-      [dir="rtl"] .facet::after {
+      [dir="rtl"] .facet::after,
+      .facet[dir="rtl"]::after {
         clip-path: polygon(
           calc(var(--f) - 0.4px) 0,
           100% 0,
@@ -536,6 +545,32 @@
         block-size: 28px;
       }
 
+      /* pictures and icons */
+      .art-grid {
+        display: grid;
+        gap: 2rem;
+        margin-block-end: 3rem;
+      }
+      .art-grid img {
+        display: block;
+        inline-size: 100%;
+        block-size: auto;
+      }
+      .art-grid figcaption {
+        margin-block-start: 0.75rem;
+      }
+      .art-grid figure > div {
+        background: var(--surface);
+      }
+      @media (min-width: 48rem) {
+        .art-grid.two {
+          grid-template-columns: 1fr 1fr;
+        }
+        .art-grid.four {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+
       /* components */
       .comps {
         display: grid;
@@ -809,7 +844,7 @@
           </div>
           <div>
             Decided in<br /><span style="color: var(--ink)"
-              >Specs 0004, 0005, 0007, 0009, 0011, 0012</span
+              >Specs 0004, 0005, 0007, 0009, 0011, 0012, 0021</span
             >
           </div>
           <div>
@@ -821,9 +856,9 @@
         <nav class="toc" aria-label="Sections">
           <a href="#character">Character</a><a href="#color">Color</a
           ><a href="#type">Type</a><a href="#space">Space</a
-          ><a href="#facets">V facets</a><a href="#components">Components</a
-          ><a href="#motion">Motion</a><a href="#rules">Rules</a
-          ><a href="#verdict">AI‑slop score</a
+          ><a href="#facets">V facets</a><a href="#art">Pictures and icons</a
+          ><a href="#components">Components</a><a href="#motion">Motion</a
+          ><a href="#rules">Rules</a><a href="#verdict">AI‑slop score</a
           ><a href="#awwwards">Awwwards plan</a>
         </nav>
       </div>
@@ -851,8 +886,8 @@
           <div>
             <b>Square and flat</b
             ><span class="muted"
-              >Square corners and no shadows. Depth comes from a raised surface
-              and small cuts taken from the V.</span
+              >Square corners and no shadows. Depth comes from a raised surface,
+              small cuts taken from the V, and pictures lit by real light.</span
             >
           </div>
           <div>
@@ -865,8 +900,8 @@
           <div>
             <b>Two doors</b
             ><span class="muted"
-              >Built (ما يُبنى, tech) is marked in turquoise. Seen (ما يُرى,
-              media) is marked in the amber accent.</span
+              >Built (ما يُبنى, tech) is metal, brass and turquoise. Seen (ما
+              يُرى, media) is plaster, coloured glass and coral.</span
             >
           </div>
           <div>
@@ -1225,8 +1260,8 @@
           <h2 class="h1">The V facets</h2>
           <p class="muted">
             Quiet details taken from the V in the logo. A 45° cut on the inline
-            end, block start corner, and an angle line at 30°. Both mirror in
-            Arabic.
+            end, block start corner, and a small solid facet at the V’s own
+            35.7°. Both mirror in Arabic.
           </p>
         </div>
         <div class="facets">
@@ -1265,19 +1300,23 @@
           </div>
           <div class="demo" style="border: 1px solid var(--line-subtle)">
             <div>
-              <span class="eyebrow">Divider · 30° step</span>
+              <span class="eyebrow">Divider · 35.7° facet</span>
               <svg
                 class="divider"
-                viewBox="0 0 400 28"
-                preserveAspectRatio="none"
-                style="inline-size: 100%; margin-block-start: 1.5rem"
+                viewBox="0 0 300 24"
+                style="
+                  inline-size: 100%;
+                  block-size: auto;
+                  margin-block-start: 1.5rem;
+                "
                 aria-hidden="true"
               >
+                <path d="M0 20H75M97.3 4H300" fill="none" stroke="#24403F" />
+                <path d="M75 20L97.3 4L90 20Z" fill="#5EC6D0" />
                 <path
-                  d="M0 24 H180 L196 4 H400"
-                  fill="none"
-                  stroke="#24403F"
-                  stroke-width="1.5"
+                  d="M97.3 4L109 20H90Z"
+                  fill="#5EC6D0"
+                  fill-opacity=".45"
                 />
               </svg>
             </div>
@@ -1291,11 +1330,267 @@
       </div>
     </section>
 
+    <!-- PICTURES AND ICONS -->
+    <section id="art">
+      <div class="wrap">
+        <div class="head">
+          <span class="num">06</span>
+          <h2 class="h1">Pictures and icons</h2>
+          <p class="muted">
+            Large art is a scene written in code, rendered with real light on
+            our own machine and shipped as image files. Icons and small pieces
+            are drawn in code, in the same light. See all of it on
+            <code>/en/design/art</code> in development.
+          </p>
+        </div>
+        <div class="art-grid two">
+          <figure>
+            <div>
+              <img
+                src="../../public/art/r/built-emblem-dark-960.c51d421a9a.webp"
+                width="960"
+                height="720"
+                alt=""
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <b>Built, on dark</b>
+              <p class="small muted">
+                Teal metal, brass and amber. The V as a monument in a measuring
+                frame.
+              </p>
+            </figcaption>
+          </figure>
+          <figure>
+            <div>
+              <img
+                src="../../public/art/r/seen-emblem-dark-960.aa4c4a1ce2.webp"
+                width="960"
+                height="720"
+                alt=""
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <b>Seen, on dark</b>
+              <p class="small muted">
+                White plaster and coloured glass, with light passing through
+                onto the floor.
+              </p>
+            </figcaption>
+          </figure>
+          <figure>
+            <div data-tone="light">
+              <img
+                src="../../public/art/r/built-emblem-light-960.9838bef8b7.webp"
+                width="960"
+                height="720"
+                alt=""
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <b>Built, on light</b>
+              <p class="small muted">
+                Every picture has two versions. The browser loads only the one
+                it shows.
+              </p>
+            </figcaption>
+          </figure>
+          <figure>
+            <div data-tone="light">
+              <img
+                src="../../public/art/r/seen-emblem-light-960.fa4ce470cc.webp"
+                width="960"
+                height="720"
+                alt=""
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <b>Seen, on light</b>
+              <p class="small muted">
+                The picture ends in the page colour, so it needs no frame.
+              </p>
+            </figcaption>
+          </figure>
+        </div>
+        <div class="art-grid four">
+          <figure>
+            <div>
+              <img
+                src="../../public/art/r/web-dark-960.f7c74254bd.webp"
+                width="960"
+                height="720"
+                alt=""
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <b>Service scene</b>
+              <p class="small muted">
+                One for each of the 16 services. An editor’s image always wins
+                over it.
+              </p>
+            </figcaption>
+          </figure>
+          <figure>
+            <div>
+              <img
+                src="../../public/art/r/film-dark-960.7563e36360.webp"
+                width="960"
+                height="720"
+                alt=""
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <b>On a card</b>
+              <p class="small muted">
+                A card shows the whole 4:3 picture, uncropped.
+              </p>
+            </figcaption>
+          </figure>
+          <figure>
+            <div>
+              <img
+                src="../../public/art/r/number-built-dark-960.f8f5146819.webp"
+                width="960"
+                height="720"
+                alt=""
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <b>Numbers</b>
+              <p class="small muted">
+                A faint glass block behind the number. The number is plain text.
+              </p>
+            </figcaption>
+          </figure>
+          <figure>
+            <div>
+              <img
+                src="../../public/art/r/error-dark-960.33bc609659.webp"
+                width="960"
+                height="720"
+                alt=""
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <b>Page states</b>
+              <p class="small muted">
+                For the 404 page, the error page and an empty list. The text is
+                the message.
+              </p>
+            </figcaption>
+          </figure>
+        </div>
+        <div class="art-grid four">
+          <figure>
+            <div>
+              <img
+                src="../../public/art/r/built-process-2-dark-960.165c6c4ede.webp"
+                width="960"
+                height="720"
+                alt=""
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <b>Step 1</b>
+              <p class="small muted">
+                A process of four steps shows four of the six stages.
+              </p>
+            </figcaption>
+          </figure>
+          <figure>
+            <div>
+              <img
+                src="../../public/art/r/built-process-3-dark-960.a1039d9c1b.webp"
+                width="960"
+                height="720"
+                alt=""
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <b>Step 2</b>
+              <p class="small muted">
+                The pictures never mirror. The row follows the reading
+                direction.
+              </p>
+            </figcaption>
+          </figure>
+          <figure>
+            <div>
+              <img
+                src="../../public/art/r/built-process-5-dark-960.c5ce17fd67.webp"
+                width="960"
+                height="720"
+                alt=""
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <b>Step 3</b>
+              <p class="small muted">
+                A phone shows only the first step and the last.
+              </p>
+            </figcaption>
+          </figure>
+          <figure>
+            <div>
+              <img
+                src="../../public/art/r/built-process-6-dark-960.b84ebe745b.webp"
+                width="960"
+                height="720"
+                alt=""
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <b>Step 4</b>
+              <p class="small muted">
+                The last step always shows the finished piece.
+              </p>
+            </figcaption>
+          </figure>
+        </div>
+        <div class="rules">
+          <p>
+            One light, from the upper left, in every picture, every icon and the
+            country map.
+          </p>
+          <p>
+            No words and no numbers inside a picture. The page text carries
+            every fact.
+          </p>
+          <p>
+            Icons are solid shapes on a 24 grid, with at most one part in the
+            accent: amber on Built and shared pages, coral on Seen pages.
+          </p>
+          <p>
+            Icon sizes are 16, 24, 32 and 48px. 16 is for interface icons only.
+          </p>
+          <p>
+            In Arabic the two arrows mirror, and every other picture and icon stays as it is.
+          </p>
+          <p>
+            Phosphor stays only for the logos of eight other companies, which
+            are never redrawn.
+          </p>
+        </div>
+      </div>
+    </section>
+
     <!-- COMPONENTS -->
     <section id="components" style="background: var(--ink-900)">
       <div class="wrap">
         <div class="head">
-          <span class="num">06</span>
+          <span class="num">07</span>
           <h2 class="h1">Components</h2>
           <p class="muted">
             In <code>src/components/ui/</code>. Core and content components are
@@ -1314,7 +1609,8 @@
               <li>Button</li>
               <li>TriggerButton</li>
               <li>TextLink</li>
-              <li>Icon</li>
+              <li>BrandIcon · ControlIcon</li>
+              <li>ServiceGlyph</li>
               <li>SkipLink</li>
               <li>ThemeToggle</li>
               <li>Wordmark</li>
@@ -1346,6 +1642,7 @@
           <div data-door="seen">
             <b>Media · Motion</b>
             <ul>
+              <li>RenderedArt · ArtTrigger</li>
               <li>SanityImage</li>
               <li>VideoPlayer</li>
               <li>AmbientVideo</li>
@@ -1366,7 +1663,7 @@
     <section id="motion">
       <div class="wrap">
         <div class="head">
-          <span class="num">07</span>
+          <span class="num">08</span>
           <h2 class="h1">Motion</h2>
           <p class="muted">
             Three levels picked per visitor. Only opacity and transform animate.
@@ -1432,7 +1729,7 @@
     <section id="rules" style="background: var(--ink-900)">
       <div class="wrap">
         <div class="head">
-          <span class="num">08</span>
+          <span class="num">09</span>
           <h2 class="h1">Usage rules</h2>
           <p class="muted">
             Enforced by lint, contrast tests and Playwright with axe.
@@ -1484,12 +1781,12 @@
     <section id="verdict" data-tone="light">
       <div class="wrap">
         <div class="head">
-          <span class="num" style="color: var(--slate-800)">09</span>
+          <span class="num" style="color: var(--slate-800)">10</span>
           <h2 class="h1">AI‑slop score</h2>
           <p class="muted">
             0 means unmistakably art directed. 10 means it could be any AI
             generated agency site. Scored from the live build on 18 Dec 2026
-            (seed content).
+            (seed content), before the new pictures and icons.
           </p>
         </div>
         <div class="verdict">
@@ -1595,7 +1892,7 @@
     <section id="awwwards">
       <div class="wrap">
         <div class="head">
-          <span class="num">10</span>
+          <span class="num">11</span>
           <h2 class="h1">Toward an Awwwards site</h2>
           <p class="muted">
             Awwwards juries score Design 40%, Usability 30%, Creativity 20% and
@@ -1684,13 +1981,13 @@
           <article>
             <span class="n">07</span>
             <div>
-              <h3>Custom iconography</h3>
+              <h3>Own pictures and icons</h3>
               <p>
-                Replace the outline Phosphor cube and eye on the door heroes
-                with drawn 3D facets built from the V geometry. Generic icons
-                are the fastest tell of a template.
+                Done in spec 0021. Every service has its own rendered scene, and
+                one icon family replaces the outline icons. Next, real client
+                images take the place of the scenes wherever we have them.
               </p>
-              <span class="imp">Design score</span>
+              <span class="imp">Done</span>
             </div>
           </article>
           <article>

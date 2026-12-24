@@ -336,7 +336,7 @@ test.describe("accessibility", () => {
     });
   }
 
-  // covers: AC-9 (spec 0020), AC-M8
+  // covers: AC-11 (spec 0021), AC-M8
   test("the art preview page shows every country, each map with its own ids", async ({
     page,
   }) => {
@@ -351,7 +351,7 @@ test.describe("accessibility", () => {
       ).toHaveCount(2);
     }
     const ids = await page
-      .locator("#maps [id], #maps-light [id]")
+      .locator("#maps [id]")
       .evaluateAll((els) => els.map((el) => el.id));
     expect(new Set(ids).size).toBe(ids.length);
   });

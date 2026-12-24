@@ -9,9 +9,8 @@ import {
   type StatePart,
 } from "./state-shapes";
 
-// The state icons (spec 0021.2, AC-I8), beside the old state art until the
-// rollout swaps them in. They keep what spec 0020.4 asks of them (AC-Y3 to
-// AC-Y5): each still drawing says its state by itself, the motion follows
+// The state icons (spec 0021.2, AC-I8). They keep what spec 0020.4 asks of
+// them (AC-Y3 to AC-Y5): each still drawing says its state by itself, the motion follows
 // the visitor's level (state-icons.css), and `ArtTrigger` starts and pauses
 // it through `data-art-state`, as it does for the pictures.
 

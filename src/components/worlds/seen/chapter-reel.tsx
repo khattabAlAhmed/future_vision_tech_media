@@ -1,7 +1,6 @@
 import Link from "next/link";
 
 import { SanityImage } from "@/components/media/sanity-image";
-import { isRendered } from "@/lib/brand/rendered-art";
 import type { ImageProjection } from "@/sanity/lib/image";
 
 import { ServiceGlyph } from "@/components/brand/icons/brand-icon";
@@ -9,7 +8,6 @@ import {
   hasScene,
   ServiceScene,
 } from "@/components/brand/scenes/service-scene";
-import type { Dictionary } from "@/lib/i18n/dictionary";
 import { Letterbox } from "./letterbox";
 
 export interface ReelFrame {
@@ -34,13 +32,10 @@ export function ChapterReel({
   id,
   frames,
   label,
-  art,
 }: {
   id: string;
   frames: readonly ReelFrame[];
   label: string;
-  /** `dictionary.art`: with it, a frame with no image shows its scene. */
-  art?: Dictionary["art"];
 }) {
   if (frames.length === 0) return null;
   return (
@@ -63,23 +58,15 @@ export function ChapterReel({
                 alt={frame.title ? "" : undefined}
               />
             </Letterbox>
-          ) : art && hasScene(frame.glyph) ? (
-            // A chapter with no image shows its scene's card crop (spec
-            // 0020.2, AC-S4), centred in the same 16:9 frame.
+          ) : hasScene(frame.glyph) ? (
+            // A chapter with no image shows its scene, whole, in the middle
+            // of the same 16:9 frame (spec 0021.1, AC-R6, AC-R7).
             <Letterbox ratio="16/9">
               <div className="flex size-full items-center justify-center bg-surface">
                 <ServiceScene
                   glyph={frame.glyph}
-                  words={art}
-                  rendering="lit"
-                  crop
-                  deferred
-                  // A rendered picture shows whole, never as a square slice.
-                  className={
-                    isRendered(frame.glyph)
-                      ? "aspect-[4/3] h-full"
-                      : "aspect-square h-full w-auto"
-                  }
+                  sizes="(min-width: 48rem) 21rem, 60vw"
+                  className="aspect-[4/3] h-full"
                 />
               </div>
             </Letterbox>

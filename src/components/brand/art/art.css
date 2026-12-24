@@ -1,700 +1,13 @@
 /*
- * The art system's motion and interaction (spec 0020, AC-2, AC-4, AC-5;
- * spec 0020.1, AC-K3). Imported once from globals.css.
+ * The look and the motion of the pictures and the small drawn pieces round
+ * them (spec 0021). Imported once from globals.css.
  *
- * The finished frame is every element's own style. The start frame applies
+ * The finished picture is every element's own style. The start frame applies
  * only under html[data-motion="full"|"light"] while the piece is still
  * `rest`, so without JavaScript, at `still`, with no level written, or with
- * reduced motion, the art shows finished. Entrances run once the trigger
- * writes `in` (and keep their end frame on `out`); idle loops pause on
- * `out`. Every colour is a CSS variable from globals.css.
+ * reduced motion, the art shows finished. The state icons have their own
+ * file, icons/state-icons.css, and the maps have map.css.
  */
-
-@layer components {
-  .art-box {
-    container-type: inline-size;
-    inline-size: 100%;
-  }
-
-  .art-box-hero {
-    max-inline-size: 960px;
-  }
-
-  .art {
-    display: block;
-    inline-size: 100%;
-    block-size: auto;
-    overflow: hidden;
-  }
-
-  .art .art-fill {
-    stroke: none;
-  }
-
-  .art .art-draw {
-    fill: none;
-    stroke-width: var(--art-stroke);
-    stroke-linejoin: miter;
-    stroke-linecap: butt;
-    vector-effect: non-scaling-stroke;
-  }
-
-  /* Drawn (Built and shared pages): linework, amber notes, the V's tones. */
-  .art-drawn .t-light,
-  .art-drawn .t-glass-1,
-  .art-drawn .t-glass-3,
-  .art-drawn .t-glass-5 {
-    fill: var(--art-face-light);
-  }
-
-  .art-drawn .t-dark,
-  .art-drawn .t-glass-2,
-  .art-drawn .t-glass-4 {
-    fill: var(--art-face-dark);
-  }
-
-  .art .t-lead {
-    fill: var(--art-lead);
-  }
-
-  .art-drawn .s-line {
-    stroke: var(--art-line);
-  }
-
-  .art .s-note {
-    stroke: var(--art-note);
-  }
-
-  .art .s-lead {
-    stroke: var(--art-lead);
-  }
-
-  .art-drawn .art-label {
-    font-family: var(--font-mono);
-    font-size: 13px;
-    fill: var(--art-note);
-  }
-
-  .art-box-hero .art-drawn .art-label {
-    font-size: 17px;
-  }
-
-  /* Lit (Seen pages): glass panes at 85% in ground coloured lead lines. */
-  .art-lit .art-fill {
-    fill-opacity: 0.85;
-  }
-
-  .art-lit .t-light,
-  .art-lit .t-glass-3 {
-    fill: var(--art-glass-3);
-  }
-
-  .art-lit .t-dark,
-  .art-lit .t-glass-4 {
-    fill: var(--art-glass-4);
-  }
-
-  .art-lit .t-glass-1 {
-    fill: var(--art-glass-1);
-  }
-
-  .art-lit .t-glass-2 {
-    fill: var(--art-glass-2);
-  }
-
-  .art-lit .t-glass-5 {
-    fill: var(--art-glass-5);
-    stroke: var(--art-glass-5-edge);
-  }
-
-  .art-lit .s-line {
-    stroke: var(--art-lead);
-  }
-
-  .art-lit .art-label {
-    font-family: var(--font-sans);
-    font-weight: 600;
-    font-size: 13px;
-    fill: var(--ink);
-  }
-
-  .art-glow {
-    transform-box: view-box;
-    transform-origin: center;
-  }
-
-  .art-glow .art-fill {
-    fill-opacity: 1;
-  }
-
-  .art-glow-1 {
-    opacity: 0.12;
-    transform: scale(1.04);
-  }
-
-  .art-glow-2 {
-    opacity: 0.06;
-    transform: scale(1.08);
-  }
-
-  /*
-   * Labels follow the reading direction: a `west` label sits to the left of
-   * its leader in both directions, so its anchor flips with the nearest
-   * `dir` (custom properties inherit from it; `:dir()` is compiled into
-   * language checks, which would follow the page language instead).
-   */
-  [dir="ltr"] {
-    --art-west: end;
-    --art-east: start;
-  }
-
-  [dir="rtl"] {
-    --art-west: start;
-    --art-east: end;
-  }
-
-  .art-label[data-side="west"] {
-    text-anchor: var(--art-west, end);
-  }
-
-  .art-label[data-side="east"] {
-    text-anchor: var(--art-east, start);
-  }
-
-  /* Below 640px wide, in art labels would fall under 11px: they hide. */
-  @container (width < 640px) {
-    .art-label {
-      display: none;
-    }
-  }
-
-  /* Motion. Start frames and entrances only without reduced motion. */
-  @media (prefers-reduced-motion: no-preference) {
-    html:is([data-motion="full"], [data-motion="light"])
-      .art[data-art-state="rest"]
-      .art-draw {
-      stroke-dasharray: 1;
-      stroke-dashoffset: 1;
-    }
-
-    html:is([data-motion="full"], [data-motion="light"])
-      .art[data-art-state="rest"]
-      :is(.art-fill, .art-label) {
-      opacity: 0;
-    }
-
-    html[data-motion="full"] .art:not([data-art-state="rest"]) {
-      --art-enter: 900ms;
-      --art-step: 90ms;
-      --art-cap: 900ms;
-    }
-
-    /* At light the whole entrance ends within 1200ms (spec 0020, AC-4). */
-    html[data-motion="light"] .art:not([data-art-state="rest"]) {
-      --art-enter: 500ms;
-      --art-step: 50ms;
-      --art-cap: 450ms;
-    }
-
-    html:is([data-motion="full"], [data-motion="light"])
-      .art:not([data-art-state="rest"])
-      .art-draw {
-      animation: art-draw var(--art-enter) var(--motion-ease-out) both;
-      animation-delay: min(calc(var(--i, 0) * var(--art-step)), var(--art-cap));
-    }
-
-    html:is([data-motion="full"], [data-motion="light"])
-      .art:not([data-art-state="rest"])
-      .art-fill {
-      animation: art-fade calc(var(--art-enter) * 0.5) var(--motion-ease-out)
-        both;
-      animation-delay: calc(
-        min(calc(var(--i, 0) * var(--art-step)), var(--art-cap)) +
-          var(--art-enter) * 0.4
-      );
-    }
-
-    html:is([data-motion="full"], [data-motion="light"])
-      .art:not([data-art-state="rest"])
-      .art-label:not(.art-facet-angle) {
-      animation: art-fade calc(var(--art-enter) * 0.4) var(--motion-ease-out)
-        both;
-      animation-delay: calc(var(--art-cap) + var(--art-enter) * 0.3);
-    }
-
-    .art[data-art-state="out"] .art-loop {
-      animation-play-state: paused;
-    }
-  }
-
-  @keyframes art-draw {
-    from {
-      stroke-dasharray: 1;
-      stroke-dashoffset: 1;
-    }
-
-    to {
-      stroke-dasharray: 1;
-      stroke-dashoffset: 0;
-    }
-  }
-
-  @keyframes art-fade {
-    from {
-      opacity: 0;
-    }
-
-    to {
-      opacity: 1;
-    }
-  }
-
-  /* Pointer reactions: CSS only, at full, with a fine pointer (AC-5). */
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    html[data-motion="full"] .art-web [data-part] {
-      transition: transform var(--motion-duration-page) var(--motion-ease-out);
-    }
-
-    html[data-motion="full"] .art-web:hover [data-part="layout"] {
-      transform: translateY(-16px);
-    }
-
-    html[data-motion="full"] .art-web:hover [data-part="code"] {
-      transform: translateY(16px);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .art,
-    .art * {
-      animation: none !important;
-      transition: none !important;
-    }
-  }
-}
-
-/*
- * A mark inside a button or any other facet control (spec 0020.1, AC-K4):
- * its solid facet follows the control's text colour, so it never fights
- * the control's own fill. An inherited property, not a rule on the facet, so
- * it also reaches a mark shown by reference (SpriteIcon).
- */
-.facet,
-button {
-  --mark-face: currentColor;
-}
-
-@layer components {
-  /* The process strip's labels read at the hero size (spec 0020.2, AC-S5). */
-  .art-process-strip .art-label {
-    font-size: 17px;
-  }
-
-  .art-process-strip .art-step-title {
-    font-family: var(--font-sans);
-  }
-
-  /* Scaled from the centre of a wide strip, the glow would drift off the outer nodes. */
-  .art-process-strip .art-glow {
-    display: none;
-  }
-
-  /* Numbers art (spec 0020.2, AC-S6): a facet behind, never on, the text. */
-  .number-facet polygon {
-    fill: var(--art-face-light);
-    opacity: 0.4;
-  }
-
-  /* Facet frames (spec 0020.2, AC-S7, AC-S8). */
-  .frame-clip {
-    clip-path: var(--frame-cut);
-  }
-
-  .frame-clip-hover {
-    clip-path: var(--frame-rest);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    html[data-motion="full"] .frame-clip-hover {
-      transition: clip-path var(--motion-duration-fast) var(--motion-ease-out);
-    }
-
-    html[data-motion="full"] .group:hover .frame-clip-hover {
-      clip-path: var(--frame-cut);
-    }
-  }
-
-  .corner-facet {
-    position: absolute;
-    z-index: 1;
-    width: 2.5rem;
-    height: auto;
-    overflow: visible;
-    pointer-events: none;
-  }
-
-  /* Folded over: the outside of the fold is in shade, the flap in light. */
-  .corner-facet-shade {
-    fill: color-mix(in srgb, currentColor 52%, var(--color-ink-950));
-  }
-
-  .corner-facet-lit {
-    fill: currentColor;
-  }
-
-  .corner-facet-built {
-    top: 0;
-    left: 0;
-    color: var(--color-amber-400);
-  }
-
-  .corner-facet-seen {
-    right: 0;
-    bottom: 0;
-    color: var(--color-coral-400);
-  }
-
-  /*
-   * Pattern tiles (spec 0021.2, AC-I9): cut pieces with uneven gaps. Trim is
-   * a mask over the line colour, so it follows the theme; glass keeps its
-   * own colours. Both sit under the content at 10% or less, so text contrast
-   * is unchanged. Glass rises from the section's foot and fades out before
-   * the top, so the art in front keeps a clear ground.
-   */
-  .art-pattern {
-    position: relative;
-    isolation: isolate;
-  }
-
-  .art-pattern::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    opacity: 0.08;
-  }
-
-  .art-pattern-trim::before {
-    background-color: var(--art-line);
-    mask-image: url("/art/trim.svg");
-    mask-size: 880px 620px;
-    opacity: 0.06;
-  }
-
-  .art-pattern-glass::before {
-    opacity: 0.1;
-    background-image: url("/art/glass.svg");
-    background-position: 0 100%;
-    background-size: 880px 620px;
-    mask-image: linear-gradient(to top, #000, transparent 75%);
-  }
-}
-
-/*
- * State art (spec 0020.4, AC-Y1 to AC-Y5): the logo itself apart, cracked,
- * waiting or whole again. Each piece hands its offsets over as --x0, --y0
- * and so on (states/parts.tsx), so the drawing and its motion share them.
- */
-@layer components {
-  .art-not-found [data-part="home"] {
-    opacity: 0.4;
-  }
-
-  :is(.art-not-found, .art-sent) [data-part="facet-0"] {
-    --x: var(--x0);
-    --y: var(--y0);
-  }
-
-  :is(.art-not-found, .art-sent) [data-part="facet-1"] {
-    --x: var(--x1);
-    --y: var(--y1);
-  }
-
-  :is(.art-not-found, .art-sent) [data-part="facet-2"] {
-    --x: var(--x2);
-    --y: var(--y2);
-  }
-
-  :is(.art-not-found, .art-sent) [data-part="facet-3"] {
-    --x: var(--x3);
-    --y: var(--y3);
-  }
-
-  .art-error [data-part="tip"],
-  .art-failed [data-part="facet-3"] {
-    --x: var(--x0);
-    --y: var(--y0);
-  }
-
-  /* One facet, two halves: each copy keeps its own side of the crack. */
-  .art-error [data-part="root"] {
-    clip-path: var(--root);
-  }
-
-  .art-error [data-part="tip"] {
-    clip-path: var(--tip);
-  }
-
-  .art-failed [data-part="facet-3"] .art-fill {
-    fill: var(--color-amber-400);
-  }
-
-  /*
-   * The slot's outline: five dashes a side, one bent round each corner. Its
-   * stroke scales, as dashes on one that does not are measured differently
-   * from browser to browser; at the 160px it is shown at that is 2px.
-   */
-  .art-empty-plate [data-part="slot"] .art-draw {
-    vector-effect: none;
-    stroke-width: calc(var(--art-stroke) * 4);
-    stroke-dasharray: 0.03 0.02;
-    stroke-dashoffset: 0.015;
-  }
-
-  /*
-   * With no motion a third is filled: the first of the three facets. Never
-   * the right wing alone, which would read as a tick before it is sent.
-   */
-  .art-sending [data-part^="facet-"] {
-    opacity: 0.35;
-  }
-
-  .art-sending [data-part="facet-0"] {
-    opacity: 1;
-  }
-
-  .art-loader [data-part^="facet-"] {
-    opacity: 0.6;
-  }
-
-  /* Too small for a glow: at 48px it would only blur the facets. */
-  :is(.art-loader, .art-sending) .art-glow {
-    display: none;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    /* A waiting state shows at once: it has no entrance to sit through. */
-    html:is([data-motion="full"], [data-motion="light"])
-      :is(.art-sending, .art-loader)[data-art-state]
-      .art-fill {
-      opacity: 1;
-      animation: none;
-    }
-
-    /*
-     * A mark is shown larger than its board, where a stroke that does not
-     * scale outgrows its dash and would stay broken: its rings fade in.
-     */
-    html:is([data-motion="full"], [data-motion="light"])
-      .art-box-mark
-      .art[data-art-state="rest"]
-      .art-draw {
-      stroke-dasharray: none;
-      opacity: 0;
-    }
-
-    html:is([data-motion="full"], [data-motion="light"])
-      .art-box-mark
-      .art:not([data-art-state="rest"])
-      .art-draw {
-      animation-name: art-fade;
-    }
-
-    html:is([data-motion="full"], [data-motion="light"])
-      .art-empty-plate[data-art-state="rest"]
-      [data-part="slot"]
-      .art-draw {
-      stroke-dasharray: 0.03 0.02;
-      stroke-dashoffset: 0.015;
-      opacity: 0;
-    }
-
-    html:is([data-motion="full"], [data-motion="light"])
-      .art-empty-plate:not([data-art-state="rest"])
-      [data-part="slot"]
-      .art-draw {
-      animation-name: art-fade;
-    }
-
-    /* The V comes apart, the tip breaks off, or the logo closes: once. */
-    html:is([data-motion="full"], [data-motion="light"])
-      :is(.art-not-found, .art-sent):not([data-art-state="rest"])
-      [data-part^="facet-"],
-    html:is([data-motion="full"], [data-motion="light"])
-      .art-error:not([data-art-state="rest"])
-      [data-part="tip"],
-    html:is([data-motion="full"], [data-motion="light"])
-      .art-failed:not([data-art-state="rest"])
-      [data-part="facet-3"] {
-      animation: state-settle calc(var(--art-enter) * 1.4)
-        var(--motion-ease-out) both;
-    }
-
-    /* Then, at full, each drifts part of the way home and out again. */
-    html[data-motion="full"]
-      .art-not-found:not([data-art-state="rest"])
-      [data-part^="facet-"],
-    html[data-motion="full"]
-      .art-error:not([data-art-state="rest"])
-      [data-part="tip"] {
-      animation:
-        state-settle calc(var(--art-enter) * 1.4) var(--motion-ease-out) both,
-        state-homeward 6s ease-in-out calc(var(--art-enter) * 1.8) infinite;
-    }
-
-    html[data-motion="full"]
-      :is(.art-sending, .art-loader):not([data-art-state="rest"])
-      [data-part^="facet-"] {
-      animation: state-fill 1.8s ease-in-out infinite both;
-      animation-delay: calc(var(--i, 0) * 0.25s);
-    }
-
-    /* The fourth facet stays out until the form is sent. */
-    html[data-motion="full"]
-      .art-sending:not([data-art-state="rest"])
-      [data-part="facet-3"] {
-      animation: none;
-    }
-
-    html[data-motion="light"]
-      .art-loader:not([data-art-state="rest"])
-      [data-part^="facet-"] {
-      animation: state-light 400ms var(--motion-ease-out) both;
-      animation-delay: calc(var(--i, 0) * 150ms);
-    }
-
-    /* The assistant's four states, at full only. */
-    html[data-motion="full"]
-      :is(
-        .art-assistant-idle,
-        .art-assistant-listening,
-        .art-assistant-thinking,
-        .art-assistant-speaking
-      )
-      [data-part] {
-      transform-box: view-box;
-      transform-origin: center;
-    }
-
-    html[data-motion="full"]
-      .art-assistant-idle:not([data-art-state="rest"])
-      [data-part="ring"] {
-      animation: state-breathe 4s ease-in-out infinite;
-    }
-
-    html[data-motion="full"]
-      .art-assistant-listening:not([data-art-state="rest"])
-      [data-part="ring"] {
-      animation: state-widen 1.6s var(--motion-ease-out) infinite;
-    }
-
-    html[data-motion="full"]
-      .art-assistant-thinking:not([data-art-state="rest"])
-      [data-part="orbit"] {
-      animation: state-orbit 3s linear infinite;
-    }
-
-    html[data-motion="full"]
-      .art-assistant-speaking:not([data-art-state="rest"])
-      [data-part="pupil"] {
-      animation: state-speak 1.2s ease-in-out infinite;
-    }
-
-    /* Off screen, every state loop pauses. */
-    html[data-motion="full"]
-      :is(
-        .art-not-found,
-        .art-error,
-        .art-sending,
-        .art-loader,
-        [data-art^="assistant-"]
-      )[data-art][data-art-state="out"]
-      [data-part] {
-      animation-play-state: paused;
-    }
-  }
-
-  @keyframes state-settle {
-    from {
-      transform: translate(var(--x), var(--y));
-    }
-
-    to {
-      transform: translate(0, 0);
-    }
-  }
-
-  @keyframes state-homeward {
-    0%,
-    100% {
-      transform: translate(0, 0);
-    }
-
-    50% {
-      transform: translate(calc(var(--x) * 0.65), calc(var(--y) * 0.65));
-    }
-  }
-
-  @keyframes state-fill {
-    0%,
-    100% {
-      opacity: 0.3;
-    }
-
-    25%,
-    60% {
-      opacity: 1;
-    }
-  }
-
-  @keyframes state-light {
-    from {
-      opacity: 0.15;
-    }
-  }
-
-  @keyframes state-breathe {
-    50% {
-      transform: scale(1.1);
-    }
-  }
-
-  @keyframes state-widen {
-    from {
-      transform: scale(0.76);
-    }
-
-    to {
-      transform: scale(1);
-    }
-  }
-
-  @keyframes state-orbit {
-    to {
-      transform: rotate(1turn);
-    }
-  }
-
-  @keyframes state-speak {
-    0%,
-    100% {
-      transform: scale(1);
-    }
-
-    20% {
-      transform: scale(0.72);
-    }
-
-    45% {
-      transform: scale(0.94);
-    }
-
-    65% {
-      transform: scale(0.64);
-    }
-  }
-}
 
 /*
  * Rendered pictures (spec 0021.1, AC-R6, AC-R13). Both theme versions are in
@@ -750,6 +63,16 @@ button {
 
     html[data-motion="light"] .rendered-art:not([data-art-state="rest"]) {
       animation: art-fade 400ms var(--motion-ease-out) both;
+    }
+  }
+
+  @keyframes art-fade {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
     }
   }
 
@@ -885,7 +208,7 @@ button {
     inline-size: calc(100% - 2 * var(--half-picture) + var(--process-gap));
     /* A stage is a picture, then 1.75rem of gap and number. */
     inset-block-start: calc((100% - 1.75rem) * 0.84);
-    border-block-start: 1px solid var(--art-line);
+    border-block-start: 1px solid var(--drawing-line);
   }
 
   .process-stage {
@@ -931,5 +254,92 @@ button {
   /* Arabic lines are taller, so the digits stand higher in theirs. */
   .number-block:lang(ar) {
     inset-block-end: 0.01em;
+  }
+}
+
+@layer components {
+  /* Facet frames (spec 0020.2, AC-S7, AC-S8). */
+  .frame-clip {
+    clip-path: var(--frame-cut);
+  }
+
+  .frame-clip-hover {
+    clip-path: var(--frame-rest);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-motion="full"] .frame-clip-hover {
+      transition: clip-path var(--motion-duration-fast) var(--motion-ease-out);
+    }
+
+    html[data-motion="full"] .group:hover .frame-clip-hover {
+      clip-path: var(--frame-cut);
+    }
+  }
+
+  .corner-facet {
+    position: absolute;
+    z-index: 1;
+    width: 2.5rem;
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  /* Folded over: the outside of the fold is in shade, the flap in light. */
+  .corner-facet-shade {
+    fill: color-mix(in srgb, currentColor 52%, var(--color-ink-950));
+  }
+
+  .corner-facet-lit {
+    fill: currentColor;
+  }
+
+  .corner-facet-built {
+    top: 0;
+    left: 0;
+    color: var(--color-amber-400);
+  }
+
+  .corner-facet-seen {
+    right: 0;
+    bottom: 0;
+    color: var(--color-coral-400);
+  }
+
+  /*
+   * Pattern tiles (spec 0021.2, AC-I9): cut pieces with uneven gaps. Trim is
+   * a mask over the line colour, so it follows the theme; glass keeps its
+   * own colours. Both sit under the content at 10% or less, so text contrast
+   * is unchanged. Glass rises from the section's foot and fades out before
+   * the top, so the art in front keeps a clear ground.
+   */
+  .art-pattern {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .art-pattern::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.08;
+  }
+
+  .art-pattern-trim::before {
+    background-color: var(--drawing-line);
+    mask-image: url("/art/trim.svg");
+    mask-size: 880px 620px;
+    opacity: 0.06;
+  }
+
+  .art-pattern-glass::before {
+    opacity: 0.1;
+    background-image: url("/art/glass.svg");
+    background-position: 0 100%;
+    background-size: 880px 620px;
+    mask-image: linear-gradient(to top, #000, transparent 75%);
   }
 }

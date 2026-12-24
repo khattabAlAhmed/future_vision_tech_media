@@ -154,7 +154,7 @@ const doorIntro = (name: "built" | "seen", title: string) =>
               title: "Hero still",
               type: "accessibleImage",
               description:
-                "The still behind the Seen page's iris. Leave empty to show the drawn eye.",
+                "The still behind the Seen page's iris. Leave empty to show the Seen picture.",
             }),
           ]
         : []),

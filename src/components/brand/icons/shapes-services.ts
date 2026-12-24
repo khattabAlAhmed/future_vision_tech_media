@@ -43,7 +43,7 @@ const ringRight = endAtLine(
 
 /** A round topped window standing on `foot`, by its half width and height. */
 const arch = (cx: number, foot: number, half: number, height: number) =>
-  `M${cx - half} ${foot}V${(foot - height + half).toFixed(2)}A${half} ${half} 0 0 1 ${(cx + half).toFixed(2)} ${(foot - height + half).toFixed(2)}V${foot}Z`;
+  `M${(cx - half).toFixed(2)} ${foot}V${(foot - height + half).toFixed(2)}A${half} ${half} 0 0 1 ${(cx + half).toFixed(2)} ${(foot - height + half).toFixed(2)}V${foot}Z`;
 
 // wrench, along its own axis, jaw to the upper right
 const wr = placed([15, 9], -45);

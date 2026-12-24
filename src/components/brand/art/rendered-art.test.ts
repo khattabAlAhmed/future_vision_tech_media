@@ -6,7 +6,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { ServiceScene } from "@/components/brand/scenes/service-scene";
-import { ar } from "@/lib/i18n/dictionaries/ar";
 
 import { RenderedArt } from "./rendered-art";
 
@@ -44,9 +43,7 @@ describe("RenderedArt", () => {
 
 describe("ServiceScene", () => {
   const scene = (glyph: string | null) =>
-    renderToStaticMarkup(
-      createElement(ServiceScene, { glyph, words: ar.art, crop: true }),
-    );
+    renderToStaticMarkup(createElement(ServiceScene, { glyph }));
 
   // covers: AC-R7 (spec 0021.1)
   it("shows the rendered picture, and nothing for a glyph with none", () => {

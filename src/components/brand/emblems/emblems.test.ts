@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest";
 import { ServiceScene } from "@/components/brand/scenes/service-scene";
 import { DoorPanelWorld } from "@/components/worlds/door-panel-world";
 import { vFacets } from "@/components/hero/v3d/geometry";
-import { ar } from "@/lib/i18n/dictionaries/ar";
 import { en } from "@/lib/i18n/dictionaries/en";
 
 import { BuiltEmblem, facetAngles } from "./built-emblem";
@@ -69,7 +68,7 @@ describe("the Built emblem's caption", () => {
 
 describe("where the emblems stand in", () => {
   const scene = (glyph: string | null, side?: "built" | "seen") =>
-    html(createElement(ServiceScene, { glyph, side, words: ar.art }));
+    html(createElement(ServiceScene, { glyph, side }));
 
   // covers: the data table's "with none, the emblem of service.side" (0021)
   it("shows the door's emblem for a service with no scene", () => {

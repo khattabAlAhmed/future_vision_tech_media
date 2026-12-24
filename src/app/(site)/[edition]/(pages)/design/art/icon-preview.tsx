@@ -10,9 +10,8 @@ import {
   type InterfaceIcon,
 } from "@/components/brand/icons/shapes";
 
-// Client components for the same reason as piece-preview.tsx: the sheet
-// shows each icon many times, and this way only its name travels beside the
-// HTML, not every drawing again.
+// A client component on purpose: the sheet shows each icon many times, and
+// this way only its name travels beside the HTML, not every drawing again.
 
 const isInterface = (name: IconName): name is InterfaceIcon =>
   interfaceIcons.some((icon) => icon === name);

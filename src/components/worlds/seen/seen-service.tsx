@@ -41,7 +41,7 @@ export function SeenService({
   edition: Edition;
   locale: Locale;
 }) {
-  const { ui, art } = dictionaryFor(locale);
+  const { ui } = dictionaryFor(locale);
   const t = ui.worlds.seen;
   const chapter = chapterOf(service.doorServices, service.slug);
   const others = otherServices(service.doorServices, service.slug, null);
@@ -75,13 +75,11 @@ export function SeenService({
           />
           <Container className="relative flex min-h-[max(70svh,36rem)] flex-col justify-end gap-6 py-10 md:min-h-[min(41.8vw,48rem)]">
             {service.coverImage ? null : (
-              // No hero image: the service's lit scene stands in its place,
+              // No hero image: the service's scene stands in its place,
               // at the inline end, never under the text (spec 0020.2, AC-S4).
               <ServiceScene
                 glyph={service.glyph}
                 side="seen"
-                words={art}
-                rendering="lit"
                 className="max-w-md self-end md:absolute md:inset-y-0 md:end-0 md:my-auto md:h-fit md:w-[45%] md:max-w-none"
               />
             )}
@@ -238,11 +236,7 @@ export function SeenService({
             >
               {t.steps}
             </Heading>
-            <ProcessArt
-              titles={service.process.map((step) => step.title)}
-              side="seen"
-              rtl={locale === "ar"}
-            />
+            <ProcessArt steps={service.process.length} side="seen" />
             <Credits items={service.process} />
           </Container>
         </section>

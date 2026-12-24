@@ -1,7 +1,4 @@
-import type { LogoLockupVariant } from "@/components/brand/logo-lockup";
 import type { Locale } from "@/lib/i18n/editions";
-import type { MotionLevel } from "@/lib/motion/level";
-import type { ShareKind } from "@/lib/seo/share-art";
 
 // Demo copy for the design system preview (spec 0004, AC-13). Never real
 // content: the numbers are fixed demo values, labeled as demo on the page,
@@ -74,66 +71,8 @@ export interface PreviewCopy {
     title: string;
     body: string;
   };
-  /** The brand art system (spec 0020, AC-9). */
-  art: {
-    /** The direction captions are read in. */
-    direction: "ltr" | "rtl";
-    /** The one link to the art page, on the design preview. */
-    link: string;
-    heading: string;
-    intro: string;
-    levelLabel: string;
-    levelNote: string;
-    levels: Record<MotionLevel, string>;
-    directions: Record<"ltr" | "rtl", string>;
-    languages: Record<Locale, string>;
-    marks: string;
-    /** The icon family (spec 0021.2). */
-    iconSheet: {
-      heading: string;
-      note: string;
-      groups: Record<
-        "doors" | "brand" | "built" | "seen" | "topics" | "interface",
-        string
-      >;
-      states: string;
-      /** The name of the sent icon, the one state that speaks. */
-      sentLabel: string;
-      use: {
-        title: string;
-        quote: string;
-        email: string;
-        menu: string;
-        doors: Record<"built" | "seen", string>;
-        services: Record<"system" | "film", string>;
-      };
-    };
-    /** The emblems, scenes, strip, frames and tiles together. */
-    drawings: string;
-    emblems: string;
-    scenes: string;
-    sceneNote: string;
-    strip: string;
-    frames: string;
-    tiles: string;
-    maps: string;
-    statesHeading: string;
-    pageStates: string;
-    smallStates: string;
-    assistant: string;
-    /** When a visitor meets each state, by its registry name. */
-    stateNotes: Record<string, string>;
-    brandHeading: string;
-    lockups: string;
-    lockupNotes: Record<LogoLockupVariant, string>;
-    icons: string;
-    iconNotes: Record<
-      "tab" | "favicon" | "small" | "large" | "maskable" | "apple",
-      string
-    >;
-    share: string;
-    shareNotes: Record<ShareKind, string>;
-  };
+  /** The one link to the art page, on the design preview. */
+  artLink: string;
   sections: {
     colors: string;
     contrast: string;
@@ -276,88 +215,7 @@ export const previewCopy: Record<Locale, PreviewCopy> = {
       title: "نصنع ما يُبنى… وما يُرى",
       body: "تقنية وإعلام لشركات ومؤسسات اليمن والخليج، من الفكرة حتى الإطلاق.",
     },
-    art: {
-      direction: "rtl",
-      link: "افتح صفحة نظام الرسوم",
-      heading: "نظام الرسوم",
-      intro:
-        "كل رسم هنا مبني بالكود من أوجه حرف V في الشعار. تراه في الاتجاهين وعلى الخلفيتين، والتسميات بلغة الصفحة، أما الرسم نفسه فلا ينعكس.",
-      levelLabel: "مستوى الحركة للمعاينة",
-      levelNote: "يعمل في هذه الصفحة فقط، ولا يغيّر اختيارك المحفوظ للموقع.",
-      levels: { full: "كاملة", light: "خفيفة", still: "ثابتة" },
-      directions: { ltr: "من اليسار إلى اليمين", rtl: "من اليمين إلى اليسار" },
-      languages: { ar: "بالعربية", en: "بالإنجليزية" },
-      marks: "العلامات",
-      iconSheet: {
-        heading: "الأيقونات الجديدة",
-        note: "كل أيقونة بمقاسات استخدامها. الصف الأول بلون ما يُبنى والصفحات المشتركة، والصف الثاني بلون ما يُرى.",
-        groups: {
-          doors: "القسمان",
-          brand: "الأزرار والتواصل",
-          built: "خدمات ما يُبنى",
-          seen: "خدمات ما يُرى",
-          topics: "العمل مع عملاء الخليج",
-          interface: "أيقونات الواجهة",
-        },
-        states: "أيقونات الحالات",
-        sentLabel: "وصل طلبك",
-        use: {
-          title: "في مواضعها",
-          quote: "اطلب عرض سعر",
-          email: "راسلنا بالبريد",
-          menu: "الخدمات",
-          doors: { built: "ما يُبنى", seen: "ما يُرى" },
-          services: { system: "أنظمة الأعمال", film: "إنتاج الأفلام" },
-        },
-      },
-      drawings: "الشعارات والمشاهد والإطارات",
-      emblems: "شعارا القسمين",
-      scenes: "مشاهد الخدمات",
-      sceneNote: "المشهد كاملًا، ثم الجزء الذي يظهر في البطاقات.",
-      strip: "شريط الخطوات",
-      frames: "الإطارات والأرقام",
-      tiles: "النقوش",
-      maps: "خرائط الدول",
-      statesHeading: "رسوم الحالات",
-      pageStates: "الصفحات والقوائم الفارغة",
-      smallStates: "نموذج التواصل والتحميل",
-      assistant: "وجه المساعد",
-      stateNotes: {
-        "not-found": "صفحة غير موجودة: أوجه الشعار متباعدة عن أماكنها.",
-        error: "خلل من جهتنا: انكسر طرف أحد الأوجه.",
-        "empty-plate": "لا نتائج: مكان ينتظر مشروعًا.",
-        sending: "أثناء إرسال الطلب، بجانب زر الإرسال.",
-        sent: "وصل الطلب: اكتمل الشعار.",
-        failed: "تعذّر الإرسال: وجه واحد خارج مكانه.",
-        loader: "أثناء تحميل الفيديو.",
-        "assistant-idle": "ينتظر سؤالك.",
-        "assistant-listening": "يستمع إليك.",
-        "assistant-thinking": "يفكّر في الرد.",
-        "assistant-speaking": "يجيبك.",
-      },
-      brandHeading: "الشعار والأيقونات وصور المشاركة",
-      lockups: "الشعار مع الاسم",
-      lockupNotes: {
-        horizontal: "أفقي",
-        stacked: "عمودي",
-        mark: "العلامة وحدها",
-      },
-      icons: "أيقونات الموقع",
-      iconNotes: {
-        tab: "لسان المتصفح",
-        favicon: "المتصفحات القديمة",
-        small: "الشاشة الرئيسية",
-        large: "شاشة البدء",
-        maskable: "أندرويد، بعد القص الدائري",
-        apple: "آيفون وآيباد",
-      },
-      share: "صور المشاركة",
-      shareNotes: {
-        default: "الصفحات المشتركة",
-        built: "صفحات ما يُبنى",
-        seen: "صفحات ما يُرى",
-      },
-    },
+    artLink: "افتح صفحة الصور والأيقونات",
     sections: {
       colors: "الألوان",
       contrast: "أزواج التباين",
@@ -501,88 +359,7 @@ export const previewCopy: Record<Locale, PreviewCopy> = {
       title: "Built to work. Made to be seen.",
       body: "Tech and media for companies and organizations in Yemen and the Gulf, from the first idea to launch.",
     },
-    art: {
-      direction: "ltr",
-      link: "Open the art system page",
-      heading: "Art system",
-      intro:
-        "Every drawing here is built in code from the facets of the logo's V. Each one shows in both directions and on both tones. Labels follow the page language; the drawings never mirror.",
-      levelLabel: "Motion level preview",
-      levelNote: "Works on this page only. Your saved choice does not change.",
-      levels: { full: "Full", light: "Light", still: "Still" },
-      directions: { ltr: "Left to right", rtl: "Right to left" },
-      languages: { ar: "Arabic", en: "English" },
-      marks: "Marks",
-      iconSheet: {
-        heading: "The new icons",
-        note: "Every icon at the sizes it is used at. The first row has the accent of Built and shared pages, the second the accent of Seen pages.",
-        groups: {
-          doors: "The two doors",
-          brand: "Buttons and contact",
-          built: "Built services",
-          seen: "Seen services",
-          topics: "Working with Gulf clients",
-          interface: "Interface icons",
-        },
-        states: "State icons",
-        sentLabel: "Your request was sent",
-        use: {
-          title: "In place",
-          quote: "Request a quote",
-          email: "Email us",
-          menu: "Services",
-          doors: { built: "Built", seen: "Seen" },
-          services: { system: "Business systems", film: "Film production" },
-        },
-      },
-      drawings: "Emblems, scenes and frames",
-      emblems: "Door emblems",
-      scenes: "Service scenes",
-      sceneNote: "The full scene, then the crop that cards use.",
-      strip: "Process strip",
-      frames: "Frames and numbers",
-      tiles: "Pattern tiles",
-      maps: "Country maps",
-      statesHeading: "State art",
-      pageStates: "Pages and empty lists",
-      smallStates: "Contact form and loading",
-      assistant: "The assistant's face",
-      stateNotes: {
-        "not-found": "Page not found: the logo's facets rest off their places.",
-        error: "A fault on our side: the tip of one facet broke off.",
-        "empty-plate": "No results: a place waiting for a project.",
-        sending: "While a request is on its way, beside the send button.",
-        sent: "Request sent: the logo is whole again.",
-        failed: "Sending failed: one facet is out of place.",
-        loader: "While a video loads.",
-        "assistant-idle": "Waiting for your question.",
-        "assistant-listening": "Listening to you.",
-        "assistant-thinking": "Working on the answer.",
-        "assistant-speaking": "Answering you.",
-      },
-      brandHeading: "Logo, icons and share images",
-      lockups: "Logo with the name",
-      lockupNotes: {
-        horizontal: "Beside the name",
-        stacked: "Above the name",
-        mark: "The mark alone",
-      },
-      icons: "App icons",
-      iconNotes: {
-        tab: "Browser tab",
-        favicon: "Older browsers",
-        small: "Home screen",
-        large: "Splash screen",
-        maskable: "Android, after its round cut",
-        apple: "iPhone and iPad",
-      },
-      share: "Share images",
-      shareNotes: {
-        default: "Shared pages",
-        built: "Built pages",
-        seen: "Seen pages",
-      },
-    },
+    artLink: "Open the pictures and icons page",
     sections: {
       colors: "Color",
       contrast: "Contrast pairs",

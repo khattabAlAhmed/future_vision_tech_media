@@ -4,24 +4,24 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-import { artPieces, states } from "@/components/brand/art/registry";
 import {
   iconNames,
   interfaceIcons,
   type InterfaceIcon,
 } from "@/components/brand/icons/shapes";
 import { stateIconNames } from "@/components/brand/icons/state-shapes";
-import { glyphNames } from "@/components/brand/marks/shapes";
+import { builtServiceGlyphs, seenServiceGlyphs } from "@/lib/brand/glyph-names";
 import { locales } from "@/lib/i18n/editions";
 import { countryMaps } from "@/lib/maps";
 import { shareArtPath, shareKinds } from "@/lib/seo/share-art";
 
-import { previewCopy } from "../fixtures";
-import { appIcons, ArtShowcase, lockupVariants } from "./art-showcase";
+import { shippedPieces } from "../../../../../../../art/pieces.mjs";
+import { artCopy } from "./art-copy";
+import { appIcons, ArtShowcase, lockupVariants, parts } from "./art-showcase";
 
-// Spec 0020, AC-9: every registered piece of brand art is on the preview
-// page, on dark and on light, in both directions. A piece added to the
-// registry in a group the page does not show fails here by its own name.
+// Spec 0021, AC-11: every rendered piece and every icon is on the preview
+// page, on dark and on light. The list is art/pieces.mjs, the studio's own, so
+// a piece the page forgets, or has no words for, fails here by its name.
 
 // The dictionary module reads the route's edition, which only Next provides.
 vi.mock("next/root-params", () => ({ edition: vi.fn() }));
@@ -34,58 +34,108 @@ const brands = {
 };
 
 const count = (html: string, text: string) => html.split(text).length - 1;
+const names = shippedPieces.map((piece) => piece.name);
+const isStage = (name: string) => /-process-\d$/.test(name);
+const single = names.filter((name) => !isStage(name));
 
 describe.each(locales)("the art showcase (%s)", (locale) => {
   const html = renderToStaticMarkup(
     createElement(ArtShowcase, { locale, brands }),
-  );
-  // Each block comes on dark, then on light: sort them by their tone.
-  const sections = html.split(/(?=<section )/).filter(Boolean);
-  const tones = {
-    dark: sections.filter((s) => !/^<section [^>]*data-tone="light"/.test(s)),
-    light: sections.filter((s) => /^<section [^>]*data-tone="light"/.test(s)),
+  ).replaceAll("&#x27;", "'");
+  const copy = artCopy[locale];
+  // A part's markup, and the part split into its dark and its light grounds.
+  const part = (id: string) => {
+    const from = html.indexOf(`<section id="${id}"`);
+    return html.slice(from, html.indexOf("</section>", from));
+  };
+  const grounds = (markup: string) => {
+    const pieces = markup.split(/(?=<div data-tone=")/).slice(1);
+    const of = (tone: string) =>
+      pieces.filter((piece) => piece.startsWith(`<div data-tone="${tone}"`));
+    return { dark: of("dark"), light: of("light") };
   };
 
-  it("shows each block on both tones", () => {
-    expect(tones.dark.length).toBeGreaterThan(0);
-    expect(tones.light).toHaveLength(tones.dark.length);
+  it("has every part, titled, in order", () => {
+    const found = [...html.matchAll(/<section id="([a-z]+)"/g)];
+    expect(found.map(([, id]) => id)).toEqual([...parts]);
+    for (const id of parts) expect(part(id)).toContain(copy.parts[id].title);
   });
 
-  describe.each(["dark", "light"] as const)("on %s", (tone) => {
-    const page = tones[tone].join("");
+  // covers: AC-11 (spec 0021)
+  it("shows every rendered piece on both grounds, with its name and use", () => {
+    for (const name of single) {
+      const [figure = ""] = html
+        .split(`data-art-preview="${name}"`)
+        .slice(1)
+        .map((rest) => rest.slice(0, rest.indexOf("</figure>")));
+      const words = copy.pieces[name];
+      expect(words, `${name} has no words in art-copy.ts`).toBeDefined();
+      expect(figure, name).toContain(words?.name);
+      expect(figure, name).toContain(words?.note);
+      const { dark, light } = grounds(figure);
+      for (const ground of [dark, light]) {
+        expect(ground, name).toHaveLength(1);
+        expect(ground[0], name).toContain(`data-art="${name}"`);
+      }
+    }
+  });
 
-    // covers: AC-9 (spec 0020)
-    it("shows every registry piece, captioned, in both directions", () => {
-      const missing = [...new Set(artPieces.map((piece) => piece.name))].filter(
-        (name) =>
-          count(page, `data-art-preview="${name}"`) !== 2 ||
-          count(page, `data-art="${name}"`) < 2 ||
-          count(page, `<bdi dir="ltr">${name}</bdi>`) < 2,
-      );
-      expect(missing).toEqual([]);
-    });
+  it("has no words for a piece that is gone", () => {
+    expect(Object.keys(copy.pieces).filter((n) => !single.includes(n))).toEqual(
+      [],
+    );
+  });
 
-    // covers: AC-9 (spec 0020)
-    it("shows every mark at 24, 32 and 48 in both directions", () => {
-      const missing = glyphNames.filter((name) => {
-        const cells = page
-          .split(`data-mark-preview="${name}"`)
-          .slice(1)
-          .map((cell) => cell.slice(0, cell.indexOf("</li>")));
-        return !(
-          cells.length === 2 &&
-          cells.every((cell) =>
-            [24, 32, 48].every((px) => cell.includes(`width="${px}"`)),
-          )
-        );
-      });
-      expect(missing).toEqual([]);
-    });
+  // covers: AC-11 (spec 0021): card size, each beside its own icon
+  it("shows every scene at card size on both grounds", () => {
+    const cards = grounds(part("cards"));
+    const glyphs = [...builtServiceGlyphs, ...seenServiceGlyphs];
+    for (const [ground] of [cards.dark, cards.light]) {
+      for (const { value } of glyphs) {
+        expect(count(ground ?? "", `data-card-preview="${value}"`)).toBe(1);
+        expect(count(ground ?? "", `data-icon="${value}"`)).toBe(1);
+      }
+    }
+  });
 
-    // covers: AC-11 (spec 0021)
-    it("shows every new icon at each of its sizes in both directions", () => {
-      const small = (name: string) =>
-        interfaceIcons.includes(name as InterfaceIcon);
+  // covers: AC-R8, AC-11 (spec 0021)
+  it("shows every stage, and each door's row at six, three and two steps", () => {
+    const stages = names.filter(isStage);
+    expect(stages).toHaveLength(12);
+    for (const name of stages)
+      expect(part("process"), name).toContain(`data-art="${name}"`);
+    for (const door of ["built", "seen"]) {
+      const rows = part("process").split(`data-process="${door}"`).slice(1);
+      // Three rows on dark, then the same three on light.
+      expect(
+        rows.map((row) =>
+          count(
+            row.split('data-process="')[0] ?? "",
+            `data-art="${door}-process-`,
+          ),
+        ),
+      ).toEqual([6, 3, 2, 6, 3, 2]);
+    }
+  });
+
+  // covers: AC-R9, AC-11 (spec 0021)
+  it("shows the numbers as a page does, each over its block", () => {
+    const [inUse = ""] = part("numbers")
+      .split('data-numbers-preview=""')
+      .slice(1);
+    const { dark, light } = grounds(inUse.slice(0, inUse.indexOf("</figure>")));
+    for (const [ground = ""] of [dark, light]) {
+      expect(count(ground, 'class="number-block"')).toBe(3);
+      expect(count(ground, "<dd ")).toBe(3);
+    }
+  });
+
+  // covers: AC-11 (spec 0021)
+  it("shows every icon at each of its sizes in both directions", () => {
+    const small = (name: string) =>
+      interfaceIcons.includes(name as InterfaceIcon);
+    const sheets = grounds(part("icons"));
+    for (const [page = ""] of [sheets.dark, sheets.light]) {
       const missing = iconNames.filter((name) => {
         const cells = page
           .split(`data-icon-sheet="${name}"`)
@@ -106,50 +156,55 @@ describe.each(locales)("the art showcase (%s)", (locale) => {
         expect(count(page, `data-state-sheet="${name}"`), name).toBe(1);
         expect(count(page, `data-state-icon="${name}"`), name).toBe(1);
       }
-    });
-
-    // covers: AC-9 (spec 0020), AC-M8 (0003), AC-Y6 and AC-Y7 (0004)
-    it("shows every map, lockup, app icon and share image", () => {
-      for (const code of Object.keys(countryMaps)) {
-        expect(count(page, `data-map-preview="${code}"`), code).toBe(2);
-      }
-      for (const shown of locales) {
-        for (const variant of lockupVariants) {
-          const name = `${variant}-${shown}`;
-          expect(count(page, `data-lockup-preview="${name}"`), name).toBe(1);
-        }
-        for (const kind of shareKinds) {
-          const src = shareArtPath(kind, shown).replaceAll("&", "&amp;");
-          expect(count(page, `src="${src}"`), src).toBe(1);
-        }
-      }
-      for (const { src } of appIcons) {
-        expect(count(page, `src="${src}"`), src).toBe(1);
-      }
-    });
-
-    it("loads every picture lazily", () => {
-      const pictures = page.match(/<img [^>]*>/g) ?? [];
-      expect(pictures.length).toBeGreaterThan(0);
-      expect(pictures.filter((img) => !img.includes('loading="lazy"'))).toEqual(
-        [],
-      );
-    });
+    }
   });
 
-  // covers: AC-9 (spec 0020)
-  it("says when a visitor meets each state", () => {
-    const { stateNotes } = previewCopy[locale].art;
-    expect(Object.keys(stateNotes).sort()).toEqual(
-      states.map((piece) => piece.name).sort(),
+  it("shows every map and lockup on both grounds", () => {
+    const maps = grounds(part("maps"));
+    const logo = grounds(part("logo"));
+    for (const tone of ["dark", "light"] as const) {
+      for (const code of Object.keys(countryMaps))
+        expect(
+          count(maps[tone].join(""), `data-map-preview="${code}"`),
+          code,
+        ).toBe(1);
+      for (const shown of locales)
+        for (const variant of lockupVariants) {
+          const name = `${variant}-${shown}`;
+          expect(
+            count(logo[tone].join(""), `data-lockup-preview="${name}"`),
+            name,
+          ).toBe(1);
+        }
+    }
+  });
+
+  it("shows every app icon and share image once", () => {
+    for (const kind of shareKinds)
+      for (const shown of locales) {
+        const src = shareArtPath(kind, shown).replaceAll("&", "&amp;");
+        expect(count(html, `src="${src}"`), src).toBe(1);
+      }
+    for (const { src } of appIcons)
+      expect(count(html, `src="${src}"`), src).toBe(1);
+  });
+
+  it("loads every picture lazily", () => {
+    const pictures = html.match(/<img [^>]*>/g) ?? [];
+    expect(pictures.length).toBeGreaterThan(0);
+    expect(pictures.filter((img) => !img.includes('loading="lazy"'))).toEqual(
+      [],
     );
   });
 });
 
-// covers: AC-9 (spec 0020)
+// covers: AC-11 (spec 0021)
 it("is on its own preview page, linked from the design preview", () => {
   const read = (path: string) =>
     readFileSync(new URL(path, import.meta.url), "utf8");
   expect(read("./page.tsx")).toMatch(/<ArtShowcase\s/);
+  expect(read("./page.tsx")).toContain(
+    "robots: { index: false, follow: false }",
+  );
   expect(read("../page.tsx")).toContain('editionPath(edition, "/design/art")');
 });

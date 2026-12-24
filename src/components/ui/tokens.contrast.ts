@@ -150,23 +150,8 @@ const rules: PairRule[] = [
     name: "Built drawing line",
     fg: "drawing-line",
     bg: surfaces,
-    blocks: ["dark", "light"],
-    min: 3,
-  },
-  // The art system (spec 0020, AC-7): linework is a part, notes are text.
-  {
-    name: "Art line",
-    fg: "art-line",
-    bg: surfaces,
     blocks: allTones,
     min: 3,
-  },
-  {
-    name: "Art note",
-    fg: "art-note",
-    bg: surfaces,
-    blocks: allTones,
-    min: 4.5,
   },
   // The icons (spec 0021.2, AC-I5): the accent part, on every page ground.
   {

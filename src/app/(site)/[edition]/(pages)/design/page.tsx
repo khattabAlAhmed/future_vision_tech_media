@@ -626,7 +626,7 @@ export default async function DesignPreviewPage() {
               {copy.intro}
             </Text>
             <TextLink href={editionPath(edition, "/design/art")}>
-              {copy.art.link}
+              {copy.artLink}
             </TextLink>
             <FacetDivider className="mt-8" />
           </Container>

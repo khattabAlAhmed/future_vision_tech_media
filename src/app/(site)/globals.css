@@ -34,7 +34,7 @@
   --color-teal-700: #1f5c5a;
   --color-turquoise-400: #5ec6d0;
   --color-amber-400: #f2a541;
-  /* Art notes on paper (spec 0020.1, AC-K2): amber dark enough for text. */
+  /* Brass in shade, on the map (spec 0021.2, AC-I10). */
   --color-amber-800: #7a4e0e;
   /* The Seen world's accent (spec 0019, AC-1). */
   --color-coral-400: #ff7a59;
@@ -192,27 +192,9 @@
   --accent-edge: var(--accent);
   /* The one accent part of an icon (spec 0021.2, AC-I5). */
   --icon-accent: var(--color-amber-400);
-  /* The Built drawings (spec 0019, AC-4): turquoise lines on dark. Art and
-   * the measuring layer read them through the --art-* aliases below. */
+  /* Built's rules, grids and small labels (spec 0019, AC-4). */
   --drawing-line: var(--color-turquoise-400);
-  --drawing-face: var(--color-teal-700);
   --drawing-label: var(--color-turquoise-400);
-  /*
-   * The art system (spec 0020.1, AC-K2): linework, amber notes, the V's two
-   * tones, the five Seen glass panes and the lead (ground) line.
-   */
-  --art-line: var(--drawing-line);
-  --art-note: var(--color-amber-400);
-  --art-face-light: var(--color-turquoise-400);
-  --art-face-dark: var(--drawing-face);
-  --art-glass-1: var(--color-coral-400);
-  --art-glass-2: var(--color-amber-400);
-  --art-glass-3: var(--color-turquoise-400);
-  --art-glass-4: var(--color-teal-700);
-  --art-glass-5: var(--color-paper-50);
-  --art-glass-5-edge: transparent;
-  --art-lead: var(--surface);
-  --art-stroke: 2px;
   /*
    * The solid pieces drawn in code (spec 0021.2, AC-I9, AC-I10): the metal
    * slab, lit from the upper left, and brass. The same materials as the
@@ -346,18 +328,9 @@
   --accent-edge: var(--color-ink-950);
   --highlight-rule: var(--color-teal-700);
   --icon-accent: var(--color-amber-700);
-  /* Built drawings on paper: ink lines, deep teal faces and labels. */
+  /* The same on paper: ink lines, deep teal labels. */
   --drawing-line: var(--color-ink-950);
-  --drawing-face: var(--color-teal-700);
   --drawing-label: var(--color-teal-700);
-  /* Art on paper: ink lines, dark amber notes, a paper pane with an edge. */
-  --art-line: var(--drawing-line);
-  --art-note: var(--color-amber-800);
-  --art-face-light: var(--color-turquoise-400);
-  --art-face-dark: var(--drawing-face);
-  --art-glass-5: var(--color-paper-200);
-  --art-glass-5-edge: var(--line);
-  --art-lead: var(--surface);
   /* On paper the slab is the same metal; only its shadow is softer. */
   --brass-mark: var(--color-amber-700);
   --slab-shadow: color-mix(in srgb, var(--color-ink-950) 38%, transparent);
@@ -980,22 +953,22 @@ html:lang(en) [lang="ar"] {
     background-image:
       linear-gradient(
         to right,
-        color-mix(in srgb, var(--art-line) 14%, transparent) 1px,
+        color-mix(in srgb, var(--drawing-line) 14%, transparent) 1px,
         transparent 1px
       ),
       linear-gradient(
         to bottom,
-        color-mix(in srgb, var(--art-line) 14%, transparent) 1px,
+        color-mix(in srgb, var(--drawing-line) 14%, transparent) 1px,
         transparent 1px
       ),
       linear-gradient(
         to right,
-        color-mix(in srgb, var(--art-line) 6%, transparent) 1px,
+        color-mix(in srgb, var(--drawing-line) 6%, transparent) 1px,
         transparent 1px
       ),
       linear-gradient(
         to bottom,
-        color-mix(in srgb, var(--art-line) 6%, transparent) 1px,
+        color-mix(in srgb, var(--drawing-line) 6%, transparent) 1px,
         transparent 1px
       );
     background-size:
@@ -1009,10 +982,10 @@ html:lang(en) [lang="ar"] {
   .ruler-strip {
     block-size: 0.75rem;
     background-image:
-      linear-gradient(to right, var(--art-line) 1px, transparent 1px),
+      linear-gradient(to right, var(--drawing-line) 1px, transparent 1px),
       linear-gradient(
         to right,
-        color-mix(in srgb, var(--art-line) 55%, transparent) 1px,
+        color-mix(in srgb, var(--drawing-line) 55%, transparent) 1px,
         transparent 1px
       );
     background-size:
@@ -1036,7 +1009,7 @@ html:lang(en) [lang="ar"] {
     pointer-events: none;
   }
 
-  /* Seen: the screening room's iris over a still or the drawn eye. */
+  /* Seen: the screening room's iris over a still or the Seen emblem. */
   /*
    * --iris-x is measured from the left edge in both directions (it feeds a
    * gradient), so the rings below use the physical left too.

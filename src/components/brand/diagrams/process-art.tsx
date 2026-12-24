@@ -2,29 +2,20 @@ import { ArtTrigger } from "@/components/brand/art/art-trigger";
 import { RenderedArt } from "@/components/brand/art/rendered-art";
 import { twoDigits } from "@/components/worlds/indexes";
 import { cn } from "@/lib/cn";
-import { isRendered, type RenderedName } from "@/lib/brand/rendered-art";
-
-import { ProcessStrip, stripCounts } from "./process-strip";
+import type { RenderedName } from "@/lib/brand/rendered-art";
 
 // The process art (spec 0021.1, AC-R8): one object being made, a picture for
 // each step, in a row over the step list. The pictures never mirror; the row
 // follows the reading direction by itself. The list below stays the real
 // content, so all of this is decoration.
 
-/** How many stages each door's object is drawn in. */
-export const stageCount = 6;
+/** The stages each door's object is drawn in, the last one finished. */
+const stages = [1, 2, 3, 4, 5, 6] as const;
+type Stage = (typeof stages)[number];
 
 /** The stage that step `step` of `steps` shows, both counted from 1. */
-export const stageFor = (step: number, steps: number): number =>
-  Math.ceil((step * stageCount) / steps);
-
-/** A door's six pictures in order, or null until every one is rendered. */
-function stagesOf(side: "built" | "seen"): RenderedName[] | null {
-  const names = Array.from({ length: stageCount }, (_, i): string =>
-    [side, "process", i + 1].join("-"),
-  );
-  return names.every(isRendered) ? names : null;
-}
+export const stageFor = (step: number, steps: number): Stage =>
+  stages[Math.ceil((step * stages.length) / steps) - 1] ?? stages.length;
 
 const columns: Record<number, string> = {
   2: "sm:grid-cols-2",
@@ -41,54 +32,39 @@ const sizesFor = (steps: number) =>
 
 /**
  * The pictures over a door's steps. It brings its own triggers, one for each
- * picture. Shows the drawn strip of spec 0020 until the door's six are
- * rendered, and nothing for one step or more than six.
+ * picture. Nothing for one step or more than six.
  */
 export function ProcessArt({
-  titles,
+  steps,
   side,
-  rtl = false,
 }: {
-  /** The step titles from the CMS, in order. */
-  titles: readonly string[];
+  /** How many steps the list below has. */
+  steps: number;
   side: "built" | "seen";
-  rtl?: boolean;
 }) {
-  const count = titles.length;
-  if (count < stripCounts.min || count > stripCounts.max) return null;
-  const stages = stagesOf(side);
-  if (!stages)
-    return (
-      <ArtTrigger>
-        <ProcessStrip
-          titles={titles}
-          rendering={side === "built" ? "drawn" : "lit"}
-          rtl={rtl}
-        />
-      </ArtTrigger>
-    );
+  if (!columns[steps]) return null;
   return (
     <div
       aria-hidden="true"
       data-process={side}
-      className={cn("process-art grid grid-cols-2", columns[count])}
+      className={cn("process-art grid grid-cols-2", columns[steps])}
     >
-      {titles.map((_, i) => {
-        const piece = stages[stageFor(i + 1, count) - 1];
-        const inner = i > 0 && i < count - 1;
-        return piece ? (
+      {Array.from({ length: steps }, (_, i) => {
+        const piece: RenderedName = `${side}-process-${stageFor(i + 1, steps)}`;
+        const inner = i > 0 && i < steps - 1;
+        return (
           <div
             key={piece}
             className={cn("process-stage", inner && "max-sm:hidden")}
           >
             <ArtTrigger>
-              <RenderedArt piece={piece} sizes={sizesFor(count)} />
+              <RenderedArt piece={piece} sizes={sizesFor(steps)} />
             </ArtTrigger>
             <span className="process-number label-mono text-caption" dir="ltr">
               {twoDigits(i + 1)}
             </span>
           </div>
-        ) : null;
+        );
       })}
     </div>
   );

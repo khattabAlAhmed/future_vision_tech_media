@@ -6,7 +6,7 @@ Decided in [spec 0004](docs/specs/0004-design-system-ui-foundation/index.md). Yo
 
 ## Character
 
-Luxurious, bold, technical. Dark first, with light sections for long reading. Big editorial headlines, wide quiet spacing, square corners, no shadows. Depth comes from the raised surface and from small cuts taken from the V in the logo. The Built door (ما يُبنى, tech) is marked by turquoise; the Seen door (ما يُرى, media) by the accent. Arabic is designed for, not mirrored from English: its own line heights, its own first typeface, no letter spacing.
+Luxurious, bold, technical. Dark first, with light sections for long reading. Big editorial headlines, wide quiet spacing, square corners, no shadows. Depth comes from the raised surface, from small cuts taken from the V in the logo, and from pictures lit by real light. The Built door (ما يُبنى, tech) is metal, brass and turquoise; the Seen door (ما يُرى, media) is plaster, coloured glass and coral. Arabic is designed for, not mirrored from English: its own line heights, its own first typeface, no letter spacing.
 
 ## Build mandate
 
@@ -84,7 +84,7 @@ Two layers in `globals.css`. Primitives are named hex values in `@theme`. Tone v
 | `--color-teal-700` | `#1F5C5A` | deep teal |
 | `--color-turquoise-400` | `#5EC6D0` | turquoise |
 | `--color-amber-400` | `#F2A541` | the accent (locked) |
-| `--color-coral-400` | `#FF7A59` | the alternate accent, unused until switched |
+| `--color-coral-400` | `#FF7A59` | the accent on Seen pages, and the alternate for the rest |
 | `--color-red-300` | `#FF8A80` | dark danger |
 | `--color-red-700` | `#B3261E` | light danger |
 
@@ -107,7 +107,7 @@ Two layers in `globals.css`. Primitives are named hex values in `@theme`. Tone v
 
 Under `prefers-contrast: more`, `ink-muted` becomes `#B4C3C1` (dark) or `#3F5251` (light), and `line` becomes `#8FA3A1` or `#4D5F5E`.
 
-Two tone variables are used only inside component classes: `--accent-edge` (the edge of an accent fill: the accent itself on dark, an ink line on light, because the fill alone is under 3:1 against the light surface) and `--highlight-rule` (the angle line beside an eyebrow, which follows the door). `--scrim` is the dialog backdrop (`ink-950` at 70%).
+Two tone variables are used only inside component classes: `--accent-edge` (the edge of an accent fill: the accent itself on dark, an ink line on light, because the fill alone is under 3:1 against the light surface) and `--highlight-rule` (the small facet beside an eyebrow and in `FacetDivider`, which follows the door). `--scrim` is the dialog backdrop (`ink-950` at 70%).
 
 In an arbitrary value, use the tone variable itself (`[--facet-fill:var(--accent)]`), not the `--color-*` alias: the alias resolves once at the root, so it would not follow a light section.
 
@@ -144,7 +144,7 @@ Turquoise, amber and coral are never text, and never a control's only boundary, 
 --accent: var(--color-coral-400); /* to switch to coral */
 ```
 
-Everything that uses the accent (buttons, Seen tags, Seen highlights, eyebrow lines) follows that line. The contrast test checks coral as well as amber on every pair (`alternateAccent` in `tokens.contrast.ts`), so the switch is always safe. After switching, update this paragraph and the ratios above. Components always use the `accent` token, never a hex.
+Everything that uses the accent (buttons, Seen tags, Seen highlights, eyebrow facets) follows that line. The contrast test checks coral as well as amber on every pair (`alternateAccent` in `tokens.contrast.ts`), so the switch is always safe. After switching, update this paragraph and the ratios above. Components always use the `accent` token, never a hex.
 
 ## Tones and doors
 
@@ -152,7 +152,7 @@ Everything that uses the accent (buttons, Seen tags, Seen highlights, eyebrow li
 - **Light theme** ([spec 0011](docs/specs/0011-color-theme.md)): the visitor can switch with `ThemeToggle` (header, small screen menu, footer); the choice is saved in `fv_theme`. The head script sets `data-theme="light"` on `<html>` before the first paint, and `:root[data-theme="light"]` takes exactly the light tone values, so every light contrast pair below covers it. Style for it with the `theme-light:` variant, never by reading the cookie.
 - `data-tone="dark"` keeps a region dark in both themes (the footer). Use it for regions that are dark by design, not for long reading.
 - `<Section tone="light">` sets `data-tone="light"`: every token inside remaps, `color-scheme` turns light, and the same components work unchanged.
-- `<Section door="built">` makes `highlight` turquoise (deep teal on light). `<Section door="seen">` makes it the accent on dark; on light, highlighted text is `ink`, a Seen `Tag` is an accent fill with an ink edge, and an eyebrow is ink text with an accent angle line beside it.
+- `<Section door="built">` makes `highlight` turquoise (deep teal on light). `<Section door="seen">` makes it the accent on dark; on light, highlighted text is `ink`, a Seen `Tag` is an accent fill with an ink edge, and an eyebrow is ink text with an accent facet beside it.
 - Popovers (Select, Menu) render at the end of the page, so they copy the tone of the region their trigger sits in (a light section, or a dark region on the light theme) when they open. Dialogs follow the page theme.
 
 ## The worlds
@@ -169,8 +169,7 @@ Governed by [spec 0019](docs/specs/0019-built-seen-worlds/index.md). The two doo
 
 | Token | Dark | Light | Role |
 |---|---|---|---|
-| `--drawing-line` | turquoise | ink 950 | blueprint lines, rules, grid (`--art-line` points at it) |
-| `--drawing-face` | teal | teal 700 | blueprint faces (`--art-face-dark` points at it) |
+| `--drawing-line` | turquoise | ink 950 | Built rules, rulers and the measured grid |
 | `--drawing-label` | turquoise | teal 700 | mono labels and indexes |
 | `--iris-scrim` | ink 950 at 86% | same | the dark layer under Seen hero text |
 | `--iris-ring` | turquoise | same | the iris ring |
@@ -188,11 +187,11 @@ S-01 (a Built service), Chapter 01 (a Seen service) and D-01 (a deliverable) com
 
 | Piece | World | What it is |
 |---|---|---|
-| `BuiltEmblem` (`src/components/brand/emblems/`) | Built | A rendered picture (`art/scenes/built-emblem.glsl`): the V as a machined monument in a brass measuring frame. With `words` it lists the V's angles below. `small` picks a lighter file, for door panels |
-| `SeenEmblem` (same folder) | Seen | A rendered picture (`art/scenes/seen-emblem.glsl`): the qamariya in carved plaster, with the V and its eye in the glass, laying its colours on the floor. `small` picks a lighter file |
-| `Ruler`, `MeasuredRule`, `CropPlate`, `.measured-grid` | Built | The ruler strip, the measured rule under a title, an image plate with crop marks, the drawing grid |
+| `BuiltEmblem` (`src/components/brand/emblems/`) | Built | A rendered picture (Art system below): the V as a machined monument in a brass measuring frame. With `words` it lists the V's angles below. `small` picks a lighter file, for door panels |
+| `SeenEmblem` (same folder) | Seen | A rendered picture: the qamariya in carved plaster, with the V and its eye in the glass, laying its colours on the floor. `small` picks a lighter file |
+| `Ruler`, `MeasuredRule`, `CropPlate`, `.measured-grid` | Built | The ruler strip, the measured rule under a title, an image held by four solid corners, the measured grid |
 | `LayerGrid`, `BuiltSteps`, `AsideIndex`, `TitleBlock` | Built | Services by layer (interfaces, logic, ground) with S indexes, numbered steps, the section index at the inline start, the drawing's title block in the closing |
-| `Iris`, `Letterbox` | Seen | The iris over the Seen still (or the small qamariya when there is none), the letterbox bars around a frame |
+| `Iris`, `Letterbox` | Seen | The iris over the Seen still (or the Seen emblem when there is none), the letterbox bars around a frame |
 | `ChapterReel`, `ReelButtons` | Seen | A horizontal reel with scroll snap; the buttons show only when it overflows and follow the reading direction. A reel without links takes focus itself |
 | `Credits` | Seen | Steps or deliverables as film credits, centered |
 | `WorldClosing`, `ServiceFaq`, `DoorPanelWorld` | both | The closing band with the quote and WhatsApp buttons, the FAQ block, the small world on a home door panel |
@@ -212,7 +211,7 @@ Each door has its own tokens under `[data-door]`, kept in step with `motionToken
 | `--door-ease` | `cubic-bezier(0.7, 0, 0.3, 1)` | `cubic-bezier(0.22, 1, 0.36, 1)` |
 | `--door-stagger` | 40ms | 120ms |
 
-- The emblems follow the art system's motion (Art system, Motion). At full, the iris opens on load; at light and still it sits finished.
+- The pictures follow the art system's motion (Art system, Motion). At full, the iris opens on load; at light and still it sits finished.
 - At full, an emblem in view also moves its light over 12 seconds: the Seen one's beams and floor colours swell and drift, a highlight runs along the Built one's edges. It is a second picture that no other motion level loads.
 - Door crossings (`PageTransition`, at full only): entering Built from outside it, the V's four facets fly in from their own side, assemble, and open the new page (four mask layers from `vFacets`, set on `<html>` as `--door-facet-1` to `--door-facet-4`). Entering Seen from outside it, an iris opens at 80% of the inline size and 40% of the height (20% in RTL). Between pages of the same door and into shared pages, the usual crossfade and slide. The door of a page comes from its path or the `slugDoors` map; no request is made.
 - The crossings only mask the new page's snapshot; the page itself is in the DOM at once.
@@ -236,110 +235,102 @@ Quiet details taken from the V in the logo, never bold structural shapes.
 - **Corner cut**: the inline end, block start corner is cut at 45 degrees. `--facet-sm` (0.5rem) for buttons and tags, `--facet-lg` (2rem) for media and cards. It mirrors with direction (the top left corner in Arabic).
 - **How it is drawn**: add `facet` (and `facet-sm` or `facet-lg`) to the element, put `<FacetLayer />` inside it, and set `--facet-fill` and `--facet-border` with tone variables. The layer is an `aria-hidden` span behind the content; its `::after` is the fill and its `::before` the 1px border (a plain border for the straight edges, a thin gradient line along the cut), both clipped with `--facet-shape`. The cut never sits on the focusable element itself, so the focus ring is never clipped.
 - **Media**: `MediaFrame facet` clips its inner media layer (not focusable) with the same shape.
-- **Angle line**: the eyebrow beside a heading has a short 2px line at 30 degrees, mirrored in RTL, colored by `--highlight-rule`.
-- **Divider**: `FacetDivider` is a 1px rule that steps up at 30 degrees, in `line-subtle`, mirrored in RTL.
+- **Eyebrow facet**: a small solid facet (`FacetMark`) stands beside the eyebrow of a heading, one face in light and one in shade, climbing at the V's own 35.7 degrees. Mirrored in RTL, colored by `--highlight-rule`.
+- **Divider**: `FacetDivider` is a 1px `line-subtle` rule that steps up over the same facet, mirrored in RTL.
 - **Forced colors**: the layers disappear and the element gets a square 1px `CanvasText` border instead.
 
 ## Art system
 
-Governed by [spec 0020](docs/specs/0020-brand-art-system/index.md). All art is cut from the logo: the V's facets and the eye's ring are the only brush. It is SVG drawn in code, rendered on the server and moved with CSS. There are no picture files, except the app icons, the share images and the two pattern tiles. Everything shows on its own hidden page, `/<edition>/design/art`, linked from the design preview and hidden the same way: on dark and on light, in both directions, with a switch for the three motion levels.
+Governed by [spec 0021](docs/specs/0021-brand-art-real-light/index.md). There are two kinds of art, and they share one look: **rendered pictures** for anything large, and **icons and small pieces drawn in code** for the rest. See all of it on `/<edition>/design/art`, linked from the design preview and hidden the same way: every piece on dark and on light, the icons in both directions, with a switch for the three motion levels.
 
-### The kit
+### One light, one set of materials
 
-`src/components/brand/art/kit.ts` holds the only shapes a piece may use. They all come from `vCorners` and `vEye` in `src/components/hero/v3d/geometry.ts`.
+- The light always comes from the upper left. In a picture, in an icon and on the map, the lit side is the upper left one and the side turned away is darker.
+- **Built**: teal metal, brass and amber. A made object, seen a little from above.
+- **Seen**: white plaster and coloured glass, coral, amber, turquoise and teal, with light passing through it.
+- Where the V of the logo appears, it keeps its own angles. Its long edge is 35.7 degrees, and small cuts and folds use the same slope (`V_EDGE` in `src/components/brand/frames/v-edge.ts`). Never use the 30 degrees of stock isometric art.
+- No words and no numbers inside a picture. The page text carries every fact.
 
-| Shape | What it is |
-|---|---|
-| `facet` | A triangle |
-| `plate` | A flat slab seen from above: two facets joined, light on the left, dark on the right, with two side faces |
-| `logoFacets` | The logo's own four facets |
-| `eye` | The ring and the pupil with its cut highlight. The only full circles in the system |
-| `qamariya` | The Sana'a half moon window: two half rings of glass panes around a hub. Seen art only |
-| `line` | A straight line |
-| `angleMark`, `dimension`, `leader` | Notes in Built art: arcs, dimension lines and leader lines. Never filled |
+### Rendered pictures
 
-**Angles.** Every edge and line runs at 0°, 90° or one of the V's six edges: 35.7°, 42.9°, 63.3°, 112.4°, 140.5°, 142.0° (y up, 0.6° tolerance). The list is worked out from the logo by `glyphAngles()`, never typed. Never use the 30° of stock isometric art. The V's edges are not mirror images of each other, so the art leans a little too. Two exceptions: the qamariya has its own steps (18° and 30°), and notes follow what they measure.
+Each one is a scene written in code (`art/scenes/`), lit and rendered on our own machine, and shipped as plain image files. Nothing 3D runs in the visitor's browser.
 
-### Two renderings
-
-| | `drawn` | `lit` |
+| Pictures | Component | Where |
 |---|---|---|
-| Where | Built pages and every shared page | Seen pages (`main[data-world="seen"]`) |
-| Look | A blueprint: 2px lines, solid turquoise and teal facets, amber notes | Coloured glass: coral, amber, turquoise, teal and paper panes at 85%, with ground coloured lead lines |
-| Glow | None | Two larger copies of the panes at 12% and 6%. No blur, no gradient |
-| Labels | Plex Mono, Latin digits | Plex Sans 600 |
+| The two door emblems | `BuiltEmblem`, `SeenEmblem` | The door pages, the home door panels, a sector with no image |
+| 16 service scenes | `ServiceScene` | The service page hero and the service cards, only where the editor set no image |
+| Six process stages for each door | `ProcessArt` | Over the numbered steps |
+| Three glass blocks | `NumberBlock` | Behind the shared numbers |
+| `not-found`, `error`, `empty` | `StateArt`, `ErrorState` | The 404 page, the error page, a work filter with no result |
 
-The page passes the rendering; a piece never guesses it from where it sits. A door panel uses its own door's rendering, so the Seen panel is `lit` on the home page. The country map is always `drawn`.
+**How to use one**
 
-### Three layers
+- Use the component from the table. For anything else: `<ArtTrigger><RenderedArt piece="web" sizes="(min-width: 64rem) 46vw, 92vw" /></ArtTrigger>`. The piece names are typed from the manifest.
+- **One trigger for each picture.** A trigger answers only for the first picture inside it.
+- **Set `sizes` honestly.** It picks the 480, 960 or 1440 file.
+- **Never crop it.** A card shows the whole 4:3 picture. The picture ends in the page colour, so it needs no frame.
+- **Put it on `bg-surface`.** The picture's ground is that colour. On another ground its edge would show.
+- **Both themes come with it.** The dark and the light version are both in the HTML, CSS shows one, and the browser loads only that one. Inside `data-tone` it follows the region.
+- **An editor's image always wins.** Art never covers one. A service with no scene shows its door's emblem.
+- It is decoration, with an empty `alt`. Pass `label` only when it says something the text does not.
+- It loads lazily and is never the largest contentful paint.
+- It never mirrors in Arabic.
 
-| Layer | Board | Shown at | Pieces |
-|---|---|---|---|
-| Hero | 960 by 720 | Its column, at most 960px | The two door emblems, the process strip |
-| Scene | 640 by 480, with a 320 by 320 card crop | Its column | The 16 service scenes, the 404, error and empty art |
-| Mark | 48 by 48 | 24, 32 or 48px, never under 24. State art and the assistant's face go up to 112px | The marks, the form states, the loader, the assistant's face |
+**Process.** `ProcessArt` shows one stage for each step, from 2 to 6 steps, and always ends with the finished piece. The row follows the reading direction. A phone shows only the first and the last.
 
-A piece keeps its board's shape from the first paint, so nothing shifts. Labels inside art hide when the piece is under 640px wide, so they never fall below 11px. Whatever they say must also be in the page text.
+**Numbers.** The number is plain text and stands in front of a faint glass block. `Stat` places it. `tone` picks the block: `built`, `seen` or `neutral`.
 
-**Marks** are the `Glyph` component (see Components). A mark is a 2px screen line in `currentColor` with exactly one solid facet. Points sit between 2 and 46, and no segment is under 4 units. Only `seen`, `seo` and `agent` use the eye. A service's mark is the simplest outline of its scene.
+**Weight.** At most 25 KB at 480 wide, 60 KB at 960 and 130 KB at 1440 for the AVIF, and 110 KB for the WebP. Tests hold it.
 
-**Scenes** follow the service's Art field (`service.glyph`) through `ServiceScene`. A scene shows only where the editor set no image, and never covers one. A service with no Art field gets its door's emblem.
+### Icons
 
-**Smaller art.** `ProcessStrip` draws the steps above their list. `NumberFacet` sits behind a shared number; the number stays plain text. `SectorFrame` cuts two corners of a sector image, and `CornerFacets` marks a work card with its door's colour. The `trim` tile sits on the footer and the `glass` tile behind the 404 and error pages (`.art-pattern`, `src/lib/brand/tiles.ts`).
+One family, drawn in `src/components/brand/icons/`. Never mix in another set.
 
-### Colour, themes and direction
+- Solid shapes on a 24 grid: the lit side in the text colour, the side in shade at 55% of it, and at most one part in the accent.
+- The accent is `--icon-accent`: amber on shared and Built pages, coral on Seen pages, darker on the light theme. In a button the whole icon takes the text colour. The accent never carries the meaning alone.
+- Sizes: `xs` 16, `sm` 24, `md` 32, `lg` 48. `xs` is for interface icons only.
+- Only `arrow` and `arrow-out` mirror in Arabic. The rest never do.
 
-- Art uses only the `--art-*` tokens in `globals.css`: `--art-line`, `--art-note`, `--art-face-light`, `--art-face-dark`, `--art-glass-1` to `--art-glass-5`, `--art-lead` and `--art-stroke`. They follow the theme and the light sections. The contrast test holds `--art-line` at 3:1 and `--art-note` at 4.5:1 on dark, on light and in both more contrast modes.
-- Art never mirrors in Arabic. Only the marks `arrow` and `arrow-out` do.
-- Labels come from `dictionary.art` in both languages and follow the reading direction. The emblems and the map keep a fixed direction (`fixedDirection` on `ArtFrame`).
+| Component | Use it for |
+|---|---|
+| `BrandIcon` | Any icon, in a server component or the Studio |
+| `ServiceGlyph` | A service's icon from its `glyph` field. Falls back to the door's icon |
+| `ControlIcon` | Interface icons, play and pause, in a client component |
+| `SpriteIcon` | The header, menu and footer only |
+| `SendingIcon`, `SentIcon`, `FailedIcon`, `LoaderIcon`, `AssistantIcon` | Things that change state: the contact form, the video player, and the assistant (feature 23) |
+
+Phosphor stays only for the eight logos of other companies: `WhatsappLogo`, `XLogo`, `LinkedinLogo`, `InstagramLogo`, `FacebookLogo`, `TiktokLogo`, `YoutubeLogo`, `BehanceLogo`. `src/components/ui/icon-allowlist.test.ts` fails on any other name.
+
+To add an icon, add its shape to the matching `shapes-*.ts` file and its name to the types. `icons.test.tsx` checks its grid, gaps and size, and it shows on the art page by itself.
+
+### Small pieces drawn in code
+
+| Piece | What it is |
+|---|---|
+| `FacetMark` | The small solid facet beside an eyebrow and in `FacetDivider` |
+| `CornerFacets` | A folded corner on a work card: the top one for Built, the bottom one for Seen |
+| `SectorFrame` | A sector's image with two corners cut at the V's slope |
+| `.crop-mark` | The solid corners that hold a `CropPlate` |
+| `.art-pattern-trim`, `.art-pattern-glass` | The faint tile behind the footer, and behind the 404 and error pages |
+| `CountryMapSection` | The map as a solid slab with brass eyes for cities (see Components) |
+
+The metal and brass of these pieces are the `--slab-*` and `--brass-*` tokens in `globals.css`.
 
 ### Motion
 
-The finished drawing is each element's own style. CSS only describes how it gets there, so art is complete with no JavaScript and at `still`.
+The finished picture is each element's own style, so art is complete with no JavaScript and at `still`.
 
-| Level | Entrance | Loops | Pointer |
-|---|---|---|---|
-| `full` | Draws in or lights up when 25% is in view | Run while the piece is in view, pause when it leaves | Hover reactions, with a mouse only |
-| `light` | Once, at most 1200ms | None | None |
-| `still`, or reduced motion | None. The finished drawing | None | None |
+| Level | Entrance | Loops |
+|---|---|---|
+| `full` | The picture rises into place once it is in view | The emblems' light moves slowly, and the state icons move, only while in view |
+| `light` | A short fade, once | None |
+| `still`, or reduced motion | None | None |
 
-`ArtTrigger` writes `data-art-state` (`rest`, `in`, `out`) on the piece inside it, and `src/components/brand/art/art.css` does the rest. Art never imports GSAP or Lenis.
-
-### Interaction and access
-
-- Hover reactions are CSS only, and never carry a fact that is not in the page text.
-- Art is decoration by default: `aria-hidden="true"`. Pass `label` only when it says something the text does not; then it is `role="img"` with a name from the dictionary (the sent state, the country map).
-- Anything a visitor can press is a real button or link, at least 44 by 44px. Never a shape inside the SVG.
-
-### Budgets
-
-| Piece | Markup, at most |
-|---|---|
-| Hero | 24 KB |
-| Scene | 12 KB |
-| Mark | 1.5 KB |
-| Country map | 16 KB |
-
-The art's own client code is `ArtTrigger` and the map's city list, at most 3 KB gzipped together. Pass `deferred` to art below the first screen. Art is never the largest contentful paint; that stays the heading or the hero media.
+`ArtTrigger` writes `data-art-state` (`rest`, `in`, `out`), and `src/components/brand/art/art.css` and `icons/state-icons.css` do the rest. The moving light is a second picture that no other level loads. Art never imports GSAP or Lenis.
 
 ### The country map
 
-`CountryMapSection` (see Components) shows the visitor's own country: Yemen on `/ar` and `/en`, Saudi Arabia on `/sa` and `/sa-en`. The data lives in `src/lib/maps/`, one file per country. It shows cities and their local time. It never says office, branch, base or client. A studio label shows only on the Yemen map, and only when site settings name a city. None is set today.
-
-### States
-
-| Piece | Where it shows | What it says |
-|---|---|---|
-| `NotFoundArt` | The 404 page | The V's facets rest off their places |
-| `ErrorArt` | The error page | The tip of one facet broke off |
-| `EmptyPlate` | The work filter with no result, at 160 by 120 | A dashed place waiting for a project |
-| `SendingArt` | Beside the contact form's button | Three facets fill in turn |
-| `SentArt` | The form's confirmation | The logo closes, whole |
-| `FailedArt` | Beside the form's error text | One facet out of place, in amber |
-| `Loader` | The video player while it waits, at 48px | The four facets light in turn |
-| `AssistantFace` | Not placed yet (feature 23) | `idle`, `listening`, `thinking`, `speaking`. The orb keeps one size and place in all four. In `thinking`, three slivers of the V go round it |
-
-All live in `src/components/brand/states/`. The text beside the art is always the message; the art only supports it. Each state must read with no motion. Page loading fallbacks stay empty.
+`CountryMapSection` shows the visitor's own country: Yemen on `/ar` and `/en`, Saudi Arabia on `/sa` and `/sa-en`. The data lives in `src/lib/maps/`, one file per country. It shows cities and their local time. It never says office, branch, base or client. A studio label shows only on the Yemen map, and only when site settings name a city. None is set today. Its markup is at most 16 KB.
 
 ### Lockups
 
@@ -353,35 +344,19 @@ All live in `src/components/brand/states/`. The text beside the art is always th
 
 The row follows the reading direction and the V never mirrors. In `stacked` the mark is nudged to its right by 3.5% of its width, because the V's tip sits left of its box's middle.
 
-### Share images and icons
+### Share images and app icons
 
-- **Share images** (`/api/share/<kind>?l=<ar or en>`, 1200 by 630): `default` for shared pages, `built` and `seen` for the door pages. The page's CMS share image always comes first. Build the address with `shareArtPath()`. Raise `SHARE_ART_VERSION` in `src/lib/seo/share-art.ts` when the art, a title or the name changes, because the images are cached for a year. The text is set in IBM Plex Sans Arabic from `src/assets/fonts/`, not Alexandria.
+- **Share images** (`/api/share/<kind>?l=<ar or en>`, 1200 by 630): `default` for shared pages, `built` and `seen` for the door pages, which use the rendered emblems. The page's CMS share image always comes first. Build the address with `shareArtPath()`. Raise `SHARE_ART_VERSION` in `src/lib/seo/share-art.ts` when the art, a title or the name changes, because the images are cached for a year. The text is set in IBM Plex Sans Arabic from `src/assets/fonts/`, not Alexandria.
 - **App icons**: `src/app/icon.svg` for browser tabs, `src/app/icon.tsx` for 192, 512 and the maskable icon, `src/app/apple-icon.tsx` for iPhone and iPad, and `src/app/manifest.ts`. All come from `src/lib/brand/mark-svg.ts`. After changing the mark, update the `icon.svg` snapshot with `npx vitest run src/lib/brand -u`, then remake `favicon.ico` with `scripts/brand/favicon.mjs`.
 - **Selected text** uses turquoise at 35% on dark and deep teal at 20% on light.
 
-### The icon allowlist
+### How to add a picture
 
-Phosphor icons stay only for these. `src/components/ui/icon-allowlist.test.ts` fails on any other name.
+[art/README.md](art/README.md) has every step: write the scene, look at a draft, render it in both themes, export it. Then:
 
-- Plain interface: `CaretDown`, `List`, `X`, `Check`, `WarningCircle`, `Sun`, `Moon`.
-- Video controls, except play and pause: `SpeakerHigh`, `SpeakerSlash`, `CornersOut`, `CornersIn`, `ClosedCaptioning`.
-- Other companies' logos, which are never redrawn: `WhatsappLogo`, `XLogo`, `LinkedinLogo`, `InstagramLogo`, `FacebookLogo`, `TiktokLogo`, `YoutubeLogo`, `BehanceLogo`.
-
-Anything that stands for the brand, a door, a service or a brand action is a mark.
-
-### How to add a piece
-
-1. **Draw it.** Add a file in `scenes/`, `emblems/`, `diagrams/` or `states/` under `src/components/brand/`. Export a pure `shapes()` that returns kit shapes. Set `main: true` on a scene's main plate, so the card crop test can check it.
-2. **Render it.** The component returns `ArtFrame` (its `name`, `layer` and `rendering`) around `ArtShapes`. It draws nothing that `shapes()` does not return, except text labels. Write a computed number into markup only through `fixed()` or `round()` from `art/geometry.ts`: Node and the browser differ in the last digit, and React reports it as a mismatch.
-3. **Add its words** to `art` in both files of `src/lib/i18n/dictionaries/`. Words and measured angles only, never a claim or a number.
-4. **Register it** in `src/components/brand/art/registry.tsx`: in `emblems`, `diagrams` or `states`. A service scene goes in `sceneComponents` and `sceneShapes`, under its name from `src/lib/brand/glyph-names.ts`, and also needs a mark.
-5. **Move it**, if it needs more than the shared entrance, in `art.css`. Select by `.art-<name>` and `data-part`, start from `data-art-state`, and keep every rule inside the reduced motion block.
-6. **Describe it.** A new state needs a line in `stateNotes`, in both languages, in `design/fixtures.ts`. The art page picks the piece up from the registry by itself.
-7. **Test it**: `npx vitest run src/components/brand "design/"`. It checks the angles, the board, the card crop, the size and that the piece is on the art page.
-8. **Look at it** on `/ar/design/art` and `/en/design/art`: both tones, both directions, all three levels, and a 320px screen.
-9. **Place it** inside `ArtTrigger`, with the page's rendering.
-
-To add a mark, add its name to the types and its shape to `markShapes` in `src/components/brand/marks/shapes.ts`, and to the list in `marks.test.ts`.
+1. Give it a name and a note in both languages in `design/art/art-copy.ts`. It shows on the art page by itself, and a test fails until the words are there.
+2. Place it with `ArtTrigger` and `RenderedArt`, or through the component it belongs to.
+3. Look at it on `/ar/design/art` and `/en/design/art`, on a phone width too.
 
 ## Components
 
@@ -397,17 +372,17 @@ All live in `src/components/ui/`, one file each, exported by name. Core and cont
 
 **Text** (server). Props: `size?: "body-lg" | "body" | "small" | "caption"`, `tone?: "default" | "muted"`, `as?: "p" | "span" | "div"`. Long words break instead of overflowing.
 
-**Button** (server). Props: `variant: "primary" | "secondary" | "ghost"`, `size?: "sm" | "md" | "lg"`, `href?` or `type?` and `disabled?`, `icon?` (an `<Icon />` or `<Glyph />` element), `iconPosition?: "start" | "end"` (end with no icon shows the `arrow` mark), `external?`.
+**Button** (server). Props: `variant: "primary" | "secondary" | "ghost"`, `size?: "sm" | "md" | "lg"`, `href?` or `type?` and `disabled?`, `icon?` (an element: `BrandIcon`, or `ControlIcon` in client code), `iconPosition?: "start" | "end"` (end with no icon shows the `arrow` icon), `external?`.
 Variants: primary is an accent fill with `on-accent` text (plus an ink edge on light); secondary is a `line` border with `ink` text; ghost is text only, underlined on hover. Hover: primary fills with `ink`, secondary gets a raised fill and an `ink` border. Disabled: `ink-muted` text, `line-subtle` border, `not-allowed` cursor, no opacity. Minimum target 44px; labels wrap at large text sizes.
 Links: an internal path (starts with `/`) uses `next/link`; anything else a plain `<a>`. `external` adds `target="_blank"`, `rel="noopener noreferrer"` and the hidden `ui.opensInNewTab` text; it is never automatic. An `href` of `""` or `"#"` throws in development and otherwise logs and renders the label as plain text. `buttonStyles` (in `button-styles.ts`) is the same look for client code.
 
 **TriggerButton** (client). The Button look on a React Aria Button, for opening a Dialog or Menu (overlays need a React Aria trigger). Props: `variant?`, `size?`, `icon?` (an element), `isDisabled?`.
 
-**TextLink** (server). Props: `href` (required), `external?`, `tone?: "link" | "ink"`, `size?: "inherit" | "small"`. `link` color, underline offset 0.2em, a thicker underline on hover; wraps like normal text. Same link rules and `#` guard as Button; `external` adds the `arrow-out` mark. `textLinkStyles` is exported for plain links such as the language and market switches.
+**TextLink** (server). Props: `href` (required), `external?`, `tone?: "link" | "ink"`, `size?: "inherit" | "small"`. `link` color, underline offset 0.2em, a thicker underline on hover; wraps like normal text. Same link rules and `#` guard as Button; `external` adds the `arrow-out` icon. `textLinkStyles` is exported for plain links such as the language and market switches.
 
-**Icon** (server). For plain interface icons only, from the icon allowlist (Art system above). Anything that stands for the brand, a door or a service is a `Glyph`. Props: `icon` (a Phosphor icon component), `label?`, `directional?`, `size?: "sm" | "md" | "lg"` (16, 20, 24px). Hidden from screen readers unless it has a `label`. `directional` mirrors it in RTL. Server components import icons from `@phosphor-icons/react/ssr`, client components from `@phosphor-icons/react`. Icons cross into client components as elements (`icon={<Icon icon={X} />}`), never as component functions.
+**BrandIcon** (server, `src/components/brand/icons/brand-icon.tsx`). One icon of the family (Icons above). Props: `name` (typed), `size?: "xs" | "sm" | "md" | "lg"` (16, 24, 32, 48px; `sm` by default, `xs` for interface icons only), `label?` (then `role="img"`; without it hidden from screen readers), `mirror?` (on by itself for the two arrows), `className?`. `ServiceGlyph` takes a service's `glyph` and `side`, and falls back to the door's icon when the glyph is empty or unknown. An icon that is a control's only sign meets 3:1 against its background.
 
-**Glyph** (server, `src/components/brand/glyph.tsx`). The brand marks (spec 0020.1). Props: `name` (typed), `size?: "sm" | "md" | "lg"` (24, 32, 48px), `label?` (then `role="img"`; without it hidden from screen readers), `className?`. The set: the door marks `built` and `seen`; the brand marks `play`, `pause`, `quote`, `arrow`, `arrow-out`, `email`, `phone` and `chat`; one per service; and the Gulf topics `contract`, `payment`, `meetings`, `reply` and `remote`. `ServiceGlyph` takes a service's `glyph` and `side`, and falls back to the door mark when the glyph is empty or unknown. A mark that is a control's only identifier meets 3:1 against its background. The drawing rules are in Art system above.
+**ControlIcon** (`src/components/brand/icons/control-icon.tsx`). The same drawings and props for client components: the interface icons, `play` and `pause` only, so the rest never reach the browser's code (`icon-imports.test.ts`).
 
 **VisuallyHidden** (server). Text for screen readers only. Prop: `as?`.
 
@@ -425,11 +400,11 @@ Links: an internal path (starts with `/`) uses `next/link`; anything else a plai
 
 **MediaFrame** (server). Props: `ratio: "16/9" | "4/3" | "1/1" | "3/4"` (a `MediaRatio`), `facet?`, `children`. A fixed ratio box so nothing shifts; renders nothing without media. Only its inner media layer clips. Its ratio comes from the same map `SanityImage` crops with (`src/lib/media/ratio.ts`); see Media below.
 
-**Stat** and **StatRow** (server). `StatRow` shows the three shared numbers (projects, years, clients from site settings) as a `<dl>` and renders nothing unless all three are set. Each value goes through `formatNumber` inside `<bdi dir="ltr">`; projects carry the "more than" plus sign the proof line uses (`12+`, `+12` in Arabic).
+**Stat** and **StatRow** (server). Each number stands before a faint glass block (Art system, Numbers). `StatRow` shows the three shared numbers (projects, years, clients from site settings) as a `<dl>` and renders nothing unless all three are set. Each value goes through `formatNumber` inside `<bdi dir="ltr">`; projects carry the "more than" plus sign the proof line uses (`12+`, `+12` in Arabic).
 
 **Tag** (server). Props: `tone?: "neutral" | "built" | "seen"`. Caption size with a small facet cut. Neutral has a `line` border; built has a `highlight` border and text; seen is an accent fill with dark text (plus an ink edge on light).
 
-**FacetDivider** (server). The angled rule; decoration, hidden from screen readers.
+**FacetDivider** (server). The rule that steps up over a small facet; decoration, hidden from screen readers.
 
 **BuiltOverview, SeenOverview, BuiltService, SeenService** (server, `src/components/worlds/`). The door pages and the service pages are two worlds, not one template; see The worlds below.
 
@@ -441,23 +416,23 @@ Links: an internal path (starts with `/`) uses `next/link`; anything else a plai
 
 **VHero** (server, `src/components/hero/`, [spec 0012](docs/specs/0012-3d-v-hero.md)). The home hero's one strong moment. Props: `poster` (a server rendered image, clip or decorative box; it fills the box, so give it no V of its own), `className` (height and layout), `children` (the hero text with the page's h1, painted on top; give it its own scrim where it covers the V). Everyone gets the poster, the flat logo (`VMark`: the eye and the V's four facets as two `LogoMark` layers, `min(72cqw, 72cqh)` wide, centered) and the text in the server HTML. At `full` only, after load and idle, a 5 KB WebGL2 chunk draws the same four facets on an `aria-hidden` canvas over the flat logo: they fly in from depth around the eye (about 1.6 s), tilt toward a mouse, and open apart as the hero scrolls away; the flat facets fade out once they land, and the eye stays. At `light` and `still`, or without WebGL2, nothing downloads and the flat V stays. The V is a logo and is never mirrored in RTL.
 
-**HomeBody** (`src/components/home/`). The front door: `VHero` at up to 92svh with the hero clip (or a decorative brand gradient) under a bottom-up surface scrim, the V placed at the inline end from `lg` (`markClassName`) and above the text on phones, the text bottom aligned (headline `display-1`, supporting line, the two overview pages as primary and secondary buttons, the proof line), then the stat row, the two doors as large faceted panels (a small world on top: the measured grid and the small Built emblem for Built, a small letterbox with the small qamariya for Seen; then the door name at `display-2` in its highlight, intro, its home services as pill links, the overview link with a round arrow), selected work (`WorkCard`, first across the row), the showreel in the dialog player, testimonials as faceted quote cards, then the quote block.
+**HomeBody** (`src/components/home/`). The front door: `VHero` at up to 92svh with the hero clip (or a decorative brand gradient) under a bottom-up surface scrim, the V placed at the inline end from `lg` (`markClassName`) and above the text on phones, the text bottom aligned (headline `display-1`, supporting line, the two overview pages as primary and secondary buttons, the proof line), then the stat row, the two doors as large faceted panels (a small world on top: the measured grid and the Built emblem for Built, a small letterbox with the Seen emblem for Seen; then the door name at `display-2` in its highlight, intro, its home services as pill links, the overview link with a round arrow), selected work (`WorkCard`, first across the row), the showreel in the dialog player, testimonials as faceted quote cards, then the quote block.
 
-**ContactBody** (`src/components/contact/`). A type led hero (eyebrow "Request a quote", the title at `display-1`, the intro as a `heading-2` lead), then under a rule the direct channels as large faceted link cards (WhatsApp in the Seen highlight, email in the Built highlight; the value left to right, a hint, an outward arrow), sticky from `lg`, beside the form. The form: two columns from `md` for name, company, email and phone; the interest as native radio chips (filled ink when chosen); the message; a native consent checkbox; the primary button at `lg`. Errors sit under each field in `danger` with a summary above the form; the confirmation replaces the form (the sent art, the heading, the reference in mono at `heading-3`). The radios and checkbox are native so the form works before hydration.
+**ContactBody** (`src/components/contact/`). A type led hero (eyebrow "Request a quote", the title at `display-1`, the intro as a `heading-2` lead), then under a rule the direct channels as large faceted link cards (WhatsApp in the Seen highlight, email in the Built highlight; the value left to right, a hint, an outward arrow), sticky from `lg`, beside the form. The form: two columns from `md` for name, company, email and phone; the interest as native radio chips (filled ink when chosen); the message; a native consent checkbox; the primary button at `lg`. Errors sit under each field in `danger` with a summary above the form; the confirmation replaces the form (`SentIcon`, the heading, the reference in mono at `heading-3`). The radios and checkbox are native so the form works before hydration.
 
-**GulfBody** (`src/components/gulf/`). A type led hero (eyebrow "For Gulf clients", the title at `display-1` held to 18ch, the intro as a `heading-2` lead), then under a rule the topics as a ruled list: the topic's mark in the Built highlight, the title at `heading-2`, the text at `body-lg` muted on a 1/5/6 grid; then the quote block. On the Saudi home, the invite is a faceted band in the Seen door (heading at `display-2`, the intro, a secondary button with the end arrow) before the quote block; the Saudi tagline is the home hero's eyebrow and a `heading-3` line in the footer's highlight.
+**GulfBody** (`src/components/gulf/`). A type led hero (eyebrow "For Gulf clients", the title at `display-1` held to 18ch, the intro as a `heading-2` lead), then under a rule the topics as a ruled list: the topic's icon, the title at `heading-2`, the text at `body-lg` muted on a 1/5/6 grid; then the quote block. On the Saudi home, the invite is a faceted band in the Seen door (heading at `display-2`, the intro, a secondary button with the end arrow) before the quote block; the Saudi tagline is the home hero's eyebrow and a `heading-3` line in the footer's highlight.
 
-**CountryMapSection** (`src/components/maps/`, [spec 0020.3](docs/specs/0020-brand-art-system/0003-country-map.md)). The visitor's own country, on home, contact and the Gulf clients page (always Saudi Arabia there). Props: `country` (from `countryForMarket()` or `countryMaps`), `content` (site settings), `locale`. The heading at `display-2`, the pressed city at `heading-1` with its local time, the intro, and the cities as a ruled two column list on five columns; the map on the other seven. The land is one dot pattern inside a 2px coast; cities are facet pins, the capital in its own ring, the pressed one in amber with the highlight ring. The list is the control, the map follows it. The layout turns in Arabic, the map never does. Below 640px only the capital and the pressed city are named on the map. No text there may say office, branch, base or client. To add a country: copy a file in `src/lib/maps/countries/`, fill in its names and cities, run `node scripts/maps/simplify.ts <CODE>` for the outline (its header says where the source file comes from), and add one line to `src/lib/maps/index.ts`; the art preview page then shows it.
+**CountryMapSection** (`src/components/maps/`, [spec 0020.3](docs/specs/0020-brand-art-system/0003-country-map.md), look from spec 0021.2). The visitor's own country, on home, contact and the Gulf clients page (always Saudi Arabia there). Props: `country` (from `countryForMarket()` or `countryMaps`), `content` (site settings), `locale`. The heading at `display-2`, the pressed city at `heading-1` with its local time, the intro, and the cities as a ruled two column list on five columns; the map on the other seven. The country is a solid metal slab lit from the upper left, with a field of small holes cut in its middle. Cities are brass eyes like the one in the logo, and the pressed one lights up inside a brass ring. The list is the control, the map follows it. The layout turns in Arabic, the map never does. Below 640px only the capital and the pressed city are named on the map. No text there may say office, branch, base or client. To add a country: copy a file in `src/lib/maps/countries/`, fill in its names and cities, run `node scripts/maps/simplify.ts <CODE>` for the outline (its header says where the source file comes from), and add one line to `src/lib/maps/index.ts`; the art preview page then shows it.
 
 ### Forms (client, React Aria)
 
-Each has a visible label, a required marker (a visible `*` plus `ui.required` for screen readers), an optional description, and an error tied to the control by `aria-describedby`. Error text comes from the calling feature's dictionary; setting `errorMessage` marks the field invalid (`danger` border and text, a `WarningCircle` icon). Disabled: `ink-muted` text, `line-subtle` border. Validation is `aria` (no browser bubbles).
+Each has a visible label, a required marker (a visible `*` plus `ui.required` for screen readers), an optional description, and an error tied to the control by `aria-describedby`. Error text comes from the calling feature's dictionary; setting `errorMessage` marks the field invalid (`danger` border and text, the `warning` icon). Disabled: `ink-muted` text, `line-subtle` border. Validation is `aria` (no browser bubbles).
 
 **TextField**. Props: `label` (required), `description?`, `errorMessage?`, `multiline?` (a 5 row textarea that resizes vertically), `isRequired?`, plus React Aria TextField props (`name`, `type`, `value`, `onChange`). Email, phone and URL inputs are left to right.
 
 **SelectField**. Props: `label` (required), `items: { id, label }[]`, `description?`, `errorMessage?`, `isRequired?`, `placeholder?`. The list opens below the trigger, at least as wide, aligned to its inline start edge. Up and down arrows move in both directions; typing jumps to a match.
 
-**CheckboxField**. Props: `children` (the label), `errorMessage?`, `isRequired?`, plus React Aria Checkbox props. A 24px box; checked is an `ink` fill with a `Check` icon. Space toggles it.
+**CheckboxField**. Props: `children` (the label), `errorMessage?`, `isRequired?`, plus React Aria Checkbox props. A 24px box; checked is an `ink` fill with the `check` icon. Space toggles it.
 
 ### Overlays (client, React Aria)
 
@@ -556,7 +531,7 @@ Governed by [spec 0007](docs/specs/0007-media-delivery/index.md). Three pieces i
 
 ### Video
 
-- **VideoPlayer** (server facade plus a client island). Props: `video` (a `youtubeVideoProjection` result), `ratio?` (default 16/9), `mode?: "inline" | "dialog"`, `sizes`, `locale`, `facet?`. Before play it is a poster, a faceted play button named "Play video: title", the title and duration, and a `<noscript>` YouTube link; nothing loads from YouTube until the press. Then it plays from `youtube-nocookie.com` with the site's own controls in a bar below the video: play and pause, seek (5s per arrow, mirrored in RTL), mute, volume (fine pointers only), captions and fullscreen (where the browser allows it). Shortcuts (K, M, F, Space, arrows) work only while focus is inside the player. One video plays at a time. While it loads or stalls, the art system's `Loader` covers it. If YouTube fails, the poster stays with a "can't play here" line and a real YouTube link.
+- **VideoPlayer** (server facade plus a client island). Props: `video` (a `youtubeVideoProjection` result), `ratio?` (default 16/9), `mode?: "inline" | "dialog"`, `sizes`, `locale`, `facet?`. Before play it is a poster, a faceted play button named "Play video: title", the title and duration, and a `<noscript>` YouTube link; nothing loads from YouTube until the press. Then it plays from `youtube-nocookie.com` with the site's own controls in a bar below the video: play and pause, seek (5s per arrow, mirrored in RTL), mute, volume (fine pointers only), captions and fullscreen (where the browser allows it). Shortcuts (K, M, F, Space, arrows) work only while focus is inside the player. One video plays at a time. While it loads or stalls, `LoaderIcon` covers it. If YouTube fails, the poster stays with a "can't play here" line and a real YouTube link.
 - **Posters**: the Sanity `poster` when set; otherwise the YouTube thumbnail, 16/9 only. Any other ratio needs a Sanity poster, or the player renders nothing.
 - `dialog` mode keeps the poster on the page and plays in `MediaDialog`; use it where the page has no room for a wide player (cards, testimonials).
 
@@ -577,7 +552,7 @@ The header, the menu sheet and the footer ([spec 0009](docs/specs/0009-site-shel
 
 - **What the bar holds** follows its own width in `rem` (container queries on `.site-header`), not the screen's. From `--container-nav` (78rem): the full nav with the compact brand name. Below it: the menu, with the whole short name where it fits, and the quote button as an icon under 48rem. Door hints need `--container-nav-wide` (88rem) on the Saudi editions, which carry one more link. Labels never wrap or leave the screen, also at 200% text.
 - **Header states, by level.** At the top the bar is see through over a scrim painted behind the logo and nav, and solid once the page scrolls 48px, a door is open, or the first section is light. Past twice the bar's height, scrolling down hides it at `light`, turns it into the island at `full`, and does nothing at `still`. Scrolling up brings the bar back. It never hides while focus is in it, a door or the market menu is open, or the sheet is open. Without JavaScript it is `absolute` and scrolls away.
-- **The island** (`full` only). A `surface-raised` box with the `facet-lg` cut at the inline end, block start corner: the compact brand, a chip per door (its door mark, label on hover or focus, where the full nav fits), the quote icon (where it does not) and the menu button, with a 2px reading progress rule in the `focus` color along its block end edge. The box grows from the bar's rect with a transform. A chip brings the bar back and opens its door.
+- **The island** (`full` only). A `surface-raised` box with the `facet-lg` cut at the inline end, block start corner: the compact brand, a chip per door (its door icon, label on hover or focus, where the full nav fits), the quote icon (where it does not) and the menu button, with a 2px reading progress rule in the `focus` color along its block end edge. The box grows from the bar's rect with a transform. A chip brings the bar back and opens its door.
 - **Door panels.** Each door is a `<details name="site-door">`, so one is open at a time with or without JavaScript. Open, it is a band across the page: the door name at `display-2` with its intro and the link to the overview, the numbered services (two columns from `xl` when long), and from `lg` a preview of the service under the pointer or focus, picked by `:has()` in CSS alone (first 8). The door label links to the overview page; the caret beside it toggles the panel.
 - **The sheet** (where the full nav does not fit, and from the island). The menu is a `<details>` that works without JavaScript; with it, the press loads `MobileSheet` on demand and opens it as a `Dialog` sheet from the inline end: both doors as disclosures, then the quote button, language, market, theme and motion switches.
 - **The footer**, always in the dark tone: the headline signature in two lines (the Built half then the Seen half, in their door colors, revealed in turn), a drawn `FacetDivider`, the supporting line, the service columns by door, company links and contact, then the bottom bar (copyright, switches).
@@ -589,6 +564,7 @@ The header, the menu sheet and the footer ([spec 0009](docs/specs/0009-site-shel
 - Accent, turquoise and coral are never text, and never a control's only boundary, on the light tone.
 - No letter spacing on Arabic. Negative tracking is a Latin display rule only.
 - Facet cuts live on background layers, never on the focusable element; under forced colors they become a square border.
+- Rendered pictures go through `RenderedArt` inside `ArtTrigger`, and icons through the brand family. Never a new icon set, a stock 3D picture or a CSS drawing.
 - No component renders an empty box, a placeholder image, a fake number or a link to `#`.
 - Images go through `SanityImage`, videos through `VideoPlayer`, background clips through `AmbientVideo`; nothing else talks to the YouTube API or picks image widths.
 - Digits are Latin, and numbers in Arabic text sit in a left to right isolate.

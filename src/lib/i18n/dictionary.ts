@@ -58,22 +58,10 @@ export interface Dictionary {
     };
   };
   /**
-   * Words inside brand art (spec 0020, AC-8): scene labels are words, never
-   * figures. Decorative; the page text carries every fact.
+   * Words beside the art: no picture holds any (spec 0021, AC-8). Never a
+   * figure or a claim; the page text carries every fact.
    */
   art: {
-    scenes: {
-      web: { layout: string; content: string; code: string };
-      mobile: { app: string; screens: string };
-      store: { product: string; shelf: string; cart: string };
-      design: { frame: string; guide: string; facet: string };
-      agent: { ask: string; answer: string; task: string };
-      system: { data: string; users: string; reports: string; alerts: string };
-      integration: { yours: string; theirs: string; link: string };
-      seo: { page: string; search: string };
-      hosting: { site: string; data: string; backups: string };
-      support: { fixes: string; updates: string };
-    };
     /** The Built emblem's caption list: the V's angles, in words. */
     emblem: {
       caption: string;

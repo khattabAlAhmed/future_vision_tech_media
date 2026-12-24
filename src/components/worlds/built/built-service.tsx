@@ -68,7 +68,7 @@ export function BuiltService({
   edition: Edition;
   locale: Locale;
 }) {
-  const { ui, art } = dictionaryFor(locale);
+  const { ui } = dictionaryFor(locale);
   const t = ui.worlds.built;
   const index = builtIndexOf(service.doorServices, service.slug);
   const layerName = isBuiltLayer(service.layer)
@@ -132,7 +132,6 @@ export function BuiltService({
             <ServiceScene
               glyph={service.glyph}
               side="built"
-              words={art}
               className="split:col-span-6"
             />
           )}
@@ -233,7 +232,7 @@ export function BuiltService({
               index="04"
               title={t.steps.heading}
             />
-            <BuiltSteps steps={service.process} rtl={locale === "ar"} />
+            <BuiltSteps steps={service.process} />
           </Container>
         </section>
       ) : null}

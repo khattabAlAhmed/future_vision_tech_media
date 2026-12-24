@@ -123,9 +123,8 @@ describe("resolveTokens on fixture CSS", () => {
     :root { --surface: var(--color-a); --surface-raised: #222222; --ink: var(--color-b);
       --ink-muted: #999999; --line: #777777; --line-subtle: #333333; --link: #00FFFF;
       --focus: #00FFFF; --accent: #FFAA00; --on-accent: #111111; --highlight: #00FFFF;
-      --danger: #FF8888; --drawing-line: #00FFFF; --drawing-face: #005555;
+      --danger: #FF8888; --drawing-line: #00FFFF;
       --drawing-label: #00FFFF; --iris-ring: #00FFFF; --letterbox: #000000;
-      --art-line: var(--drawing-line); --art-note: #FFAA00;
       --icon-accent: #FFAA00; }
     [data-tone="light"] { --surface: var(--color-b); --ink: var(--color-a); }
     @media (prefers-contrast: more) { :root { --ink-muted: #CCCCCC; } }

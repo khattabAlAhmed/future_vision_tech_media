@@ -6,7 +6,7 @@ import {
   type Page,
 } from "@playwright/test";
 
-// Spec 0020.4: the state art where visitors meet it. The 404 pages, the
+// Spec 0020.4 and 0021: the state art where visitors meet it. The 404 pages, the
 // error page, the empty filter line, the contact form's states and the
 // video loader's place are checked at the three motion levels, in both
 // directions, with axe. No real lead is ever sent: every send here fills
@@ -106,7 +106,7 @@ test.describe("the 404 art", () => {
       );
       const piece = art(page, "not-found");
       await piece.scrollIntoViewIfNeeded();
-      await expect(piece).toHaveAttribute("aria-hidden", "true");
+      await expect(piece.locator("img").first()).toHaveAttribute("alt", "");
       // The text comes before the art, and nothing scrolls sideways.
       const order = await page.evaluate(() => {
         const h1 = document.querySelector("main h1");
@@ -127,8 +127,8 @@ test.describe("the 404 art", () => {
     });
   }
 
-  // covers: AC-Y1, AC-4 (spec 0020)
-  test("full: comes apart, then drifts on a 6s loop", async ({ page }) => {
+  // covers: AC-Y1, AC-9 (spec 0021)
+  test("full: rises once, with no loop", async ({ page }) => {
     await setUp(page, "full");
     await openMissing(page, "/en/no-such-page");
     await art(page, "not-found").scrollIntoViewIfNeeded();
@@ -136,10 +136,9 @@ test.describe("the 404 art", () => {
       "data-art-state",
       "in",
     );
-    const loops = (await animationsOf(page, "not-found")).filter(
-      (animation) => animation.loops,
-    );
-    expect(loops).toHaveLength(4);
+    const animations = await animationsOf(page, "not-found");
+    expect(animations.length).toBeGreaterThan(0);
+    expect(animations.some((animation) => animation.loops)).toBe(false);
   });
 
   // covers: AC-Y1, AC-4 (spec 0020)
@@ -160,26 +159,17 @@ test.describe("the 404 art", () => {
   });
 
   // covers: AC-Y1, AC-4, AC-8 (spec 0020)
-  test("still: rests apart, unmirrored in Arabic", async ({ page }) => {
+  test("still: shows at once, unmirrored in Arabic", async ({ page }) => {
     await setUp(page, "still");
     await openMissing(page, "/ar/no-such-page");
     const piece = art(page, "not-found");
     await piece.scrollIntoViewIfNeeded();
     expect(await animationsOf(page, "not-found")).toEqual([]);
-    const frame = await piece.evaluate((svg) => {
-      const fills = [...svg.querySelectorAll(".art-fill")];
-      const box = (part: string) =>
-        svg
-          .querySelector<SVGGElement>(`[data-part="${part}"]`)
-          ?.getBoundingClientRect();
-      return {
-        hidden: fills.filter((el) => getComputedStyle(el).opacity !== "1")
-          .length,
-        // The logo's left wing stays on the left in Arabic too.
-        leftFirst: (box("facet-0")?.left ?? 0) < (box("facet-3")?.left ?? 0),
-      };
+    const frame = await piece.evaluate((el) => {
+      const { opacity, transform } = getComputedStyle(el);
+      return { opacity, transform };
     });
-    expect(frame).toEqual({ hidden: 0, leftFirst: true });
+    expect(frame).toEqual({ opacity: "1", transform: "none" });
   });
 });
 
@@ -263,7 +253,7 @@ test.describe("the empty filter", () => {
     ["/ar/work", "لا يوجد مشروع يطابق هذا الاختيار حتى الآن.", "light"],
   ] as const) {
     // covers: AC-Y2
-    test(`${path} (${theme}): the plate at 160 by 120 over the words`, async ({
+    test(`${path} (${theme}): the picture, 4 by 3, over the words`, async ({
       page,
     }) => {
       await setUp(page, "light", theme);
@@ -277,14 +267,13 @@ test.describe("the empty filter", () => {
       });
       await empty.scrollIntoViewIfNeeded();
       await expect(empty).toContainText(words);
-      const plate = art(page, "empty-plate");
+      const plate = art(page, "empty");
       await expect(plate).toHaveAttribute("data-art-state", "in");
       const box = await plate.boundingBox();
-      expect([
-        Math.round(box?.width ?? 0),
-        Math.round(box?.height ?? 0),
-      ]).toEqual([160, 120]);
-      const animations = await animationsOf(page, "empty-plate");
+      const { width = 0, height = 1 } = box ?? {};
+      expect(width).toBeLessThanOrEqual(320);
+      expect(width / height).toBeCloseTo(4 / 3, 1);
+      const animations = await animationsOf(page, "empty");
       expect(animations.some((animation) => animation.loops)).toBe(false);
       expect(await axe(page)).toEqual([]);
     });

@@ -24,9 +24,8 @@ import { FacetLayer } from "@/components/ui/facet-layer";
 import { Heading } from "@/components/ui/heading";
 import { builtServiceGlyphs, seenServiceGlyphs } from "@/lib/brand/glyph-names";
 import { cn } from "@/lib/cn";
-import type { Locale } from "@/lib/i18n/editions";
 
-import { previewCopy, type PreviewCopy } from "../fixtures";
+import type { ArtCopy } from "./art-copy";
 import { IconSizes } from "./icon-preview";
 
 // The icon sheet (spec 0021.2): every icon at each size it is used at, with
@@ -35,7 +34,7 @@ import { IconSizes } from "./icon-preview";
 
 const directions = ["ltr", "rtl"] as const;
 
-type SheetCopy = PreviewCopy["art"]["iconSheet"];
+type SheetCopy = ArtCopy["iconSheet"];
 
 /** Skips the paint of a group until it nears the screen. */
 const offScreen =
@@ -165,8 +164,13 @@ const states = (
   })),
 ];
 
-export function IconSheet({ locale }: { locale: Locale }) {
-  const { directions: labels, iconSheet: copy } = previewCopy[locale].art;
+export function IconSheet({
+  directions: labels,
+  copy,
+}: {
+  directions: ArtCopy["directions"];
+  copy: SheetCopy;
+}) {
   return (
     <>
       <p className="max-w-(--container-prose) text-body text-ink-muted">

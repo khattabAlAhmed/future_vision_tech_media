@@ -75,7 +75,6 @@ const seenProcess = [
   world: "seen",
   samples: { dark: 128, light: 128 },
   exposure: { dark: 1, light: 1 },
-  draft: true,
 }));
 
 /** The blocks behind the shared numbers (AC-R9). */

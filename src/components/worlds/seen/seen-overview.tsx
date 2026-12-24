@@ -89,7 +89,7 @@ export function SeenOverview({
   edition,
   locale,
 }: SeenOverviewProps) {
-  const { ui, art } = dictionaryFor(locale);
+  const { ui } = dictionaryFor(locale);
   const t = ui.worlds.seen;
   const quoteHref = editionPath(edition, "/contact");
   const [lead, ...rest] = world.work;
@@ -162,7 +162,6 @@ export function SeenOverview({
           <ChapterReel
             id="seen-reel"
             label={t.chapters.heading}
-            art={art}
             frames={services.map((service, position) => ({
               key: service.slug,
               image: service.coverImage,
@@ -232,11 +231,7 @@ export function SeenOverview({
             >
               {t.steps}
             </Heading>
-            <ProcessArt
-              titles={world.process.map((step) => step.title)}
-              side="seen"
-              rtl={locale === "ar"}
-            />
+            <ProcessArt steps={world.process.length} side="seen" />
             <Credits items={world.process} />
           </Container>
         </section>

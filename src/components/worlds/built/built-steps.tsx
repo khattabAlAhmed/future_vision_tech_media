@@ -14,21 +14,11 @@ const columns = {
  * The door steps along a ruler, numbered 01 to 0n (spec 0019.1, AC-D4),
  * under the process art (spec 0021.1, AC-R8).
  */
-export function BuiltSteps({
-  steps,
-  rtl = false,
-}: {
-  steps: readonly WorldStep[];
-  rtl?: boolean;
-}) {
+export function BuiltSteps({ steps }: { steps: readonly WorldStep[] }) {
   if (steps.length === 0) return null;
   return (
     <div className="flex flex-col gap-10">
-      <ProcessArt
-        titles={steps.map((step) => step.title)}
-        side="built"
-        rtl={rtl}
-      />
+      <ProcessArt steps={steps.length} side="built" />
       <ol
         className={cn(
           "grid gap-x-8 gap-y-10 sm:grid-cols-2",

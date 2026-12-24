@@ -149,7 +149,7 @@ export function BuiltOverview({
               </Heading>
             </div>
             <div className="lg:col-span-9 lg:pt-2">
-              <BuiltSteps steps={world.process} rtl={locale === "ar"} />
+              <BuiltSteps steps={world.process} />
             </div>
           </Container>
         </section>

@@ -1,6 +1,6 @@
 // The service glyph names (spec 0019.2, AC-G2, AC-G4), by door, with the
 // plain titles the Studio shows. Shared by the schema and the site, so the
-// stored value and the drawn glyph never disagree.
+// stored value, the icon and the picture never disagree.
 
 export const builtServiceGlyphs = [
   { value: "web", title: "Website" },
@@ -34,6 +34,16 @@ export function serviceGlyphsFor(side: "built" | "seen"): readonly string[] {
     (glyph) => glyph.value,
   );
 }
+
+const serviceGlyphs = new Set<string>([
+  ...serviceGlyphsFor("built"),
+  ...serviceGlyphsFor("seen"),
+]);
+
+/** Whether a stored name is one of the service glyphs, of either door. */
+export const isServiceGlyph = (
+  name: string | null | undefined,
+): name is ServiceGlyph => Boolean(name && serviceGlyphs.has(name));
 
 /** The three Built layers, in their fixed order (spec 0019.1, AC-D3). */
 export const builtLayers = ["interfaces", "logic", "ground"] as const;

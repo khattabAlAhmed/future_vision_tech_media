@@ -13,7 +13,7 @@ const levels = ["full", "light", "still"] as const satisfies MotionLevel[];
 let mountedSwitches = 0;
 
 /**
- * Previews each of the three motion levels on this page (spec 0020, AC-9).
+ * Previews each of the three motion levels on this page (spec 0021, AC-11).
  * The site's own switch has no "still" (it follows the device), so this one
  * sets the level through the motion store and saves nothing: leaving the
  * page or reloading it brings the visitor's own level back.

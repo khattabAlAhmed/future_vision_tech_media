@@ -1,4 +1,4 @@
-import { edge } from "@/components/brand/art/geometry";
+import { vEdgeAngles } from "@/components/brand/frames/v-edge";
 import { vFacets, type Facet } from "@/components/hero/v3d/geometry";
 import type { Dictionary } from "@/lib/i18n/dictionary";
 
@@ -23,9 +23,6 @@ export function facetAngles(facet: Facet): [number, number, number] {
   return [at(a, b, c), at(b, c, a), at(c, a, b)];
 }
 
-/** The V's three edge angles, from the horizontal. */
-const edgeAngles = [edge.a, edge.b, 180 - edge.e] as const;
-
 /**
  * The V's angles as real text under the picture (spec 0020.2, AC-S1), read
  * from the logo's own geometry.
@@ -43,7 +40,7 @@ function Caption({ words }: { words: Dictionary["art"]["emblem"] }) {
         ))}
         <li>
           {`${words.edges}: `}
-          <bdi dir="ltr">{edgeAngles.map(degrees).join(", ")}</bdi>
+          <bdi dir="ltr">{vEdgeAngles.map(degrees).join(", ")}</bdi>
         </li>
       </ul>
     </div>

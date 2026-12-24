@@ -187,12 +187,12 @@ spec [0019](../specs/0019-built-seen-worlds/index.md) · code in `src/components
 Art that could only be this studio's: every service is its own solid object in real light, both doors have an emblem, and every icon is redrawn as one family of solid shapes. The first version (spec 0020, drawn with flat triangles) was built, then turned down by the owner because the pieces looked alike.
 **Done when:** all 16 service scenes, both emblems and the process, numbers, sector and state art are rendered in dark and light and within budget; no stock icon is left except other companies' logos; the country map matches the new look; the art is still with reduced motion; the old art is gone; and you have looked through the preview page and approved it. Checked without Playwright.
 - [x] Design it (spec): `/architect brand art system`, [0021 brand art in real light](../specs/0021-brand-art-real-light/index.md) (supersedes [0020](../specs/0020-brand-art-system/index.md))
-- [ ] Build it: `/develop brand art system`
-  - [ ] The render studio, the export, `RenderedArt` and the website scene end to end (AC-3 to AC-9, AC-R1 to AC-R7)
-  - [ ] The icon family and the icon sheet, then icons, SVGs and the map across the site (AC-I1 to AC-I12)
-  - [ ] Both emblems with moving light, and the share images (AC-R12, AC-R14)
-  - [ ] The other 15 service scenes (AC-1, AC-2, AC-10)
-  - [ ] Process, numbers, sector and state art, the preview page, `design.md`, and removing the old system (AC-R8 to AC-R11, AC-11 to AC-13)
+- [x] Build it: `/develop brand art system`
+  - [x] The render studio, the export, `RenderedArt` and the website scene end to end (AC-3 to AC-9, AC-R1 to AC-R7)
+  - [x] The icon family and the icon sheet, then icons, SVGs and the map across the site (AC-I1 to AC-I12)
+  - [x] Both emblems with moving light, and the share images (AC-R12, AC-R14)
+  - [x] The other 15 service scenes (AC-1, AC-2, AC-10)
+  - [x] Process, numbers, sector and state art, the preview page, `design.md`, and removing the old system (AC-R8 to AC-R11, AC-11 to AC-13)
 - [ ] Verify it: `/check verify brand art system`
 - [ ] Test it: `/test brand art system`
 spec [0021](../specs/0021-brand-art-real-light/index.md) · code in `art/` (studio and scenes), `src/components/brand/`, `src/components/maps/`

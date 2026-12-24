@@ -7,6 +7,8 @@ import {
 const heroSizes = "(min-width: 64rem) 36rem, 100vw";
 const smallSizes = "24rem";
 
+export type EmblemName = "built-emblem" | "seen-emblem";
+
 /**
  * A door's emblem (spec 0021.1): its rendered picture, and at full its moving
  * light over it (AC-R12). `small` only says the picture shows in a panel, so
@@ -18,7 +20,7 @@ export function DoorEmblem({
   sizes,
   className,
 }: {
-  piece: "built-emblem" | "seen-emblem";
+  piece: EmblemName;
   small?: boolean;
   sizes?: string;
   className?: string;

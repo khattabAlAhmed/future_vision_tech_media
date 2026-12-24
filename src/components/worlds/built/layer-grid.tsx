@@ -23,7 +23,7 @@ export function LayerGrid({
   hrefFor: (slug: string) => string;
   headingLevel?: 3 | 4;
 }) {
-  const { ui, art } = dictionaryFor(locale);
+  const { ui } = dictionaryFor(locale);
   const LayerHeading = headingLevel === 3 ? "h3" : "h4";
   const CellHeading = headingLevel === 3 ? "h4" : "h5";
   return (
@@ -61,10 +61,6 @@ export function LayerGrid({
                       as wide as the card (spec 0021.1, AC-R6). */}
                   <ServiceScene
                     glyph={item.glyph}
-                    words={art}
-                    rendering="drawn"
-                    crop
-                    deferred
                     sizes="(min-width: 80rem) 18rem, (min-width: 40rem) 45vw, 90vw"
                   />
                   <CellHeading className="text-heading-4 font-semibold text-ink underline-offset-4 group-hover:underline">

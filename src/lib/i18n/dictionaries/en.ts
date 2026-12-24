@@ -41,27 +41,6 @@ export const en = {
     },
   },
   art: {
-    scenes: {
-      web: { layout: "Layout", content: "Content", code: "Code" },
-      mobile: { app: "App", screens: "Screens" },
-      store: { product: "Product", shelf: "Shelf", cart: "Cart" },
-      design: { frame: "Frame", guide: "Guide", facet: "Element" },
-      agent: { ask: "Question", answer: "Answer", task: "Task" },
-      system: {
-        data: "Data",
-        users: "Users",
-        reports: "Reports",
-        alerts: "Alerts",
-      },
-      integration: {
-        yours: "Your system",
-        theirs: "Other service",
-        link: "Link",
-      },
-      seo: { page: "Your page", search: "Search" },
-      hosting: { site: "Site", data: "Data", backups: "Backups" },
-      support: { fixes: "Fixes", updates: "Updates" },
-    },
     emblem: {
       caption: "The angles of the V in our logo",
       facets: {
