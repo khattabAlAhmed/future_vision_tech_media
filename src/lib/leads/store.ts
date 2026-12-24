@@ -2,7 +2,7 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
-import { and, count, eq, gte } from "drizzle-orm";
+import { and, count, eq, gte, isNull, lt, or, sql } from "drizzle-orm";
 
 import { getDb } from "@/db/client";
 import { leads } from "@/db/schema";
@@ -35,6 +35,15 @@ export function hashAddress(
   return createHash("sha256").update(`${address}|${hour}`).digest("hex");
 }
 
+async function findBySendId(sendId: string): Promise<string | null> {
+  const [row] = await getDb()
+    .select({ id: leads.id })
+    .from(leads)
+    .where(eq(leads.sendId, sendId))
+    .limit(1);
+  return row?.id ?? null;
+}
+
 export const leadDeps: LeadDeps = {
   async countRecent(ipHash, since) {
     const [row] = await getDb()
@@ -43,7 +52,10 @@ export const leadDeps: LeadDeps = {
       .where(and(eq(leads.ipHash, ipHash), gte(leads.createdAt, since)));
     return row?.value ?? 0;
   },
-  async insert(lead, context) {
+  async isStored(sendId) {
+    return (await findBySendId(sendId)) !== null;
+  },
+  async insert(lead, context, sendId) {
     const [row] = await getDb()
       .insert(leads)
       .values({
@@ -53,10 +65,42 @@ export const leadDeps: LeadDeps = {
         market: context.market,
         page: context.page.slice(0, 200),
         ipHash: context.ipHash,
+        sendId,
+        notifyStartedAt: sql`now()`,
       })
+      .onConflictDoNothing({ target: leads.sendId })
       .returning({ id: leads.id });
-    if (!row) throw new Error("The lead insert returned no row.");
-    return row;
+    if (row) return { id: row.id, created: true };
+    // The conflict waits for a send still storing the same id, so its row
+    // is there to read by now.
+    const id = sendId ? await findBySendId(sendId) : null;
+    if (!id) throw new Error("The lead insert returned no row.");
+    return { id, created: false };
+  },
+  // One statement, so of two repeats at the same moment only one wins. A
+  // lease left by a server that stopped midway ends after 2 minutes.
+  async claimNotify(id) {
+    const rows = await getDb()
+      .update(leads)
+      .set({ notifyStartedAt: sql`now()` })
+      .where(
+        and(
+          eq(leads.id, id),
+          isNull(leads.notifiedAt),
+          or(
+            isNull(leads.notifyStartedAt),
+            lt(leads.notifyStartedAt, sql`now() - interval '2 minutes'`),
+          ),
+        ),
+      )
+      .returning({ id: leads.id });
+    return rows.length > 0;
+  },
+  async releaseNotify(id) {
+    await getDb()
+      .update(leads)
+      .set({ notifyStartedAt: null })
+      .where(eq(leads.id, id));
   },
   async notify(lead, meta) {
     const { subject, text } = leadEmail(lead, meta);

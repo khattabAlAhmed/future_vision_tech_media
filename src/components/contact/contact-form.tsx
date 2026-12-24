@@ -25,6 +25,7 @@ import {
   type LeadValues,
 } from "@/lib/leads/form-state";
 import { interests, type LeadError, type LeadField } from "@/lib/leads/parse";
+import { nextSend, type Send } from "@/lib/leads/send-id";
 import { submitLead } from "@/lib/leads/submit";
 
 import { NativeField } from "./native-field";
@@ -116,6 +117,9 @@ export function ContactForm({
   const state = answer ?? posted;
   const { required } = useUiText();
   const formRef = useRef<HTMLFormElement>(null);
+  // The last send, so sending the same text again is known as a repeat
+  // (AC-8). In memory only; a fresh page of the form starts a new request.
+  const sendRef = useRef<Send | null>(null);
   const startedRef = useRef<HTMLInputElement>(null);
   const sentRef = useRef<HTMLHeadingElement>(null);
   const failedRef = useRef<HTMLDivElement>(null);
@@ -220,6 +224,14 @@ export function ContactForm({
         event.preventDefault();
         if (pending) return;
         const data = new FormData(event.currentTarget);
+        // `randomUUID` exists only on https and localhost; without it the
+        // request goes out with no id, as it does without JavaScript.
+        if (typeof crypto.randomUUID === "function") {
+          sendRef.current = nextSend(sendRef.current, data, () =>
+            crypto.randomUUID(),
+          );
+          data.set("sendId", sendRef.current.id);
+        }
         startTransition(async () => {
           const next = await sendLead(data);
           startTransition(() => setAnswer(next));

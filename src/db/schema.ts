@@ -5,6 +5,7 @@ import {
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
@@ -28,7 +29,9 @@ export const leadStatus = pgEnum("lead_status", [
 /**
  * Contact form requests (spec 0016). The visitor's address is never
  * stored: `ip_hash` is an hour bucketed SHA-256 of it, only for the rate
- * limit.
+ * limit. `send_id` is the browser's random id for one request, so a repeat
+ * after a lost reply finds the first row; null without JavaScript.
+ * `notify_started_at` is the short lease on the team email.
  */
 export const leads = pgTable(
   "leads",
@@ -52,10 +55,13 @@ export const leads = pgTable(
     ipHash: varchar("ip_hash", { length: 64 }),
     status: leadStatus("status").notNull().default("new"),
     notifiedAt: timestamp("notified_at", { withTimezone: true }),
+    sendId: uuid("send_id"),
+    notifyStartedAt: timestamp("notify_started_at", { withTimezone: true }),
   },
   (table) => [
     index("leads_created_at_idx").on(table.createdAt),
     index("leads_ip_hash_created_at_idx").on(table.ipHash, table.createdAt),
+    uniqueIndex("leads_send_id_idx").on(table.sendId),
   ],
 );
 

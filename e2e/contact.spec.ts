@@ -156,14 +156,18 @@ test.describe("contact page", () => {
     await expect(page.locator("body")).not.toContainText(/Error:|stack|ECONN/);
   });
 
-  // covers: AC-2, AC-5 (the network drops mid send). Every send is aborted in
-  // the browser, and the honeypot is filled too, so no lead can be stored.
+  // covers: AC-2, AC-5, AC-8, AC-12 (the network drops mid send). Every send
+  // is aborted in the browser, and the honeypot is filled too, so no lead can
+  // be stored.
   test("a dropped send keeps the page, everything typed, and offers the direct channels", async ({
     page,
   }) => {
     let aborted = 0;
+    const sendIds: (string | undefined)[] = [];
     await page.route("**/contact", (route) => {
       if (route.request().method() !== "POST") return route.continue();
+      const body = route.request().postDataBuffer()?.toString("utf8") ?? "";
+      sendIds.push(/name="[^"]*sendId"\s+([0-9a-f-]{36})\s/.exec(body)?.[1]);
       aborted += 1;
       return route.abort("internetdisconnected");
     });
@@ -212,6 +216,17 @@ test.describe("contact page", () => {
       ).toBeChecked();
       await expect(contact.getByRole("checkbox")).toBeChecked();
     }
+    // The retry carries the first send's id, so the server knows it.
+    expect(sendIds[0]).toBeTruthy();
+    expect(sendIds[1]).toBe(sendIds[0]);
+    // An edit makes it a new request.
+    await contact.getByLabel(/^Company/).fill("Clinic network");
+    await send.click();
+    await expect.poll(() => aborted).toBe(3);
+    expect(sendIds[2]).toBeTruthy();
+    expect(sendIds[2]).not.toBe(sendIds[0]);
+    await expect(contact.getByRole("alert")).toBeVisible();
+    await expect(send).toBeEnabled();
     expect(logged.join("\n")).not.toMatch(/Sara|sara@|700 000 009|clinic/);
 
     // Back online, the same form sends (the honeypot answers "sent").
