@@ -88,6 +88,26 @@ export interface PreviewCopy {
     directions: Record<"ltr" | "rtl", string>;
     languages: Record<Locale, string>;
     marks: string;
+    /** The icon family (spec 0021.2). */
+    iconSheet: {
+      heading: string;
+      note: string;
+      groups: Record<
+        "doors" | "brand" | "built" | "seen" | "topics" | "interface",
+        string
+      >;
+      states: string;
+      /** The name of the sent icon, the one state that speaks. */
+      sentLabel: string;
+      use: {
+        title: string;
+        quote: string;
+        email: string;
+        menu: string;
+        doors: Record<"built" | "seen", string>;
+        services: Record<"system" | "film", string>;
+      };
+    };
     /** The emblems, scenes, strip, frames and tiles together. */
     drawings: string;
     emblems: string;
@@ -268,6 +288,28 @@ export const previewCopy: Record<Locale, PreviewCopy> = {
       directions: { ltr: "من اليسار إلى اليمين", rtl: "من اليمين إلى اليسار" },
       languages: { ar: "بالعربية", en: "بالإنجليزية" },
       marks: "العلامات",
+      iconSheet: {
+        heading: "الأيقونات الجديدة",
+        note: "كل أيقونة بمقاسات استخدامها. الصف الأول بلون ما يُبنى والصفحات المشتركة، والصف الثاني بلون ما يُرى.",
+        groups: {
+          doors: "القسمان",
+          brand: "الأزرار والتواصل",
+          built: "خدمات ما يُبنى",
+          seen: "خدمات ما يُرى",
+          topics: "العمل مع عملاء الخليج",
+          interface: "أيقونات الواجهة",
+        },
+        states: "أيقونات الحالات",
+        sentLabel: "وصل طلبك",
+        use: {
+          title: "في مواضعها",
+          quote: "اطلب عرض سعر",
+          email: "راسلنا بالبريد",
+          menu: "الخدمات",
+          doors: { built: "ما يُبنى", seen: "ما يُرى" },
+          services: { system: "أنظمة الأعمال", film: "إنتاج الأفلام" },
+        },
+      },
       drawings: "الشعارات والمشاهد والإطارات",
       emblems: "شعارا القسمين",
       scenes: "مشاهد الخدمات",
@@ -471,6 +513,28 @@ export const previewCopy: Record<Locale, PreviewCopy> = {
       directions: { ltr: "Left to right", rtl: "Right to left" },
       languages: { ar: "Arabic", en: "English" },
       marks: "Marks",
+      iconSheet: {
+        heading: "The new icons",
+        note: "Every icon at the sizes it is used at. The first row has the accent of Built and shared pages, the second the accent of Seen pages.",
+        groups: {
+          doors: "The two doors",
+          brand: "Buttons and contact",
+          built: "Built services",
+          seen: "Seen services",
+          topics: "Working with Gulf clients",
+          interface: "Interface icons",
+        },
+        states: "State icons",
+        sentLabel: "Your request was sent",
+        use: {
+          title: "In place",
+          quote: "Request a quote",
+          email: "Email us",
+          menu: "Services",
+          doors: { built: "Built", seen: "Seen" },
+          services: { system: "Business systems", film: "Film production" },
+        },
+      },
       drawings: "Emblems, scenes and frames",
       emblems: "Door emblems",
       scenes: "Service scenes",

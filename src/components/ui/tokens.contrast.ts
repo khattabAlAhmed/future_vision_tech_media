@@ -168,6 +168,20 @@ const rules: PairRule[] = [
     blocks: allTones,
     min: 4.5,
   },
+  // The icons (spec 0021.2, AC-I5): the accent part, on every page ground.
+  {
+    name: "Icon accent",
+    fg: "icon-accent",
+    bg: surfaces,
+    blocks: [
+      ...allTones,
+      "seen-dark",
+      "seen-light",
+      "world-seen-dark",
+      "world-seen-light",
+    ],
+    min: 3,
+  },
 ];
 
 export const contrastPairs: ContrastPair[] = rules.flatMap((rule) =>

@@ -27,6 +27,7 @@ import { shareImageSize } from "@/lib/seo/share-image";
 import { Block } from "../block";
 import { previewCopy, type PreviewCopy } from "../fixtures";
 import { ArtLevelSwitch } from "./art-level-switch";
+import { IconSheet } from "./icon-sheet";
 import { MarkPreview, PiecePreview } from "./piece-preview";
 
 // The whole brand art system on one page (spec 0020, AC-9). Every group is
@@ -535,6 +536,11 @@ export function ArtShowcase({
   // Made anew for each tone: one element shown twice would be drawn once and
   // copied, and its copies would share their SVG ids.
   const blocks = [
+    {
+      id: "icons",
+      title: copy.art.iconSheet.heading,
+      content: () => <IconSheet locale={locale} />,
+    },
     {
       id: "glyphs",
       title: copy.art.marks,

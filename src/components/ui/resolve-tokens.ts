@@ -17,6 +17,7 @@ export const worldColorTokens = [
   "art-note",
   "iris-ring",
   "letterbox",
+  "icon-accent",
 ] as const;
 
 const resolvedTokens = [...colorTokens, ...worldColorTokens] as const;
@@ -44,6 +45,7 @@ const light = '[data-tone="light"]';
 const seen = '[data-door="seen"]';
 const more = "(prefers-contrast: more)";
 const seenWorld = 'main[data-world="seen"]';
+const seenWorldLight = `${seenWorld} ${light}`;
 
 // The rules that apply to an element in each block, in cascade order.
 const blockRules: Record<TokenBlock, RuleMatch[]> = {
@@ -65,6 +67,7 @@ const blockRules: Record<TokenBlock, RuleMatch[]> = {
     { selector: ":root" },
     { selector: light },
     { selector: seenWorld },
+    { selector: seenWorldLight },
     { selector: seen },
     { selector: `${light}${seen}` },
   ],

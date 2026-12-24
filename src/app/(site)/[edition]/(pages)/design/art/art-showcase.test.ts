@@ -5,6 +5,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { artPieces, states } from "@/components/brand/art/registry";
+import {
+  iconNames,
+  interfaceIcons,
+  type InterfaceIcon,
+} from "@/components/brand/icons/shapes";
+import { stateIconNames } from "@/components/brand/icons/state-shapes";
 import { glyphNames } from "@/components/brand/marks/shapes";
 import { locales } from "@/lib/i18n/editions";
 import { countryMaps } from "@/lib/maps";
@@ -74,6 +80,32 @@ describe.each(locales)("the art showcase (%s)", (locale) => {
         );
       });
       expect(missing).toEqual([]);
+    });
+
+    // covers: AC-11 (spec 0021)
+    it("shows every new icon at each of its sizes in both directions", () => {
+      const small = (name: string) =>
+        interfaceIcons.includes(name as InterfaceIcon);
+      const missing = iconNames.filter((name) => {
+        const cells = page
+          .split(`data-icon-sheet="${name}"`)
+          .slice(1)
+          .map((cell) => cell.slice(0, cell.indexOf("</li>")));
+        return !(
+          cells.length === 2 &&
+          cells.every(
+            (cell) =>
+              [24, 32, 48].every((px) => cell.includes(`width="${px}"`)) &&
+              cell.includes('width="16"') === small(name) &&
+              cell.includes(`<bdi dir="ltr"`),
+          )
+        );
+      });
+      expect(missing).toEqual([]);
+      for (const name of stateIconNames) {
+        expect(count(page, `data-state-sheet="${name}"`), name).toBe(1);
+        expect(count(page, `data-state-icon="${name}"`), name).toBe(1);
+      }
     });
 
     // covers: AC-9 (spec 0020), AC-M8 (0003), AC-Y6 and AC-Y7 (0004)

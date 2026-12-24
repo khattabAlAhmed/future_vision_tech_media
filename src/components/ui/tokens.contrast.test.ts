@@ -73,6 +73,19 @@ describe("resolveTokens on globals.css", () => {
     expect(resolveTokens(globalsCss, "seen-dark").accent).toBe("#F2A541");
   });
 
+  // covers: AC-I5 (spec 0021.2)
+  it("gives icons amber, and coral on a Seen page, darker on paper", () => {
+    const accent = (block: Parameters<typeof resolveTokens>[1]) =>
+      resolveTokens(globalsCss, block)["icon-accent"];
+    expect(accent("dark")).toBe("#F2A541");
+    expect(accent("light")).toBe("#B5670B");
+    expect(accent("world-seen-dark")).toBe("#FF7A59");
+    expect(accent("world-seen-light")).toBe("#C84A2C");
+    // Shared pages use Seen sections too, and stay amber.
+    expect(accent("seen-dark")).toBe("#F2A541");
+    expect(accent("seen-light")).toBe("#B5670B");
+  });
+
   it("uses the stronger shades under prefers-contrast: more", () => {
     expect(resolveTokens(globalsCss, "dark-more")["ink-muted"]).toBe("#B4C3C1");
     expect(resolveTokens(globalsCss, "light-more").line).toBe("#4D5F5E");
@@ -112,7 +125,8 @@ describe("resolveTokens on fixture CSS", () => {
       --focus: #00FFFF; --accent: #FFAA00; --on-accent: #111111; --highlight: #00FFFF;
       --danger: #FF8888; --drawing-line: #00FFFF; --drawing-face: #005555;
       --drawing-label: #00FFFF; --iris-ring: #00FFFF; --letterbox: #000000;
-      --art-line: var(--drawing-line); --art-note: #FFAA00; }
+      --art-line: var(--drawing-line); --art-note: #FFAA00;
+      --icon-accent: #FFAA00; }
     [data-tone="light"] { --surface: var(--color-b); --ink: var(--color-a); }
     @media (prefers-contrast: more) { :root { --ink-muted: #CCCCCC; } }
   `;

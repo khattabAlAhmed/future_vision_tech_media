@@ -1,0 +1,166 @@
+/*
+ * The state icons' motion (spec 0021.2, AC-I8; the behaviour is spec 0020.4,
+ * AC-Y3 to AC-Y5). Each drawing is finished without it. `light` moves once
+ * and briefly, `full` may loop, and at `still` or with reduced motion the
+ * finished drawing stands.
+ */
+@layer components {
+  /* Still: the first facet is lit. Never the right wing alone (a tick). */
+  [data-state-icon="sending"] [data-part^="facet-"] {
+    opacity: 0.35;
+  }
+
+  [data-state-icon="sending"] [data-part="facet-0"] {
+    opacity: 1;
+  }
+
+  [data-state-icon="loader"] [data-part^="facet-"] {
+    opacity: 0.6;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* The eye lands in its window: once. */
+    html:is([data-motion="full"], [data-motion="light"])
+      [data-state-icon="sent"]:not([data-art-state="rest"])
+      [data-part="eye"] {
+      animation: state-icon-land 400ms var(--motion-ease-out) both;
+    }
+
+    /* The fourth facet drops out of its place: once. */
+    html:is([data-motion="full"], [data-motion="light"])
+      [data-state-icon="failed"]:not([data-art-state="rest"])
+      [data-part="facet-3"] {
+      animation: state-icon-drop 400ms var(--motion-ease-out) both;
+    }
+
+    html[data-motion="full"]
+      :is([data-state-icon="sending"], [data-state-icon="loader"]):not(
+        [data-art-state="rest"]
+      )
+      [data-part^="facet-"] {
+      animation: state-icon-fill 1.8s ease-in-out infinite both;
+      animation-delay: calc(var(--i, 0) * 0.25s);
+    }
+
+    /* The fourth facet waits until the request is sent. */
+    html[data-motion="full"]
+      [data-state-icon="sending"]:not([data-art-state="rest"])
+      [data-part="facet-3"] {
+      animation: none;
+    }
+
+    html[data-motion="light"]
+      [data-state-icon="loader"]:not([data-art-state="rest"])
+      [data-part^="facet-"] {
+      animation: state-icon-light 250ms var(--motion-ease-out) both;
+      animation-delay: calc(var(--i, 0) * 50ms);
+    }
+
+    /* The assistant's moods, at full only. */
+    html[data-motion="full"] [data-state-icon^="assistant-"] [data-part] {
+      transform-box: view-box;
+      transform-origin: center;
+    }
+
+    html[data-motion="full"]
+      [data-state-icon="assistant-idle"]:not([data-art-state="rest"])
+      [data-part="pupil"] {
+      animation: state-icon-breathe 4s ease-in-out infinite;
+    }
+
+    html[data-motion="full"]
+      [data-state-icon="assistant-listening"]:not([data-art-state="rest"])
+      [data-part="ear"] {
+      animation: state-icon-hear 1.6s ease-in-out infinite;
+    }
+
+    html[data-motion="full"]
+      [data-state-icon="assistant-thinking"]:not([data-art-state="rest"])
+      [data-part="orbit"] {
+      animation: state-icon-orbit 3s linear infinite;
+    }
+
+    html[data-motion="full"]
+      [data-state-icon="assistant-speaking"]:not([data-art-state="rest"])
+      [data-part="pupil"] {
+      animation: state-icon-speak 1.2s ease-in-out infinite;
+    }
+
+    /* Off screen, every loop pauses. */
+    html[data-motion="full"]
+      [data-state-icon][data-art-state="out"]
+      [data-part] {
+      animation-play-state: paused;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-state-icon] [data-part] {
+      animation: none !important;
+    }
+  }
+
+  @keyframes state-icon-land {
+    from {
+      transform: translate(3.4px, -5.4px);
+    }
+  }
+
+  @keyframes state-icon-drop {
+    from {
+      transform: translate(-2.4px, -2.6px);
+    }
+  }
+
+  @keyframes state-icon-fill {
+    0%,
+    100% {
+      opacity: 0.3;
+    }
+
+    25%,
+    60% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes state-icon-light {
+    from {
+      opacity: 0.15;
+    }
+  }
+
+  @keyframes state-icon-breathe {
+    50% {
+      transform: scale(0.86);
+    }
+  }
+
+  @keyframes state-icon-hear {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  @keyframes state-icon-orbit {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  @keyframes state-icon-speak {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+
+    20%,
+    60% {
+      transform: scale(0.72);
+    }
+
+    40% {
+      transform: scale(1.08);
+    }
+  }
+}

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../../components/brand/art/art.css";
+@import "../../components/brand/icons/state-icons.css";
 
 /*
  * The design system tokens (spec 0004). This file is the one source of every
@@ -36,6 +37,9 @@
   --color-amber-800: #7a4e0e;
   /* The Seen world's accent (spec 0019, AC-1). */
   --color-coral-400: #ff7a59;
+  /* The icons' accent on paper (spec 0021.2, AC-I5): 3:1, never text. */
+  --color-amber-700: #b5670b;
+  --color-coral-700: #c84a2c;
   --color-red-300: #ff8a80;
   --color-red-700: #b3261e;
 
@@ -185,6 +189,8 @@
   --highlight-rule: var(--color-turquoise-400);
   --danger: var(--color-red-300);
   --accent-edge: var(--accent);
+  /* The one accent part of an icon (spec 0021.2, AC-I5). */
+  --icon-accent: var(--color-amber-400);
   /* The Built drawings (spec 0019, AC-4): turquoise lines on dark. Art and
    * the measuring layer read them through the --art-* aliases below. */
   --drawing-line: var(--color-turquoise-400);
@@ -208,6 +214,13 @@
   --art-stroke: 2px;
   /* Selected text (spec 0020.4, AC-Y8). */
   --selection: color-mix(in srgb, var(--color-turquoise-400) 35%, transparent);
+  /*
+   * Which version of a rendered picture shows (spec 0021, AC-4): the
+   * `display` of the dark one and of the light one. Inherited like every tone
+   * value, so the nearest theme or tone decides.
+   */
+  --art-show-dark: block;
+  --art-show-light: none;
 }
 
 :root {
@@ -282,6 +295,7 @@
   --danger: var(--color-red-700);
   --accent-edge: var(--color-ink-950);
   --highlight-rule: var(--color-teal-700);
+  --icon-accent: var(--color-amber-700);
   /* Built drawings on paper: ink lines, deep teal faces and labels. */
   --drawing-line: var(--color-ink-950);
   --drawing-face: var(--color-teal-700);
@@ -295,6 +309,8 @@
   --art-glass-5-edge: var(--line);
   --art-lead: var(--surface);
   --selection: color-mix(in srgb, var(--color-teal-700) 20%, transparent);
+  --art-show-dark: none;
+  --art-show-light: block;
 }
 
 /*
@@ -306,6 +322,38 @@ body:has(> main[data-world="seen"]) .site-header,
 .seen-accent {
   --accent: var(--color-coral-400);
   --on-accent: var(--color-ink-950);
+}
+
+/*
+ * The icons' accent in the Seen world (spec 0021.2, AC-I5): coral, darker on
+ * paper. Every tone names its own value, as a tone inside the world would
+ * otherwise bring its amber back.
+ */
+main[data-world="seen"],
+body:has(> main[data-world="seen"]) .site-header,
+.seen-accent,
+main[data-world="seen"] [data-tone="dark"],
+.seen-accent [data-tone="dark"] {
+  --icon-accent: var(--color-coral-400);
+}
+
+:root[data-theme="light"] main[data-world="seen"],
+:root[data-theme="light"] body:has(> main[data-world="seen"]) .site-header,
+:root[data-theme="light"] .seen-accent,
+main[data-world="seen"] [data-tone="light"],
+[data-tone="light"] .seen-accent,
+.seen-accent [data-tone="light"] {
+  --icon-accent: var(--color-coral-700);
+}
+
+:root [data-tone="dark"] .seen-accent {
+  --icon-accent: var(--color-coral-400);
+}
+
+/* Inside a control an icon is one colour, the control's own text colour. */
+button,
+.btn {
+  --icon-accent: currentColor;
 }
 
 /*
