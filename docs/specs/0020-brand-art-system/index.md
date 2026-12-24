@@ -1,7 +1,7 @@
 # 0020. Brand art system: art cut from the V, in two renderings and three layers
 
 **Date**: 2026-12-19
-**Status**: In Progress
+**Status**: Superseded by [0021](../0021-brand-art-real-light/index.md)
 
 ## Summary
 

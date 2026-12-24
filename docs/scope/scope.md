@@ -184,17 +184,18 @@ Built (tech) and Seen (media) become two distinct experiences inside one brand: 
 spec [0019](../specs/0019-built-seen-worlds/index.md) · code in `src/components/worlds/`, `src/app/(site)/[edition]/(pages)/built`, `seen`, `services/[slug]`
 
 ### 35. Brand art system · in-progress
-An art system cut from the logo's V, replacing the rejected thin line glyphs: hero emblems for the two doors, a scene for every service, small marks cut from the scenes, a country map for each edition (Saudi Arabia on `/sa`, Yemen on `/ar`, more later), and art for 404, empty, form and loading states.
-**Done when:** every piece follows the kit and its angle and budget tests pass; Built art is drawn and Seen art is lit; every piece rests finished at `still` and with reduced motion; the map shows the edition's country with its main cities and no office or client claim; no plain library icon stands for a door, a service or a brand action. Designed in spec 0020, which supersedes 0019.2.
-- [x] Design it (spec): `/architect brand art system`, [0020 brand art system](../specs/0020-brand-art-system/index.md) (supersedes [0019.2 brand glyphs](../specs/0019-built-seen-worlds/0002-brand-glyphs.md))
-- [x] Build it: `/develop brand art system`
-  - [x] The kit, the tokens, the in view trigger and the tests, then the website scene and mark end to end on the web service page (AC-1 to AC-8, AC-K1 to AC-K3)
-  - [x] The marks from the old glyphs, the 16 scenes, both emblems, diagrams, numbers, sector and work frames, pattern tiles (AC-K4 to AC-K7, AC-S1 to AC-S9)
-  - [x] The country map: registry, outlines, cities, the site settings fields, the section and its city readout (AC-M1 to AC-M8)
-  - [x] System art and sign off: 404 and error, empty, form states, loader, assistant face, lockups and icons, manifest, share images, selection, icon allowlist, `design.md` and the showcase (AC-Y1 to AC-Y9, AC-9 to AC-11)
+Art that could only be this studio's: every service is its own solid object in real light, both doors have an emblem, and every icon is redrawn as one family of solid shapes. The first version (spec 0020, drawn with flat triangles) was built, then turned down by the owner because the pieces looked alike.
+**Done when:** all 16 service scenes, both emblems and the process, numbers, sector and state art are rendered in dark and light and within budget; no stock icon is left except other companies' logos; the country map matches the new look; the art is still with reduced motion; the old art is gone; and you have looked through the preview page and approved it. Checked without Playwright.
+- [x] Design it (spec): `/architect brand art system`, [0021 brand art in real light](../specs/0021-brand-art-real-light/index.md) (supersedes [0020](../specs/0020-brand-art-system/index.md))
+- [ ] Build it: `/develop brand art system`
+  - [ ] The render studio, the export, `RenderedArt` and the website scene end to end (AC-3 to AC-9, AC-R1 to AC-R7)
+  - [ ] The icon family and the icon sheet, then icons, SVGs and the map across the site (AC-I1 to AC-I12)
+  - [ ] Both emblems with moving light, and the share images (AC-R12, AC-R14)
+  - [ ] The other 15 service scenes (AC-1, AC-2, AC-10)
+  - [ ] Process, numbers, sector and state art, the preview page, `design.md`, and removing the old system (AC-R8 to AC-R11, AC-11 to AC-13)
 - [ ] Verify it: `/check verify brand art system`
 - [ ] Test it: `/test brand art system`
-spec [0020](../specs/0020-brand-art-system/index.md) · code in `src/components/brand/` (art, marks, scenes, emblems, states), `src/lib/maps/`, `src/components/maps/` (the glyph code from the first build is reshaped into the marks)
+spec [0021](../specs/0021-brand-art-real-light/index.md) · code in `art/` (studio and scenes), `src/components/brand/`, `src/components/maps/`
 ### 36. Anti template design rules · in-progress
 Rules every later feature follows so the site never reads as a template, written into `design.md` and checked where a test can check them.
 **Done when:** the rules are in `design.md` (the eyebrow pattern in at most one of three sections, no two consecutive sections of the same shape, no generic stand in copy as headings); stand in photos and video are allowed only in the Sanity development dataset and are listed for replacement through Sanity before launch; later specs cite the rules. Designed together with feature 34.
