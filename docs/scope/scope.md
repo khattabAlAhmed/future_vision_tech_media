@@ -317,7 +317,10 @@ The one strong first moment: the V facets form in 3D and open onto the video, on
 - [x] Build it: `/develop 3D V hero with light fallback` (`VHero` with the flat V, the 3D island at `full` only, shown on the design preview page; the home page places it in feature 16)
 - [ ] Verify it: `/check verify 3D V hero with light fallback`
 - [ ] Test it: `/test 3D V hero with light fallback`
-spec [0012](../specs/0012-3d-v-hero.md) · code in `src/components/hero/`, `src/components/motion/when-idle.ts`, `e2e/v-hero.spec.ts`
+- [x] Design it again (2026-12-24): the V over a digital Yemen, and a digital Saudi Arabia on `/sa`; prototype approved by the owner
+- [ ] Build it again: worlds and picking, the live scene, twelve still pictures, the home page with the scroll into the eye
+- [ ] Verify the new hero without Playwright (spec 0022, Checking)
+spec [0022](../specs/0022-landmark-hero/index.md) (replaces [0012](../specs/0012-3d-v-hero.md)) · code in `src/components/hero/`
 
 ## Slice 8: Saudi market
 

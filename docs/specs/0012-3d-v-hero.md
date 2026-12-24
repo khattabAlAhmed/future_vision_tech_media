@@ -1,7 +1,7 @@
 # 0012. 3D V hero: hand written WebGL2 at the full motion level, the flat V for everyone else
 
 **Date**: 2026-12-05
-**Status**: In Progress
+**Status**: Superseded by [0022](0022-landmark-hero/index.md)
 **Authorized by**: the project owner's brief for feature 17 (decisions 1 to 6 below were made before the build)
 
 > **Note (2026-12-18):** the V is now the real logo (feature 33). Its four facets and the eye come from `docs/design/brand/logo.svg` through `src/components/hero/v3d/geometry.ts` (`vCorners`, `vFacets`, `vEye`), not the demo shape this spec first described. The rendering approach here is unchanged. Spec [0019](0019-built-seen-worlds/index.md) reuses the same geometry for the Built blueprint and the door crossings.
