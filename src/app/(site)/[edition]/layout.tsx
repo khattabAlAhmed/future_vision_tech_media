@@ -68,6 +68,9 @@ const plexMono = IBM_Plex_Mono({
   weight: "500",
   display: "swap",
   preload: false,
+  // As above: the automatic fallback would draw every Arabic label, always,
+  // because this font has no Arabic letters of its own.
+  adjustFontFallback: false,
   variable: "--font-plex-mono",
 });
 
