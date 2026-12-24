@@ -4,8 +4,8 @@ import { expect, test } from "@playwright/test";
 // Spec 0015: the home blocks on the test seed (`npm run seed`, or
 // `npm run offline:content`). Marked "show on home": the web development
 // service (Built), the portal case study, and one testimonial whose market
-// is Saudi Arabia only. The hero itself is covered by home-proof-line,
-// media-clip and media-images.
+// is Saudi Arabia only. The hero itself is covered by v-hero,
+// home-proof-line and media-clip.
 
 test.describe("home blocks", () => {
   // covers: AC-3
@@ -63,9 +63,11 @@ test.describe("home blocks", () => {
   });
 
   // covers: AC-5
-  test("only the clip poster is eager", async ({ page }) => {
+  test("no image is eager: the headline is the largest paint", async ({
+    page,
+  }) => {
     await page.goto("/en");
-    await expect(page.locator('main img[loading="eager"]')).toHaveCount(1);
+    await expect(page.locator('main img[loading="eager"]')).toHaveCount(0);
   });
 
   for (const [url, theme] of [

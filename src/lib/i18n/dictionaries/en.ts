@@ -1,5 +1,5 @@
 import type { Dictionary } from "../dictionary";
-import { formatNumber } from "../format";
+import { formatList, formatNumber } from "../format";
 
 const number = (value: number) => formatNumber("en", value);
 
@@ -116,6 +116,27 @@ export const en = {
     heroClip: {
       pause: "Pause background video",
       play: "Play background video",
+    },
+    landmarks: {
+      pause: "Pause the scene",
+      play: "Play the scene",
+      label: "Places in the scene",
+      picture: (names) =>
+        `The Future Vision logo over a digital landscape with ${formatList("en", names)}`,
+      places: {
+        sanaa: { name: "Old Sana'a", region: "Sana'a" },
+        shibam: { name: "Mud towers of Shibam", region: "Hadhramaut" },
+        hajar: { name: "Dar al-Hajar", region: "Wadi Dhahr" },
+        marib: { name: "Throne of Bilqis", region: "Marib" },
+        aden: { name: "Sira Fortress", region: "Aden" },
+        socotra: { name: "Dragon blood trees", region: "Socotra" },
+        riyadh: { name: "Riyadh", region: "Riyadh Region" },
+        asir: { name: "Rijal Almaa", region: "Asir" },
+        alula: { name: "Hegra", region: "AlUla" },
+        diriyah: { name: "At-Turaif", region: "Diriyah" },
+        jeddah: { name: "Historic Jeddah", region: "Jeddah" },
+        ahsa: { name: "Al-Ahsa palms", region: "Al-Ahsa" },
+      },
     },
     service: {
       relatedWork: "Selected work",

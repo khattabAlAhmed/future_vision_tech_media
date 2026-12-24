@@ -1,7 +1,7 @@
 // The Future Vision logo as data: the V's four triangular facets and the
 // eye inside it, traced from the brand logo (docs/design/brand/logo.svg).
-// The flat mark (`LogoMark`, an SVG on the server), the hero's `VMark` and
-// the 3D moment all read these, so they always line up. Units: the logo is
+// The flat mark (`LogoMark`, an SVG on the server) and the hero's V
+// (`landmarks/mesh.ts`) read these, so they always line up. Units: the logo is
 // 2 wide and 1.625 tall, centered on the origin, y up (SVG flips it). The
 // logo is never mirrored in RTL, and it is not symmetric: the right wing
 // rises higher than the left.

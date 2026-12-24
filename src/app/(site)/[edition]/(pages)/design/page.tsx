@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { VHero } from "@/components/hero/v-hero";
+import { LandmarkHero } from "@/components/hero/landmarks/landmark-hero";
 import { Magnetic } from "@/components/motion/magnetic";
 import { MediaCursor } from "@/components/motion/media-cursor";
 import { MotionLevelReadout } from "@/components/motion/motion-level-readout";
@@ -570,34 +570,42 @@ function MotionPieces({
   );
 }
 
-/** The V hero over a plain decorative poster (spec 0012). */
-function HeroPreview({ copy, home }: { copy: PreviewCopy; home: string }) {
+/** The landmark hero, without the home page's scroll (spec 0022). */
+function HeroPreview({
+  copy,
+  home,
+  edition,
+  locale,
+}: {
+  copy: PreviewCopy;
+  home: string;
+  edition: Edition;
+  locale: Locale;
+}) {
   return (
     <div className="flex flex-col gap-8">
       <Text tone="muted" className="max-w-(--container-prose)">
         {copy.hero.intro}
       </Text>
-      <VHero
-        className="flex min-h-[34rem] flex-col justify-end border border-line-subtle md:min-h-[40rem]"
-        poster={
-          <div
-            aria-hidden="true"
-            className="bg-linear-to-br from-surface-raised via-surface to-line-subtle"
-          />
-        }
+      <LandmarkHero
+        edition={edition}
+        locale={locale}
+        className="border border-line-subtle"
       >
-        <div className="flex flex-col items-start gap-6 bg-linear-to-t from-surface via-surface/85 to-transparent p-6 pt-24 md:p-12 md:pt-32">
-          <Heading level={3} size="display-2" eyebrow={copy.hero.eyebrow}>
-            {copy.hero.title}
-          </Heading>
-          <Text size="body-lg" className="max-w-(--container-prose)">
-            {copy.hero.body}
-          </Text>
-          <Button href={home} iconPosition="end">
-            {copy.buttonLabels.primary}
-          </Button>
+        <div className="landmark-text px-6 pb-6 md:px-12 md:pb-12">
+          <div className="landmark-column flex flex-col items-start gap-6">
+            <Heading level={3} size="display-2" eyebrow={copy.hero.eyebrow}>
+              {copy.hero.title}
+            </Heading>
+            <Text size="body-lg" className="max-w-(--container-prose)">
+              {copy.hero.body}
+            </Text>
+            <Button href={home} iconPosition="end">
+              {copy.buttonLabels.primary}
+            </Button>
+          </div>
         </div>
-      </VHero>
+      </LandmarkHero>
     </div>
   );
 }
@@ -784,7 +792,12 @@ export default async function DesignPreviewPage() {
         </Block>
 
         <Block id="hero" title={copy.hero.heading}>
-          <HeroPreview copy={copy} home={editionPath(edition)} />
+          <HeroPreview
+            copy={copy}
+            home={editionPath(edition)}
+            edition={edition}
+            locale={locale}
+          />
         </Block>
 
         <Block id="motion" title={copy.motion.heading}>

@@ -1,43 +1,40 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-// Spec 0012: the 3D V hero on the design preview page. Everyone gets the
-// poster and the flat V in the server HTML; only the full motion level adds
-// the canvas, as its own chunk after load and idle.
-
-const isProd = () => test.info().config.metadata.prod === true;
+// Spec 0022: the landmark hero on the home page. Everyone gets the finished
+// picture and the text in the server HTML; only the full motion level adds
+// the live scene, as its own chunk after load and idle.
 
 const wcag = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 const editions = [
-  {
-    edition: "en",
-    title: "Built to work. Made to be seen.",
-    group: "Motion",
-    light: "Light",
-  },
-  {
-    edition: "ar",
-    title: "نصنع ما يُبنى… وما يُرى",
-    group: "الحركة",
-    light: "خفيفة",
-  },
+  { edition: "en", world: "yemen", dir: "ltr", pause: "Pause the scene" },
+  { edition: "ar", world: "yemen", dir: "rtl", pause: "إيقاف حركة المشهد" },
+  { edition: "sa-en", world: "saudi", dir: "ltr", pause: "Pause the scene" },
+  { edition: "sa", world: "saudi", dir: "rtl", pause: "إيقاف حركة المشهد" },
 ] as const;
 
-const hero = (page: Page) => page.locator("#hero");
+const hero = (page: Page) => page.locator("[data-landmark-hero]");
 const canvas = (page: Page) => hero(page).locator("canvas");
-const flatV = (page: Page) =>
-  hero(page).locator('svg[data-logo-part="facets"]');
 
-/** Every script response that holds the 3D scene (its shader source). */
+/** Every script response that holds the live scene (its shader source). */
 function recordSceneScripts(page: Page): string[] {
   const urls: string[] = [];
   page.on("response", async (response) => {
     if (response.request().resourceType() !== "script") return;
     const body = await response.text().catch(() => "");
-    if (body.includes("uViewProjection")) urls.push(response.url());
+    if (body.includes("uSunVP")) urls.push(response.url());
   });
   return urls;
+}
+
+function recordPictures(page: Page): string[] {
+  const names: string[] = [];
+  page.on("request", (request) => {
+    const name = /\/art\/hero\/([\w-]+)\.webp/.exec(request.url())?.[1];
+    if (name) names.push(name);
+  });
+  return names;
 }
 
 async function settle(page: Page) {
@@ -50,126 +47,108 @@ async function settle(page: Page) {
 
 const hasWebGL2 = (page: Page) =>
   page.evaluate(() =>
-    Boolean(document.createElement("canvas").getContext("webgl2")),
+    Boolean(
+      document
+        .createElement("canvas")
+        .getContext("webgl2", { failIfMajorPerformanceCaveat: true }),
+    ),
   );
 
-test.describe("V hero", () => {
-  test.skip(() => isProd(), "The preview page is a 404 on Production.");
-
-  for (const { edition, title, group, light } of editions) {
-    test.describe(`/${edition}`, () => {
-      // covers: AC-3, AC-4
-      test("the server HTML holds the hero text and the flat V, never a canvas", async ({
-        request,
-      }) => {
-        const html = await (await request.get(`/${edition}/design`)).text();
-        expect(html).toContain(title);
-        expect(html).toContain('data-logo-part="facets"');
-        expect(html).toContain('data-logo-part="eye"');
-        expect(html).not.toMatch(/<canvas/);
-      });
-
-      // covers: AC-2, AC-7
-      test("light downloads no 3D code and keeps the flat V", async ({
-        page,
-        context,
-        baseURL,
-      }) => {
-        await context.addCookies([
-          { name: "fv_motion", value: "light", url: baseURL ?? "" },
-        ]);
-        const scene = recordSceneScripts(page);
-        await page.goto(`/${edition}/design`);
-        await settle(page);
-        await expect(canvas(page)).toHaveCount(0);
-        await expect(flatV(page)).toBeVisible();
-        expect(scene).toEqual([]);
-      });
-
-      // covers: AC-2
-      test("still (reduced motion) downloads no 3D code", async ({ page }) => {
-        await page.emulateMedia({ reducedMotion: "reduce" });
-        const scene = recordSceneScripts(page);
-        await page.goto(`/${edition}/design`);
-        await settle(page);
-        await expect(page.locator("html")).toHaveAttribute(
-          "data-motion",
-          "still",
-        );
-        await expect(canvas(page)).toHaveCount(0);
-        expect(scene).toEqual([]);
-      });
-
-      // covers: AC-9
-      for (const level of ["full", "light"] as const) {
-        test(`axe finds nothing in the hero at ${level}`, async ({
-          page,
-          context,
-          baseURL,
-        }) => {
-          await context.addCookies([
-            { name: "fv_motion", value: level, url: baseURL ?? "" },
-          ]);
-          await page.goto(`/${edition}/design`);
-          await hero(page).scrollIntoViewIfNeeded();
-          await settle(page);
-          const results = await new AxeBuilder({ page })
-            .withTags(wcag)
-            .include("#hero")
-            .analyze();
-          expect(results.violations.map((violation) => violation.id)).toEqual(
-            [],
-          );
-        });
-      }
-
-      // covers: AC-1, AC-5, AC-6, AC-8
-      test("full assembles the 3D V over the flat one, and leaving full removes it", async ({
-        page,
-        context,
-        baseURL,
-      }) => {
-        await context.addCookies([
-          { name: "fv_motion", value: "full", url: baseURL ?? "" },
-        ]);
-        const scene = recordSceneScripts(page);
-        await page.goto(`/${edition}/design`);
-        test.skip(!(await hasWebGL2(page)), "This browser has no WebGL2.");
-        await hero(page).scrollIntoViewIfNeeded();
-
-        await expect(canvas(page)).toHaveAttribute("data-v3d", "live", {
-          timeout: 15_000,
-        });
-        await expect(canvas(page)).toHaveAttribute("aria-hidden", "true");
-        await expect(canvas(page)).toHaveCSS("pointer-events", "none");
-        expect(scene).toHaveLength(1);
-        // The flat V hands over once the facets have landed.
-        await expect(flatV(page)).toHaveCSS("opacity", "0", { timeout: 5_000 });
-
-        // The canvas fills the V layer exactly, and the text stays on top.
-        const layer = await canvas(page).evaluate((node) => {
-          const own = node.getBoundingClientRect();
-          const box = node.parentElement?.getBoundingClientRect();
-          return {
-            width: Math.abs(own.width - (box?.width ?? 0)),
-            height: Math.abs(own.height - (box?.height ?? 0)),
-          };
-        });
-        expect(layer.width).toBeLessThan(1);
-        expect(layer.height).toBeLessThan(1);
-        await expect(
-          hero(page).getByRole("heading", { name: title }),
-        ).toBeVisible();
-
-        await page
-          .locator("#motion")
-          .getByRole("radiogroup", { name: group })
-          .locator("label")
-          .filter({ hasText: light })
-          .click();
-        await expect(canvas(page)).toHaveCount(0);
-        await expect(flatV(page)).toHaveCSS("opacity", "1");
-      });
+for (const { edition, world, dir, pause } of editions) {
+  test.describe(`landmark hero on /${edition}`, () => {
+    // covers: AC-2, AC-3
+    test("the server HTML holds the picture and the headline, never a canvas", async ({
+      request,
+    }) => {
+      const html = await (await request.get(`/${edition}`)).text();
+      expect(html).toContain(`/art/hero/${world}-dark-${dir}.webp`);
+      expect(html).toMatch(/<h1/);
+      expect(html).not.toMatch(/<canvas/);
     });
-  }
+
+    // covers: AC-2, AC-3
+    test("light downloads one picture and no scene code", async ({
+      page,
+      context,
+      baseURL,
+    }) => {
+      await context.addCookies([
+        { name: "fv_motion", value: "light", url: baseURL ?? "" },
+      ]);
+      const scene = recordSceneScripts(page);
+      const pictures = recordPictures(page);
+      await page.goto(`/${edition}`);
+      await settle(page);
+      await expect(canvas(page)).toHaveCount(0);
+      expect(scene).toEqual([]);
+      const isWide = await page.evaluate(
+        () => matchMedia("(min-aspect-ratio: 115/100)").matches,
+      );
+      expect(pictures).toEqual([`${world}-dark-${isWide ? dir : "phone"}`]);
+    });
+
+    // covers: AC-3
+    test("still (reduced motion) downloads no scene code", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      const scene = recordSceneScripts(page);
+      await page.goto(`/${edition}`);
+      await settle(page);
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-motion",
+        "still",
+      );
+      await expect(canvas(page)).toHaveCount(0);
+      expect(scene).toEqual([]);
+    });
+
+    // covers: AC-3, AC-8
+    test("full brings the scene alive, with six places and a pause button", async ({
+      page,
+      context,
+      baseURL,
+    }) => {
+      await context.addCookies([
+        { name: "fv_motion", value: "full", url: baseURL ?? "" },
+      ]);
+      await page.goto(`/${edition}`);
+      test.skip(!(await hasWebGL2(page)), "No graphics chip for WebGL2 here.");
+      await expect(canvas(page)).toHaveAttribute("data-scene", "live", {
+        timeout: 20_000,
+      });
+      await expect(canvas(page)).toHaveAttribute("aria-hidden", "true");
+
+      const places = hero(page).getByRole("group").getByRole("button");
+      await expect(places).toHaveCount(6);
+      await expect(places.first()).toHaveCSS("opacity", "0");
+      await places.first().focus();
+      await expect(places.first()).toHaveCSS("opacity", "1");
+      await expect(
+        hero(page).getByRole("button", { name: pause }),
+      ).toBeVisible();
+
+      const results = await new AxeBuilder({ page })
+        .withTags(wcag)
+        .include("[data-landmark-hero]")
+        .analyze();
+      expect(results.violations.map((violation) => violation.id)).toEqual([]);
+    });
+  });
+}
+
+// covers: AC-7
+test("focus on hero text that has faded brings it back into view", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await context.addCookies([
+    { name: "fv_motion", value: "full", url: baseURL ?? "" },
+  ]);
+  await page.setViewportSize({ width: 1440, height: 810 });
+  await page.goto("/en");
+  await settle(page);
+  await page.evaluate(() => scrollTo({ top: 700, behavior: "instant" }));
+  await expect(hero(page)).toHaveAttribute("data-inside", "");
+  await hero(page).getByRole("link").first().focus();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 });

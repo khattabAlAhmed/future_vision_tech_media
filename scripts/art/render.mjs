@@ -10,25 +10,15 @@
 // without it until it is restarted. A hidden one can fail alone.
 
 import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { pieces } from "../../art/pieces.mjs";
+import { findBrowser, openHidden, wait } from "./browser.mjs";
 import { holdLock } from "./lock.mjs";
 
 const HOST = "http://127.0.0.1:8123";
-const browsers = [
-  process.env.ART_BROWSER,
-  "C:/Program Files/Google/Chrome/Application/chrome.exe",
-  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-  "/usr/bin/google-chrome",
-  "/usr/bin/chromium",
-];
-
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const answers = () =>
   fetch(`${HOST}/pieces`).then(
     (response) => response.ok,
@@ -46,11 +36,7 @@ if (!names.length || unknown.length) {
   );
   process.exit(1);
 }
-const browser = browsers.find((path) => path && existsSync(path));
-if (!browser) {
-  console.error("No Chrome or Edge found. Set ART_BROWSER to its full path.");
-  process.exit(1);
-}
+const browser = findBrowser();
 
 const query = new URLSearchParams({ only: names.join(",") });
 for (const arg of args.filter((item) => item.startsWith("--"))) {
@@ -71,24 +57,7 @@ if (!(await answers())) {
   for (let i = 0; i < 50 && !(await answers()); i++) await wait(100);
 }
 
-const profile = mkdtempSync(join(tmpdir(), "art-render-"));
-const child = spawn(
-  browser,
-  [
-    "--headless=new",
-    `--user-data-dir=${profile}`,
-    "--no-first-run",
-    "--disable-extensions",
-    // Vulkan builds these long programs in seconds. Direct3D, the default on
-    // Windows, is thirty times slower here, and OpenGL resets the chip.
-    `--use-angle=${process.env.ART_ANGLE ?? (process.platform === "darwin" ? "metal" : "vulkan")}`,
-    "--ignore-gpu-blocklist",
-    "--disable-gpu-watchdog",
-    "--remote-debugging-port=0",
-    `${HOST}/batch?${query}`,
-  ],
-  { stdio: "ignore" },
-);
+const { child, profile, close } = openHidden(browser, `${HOST}/batch?${query}`);
 
 /** The page's title is its last status line, read from the browser's own list of tabs. */
 async function status() {
@@ -120,12 +89,6 @@ while (child.exitCode === null) {
   await wait(500);
 }
 
-child.kill();
 server?.kill();
-await wait(1000);
-try {
-  rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
-} catch {
-  // The browser may still hold a file for a moment. It is in the temp folder.
-}
+await close();
 process.exit(ok ? 0 : 1);

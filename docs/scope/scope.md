@@ -193,6 +193,7 @@ Art that could only be this studio's: every service is its own solid object in r
   - [x] Both emblems with moving light, and the share images (AC-R12, AC-R14)
   - [x] The other 15 service scenes (AC-1, AC-2, AC-10)
   - [x] Process, numbers, sector and state art, the preview page, `design.md`, and removing the old system (AC-R8 to AC-R11, AC-11 to AC-13)
+- [x] Looked through and approved by the owner (2026-12-24)
 - [ ] Verify it: `/check verify brand art system`
 - [ ] Test it: `/test brand art system`
 spec [0021](../specs/0021-brand-art-real-light/index.md) · code in `art/` (studio and scenes), `src/components/brand/`, `src/components/maps/`
@@ -315,11 +316,10 @@ The one strong first moment: the V facets form in 3D and open onto the video, on
 **Done when:** strong devices on good connections see the 3D moment; weak devices, slow connections and reduced motion users get the static version; the hero never blocks the main text from loading.
 - [x] Design it (spec): decided in the owner's brief, recorded in spec 0012 (hand written WebGL2 instead of React Three Fiber, for the spec 0005 budget)
 - [x] Build it: `/develop 3D V hero with light fallback` (`VHero` with the flat V, the 3D island at `full` only, shown on the design preview page; the home page places it in feature 16)
-- [ ] Verify it: `/check verify 3D V hero with light fallback`
-- [ ] Test it: `/test 3D V hero with light fallback`
 - [x] Design it again (2026-12-24): the V over a digital Yemen, and a digital Saudi Arabia on `/sa`; prototype approved by the owner
-- [ ] Build it again: worlds and picking, the live scene, twelve still pictures, the home page with the scroll into the eye
-- [ ] Verify the new hero without Playwright (spec 0022, Checking)
+- [x] Build it again: worlds and picking, the live scene, twelve still pictures, the home page with the scroll into the eye
+- [x] Verify and test the new hero without Playwright (spec 0022, Checking)
+- [ ] Try it by touch on a real phone (the owner)
 spec [0022](../specs/0022-landmark-hero/index.md) (replaces [0012](../specs/0012-3d-v-hero.md)) · code in `src/components/hero/`
 
 ## Slice 8: Saudi market

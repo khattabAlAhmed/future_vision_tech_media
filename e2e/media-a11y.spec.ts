@@ -101,22 +101,10 @@ async function expectVisibleRing(page: Page) {
 for (const level of ["full", "light", "still"] as const) {
   test.describe(`at ${level}`, () => {
     // covers: AC-19
-    test("home has no violations with the hero clip", async ({ page }) => {
+    test("home has no violations with the landmark hero", async ({ page }) => {
       await setLevel(page, level);
       await page.goto("/en");
       await page.waitForLoadState("load");
-      if (level === "full") {
-        await page.locator("main video").scrollIntoViewIfNeeded();
-        await expect(
-          page.getByRole("button", { name: "Pause background video" }),
-        ).toBeVisible({
-          timeout: 10_000,
-        });
-        await expect(page.locator("main video")).toHaveAttribute(
-          "aria-hidden",
-          "true",
-        );
-      }
       await expectNoViolations(page);
     });
 
@@ -206,10 +194,11 @@ test.describe("keyboard", () => {
     isMobile,
   }) => {
     test.skip(isMobile, "keyboard order is checked on desktop");
+    test.skip(isProd(), "The preview page is a 404 on Production.");
     await setLevel(page, "full");
-    await page.goto("/en");
+    await page.goto("/en/design");
     const toggle = page.getByRole("button", { name: "Pause background video" });
-    await page.locator("main video").scrollIntoViewIfNeeded();
+    await page.locator("#media-hero-clip video").scrollIntoViewIfNeeded();
     await expect(toggle).toBeVisible({ timeout: 10_000 });
     await toggle.focus();
     await page.keyboard.press("Shift+Tab");

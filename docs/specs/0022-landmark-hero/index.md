@@ -1,7 +1,7 @@
 # 0022. The landmark hero: a digital Yemen and a digital Saudi Arabia around the V
 
 **Date**: 2026-12-24
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 
@@ -9,7 +9,7 @@ The home page opens on a small living world built from digital blocks. The V sta
 
 It replaces the V moment of [spec 0012](../0012-3d-v-hero.md).
 
-**Approved prototype**: `prototype/` (`world.js` is the model, `scene.js` the drawing, `page.html` the page behaviour). It is the reference for how everything looks and moves. The build ports it to typed code; it does not redesign it.
+**Approved prototype**: a working page the owner played with on 2026-12-24. The build ported it to typed code in `src/components/hero/landmarks/`, which is now the reference; the prototype files are not kept in the repo.
 
 ## Rationale
 
@@ -95,6 +95,8 @@ See [rationale.md](rationale.md).
 
 Vitest, lint, typecheck and build. Then the built in browser on a production build: four editions, both themes, 360, 768, 1280 and 1920 wide, `full`, `light` and `still`. No Playwright (owner's rule); `e2e/v-hero.spec.ts` is updated in text and reported as not run.
 
+**Checked on 2026-12-25** (production build, hidden Chrome, Intel UHD 630): median frame 16.7 ms at scale 1.0 on all four home pages at 1440 by 810; scene chunk 19.3 KB compressed; layout shift under 0.001; the headline is the largest paint. Seen: both worlds, both themes, 360 to 1920 wide, the three motion levels, JavaScript off, pause, keyboard, click, drag, the way into the eye with and without a film. Not checked: a real phone, a shader error, and the Playwright files.
+
 ## Consequences
 
 **Good**: the first screen is something no template has, and each market sees its own country. One source draws both the pictures and the live scene.
@@ -104,3 +106,4 @@ Vitest, lint, typecheck and build. Then the built in browser on a production bui
 ## Follow-up
 
 - Touch on a real phone, by the owner, before launch.
+- After any change to the model, the shaders or the camera, run `npm run art:hero` to draw the twelve pictures again. A unit test fails until then.

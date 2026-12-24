@@ -1,5 +1,5 @@
 import type { Dictionary } from "../dictionary";
-import { formatNumber, isolateLtr } from "../format";
+import { formatList, formatNumber, isolateLtr } from "../format";
 
 // Digits are Latin in both languages (spec 0004, AC-6).
 const number = (value: number) => formatNumber("ar", value);
@@ -118,6 +118,27 @@ export const ar = {
       watchOnYouTube: "شاهده على يوتيوب",
     },
     heroClip: { pause: "إيقاف فيديو الخلفية", play: "تشغيل فيديو الخلفية" },
+    landmarks: {
+      pause: "إيقاف حركة المشهد",
+      play: "تشغيل حركة المشهد",
+      label: "معالم المشهد",
+      picture: (names) =>
+        `شعار فيوتشر فيجن فوق مشهد رقمي فيه ${formatList("ar", names)}`,
+      places: {
+        sanaa: { name: "صنعاء القديمة", region: "صنعاء" },
+        shibam: { name: "أبراج شبام الطينية", region: "حضرموت" },
+        hajar: { name: "دار الحجر", region: "وادي ظهر" },
+        marib: { name: "عرش بلقيس", region: "مأرب" },
+        aden: { name: "قلعة صيرة", region: "عدن" },
+        socotra: { name: "أشجار دم الأخوين", region: "سقطرى" },
+        riyadh: { name: "الرياض", region: "منطقة الرياض" },
+        asir: { name: "رجال ألمع", region: "عسير" },
+        alula: { name: "الحِجر", region: "العُلا" },
+        diriyah: { name: "حي الطريف", region: "الدرعية" },
+        jeddah: { name: "جدة التاريخية", region: "جدة" },
+        ahsa: { name: "نخيل الأحساء", region: "الأحساء" },
+      },
+    },
     service: {
       relatedWork: "أعمال مختارة",
       faq: "أسئلة شائعة",

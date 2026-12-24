@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { BrandIcon } from "@/components/brand/icons/brand-icon";
-import { VHero } from "@/components/hero/v-hero";
+import { LandmarkHero } from "@/components/hero/landmarks/landmark-hero";
 import { AmbientVideo } from "@/components/media/ambient-video";
 import { CountryMapSection } from "@/components/maps/country-map";
 import { VideoPlayer } from "@/components/media/video-player";
@@ -81,73 +81,64 @@ export function HomeBody({
 
   return (
     <>
-      <Section spacing="none" className="relative">
-        <VHero
-          className="flex min-h-[min(92svh,60rem)] flex-col"
-          markClassName="bottom-auto h-[min(54svh,30rem)] lg:start-[48%] lg:bottom-0 lg:h-auto"
-          poster={
-            <div className="relative">
-              {clip ? (
-                <AmbientVideo
-                  clip={clip}
-                  ratio="16/9"
-                  sizes="100vw"
-                  lcp
-                  locale={locale}
-                  className="size-full"
-                />
-              ) : (
-                <div className="size-full bg-[radial-gradient(ellipse_at_72%_32%,color-mix(in_oklab,var(--highlight)_26%,transparent),transparent_62%),radial-gradient(ellipse_at_92%_92%,color-mix(in_oklab,var(--accent)_16%,transparent),transparent_55%)]" />
-              )}
-              <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-surface via-surface/70 to-surface/10" />
-            </div>
-          }
-        >
-          {/* Anchored from the top, so a font swap that changes the text's
-              height never moves the headline (no layout shift). */}
-          <Container className="pt-[min(54svh,30rem)] pb-14 md:pb-20 lg:pt-[max(9rem,22svh)]">
-            <div className="pointer-events-auto flex max-w-5xl flex-col gap-8 lg:max-w-[48%]">
-              {settings?.tagline ? (
-                <Eyebrow className="-mb-4">{settings.tagline}</Eyebrow>
-              ) : null}
-              {title ? (
-                <Heading
-                  level={1}
-                  size="display-1"
-                  className="latin:leading-[0.92]"
+      <LandmarkHero
+        edition={edition}
+        locale={locale}
+        isHome
+        film={
+          clip ? (
+            <AmbientVideo
+              clip={clip}
+              ratio="16/9"
+              sizes="100vw"
+              locale={locale}
+              className="size-full"
+            />
+          ) : undefined
+        }
+      >
+        <div className="landmark-text px-gutter pb-14 md:pb-20">
+          <div className="landmark-column flex flex-col gap-8">
+            {settings?.tagline ? (
+              <Eyebrow className="-mb-4">{settings.tagline}</Eyebrow>
+            ) : null}
+            {title ? (
+              <Heading
+                level={1}
+                size="display-1"
+                className="latin:leading-[0.92]"
+              >
+                {title}
+              </Heading>
+            ) : null}
+            {settings?.supportingLine ? (
+              <Text
+                size="body-lg"
+                tone="muted"
+                className="max-w-(--container-prose)"
+              >
+                {settings.supportingLine}
+              </Text>
+            ) : null}
+            <div className="flex flex-wrap gap-3">
+              {sides.map((side, index) => (
+                <Button
+                  key={side}
+                  href={editionPath(edition, overviewPath[side])}
+                  variant={index === 0 ? "primary" : "secondary"}
                 >
-                  {title}
-                </Heading>
-              ) : null}
-              {settings?.supportingLine ? (
-                <Text
-                  size="body-lg"
-                  tone="muted"
-                  className="max-w-(--container-prose)"
-                >
-                  {settings.supportingLine}
-                </Text>
-              ) : null}
-              <div className="flex flex-wrap gap-3">
-                {sides.map((side, index) => (
-                  <Button
-                    key={side}
-                    href={editionPath(edition, overviewPath[side])}
-                    variant={index === 0 ? "primary" : "secondary"}
-                  >
-                    {ui.overview.visit[side]}
-                  </Button>
-                ))}
-              </div>
-              {numbers ? (
-                <Text size="small" tone="muted">
-                  {dictionary.proofLine(numbers)}
-                </Text>
-              ) : null}
+                  {ui.overview.visit[side]}
+                </Button>
+              ))}
             </div>
-          </Container>
-        </VHero>
-      </Section>
+            {numbers ? (
+              <Text size="small" tone="muted">
+                {dictionary.proofLine(numbers)}
+              </Text>
+            ) : null}
+          </div>
+        </div>
+      </LandmarkHero>
 
       {numbers ? (
         <Section spacing="none" className="py-12 md:py-16">

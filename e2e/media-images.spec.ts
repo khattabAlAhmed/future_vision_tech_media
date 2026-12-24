@@ -85,13 +85,13 @@ for (const edition of ["ar", "en", "sa", "sa-en"]) {
     });
 
     // covers: AC-2
-    test("the home clip poster is the eager, high priority image", async ({
+    test("the home hero picture never competes with the headline", async ({
       page,
     }) => {
       await page.goto(`/${edition}`);
-      const poster = page.locator("main img").first();
-      await expect(poster).toHaveAttribute("loading", "eager");
-      await expect(poster).toHaveAttribute("fetchpriority", "high");
+      const picture = page.locator("main img").first();
+      await expect(picture).toHaveAttribute("loading", "lazy");
+      await expect(picture).not.toHaveAttribute("fetchpriority", "high");
     });
   });
 }

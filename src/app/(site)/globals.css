@@ -2,6 +2,7 @@
 @import "../../components/brand/art/art.css";
 @import "../../components/brand/icons/state-icons.css";
 @import "../../components/maps/map.css";
+@import "../../components/hero/landmarks/landmark-hero.css";
 
 /*
  * The design system tokens (spec 0004). This file is the one source of every
@@ -898,19 +899,6 @@ html:lang(en) [lang="ar"] {
   [data-hero="bleed"] {
     margin-block-start: calc(var(--header-h) * -1);
     padding-block-start: calc(var(--hero-pad-start, 0px) + var(--header-h));
-  }
-}
-
-/*
- * The hero's flat facets give way to the 3D V once it is live (spec 0012).
- * A named class, not a `group-has-*` utility: that compiles to `:has() *`,
- * and one such rule makes every checked, hovered or focused control on the
- * page restyle the whole document (the body already answers to `:has()`).
- */
-@layer components {
-  .v-hero:has([data-v3d="live"]) .v-hero-facets {
-    opacity: 0;
-    transition-delay: 900ms;
   }
 }
 

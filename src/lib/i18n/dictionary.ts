@@ -1,3 +1,5 @@
+import type { LandmarkKey } from "@/components/hero/landmarks/pieces";
+
 import { getEdition } from "./current";
 import { ar } from "./dictionaries/ar";
 import { en } from "./dictionaries/en";
@@ -142,6 +144,16 @@ export interface Dictionary {
     };
     /** The hero clip toggle (spec 0007). */
     heroClip: { pause: string; play: string };
+    /** The landmark hero (spec 0022). A label names the place, nothing else. */
+    landmarks: {
+      pause: string;
+      play: string;
+      /** The group of keyboard buttons, one per place. */
+      label: string;
+      /** The still picture in words. */
+      picture: (names: readonly string[]) => string;
+      places: Record<LandmarkKey, { name: string; region: string }>;
+    };
     /** Fixed wording on a service page (spec 0008). Never a price. */
     service: {
       relatedWork: string;

@@ -4,9 +4,9 @@ import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
 // Spec 0005, AC-8 and AC-11: motion keeps mobile Core Web Vitals in "good".
-// Spec 0007, AC-20: the same runs carry the media (the hero clip poster is the
-// home LCP image), with no clip bytes below full, the clip only after load,
-// and no /_next/image request.
+// Spec 0007, AC-20: the same runs carry the media: no /_next/image request, and
+// no clip bytes on the phone home at any level (spec 0022: the clip waits at
+// the end of the scroll into the eye, on wide screens).
 // Production build only (`npm run test:e2e:prod`), Chromium mobile, with the
 // cache off, 4x CPU slowdown and slow 4G set over CDP before navigation. Each
 // value is the median of 5 runs, for the home placeholder in /ar and /en at
@@ -47,8 +47,6 @@ interface Run {
   fullLayerBytes: number;
   /** Bytes of hero clip files (.mp4, .webm) the page fetched. */
   videoBytes: number;
-  /** When the first clip request started, minus the load event end (ms). */
-  clipAfterLoad: number | null;
   nextImageRequests: number;
 }
 
@@ -207,20 +205,6 @@ window.webVitals = webVitals;`,
     .tap();
   await page.waitForTimeout(1000);
 
-  // At full the clip starts on idle after load; give it time to arrive.
-  if (level === "full") {
-    await expect
-      .poll(() => clipResponses.length, { timeout: 30_000 })
-      .toBeGreaterThan(0);
-  }
-  const clipAfterLoad = await page.evaluate(() => {
-    const navigation = performance.getEntriesByType("navigation")[0] as
-      PerformanceNavigationTiming | undefined;
-    const clip = performance
-      .getEntriesByType("resource")
-      .find((entry) => /\.(mp4|webm)/.test(entry.name));
-    return clip && navigation ? clip.startTime - navigation.loadEventEnd : null;
-  });
   const videoBytes = (await Promise.all(clipResponses)).reduce(
     (sum, bytes) => sum + bytes,
     0,
@@ -241,7 +225,7 @@ window.webVitals = webVitals;`,
     },
     {
       bytes: fullLayerBytes,
-      media: { videoBytes, clipAfterLoad, nextImageRequests },
+      media: { videoBytes, nextImageRequests },
     },
   );
 }
@@ -289,12 +273,7 @@ test.describe("motion keeps mobile Core Web Vitals good", () => {
         // covers: AC-20 (spec 0007)
         for (const result of results) {
           expect(result.nextImageRequests).toBe(0);
-          if (level === "full") {
-            expect(result.clipAfterLoad).not.toBeNull();
-            expect(result.clipAfterLoad ?? -1).toBeGreaterThanOrEqual(0);
-          } else {
-            expect(result.videoBytes).toBe(0);
-          }
+          expect(result.videoBytes).toBe(0);
         }
       });
     }

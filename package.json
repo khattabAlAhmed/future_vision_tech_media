@@ -22,6 +22,7 @@
     "art:studio": "node art/studio/server.mjs",
     "art:render": "node scripts/art/render.mjs",
     "art:export": "node scripts/art/export.mjs",
+    "art:hero": "node scripts/art/hero-stills.mjs",
     "prepare": "husky",
     "typegen": "sanity schema extract --path=schema.json --force && sanity typegen generate",
     "seed": "sanity dataset import seed/seed.ndjson --dataset development --replace",
