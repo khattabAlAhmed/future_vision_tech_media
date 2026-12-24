@@ -89,7 +89,7 @@ Added 2026-12-22. The map copy is in the seed files, so use `npm run offline:con
 ## Commands
 - [ ] `npx vitest run src/lib/maps src/components/maps scripts/maps` → the registry, the drawing, the 16 KB budget and the simplifier → AC-M1, AC-M2, AC-M8
 - [ ] `npx playwright test e2e/country-map.spec.ts` → passes on mobile and desktop → AC-M3 to AC-M6
-- [ ] `npm run test:e2e:prod`, on an otherwise idle machine → the `vitals` project passes for `/ar` and `/en` → AC-6 (spec 0020). Open on 2026-12-22, on a busy machine: the motion switch tap took 376 to 792 ms (limit 200) and `/en` at `light` had an LCP of 2848 ms (limit 2500). Removing another home section cut the tap nearly as much as removing the map (672 ms with everything, 560 and 512 ms), and the map adds about 6 KB compressed, so the delay is mostly not the map
+- [x] The Web Vitals checks pass for the home page in `/ar` and `/en` at every motion level → AC-6 (spec 0020). Run on GitHub's servers on 2026-12-24 (`.github/workflows/speed.yml`): 18 of 18 readings pass. A laptop with other programs open is too noisy for this check.
 
 ## Value sourcing
 - [ ] Which country: switch the edition from Yemen to Saudi Arabia on `/en` → the map changes to Saudi Arabia
@@ -149,7 +149,7 @@ Added 2026-12-23. The contact steps below never need a real lead: fill the hidde
 - [ ] **YouTube's own spinner under our loader.** The stall is tested with a stand in for YouTube. On a real slow connection its spinner may show under ours → AC-Y4
 - [ ] **Where the assistant's face goes.** The component and its design page entry are done; feature 23 places it → AC-Y5
 - [ ] **Icons on real phones.** The files and the manifest are checked; no phone has installed them yet → AC-Y6
-- [ ] **Web Vitals (AC-6)** stays open from Milestone 3
+- [x] **Web Vitals (AC-6)**, home page: passed on GitHub's servers on 2026-12-24, see Milestone 3. Pages other than home are not measured by this check.
 
 ## Acceptance-criteria coverage
 - AC-Y1 to AC-Y4 … state steps and `system-art.spec.ts` · AC-Y5 … design page step (placement: feature 23) · AC-Y6 … lockup and icon steps, `brand-outputs.spec.ts` · AC-Y7 … share image steps (Vercel fonts open) · AC-Y8 … selection step and test · AC-Y9 … allowlist test · AC-9 … showcase guard, `art-showcase.spec.ts`, look steps · AC-10 … reading step · AC-11 … wording step
