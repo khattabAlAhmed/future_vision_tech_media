@@ -50,6 +50,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 35 | Brand art system | Urgent: Brand distinction | in-progress |
 | 36 | Anti template design rules | Urgent: Brand distinction | in-progress |
 | 37 | Retrofit of the built pages | Urgent: Brand distinction | planned |
+| 39 | Main service pages | Slice 1 | in-progress |
 
 ## Foundations
 
@@ -229,6 +230,20 @@ The thinnest real thread through the whole stack: one service, entered in the da
 - [ ] Verify it: `/check verify service page`
 - [ ] Test it: `/test service page`
 spec [0008](../specs/0008-service-page/index.md) · code in `src/app/(site)/[edition]/(pages)/services/[slug]/`, `src/components/service/`, `src/components/content/rich-text.tsx`, `src/lib/contact.ts`, `src/lib/static-params.ts`, `e2e/service-page.spec.ts`
+
+### 39. Main service pages · in-progress
+The eight main services each get a page of their own, built around a small working example the visitor can use, instead of the shared service page. The other eight services, and any added later, keep the shared page. The address of a service never changes.
+**Done when:** each main service has its page in all four versions of the site, in both themes, on a phone and a computer; every word can be read without JavaScript and comes from the dashboard or a typed words file; the answer to "what is this service" is the first thing on the page; an editor chooses the page from the dashboard; no page promises a ranking, a place in an AI answer, a price or a figure that is not real; and you have looked through each page and approved it. Checked without Playwright.
+- [x] Design it (spec): `/architect main service pages`, umbrella spec [0023](../specs/0023-main-service-pages/index.md) with its first page [0023.1 Web development](../specs/0023-main-service-pages/0001-web-development.md); the prototype and its "Why us" section approved by the owner (2026-12-25)
+- [ ] Build it: `/develop main service pages`
+  - [ ] Web development, with the "Why us" section (AC-1 to AC-9, AC-W1 to AC-W16)
+  - [ ] Online stores and mobile apps
+  - [ ] AI agents and custom systems
+  - [ ] Brand identity and video production
+  - [ ] Social media, and the stronger shared page for the other services
+- [ ] Verify it: `/check verify main service pages`
+- [ ] Test it: `/test main service pages`
+spec [0023](../specs/0023-main-service-pages/index.md) · code in `src/components/services/`, `src/lib/services/`
 
 ## Slice 2: Site shell
 
