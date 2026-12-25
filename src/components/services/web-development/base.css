@@ -1,0 +1,295 @@
+/*
+ * What several sections of the Web development page share (spec 0023.1). Each
+ * section has a file of its own beside it. Import it in the client module that
+ * the page loads lazily, never in a server file, or every service page would
+ * download it (main-pages.ts).
+ *
+ * Buttons come from src/components/ui (`Button`, or `buttonStyles` in client
+ * parts). A cut corner is always at the top, on the side where lines end.
+ */
+@layer components {
+  /* The page's few own values. Everything else is a site token. */
+  .web-page,
+  .web-page [data-tone="dark"] {
+    /* Secondary text, 9:1 on the page: a little stronger than --ink-muted. */
+    --web-soft: var(--color-slate-300);
+    /* Quiet rules and frames, between the site's two line colours. */
+    --web-line: #35524f;
+  }
+
+  :root[data-theme="light"] .web-page,
+  .web-page [data-tone="light"] {
+    --web-soft: var(--color-slate-900);
+    --web-line: #c9c2b5;
+  }
+
+  .web-page {
+    /* Polished brass, lit from above. */
+    --web-brass: linear-gradient(
+      180deg,
+      #7a5320,
+      #f6cf8a 34%,
+      #d59a47 56%,
+      #5d3d14
+    );
+    --web-knob: 74px;
+    --web-section: clamp(4.5rem, 9vw, 8.5rem);
+  }
+
+  /* The page's column, on the same edges as the header and the footer. */
+  .web-wrap {
+    inline-size: 100%;
+    max-inline-size: var(--container-site);
+    margin-inline: auto;
+    padding-inline: var(--spacing-gutter);
+  }
+
+  /* The room above and below a section. */
+  .web-section {
+    padding-block: var(--web-section);
+  }
+
+  /* A section's heading with its one paragraph beside it. */
+  .web-head {
+    display: grid;
+    grid-template-columns: 1.12fr 1fr;
+    gap: 1rem clamp(2rem, 4vw, 5rem);
+    align-items: end;
+    margin-block-end: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  .web-head > p {
+    max-inline-size: 36rem;
+    color: var(--web-soft);
+    font-size: 1.125rem;
+    line-height: 1.75;
+    text-wrap: pretty;
+  }
+
+  /* The size of a section heading, whatever its level. */
+  .web-h2,
+  .web-h2-small {
+    font-family: var(--font-display-stack);
+    font-size: clamp(1.8rem, 3.5vw, 3.1rem);
+    font-weight: 700;
+    line-height: 1.28;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  /* The second heading of a section that has two. */
+  .web-h2-small {
+    font-size: clamp(1.6rem, 2.6vw, 2.3rem);
+  }
+
+  /* The heading of one item in a list. */
+  .web-h3 {
+    font-family: var(--font-display-stack);
+    font-size: 1.1875rem;
+    font-weight: 600;
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+
+  /*
+   * The cut corner. Set --web-cut on the element for another size. The points
+   * read --motion-dir (globals.css), so a part with a `dir` of its own, such
+   * as the small page in the other language, cuts its own side.
+   */
+  .web-cut {
+    --cut-end: calc((1 + var(--motion-dir)) / 2 * var(--web-cut, 22px));
+    --cut-start: calc((1 - var(--motion-dir)) / 2 * var(--web-cut, 22px));
+
+    clip-path: polygon(
+      var(--cut-start) 0,
+      calc(100% - var(--cut-end)) 0,
+      100% var(--cut-end),
+      100% 100%,
+      0 100%,
+      0 var(--cut-start)
+    );
+  }
+
+  /*
+   * The brass handle on its rail:
+   *
+   *   <div class="web-lever" style="--at: 0.5">
+   *     <input class="web-lever-input" type="range" aria-label="..." />
+   *     <span class="web-lever-rail" aria-hidden="true"></span>
+   *     <span class="web-lever-knob" aria-hidden="true"></span>
+   *   </div>
+   *
+   * The input is the real control and lies unseen over the brass. The section
+   * sets --at, from 0 to 1, whenever its value changes. The browser's own
+   * thumb is as wide as the knob, so the knob stays under the hand all along.
+   */
+  .web-lever {
+    --lever-top: 26px;
+
+    position: relative;
+    block-size: 104px;
+    user-select: none;
+  }
+
+  /* The same handle with no line of text above it. */
+  .web-lever-slim {
+    --lever-top: -3px;
+
+    block-size: 66px;
+  }
+
+  .web-lever-input {
+    position: absolute;
+    inset-block-start: max(0px, var(--lever-top));
+    inset-inline: 0;
+    z-index: 2;
+    inline-size: 100%;
+    block-size: 60px;
+    margin: 0;
+    appearance: none;
+    background: none;
+    cursor: grab;
+    opacity: 0;
+    /* Sideways is ours, up and down still scrolls the page. */
+    touch-action: pan-y;
+  }
+
+  .web-lever-input:active {
+    cursor: grabbing;
+  }
+
+  .web-lever-input::-webkit-slider-thumb {
+    inline-size: var(--web-knob);
+    block-size: 60px;
+    appearance: none;
+  }
+
+  .web-lever-input::-moz-range-thumb {
+    inline-size: var(--web-knob);
+    block-size: 60px;
+    border: 0;
+  }
+
+  .web-lever-rail {
+    position: absolute;
+    inset-block-start: calc(var(--lever-top) + 25px);
+    inset-inline: 0;
+    block-size: 10px;
+    background: var(--web-brass);
+  }
+
+  /* The marks under the rail, one at every twentieth. */
+  .web-lever-rail::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 18px;
+    inset-inline: 0;
+    block-size: 9px;
+    border-inline-end: 1px solid var(--web-soft);
+    background: repeating-linear-gradient(
+      to right,
+      var(--web-soft) 0 1px,
+      transparent 1px 5%
+    );
+  }
+
+  .web-lever-knob {
+    position: absolute;
+    inset-block-start: calc(var(--lever-top) + 4px);
+    inset-inline-start: calc(var(--at, 0) * (100% - var(--web-knob)));
+    inline-size: var(--web-knob);
+    block-size: 52px;
+    background:
+      repeating-linear-gradient(
+        to right,
+        rgb(60 36 6 / 0.55) 0 2px,
+        transparent 2px 8px
+      ),
+      linear-gradient(180deg, #8a5f27, #ffe2a8 30%, #e2a955 58%, #6a4718);
+    clip-path: polygon(
+      8px 0,
+      calc(100% - 8px) 0,
+      100% 8px,
+      100% calc(100% - 8px),
+      calc(100% - 8px) 100%,
+      8px 100%,
+      0 calc(100% - 8px),
+      0 8px
+    );
+  }
+
+  /* The input cannot be seen, so the knob wears its focus ring. */
+  .web-lever-input:focus-visible ~ .web-lever-knob {
+    clip-path: none;
+    outline: 2px solid var(--focus);
+    outline-offset: 4px;
+  }
+
+  /*
+   * The ground behind the V, from `data-ground` (`Ground` in page-state.ts).
+   * The attribute only sets --web-ground, for the element and all in it.
+   */
+  .web-page [data-ground="0"] {
+    --web-ground: var(--color-teal-700);
+  }
+
+  .web-page [data-ground="1"] {
+    --web-ground: #0a1718;
+  }
+
+  .web-page [data-ground="2"] {
+    --web-ground: #c97e22;
+  }
+
+  /* A button that picks one ground: `aria-pressed`, and its own data-ground. */
+  .web-swatch {
+    inline-size: 44px;
+    block-size: 44px;
+    border: 2px solid var(--color-paper-50);
+    background: var(--web-ground);
+    box-shadow: 0 0 0 1px var(--color-ink-950);
+    cursor: pointer;
+  }
+
+  .web-swatch[aria-pressed="true"] {
+    border-width: 6px;
+  }
+
+  .web-swatch:focus-visible {
+    outline-offset: 3px;
+  }
+
+  @media (width < 56.25rem) {
+    .web-head {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* A handle that moves nothing is not shown. */
+  @media (scripting: none) {
+    .web-lever {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .web-lever-rail {
+      background: CanvasText;
+    }
+
+    .web-lever-knob {
+      border: 2px solid ButtonText;
+      background: ButtonFace;
+      clip-path: none;
+    }
+
+    .web-lever-input:focus-visible ~ .web-lever-knob {
+      outline-color: Highlight;
+    }
+
+    /* Its colour is what it says. */
+    .web-swatch {
+      forced-color-adjust: none;
+    }
+  }
+}

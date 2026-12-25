@@ -244,7 +244,7 @@ test.describe("service page", () => {
   });
 
   // covers: AC-14 (spec 0008)
-  test("the structured data is a Service and a breadcrumb, never an offer", async ({
+  test("the structured data is a Service, its page and a breadcrumb, never an offer", async ({
     page,
   }) => {
     await page.goto(path("sa-en", ksa));
@@ -257,6 +257,7 @@ test.describe("service page", () => {
     );
     expect(nodes.map((node) => node["@type"])).toEqual([
       "Service",
+      "WebPage",
       "BreadcrumbList",
     ]);
     expect(raw.join("")).not.toMatch(/"(offers|price|aggregateRating|review)"/);

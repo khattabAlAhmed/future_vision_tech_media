@@ -28,6 +28,8 @@ export const en = {
         gulf: "Working with Gulf clients",
       },
       sections: { services: "Services", work: "Work" },
+      receives: (items) => `What the client receives: ${items.join("; ")}.`,
+      costFactors: (items) => `What affects the cost: ${items.join("; ")}.`,
       founded: ({ name, year, city }) =>
         `${name} was founded in ${year} in ${city}, Yemen.`,
       serves: (markets) => `It serves ${markets.join(" and ")}.`,

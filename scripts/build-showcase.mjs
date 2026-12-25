@@ -2,7 +2,8 @@
 // work with the offline content server. Services, door intros and the message
 // come from prd.md. It holds no clients, testimonials, work or numbers, since
 // those must be real (the honesty rules), and its contact details are
-// placeholders. The test seed (seed/seed.ndjson) stays as it is.
+// placeholders. The Web development page uses the words of its approved
+// prototype (spec 0023.1). The test seed (seed/seed.ndjson) stays as it is.
 //
 //   node scripts/build-showcase.mjs
 
@@ -55,8 +56,8 @@ const services = [
     art: "web",
     title: ["تطوير المواقع", "Web development"],
     summary: [
-      "مواقع سريعة ثنائية اللغة تُدار من لوحة تحكم، مبنية لتظهر في البحث وتحوّل الزائر إلى عميل.",
-      "Fast bilingual websites you manage yourself, built to rank in search and turn visitors into clients.",
+      "نصمم ونطوّر مواقع بالعربية والإنجليزية للشركات والمؤسسات في اليمن والخليج. تستلمون موقعًا سريعًا على الجوال، ولوحة تحكم يعدّل منها فريقكم كل نص وصورة، وملفات المشروع كاملة.",
+      "We design and build Arabic and English websites for companies in Yemen and the Gulf. You get a fast site, a dashboard to edit every text and picture, and all of the project files.",
     ],
     lead: [
       "موقعك هو أول اجتماع مع عميلك، وغالباً يحصل وأنت غير موجود. نبني مواقع عربية وإنجليزية تُحمَّل بسرعة على الجوال، وتشرح ما تقدمه بوضوح، وتقود الزائر لخطوة واضحة.",
@@ -602,6 +603,362 @@ const doorFields = {
   "content-writing": { glyph: "writing" },
 };
 
+// What a service with a main page shows (spec 0023), as [Arabic, English].
+const mainPages = {
+  "web-development": {
+    page: "web-development",
+    deliverables: [
+      [
+        ["الموقع بالعربية والإنجليزية", "The site in Arabic and English"],
+        [
+          "يعمل على الجوال والحاسوب، ومجهز لمحركات البحث.",
+          "Works on phones and computers, and is ready for search engines.",
+        ],
+      ],
+      [
+        ["لوحة التحكم", "The dashboard"],
+        [
+          "حساب لكل شخص في فريقكم، وصلاحيات حسب دوره.",
+          "An account for each person on your team, with access that fits their role.",
+        ],
+      ],
+      [
+        ["ملفات التصميم والبرمجة", "Design and code files"],
+        [
+          "نسلّم الملفات المصدرية كاملة عند انتهاء المشروع.",
+          "We hand over all source files when the project ends.",
+        ],
+      ],
+      [
+        ["النطاق والحسابات", "Domain and accounts"],
+        [
+          "تُسجّل باسمكم من اليوم الأول.",
+          "Registered in your name from the first day.",
+        ],
+      ],
+      [
+        ["تدريب الفريق", "Team training"],
+        [
+          "جلسة عملية على إضافة المحتوى وتعديله ونشره.",
+          "A practical session on adding, editing and publishing content.",
+        ],
+      ],
+    ],
+    steps: [
+      [
+        ["جلسة الفهم", "Discovery session"],
+        [
+          "نتعرف على عملكم وعملائكم وهدف الموقع.",
+          "We learn about your work, your clients and the goal of the site.",
+        ],
+      ],
+      [
+        ["نطاق العمل", "Scope of work"],
+        [
+          "نرسل قائمة الصفحات والوظائف والجدول الزمني مكتوبة لاعتمادها.",
+          "We send the list of pages, functions and dates in writing for your approval.",
+        ],
+      ],
+      [
+        ["التصميم", "Design"],
+        [
+          "تراجعون تصميم الصفحات الرئيسية بالعربية والإنجليزية.",
+          "You review the main pages in Arabic and English.",
+        ],
+      ],
+      [
+        ["التطوير", "Development"],
+        [
+          "نبني الموقع ولوحة التحكم، وتتابعون التقدم على رابط خاص.",
+          "We build the site and the dashboard, and you follow progress on a private link.",
+        ],
+      ],
+      [
+        ["المراجعة", "Review"],
+        [
+          "نختبر الموقع على الجوالات والمتصفحات، ونصحح الملاحظات.",
+          "We test the site on phones and browsers and fix your notes.",
+        ],
+      ],
+      [
+        ["الإطلاق والتدريب", "Launch and training"],
+        [
+          "ننشر الموقع، وندرب فريقكم، ونسلّم الملفات.",
+          "We publish the site, train your team and hand over the files.",
+        ],
+      ],
+    ],
+    costFactors: [
+      ["عدد الصفحات وأنواعها", "How many pages, and which types"],
+      ["لغة واحدة أو لغتان", "One language or two"],
+      [
+        "كتابة المحتوى والتصوير، إن لم يكونا جاهزين",
+        "Writing and photography, if you don't have them ready",
+      ],
+      [
+        "الربط بالدفع أو الحجز أو أنظمتكم الحالية",
+        "Links to payment, booking or your current systems",
+      ],
+      ["نقل محتوى من موقع قديم", "Moving content from an old site"],
+    ],
+    needs: [
+      ["شخص واحد يعتمد القرارات", "One person who approves decisions"],
+      ["الشعار وملفات الهوية", "Your logo and brand files"],
+      [
+        "معلومات خدماتكم وصور حقيقية لعملكم",
+        "Information about your services and real photos of your work",
+      ],
+      [
+        "الدخول إلى النطاق الحالي، إن وجد",
+        "Access to your current domain, if you have one",
+      ],
+    ],
+    comparison: {
+      intro: [
+        "نوصي بالقالب الجاهز حين يكفي عملكم، ونوضح ذلك قبل بدء المشروع.",
+        "We recommend a ready template when it is enough for your work, and we say so before the project starts.",
+      ],
+      other: ["قالب جاهز", "Ready template"],
+      ours: ["موقع مخصص", "Custom site"],
+      // What is compared, the usual choice, our way.
+      rows: [
+        [
+          ["يناسب", "Good for"],
+          ["صفحات قليلة ومحتوى بسيط", "A few pages and simple content"],
+          [
+            "محتوى كثير أو لغتين أو وظائف خاصة",
+            "A lot of content, two languages or special functions",
+          ],
+        ],
+        [
+          ["التصميم", "Design"],
+          ["شكل مشترك مع مواقع أخرى", "A look shared with other sites"],
+          ["تصميم من هوية شركتكم", "A design made from your brand"],
+        ],
+        [
+          ["اللغة العربية", "Arabic"],
+          [
+            "تختلف جودتها من قالب إلى آخر",
+            "Quality varies from one template to another",
+          ],
+          [
+            "مصممة من اليمين منذ البداية",
+            "Designed from the right since the start",
+          ],
+        ],
+        [
+          ["الربط بأنظمتكم", "Links to your systems"],
+          ["محدود بما يدعمه القالب", "Limited to what the template supports"],
+          ["يُبنى حسب أنظمتكم", "Built for the systems you use"],
+        ],
+        [
+          ["بدء العمل", "Getting started"],
+          ["أسرع", "Faster"],
+          ["يحتاج إلى مرحلة تصميم", "Needs a design stage"],
+        ],
+      ],
+    },
+    kinds: [
+      {
+        plan: "company",
+        title: ["موقع شركة", "Company site"],
+        text: [
+          "يعرّف بالشركة وخدماتها وأعمالها، ويوصل الزائر إلى التواصل.",
+          "Presents the company, its services and its work, and leads the visitor to get in touch.",
+        ],
+        parts: [
+          ["التعريف بالشركة", "About the company"],
+          ["الخدمات", "Services"],
+          ["الأعمال", "Work"],
+          ["الفريق", "Team"],
+          ["طلب التواصل", "Contact request"],
+        ],
+      },
+      {
+        plan: "charity",
+        title: ["موقع مؤسسة خيرية", "Charity site"],
+        text: [
+          "يعرض البرامج والتقارير، ويسهّل التبرع والتطوع.",
+          "Shows programs and reports, and makes it easy to donate and volunteer.",
+        ],
+        parts: [
+          ["رسالة المؤسسة", "The mission"],
+          ["البرامج", "Programs"],
+          ["التقارير", "Reports"],
+          ["الأخبار", "News"],
+          ["التبرع والتطوع", "Donate and volunteer"],
+        ],
+      },
+      {
+        plan: "booking",
+        title: ["موقع حجوزات", "Booking site"],
+        text: [
+          "يعرض المواعيد المتاحة للعيادات والفنادق، ويستقبل الحجز مباشرة.",
+          "Shows available times for clinics and hotels, and takes the booking directly.",
+        ],
+        parts: [
+          ["الخدمة والفرع", "Service and branch"],
+          ["المواعيد المتاحة", "Available times"],
+          ["الأطباء أو الغرف", "Doctors or rooms"],
+          ["شروط الإلغاء", "Cancellation terms"],
+          ["تأكيد الحجز", "Confirm the booking"],
+        ],
+      },
+      {
+        plan: "campaign",
+        title: ["صفحة حملة", "Campaign page"],
+        text: [
+          "صفحة واحدة لعرض واحد، ترتبط بالإعلان وتقيس نتيجته.",
+          "One page for one offer, linked to the ad and measuring its result.",
+        ],
+        parts: [
+          ["العرض", "The offer"],
+          ["فيديو قصير", "A short video"],
+          ["التفاصيل", "Details"],
+          ["الأسئلة", "Questions"],
+          ["نموذج التسجيل", "Sign up form"],
+        ],
+      },
+      {
+        plan: "magazine",
+        title: ["موقع أخبار أو مجلة", "News site or magazine"],
+        text: [
+          "ينشر المقالات بسرعة، ويرتبها حسب القسم والكاتب.",
+          "Publishes articles quickly and sorts them by section and writer.",
+        ],
+        parts: [
+          ["الخبر الرئيسي", "Lead story"],
+          ["أحدث المقالات", "Latest articles"],
+          ["الأقسام", "Sections"],
+          ["الكتّاب", "Writers"],
+          ["الاشتراك", "Subscribe"],
+        ],
+      },
+      {
+        plan: "event",
+        title: ["موقع فعالية", "Event site"],
+        text: [
+          "يجمع البرنامج والمتحدثين والمكان والتسجيل.",
+          "Brings together the program, speakers, venue and registration.",
+        ],
+        parts: [
+          ["عنوان الفعالية وموعدها", "Event name and date"],
+          ["البرنامج", "Program"],
+          ["المتحدثون", "Speakers"],
+          ["المكان", "Venue"],
+          ["التسجيل", "Registration"],
+        ],
+      },
+    ],
+    // The last one speaks to clients in Saudi Arabia, so only they see it.
+    questions: [
+      {
+        market: "all",
+        question: ["كم يستغرق تطوير الموقع؟", "How long does a website take?"],
+        answer: [
+          "تعتمد المدة على عدد الصفحات وجاهزية المحتوى. نكتب الجدول الزمني في نطاق العمل قبل البدء.",
+          "It depends on the number of pages and how ready the content is. We write the dates into the scope of work before we start.",
+        ],
+      },
+      {
+        market: "all",
+        question: [
+          "هل نستطيع تعديل الموقع بأنفسنا؟",
+          "Can we edit the site ourselves?",
+        ],
+        answer: [
+          "نعم. تعدّلون النصوص والصور والصفحات من لوحة التحكم، ونترك لكم دليلًا مختصرًا بعد التدريب.",
+          "Yes. You edit text, pictures and pages from the dashboard, and we leave you a short guide after the training.",
+        ],
+      },
+      {
+        market: "all",
+        question: [
+          "هل سيظهر الموقع في نتائج Google؟",
+          "Will the site appear on Google?",
+        ],
+        answer: [
+          "نجهز الموقع ليقرأه Google ويفهرسه: السرعة، والعناوين، والبيانات المنظمة، والربط بين اللغتين. ترتيب النتائج يقرره Google، ولا نستطيع ضمانه.",
+          "We prepare the site for Google to read and index: speed, headings, structured data and links between the two languages. Google decides the order of results, and we can't guarantee it.",
+        ],
+      },
+      {
+        market: "all",
+        question: [
+          "لدينا موقع قديم. هل ننقله؟",
+          "We have an old site. Can you move it?",
+        ],
+        answer: [
+          "ننقل المحتوى المفيد، ونحوّل الروابط القديمة إلى الجديدة حتى يصل إليها الزوار.",
+          "We move the useful content and redirect the old links to the new ones so visitors still reach them.",
+        ],
+      },
+      {
+        market: "all",
+        question: [
+          "من يملك الموقع بعد التسليم؟",
+          "Who owns the site after handover?",
+        ],
+        answer: [
+          "أنتم. النطاق والحسابات والملفات المصدرية باسمكم.",
+          "You do. The domain, accounts and source files are in your name.",
+        ],
+      },
+      {
+        market: "sa",
+        question: [
+          "نحن في السعودية. كيف نعمل معكم؟",
+          "We are in Saudi Arabia. How do we work together?",
+        ],
+        answer: [
+          "نعمل من اليمن عن بُعد: اجتماعات بالفيديو، ومسؤول مشروع واحد، ومتابعة على واتساب.",
+          "We work remotely from Yemen: video meetings, one project manager and follow up on WhatsApp.",
+        ],
+      },
+    ],
+  },
+};
+
+const keyed = (name, list, toItem) =>
+  list.map((entry, index) => ({
+    _key: `${name}-${index + 1}`,
+    ...toItem(entry),
+  }));
+const titledList = (name, list) =>
+  keyed(name, list, ([title, text]) => ({
+    _type: name,
+    title: ls(...title),
+    text: lt(...text),
+  }));
+const lineList = (name, list) => keyed(name, list, (text) => ls(...text));
+
+/** The dashboard fields of a main page; the questions are documents. */
+const mainPageFields = (main) => ({
+  page: main.page,
+  deliverables: titledList("deliverable", main.deliverables),
+  steps: titledList("step", main.steps),
+  costFactors: lineList("cost", main.costFactors),
+  needs: lineList("need", main.needs),
+  comparison: {
+    intro: lt(...main.comparison.intro),
+    other: ls(...main.comparison.other),
+    ours: ls(...main.comparison.ours),
+    rows: keyed("row", main.comparison.rows, ([label, other, ours]) => ({
+      _type: "row",
+      label: ls(...label),
+      other: ls(...other),
+      ours: ls(...ours),
+    })),
+  },
+  kinds: keyed("kind", main.kinds, ({ plan, title, text, parts }) => ({
+    _type: "kind",
+    plan,
+    title: ls(...title),
+    text: lt(...text),
+    parts: lineList("part", parts),
+  })),
+});
+
 services.forEach((service, index) => {
   const [arTitle, enTitle] = service.title;
   docs.push({
@@ -611,6 +968,7 @@ services.forEach((service, index) => {
     slug: { _type: "slug", current: service.slug },
     side: service.side,
     ...doorFields[service.slug],
+    ...(mainPages[service.slug] ? mainPageFields(mainPages[service.slug]) : {}),
     summary: lt(...service.summary),
     body: {
       _type: "localeBlockContent",
@@ -640,6 +998,32 @@ services.forEach((service, index) => {
     orderRank: `0|${String(100000 + index * 1000).padStart(6, "0")}:`,
   });
 });
+
+// The questions of each main page.
+for (const [slug, { questions }] of Object.entries(mainPages)) {
+  questions.forEach(({ market, question, answer }, index) => {
+    docs.push({
+      _id: `showcase-faq-${slug}-${index + 1}`,
+      _type: "faq",
+      question: ls(...question),
+      answer: {
+        _type: "localeBlockContent",
+        ar: [block(answer[0])],
+        en: [block(answer[1])],
+      },
+      services: [
+        {
+          _key: "service",
+          _type: "reference",
+          _ref: `showcase-service-${slug}`,
+        },
+      ],
+      market,
+      visible: true,
+      orderRank: `0|${String(100000 + index * 1000).padStart(6, "0")}:`,
+    });
+  });
+}
 
 const out = join(root, "seed", "showcase.ndjson");
 writeFileSync(out, `${docs.map((d) => JSON.stringify(d)).join("\n")}\n`);

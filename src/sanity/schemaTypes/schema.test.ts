@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { client } from "./documents/client";
@@ -147,7 +149,12 @@ describe("honesty guards", () => {
   // covers: AC-17
   it("no field anywhere stores a price, cost or fee", () => {
     const names = schemaTypes.flatMap((type) => allFieldNames(fieldsOf(type)));
-    expect(names.filter((name) => /price|cost|fee/i.test(name))).toEqual([]);
+    // `costFactors` holds words, what the cost depends on (spec 0023).
+    expect(names.filter((name) => /price|cost|fee/i.test(name))).toEqual([
+      "costFactors",
+    ]);
+    const factors = field(service, "costFactors");
+    expect(factors.of?.map((item) => item.type)).toEqual(["localeString"]);
   });
 
   // covers: AC-7
@@ -334,6 +341,179 @@ describe("service", () => {
     expect(
       rule?.({ image: { asset: { _ref: "image-a-2400x1350-jpg" } } }),
     ).toBe(true);
+  });
+});
+
+// Spec 0023, AC-2. `document` is what the Studio passes to every rule.
+describe("service with a main page", () => {
+  const shared = { side: "built" };
+  const web = { side: "built", page: "web-development" };
+  const moved = { side: "seen", page: "web-development" };
+  const both = { ar: "نص", en: "Text" };
+  const times = <T>(count: number, item: T) =>
+    Array.from({ length: count }, () => item);
+
+  const hidden = (name: string, document: object, value?: unknown) =>
+    (field(service, name).hidden as (context: object) => boolean)({
+      document,
+      value,
+    });
+  const errors = (target: Field, value: unknown, context: object) =>
+    rulesOf(target)
+      .customs.map((rule) => rule(value, context))
+      .filter((result) => result !== true);
+  const problems = (name: string, value: unknown, document: object) =>
+    errors(field(service, name), value, { document });
+
+  it("shows its own fields only when a page is picked", () => {
+    for (const name of ["steps", "costFactors", "needs", "comparison"]) {
+      expect(hidden(name, shared), name).toBe(true);
+      expect(hidden(name, web), name).toBe(false);
+    }
+    expect(hidden("kinds", web)).toBe(false);
+    expect(hidden("kinds", { side: "built", page: "other" })).toBe(true);
+  });
+
+  it("puts away the body, the cover and the spec sheet, and stops asking for them", () => {
+    for (const name of ["body", "coverImage", "specs"]) {
+      expect(hidden(name, shared), name).toBe(false);
+      expect(hidden(name, web), name).toBe(true);
+    }
+    expect(problems("body", undefined, shared)).toHaveLength(1);
+    expect(problems("body", undefined, web)).toEqual([]);
+    expect(problems("coverImage", undefined, shared)).toEqual([
+      "Image is required.",
+    ]);
+    expect(problems("coverImage", undefined, web)).toEqual([]);
+  });
+
+  it("offers the page choice only on a side that has pages", () => {
+    expect(hidden("page", { side: "built" })).toBe(false);
+    expect(hidden("page", { side: "seen" })).toBe(true);
+    expect(hidden("page", {})).toBe(true);
+  });
+
+  it("says what to do when the side changed, and keeps the page in view", () => {
+    expect(problems("page", "web-development", web)).toEqual([]);
+    expect(problems("page", undefined, moved)).toEqual([]);
+    expect(hidden("page", moved, "web-development")).toBe(false);
+    expect(problems("page", "web-development", moved)).toEqual([
+      "The Web development page is for a Built service. Choose the empty line to use the shared page, or change the side back.",
+    ]);
+  });
+
+  // Sanity checks hidden fields too, so an unseen error would block publishing.
+  it("never blocks publishing with an error on a hidden field", () => {
+    const half = { ar: "نص" };
+    for (const name of ["steps", "costFactors", "needs", "specs"]) {
+      const open = name === "specs" ? shared : web;
+      const closed = name === "specs" ? web : shared;
+      const [item] = field(service, name).of ?? [];
+      const targets = item?.fields ?? [item!];
+      for (const target of targets) {
+        expect(errors(target, half, { document: open }), name).toEqual([
+          "English is required.",
+        ]);
+        expect(errors(target, half, { document: closed }), name).toEqual([]);
+      }
+    }
+    expect(problems("kinds", times(1, {}), web)).toHaveLength(1);
+    expect(problems("kinds", times(1, {}), shared)).toEqual([]);
+  });
+
+  it("keeps each list within its limit", () => {
+    for (const name of ["steps", "costFactors", "needs"]) {
+      expect(problems(name, times(8, {}), web)).toEqual([]);
+      expect(problems(name, times(9, {}), web)).toEqual(["Use at most 8."]);
+    }
+    const [factor] = field(service, "costFactors").of ?? [];
+    const long = { ar: "نص", en: "a".repeat(101) };
+    expect(errors(factor!, long, { document: web })).toEqual([
+      "English is longer than 100 characters.",
+    ]);
+  });
+
+  describe("comparison", () => {
+    const comparison = field(service, "comparison");
+    const check = (name: string, parent: Record<string, unknown>) =>
+      errors(field(comparison, name), parent[name], { document: web, parent });
+
+    it("may be left empty", () => {
+      for (const name of ["intro", "other", "ours", "rows"]) {
+        expect(check(name, {}), name).toEqual([]);
+      }
+    });
+
+    it("needs 3 to 8 rows once a column has a name", () => {
+      const named = { other: both, ours: both };
+      const message = "Add 3 to 8 rows, or empty the whole comparison.";
+      expect(check("rows", named)).toEqual([message]);
+      expect(check("rows", { ...named, rows: times(2, {}) })).toEqual([
+        message,
+      ]);
+      expect(check("rows", { ...named, rows: times(3, {}) })).toEqual([]);
+      expect(check("rows", { ...named, rows: times(9, {}) })).toEqual([
+        message,
+      ]);
+    });
+
+    it("needs both column names once it has rows", () => {
+      const rows = times(3, {});
+      expect(check("other", { rows })).toEqual([
+        "Arabic and English is required.",
+      ]);
+      expect(check("ours", { rows, ours: both })).toEqual([]);
+    });
+  });
+
+  it("takes 2 to 6 kinds of site, each arrangement once, with five parts", () => {
+    const kinds = (...plans: string[]) => plans.map((plan) => ({ plan }));
+    expect(problems("kinds", undefined, web)).toEqual([]);
+    expect(problems("kinds", kinds("company"), web)).toEqual([
+      "Add 2 to 6 kinds, or leave the list empty.",
+    ]);
+    expect(problems("kinds", kinds("company", "event"), web)).toEqual([]);
+    expect(problems("kinds", kinds("event", "event"), web)).toEqual([
+      "Use each arrangement once.",
+    ]);
+    const [kind] = field(service, "kinds").of ?? [];
+    const parts = field(kind, "parts");
+    expect(errors(parts, times(5, both), { document: web })).toEqual([]);
+    expect(errors(parts, times(4, both), { document: web })).toEqual([
+      "Add exactly 5 parts.",
+    ]);
+  });
+
+  // The local content follows the same rules as an editor.
+  it("accepts the showcase web development service as it is", () => {
+    const document = readFileSync("seed/showcase.ndjson", "utf8")
+      .split("\n")
+      .filter((row) => row.trim() !== "")
+      .map((row) => JSON.parse(row) as Record<string, unknown>)
+      .find((doc) => doc._id === "showcase-service-web-development")!;
+    const own = [
+      ...["page", "summary", "deliverables", "steps", "costFactors"],
+      ...["needs", "comparison", "kinds"],
+    ];
+    const walk = (
+      target: Field,
+      value: unknown,
+      parent: unknown,
+    ): unknown[] => [
+      ...errors(target, value, { document, parent }),
+      ...(target.fields ?? []).flatMap((child) =>
+        walk(child, (value as Record<string, unknown>)?.[child.name], value),
+      ),
+      ...(target.of ?? []).flatMap((item) =>
+        (Array.isArray(value) ? value : []).flatMap((entry) =>
+          walk(item, entry, value),
+        ),
+      ),
+    ];
+    for (const name of own) {
+      expect(document[name], name).toBeDefined();
+      expect(walk(field(service, name), document[name], document)).toEqual([]);
+    }
   });
 });
 

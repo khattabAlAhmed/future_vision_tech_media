@@ -145,7 +145,9 @@ export const serviceSlugsQuery = defineQuery(`*[
 
 // Params: $locale, $market, $includeHidden, $slug. One service page (spec
 // 0008): null when the slug has no service, it is hidden, or its market does
-// not fit the edition.
+// not fit the edition. `page` names its main page, and the lists from `steps`
+// to `kinds` hold what that page shows (spec 0023). `bothLanguages` ignores
+// $locale on purpose: a main page may show its Arabic and English side by side.
 // Tags: service, siteSettings.
 export const servicePageQuery = defineQuery(`*[
   _type == "service" && slug.current == $slug && ${visibleFilter} && ${marketFilter}
@@ -153,10 +155,15 @@ export const servicePageQuery = defineQuery(`*[
   _id,
   "slug": slug.current,
   side,
+  page,
   market,
   _updatedAt,
   "title": select($locale == "ar" => title.ar, title.en),
   "summary": select($locale == "ar" => summary.ar, summary.en),
+  "bothLanguages": select(
+    defined(page) => { "title": title{ ar, en }, "summary": summary{ ar, en } },
+    null
+  ),
   "body": select($locale == "ar" => body.ar, body.en),
   "coverImage": coverImage{ ${imageProjection} },
   layer,
@@ -170,6 +177,31 @@ export const servicePageQuery = defineQuery(`*[
     _key,
     "title": select($locale == "ar" => title.ar, title.en),
     "text": select($locale == "ar" => text.ar, text.en)
+  },
+  "steps": steps[]{
+    _key,
+    "title": select($locale == "ar" => title.ar, title.en),
+    "text": select($locale == "ar" => text.ar, text.en)
+  },
+  "costFactors": costFactors[]{ _key, "text": select($locale == "ar" => ar, en) },
+  "needs": needs[]{ _key, "text": select($locale == "ar" => ar, en) },
+  "comparison": comparison{
+    "intro": select($locale == "ar" => intro.ar, intro.en),
+    "other": select($locale == "ar" => other.ar, other.en),
+    "ours": select($locale == "ar" => ours.ar, ours.en),
+    "rows": rows[]{
+      _key,
+      "label": select($locale == "ar" => label.ar, label.en),
+      "other": select($locale == "ar" => other.ar, other.en),
+      "ours": select($locale == "ar" => ours.ar, ours.en)
+    }
+  },
+  "kinds": kinds[]{
+    _key,
+    plan,
+    "title": select($locale == "ar" => title.ar, title.en),
+    "text": select($locale == "ar" => text.ar, text.en),
+    "parts": parts[]{ _key, "text": select($locale == "ar" => ar, en) }
   },
   "stills": stills[defined(image.asset)]{ _key, ${imageProjection} },
   "reel": select(defined(reel.url) => reel{ ${youtubeVideoProjection} }, null),
@@ -471,6 +503,24 @@ export const seoRoutesQuery = defineQuery(`{
     "about": count(*[_id == "siteSettings" && count(about.story.ar) > 0 && count(about.story.en) > 0]) > 0,
     "gulf": count(*[_id == "siteSettings" && ${gulfReady}]) > 0
   }
+}`);
+
+// Params: $locale. What llms.txt adds under a service that has a main page
+// (spec 0023, AC-6): what the client receives and what affects the cost. Its
+// own query, so the sitemap never reads these words.
+// Tags: service.
+export const llmsServicesQuery = defineQuery(`*[
+  _type == "service" && visible == true && defined(slug.current) && defined(page)
+]{
+  "slug": slug.current,
+  side,
+  page,
+  "receives": deliverables[]{
+    "text": select($locale == "ar" => title.ar, title.en)
+  }.text,
+  "costFactors": costFactors[]{
+    "text": select($locale == "ar" => ar, en)
+  }.text
 }`);
 
 // No params. Every redirect, checked only when a path would otherwise 404

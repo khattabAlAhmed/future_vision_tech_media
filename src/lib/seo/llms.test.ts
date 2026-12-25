@@ -105,6 +105,7 @@ const input: LlmsInput = {
   routes: seoRoutes,
   facts,
   data: { ar: routesData("ar"), en: routesData("en") },
+  services: { ar: [], en: [] },
   dictionaries: { ar, en },
 };
 
@@ -242,5 +243,59 @@ describe("buildLlmsTxt", () => {
     expect(partial).not.toContain("founded");
     expect(partial).not.toContain("تأسست");
     expect(partial).toContain("It serves Yemen and Saudi Arabia.");
+  });
+});
+
+// Spec 0023, AC-6.
+describe("the lines under a service with a main page", () => {
+  const web = {
+    slug: "web",
+    side: "built",
+    page: "web-development",
+    receives: ["The dashboard", " ", null, "Team training"],
+    costFactors: ["How many pages, and which types", "One language or two"],
+  };
+  const build = (
+    en: LlmsInput["services"]["en"],
+    ar: LlmsInput["services"]["ar"] = [],
+  ) => buildLlmsTxt({ ...input, services: { ar, en } });
+
+  it("say what the client receives and what affects the cost, in the page language", () => {
+    const text = build(
+      [web],
+      [{ ...web, receives: ["لوحة التحكم", "تدريب الفريق"], costFactors: [] }],
+    );
+    expect(text).toContain(
+      [
+        `- [Web development](${origin}/en/services/web): Fast sites.`,
+        "  - What the client receives: The dashboard; Team training.",
+        "  - What affects the cost: How many pages, and which types; One language or two.",
+        `- [Apps](${origin}/en/services/app)`,
+      ].join("\n"),
+    );
+    expect(text).toContain(
+      [
+        `- [تطوير المواقع](${origin}/ar/services/web): مواقع سريعة.`,
+        "  - ما يستلمه العميل: لوحة التحكم؛ تدريب الفريق.",
+        `- [تطبيقات](${origin}/ar/services/app)`,
+      ].join("\n"),
+    );
+    expect(text).not.toMatch(/price|\$|سعر|ريال/i);
+  });
+
+  it("follow a Saudi only service into the Saudi section", () => {
+    const text = build([{ ...web, slug: "video" }]);
+    expect(text.slice(text.indexOf("## Saudi Arabia"))).toContain(
+      "): Films.\n  - What the client receives: The dashboard; Team training.",
+    );
+  });
+
+  it("are left out for the shared page, whatever the document still holds", () => {
+    const plain = buildLlmsTxt(input);
+    expect(build([{ ...web, page: "a-page-we-removed" }])).toBe(plain);
+    expect(build([{ ...web, side: "seen" }])).toBe(plain);
+    expect(build([{ ...web, receives: null, costFactors: null }])).toBe(plain);
+    // The work item with the same slug is not a service.
+    expect(build([{ ...web, slug: "portal" }])).toBe(plain);
   });
 });

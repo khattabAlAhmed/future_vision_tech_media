@@ -16,6 +16,8 @@ const {
   organizationNode,
   personNode,
   serviceNode,
+  servicePageNode,
+  servicePageNodes,
   websiteNode,
 } = await import(".");
 const { ar } = await import("@/lib/i18n/dictionaries/ar");
@@ -81,6 +83,7 @@ describe("serviceNode", () => {
       ),
     ).toEqual({
       "@type": "Service",
+      "@id": `${origin}/sa-en/services/video#service`,
       name: "Video production",
       description: "Films for companies.",
       url: `${origin}/sa-en/services/video`,
@@ -88,6 +91,92 @@ describe("serviceNode", () => {
       areaServed: [{ "@type": "Country", name: "Saudi Arabia" }],
       provider: company,
     });
+  });
+});
+
+// Spec 0023, AC-5.
+describe("servicePageNode", () => {
+  it("states the language and the last change, and is about the service by @id", () => {
+    expect(
+      servicePageNode(
+        {
+          name: "تطوير المواقع",
+          path: "/services/web",
+          updatedAt: "2026-12-25T10:00:00Z",
+        },
+        "sa",
+        origin,
+      ),
+    ).toEqual({
+      "@type": "WebPage",
+      "@id": `${origin}/sa/services/web#webpage`,
+      name: "تطوير المواقع",
+      url: `${origin}/sa/services/web`,
+      inLanguage: "ar-SA",
+      dateModified: "2026-12-25T10:00:00Z",
+      about: { "@id": `${origin}/sa/services/web#service` },
+    });
+  });
+});
+
+describe("servicePageNodes", () => {
+  const facts = {
+    name: "Web development",
+    description: "Sites.",
+    path: "/services/web",
+    side: "built" as const,
+    markets: ["ye", "sa"] as const,
+    updatedAt: "2026-12-25T10:00:00Z",
+    faq: [{ question: "How long?", answer: "It depends." }],
+  };
+  const nodes = (change: Partial<typeof facts> = {}) =>
+    servicePageNodes(
+      { ...facts, ...change },
+      "en",
+      origin,
+      en,
+    ) as unknown as (Record<string, unknown> & { "@type": string })[];
+
+  it("holds the service, the page, the path and the questions", () => {
+    expect(nodes().map((node) => node["@type"])).toEqual([
+      "Service",
+      "WebPage",
+      "BreadcrumbList",
+      "FAQPage",
+    ]);
+  });
+
+  it("leaves the questions out when the page shows none", () => {
+    expect(nodes({ faq: [] }).map((node) => node["@type"])).toEqual([
+      "Service",
+      "WebPage",
+      "BreadcrumbList",
+    ]);
+  });
+
+  it("points the page at the service in the same graph", () => {
+    const [service, page] = nodes();
+    expect(page?.about).toEqual({ "@id": service?.["@id"] });
+  });
+
+  it("goes Home, side, service, naming the side as the site does", () => {
+    const trail = (side: "built" | "seen") =>
+      (
+        servicePageNodes(
+          { ...facts, side },
+          "sa",
+          origin,
+          ar,
+        )[2] as unknown as {
+          itemListElement: { name: string; item: string }[];
+        }
+      ).itemListElement.map(({ name, item }) => [name, item]);
+    expect(trail("built")).toEqual([
+      ["الرئيسية", `${origin}/sa`],
+      ["ما يُبنى", `${origin}/sa/built`],
+      ["Web development", `${origin}/sa/services/web`],
+    ]);
+    expect(trail("seen")[1]).toEqual(["ما يُرى", `${origin}/sa/seen`]);
   });
 });
 
@@ -277,6 +366,15 @@ describe("forbidden keys", () => {
       origin,
       en,
     ),
+    servicePageNode: servicePageNode(
+      {
+        name: "Web",
+        path: "/services/web",
+        updatedAt: "2026-12-25T10:00:00Z",
+      },
+      "en",
+      origin,
+    ),
     faqPageNode: faqPageNode([{ question: "Q?", answer: "A." }]),
     creativeWorkNode: creativeWorkNode(
       {
@@ -327,6 +425,7 @@ describe("forbidden keys", () => {
     for (const node of [
       outputs.websiteNode,
       outputs.serviceNode,
+      outputs.servicePageNode,
       outputs.creativeWorkNode,
     ]) {
       const refs = keysIn(node).filter(

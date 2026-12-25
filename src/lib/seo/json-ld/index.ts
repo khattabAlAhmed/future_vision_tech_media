@@ -16,4 +16,10 @@ export {
   type OrganizationFacts,
 } from "./organization";
 export { itemListNode, type ListEntry } from "./item-list";
-export { serviceNode, type ServiceFacts } from "./service";
+export {
+  serviceNode,
+  servicePageNode,
+  servicePageNodes,
+  type ServiceFacts,
+  type ServicePageFacts,
+} from "./service";

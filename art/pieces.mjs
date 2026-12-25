@@ -6,6 +6,8 @@ export const layers = {
   hero: { width: 1920, height: 1440 },
   scene: { width: 1920, height: 1440 },
   state: { width: 1280, height: 960 },
+  turn: { width: 600, height: 600 },
+  front: { width: 1200, height: 1200 },
 };
 
 const KB = 1024;
@@ -87,6 +89,60 @@ const numberBlocks = ["built", "seen", "neutral"].map((name, i) => ({
   world: "built",
   samples: { dark: 128, light: 128 },
   exposure: { dark: 1, light: 1 },
+}));
+
+/** How many pictures one turn of the V is drawn in, from the front to 44 degrees. */
+export const turnSteps = 22;
+/** The first `VARIANT` of each reading direction's turn (scenes/turn.glsl). */
+export const turnFrom = /** @type {const} */ ({ en: 1, ar: 31 });
+/** Added to a `VARIANT`, it draws the same shapes in black. */
+export const turnBlack = 100;
+
+/**
+ * The V of the Web development page (spec 0023.1, AC-W4): its front, large,
+ * and one turn for each reading direction, all with their black twins. Drafts
+ * for good: scripts/art/web-page.mjs ships them, not the normal export. Only
+ * the dark ones are used.
+ */
+/** @type {readonly Piece[]} */
+const webPageV = [0, turnBlack].flatMap((black) => {
+  const piece = (
+    /** @type {"front" | "turn"} */ layer,
+    /** @type {number} */ step,
+  ) => ({
+    name: `${layer}-${step + black}`,
+    scene: "turn",
+    variant: step + black,
+    layer,
+    world: /** @type {const} */ ("built"),
+    // Black needs no light, only a clean edge.
+    samples: black
+      ? { dark: 24, light: 24 }
+      : layer === "front"
+        ? { dark: 192, light: 192 }
+        : { dark: 96, light: 96 },
+    exposure: { dark: 1.15, light: 1 },
+    draft: true,
+  });
+  return [
+    piece("front", turnFrom.en),
+    ...Object.values(turnFrom).flatMap((from) =>
+      Array.from({ length: turnSteps }, (_, i) => piece("turn", from + i)),
+    ),
+  ];
+});
+
+/** The sample roastery's table, and the same table in Ramadan (AC-W8). */
+/** @type {readonly Piece[]} */
+const webPageSample = [1, 2].map((variant) => ({
+  name: `coffee-${variant}`,
+  scene: "coffee",
+  variant,
+  layer: "scene",
+  world: "built",
+  samples: { dark: 128, light: 128 },
+  exposure: { dark: 1, light: 1 },
+  draft: true,
 }));
 
 /** @type {readonly Piece[]} */
@@ -236,6 +292,8 @@ export const pieces = [
     samples: { dark: 128, light: 128 },
     exposure: { dark: 1, light: 1 },
   },
+  ...webPageV,
+  ...webPageSample,
 ];
 
 /** The pieces the site ships: everything but the drafts. */

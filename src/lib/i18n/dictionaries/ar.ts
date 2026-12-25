@@ -31,6 +31,8 @@ export const ar = {
         gulf: "العمل مع عملاء الخليج",
       },
       sections: { services: "الخدمات", work: "الأعمال" },
+      receives: (items) => `ما يستلمه العميل: ${items.join("؛ ")}.`,
+      costFactors: (items) => `ما يحدد التكلفة: ${items.join("؛ ")}.`,
       founded: ({ name, year, city }) =>
         `تأسست ${name} عام ${year} في ${city}، اليمن.`,
       serves: (markets) => `تخدم ${markets.join(" و")}.`,

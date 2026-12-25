@@ -7,6 +7,7 @@ import {
   type SeedDocument,
 } from "../../../seed/load-seed";
 import type {
+  LlmsServicesQueryResult,
   NavServicesQueryResult,
   OrganizationQueryResult,
   ServicePageQueryResult,
@@ -18,6 +19,7 @@ import type {
 } from "../types";
 import { listParams } from "./params";
 import {
+  llmsServicesQuery,
   navServicesQuery,
   organizationQuery,
   servicePageQuery,
@@ -680,5 +682,119 @@ describe("servicePageQuery", () => {
     expect(service?.seo.title).toBe("[Test] Web development");
     expect(service?.seo.description).toBe("[Test] Fast bilingual websites.");
     expect(service?.seo.image?.asset?._ref).toBe(placeholderAssetRef);
+  });
+});
+
+// Spec 0023: the fields of a service with a main page.
+const text = (ar: string, en: string) => ({ ar, en });
+const mainPageFields = {
+  page: "web-development",
+  deliverables: [
+    { _key: "d1", title: text("لوحة", "Dashboard"), text: text("نص", "Text") },
+  ],
+  steps: [{ _key: "s1", title: text("تصميم", "Design"), text: text("أ", "A") }],
+  costFactors: [{ _key: "c1", ...text("عدد الصفحات", "Number of pages") }],
+  needs: [{ _key: "n1", ...text("الشعار", "Your logo") }],
+  comparison: {
+    intro: text("مقدمة", "Intro"),
+    other: text("قالب", "Template"),
+    ours: text("مخصص", "Custom"),
+    rows: [
+      {
+        _key: "r1",
+        label: text("الشكل", "Look"),
+        other: text("مشترك", "Shared"),
+        ours: text("خاص", "Yours"),
+      },
+    ],
+  },
+  kinds: [
+    {
+      _key: "k1",
+      plan: "company",
+      title: text("شركة", "Company"),
+      text: text("نص", "Text"),
+      parts: [{ _key: "p1", ...text("الفريق", "Team") }],
+    },
+  ],
+};
+
+describe("servicePageQuery, main page fields", () => {
+  const read = async (locale: string, dataset?: SeedDocument[]) =>
+    run<ServicePageQueryResult>(
+      servicePageQuery,
+      { ...base, locale, slug: "test-web-development" },
+      dataset,
+    );
+
+  it("reads every new field in the page language", async () => {
+    const service = await read("ar", edit("seed-service-web", mainPageFields));
+    expect(service).toMatchObject({
+      page: "web-development",
+      bothLanguages: {
+        title: {
+          ar: "[تجربة] تطوير المواقع",
+          en: "[Test] Web development",
+        },
+        summary: {
+          ar: "[تجربة] مواقع سريعة ثنائية اللغة.",
+          en: "[Test] Fast bilingual websites.",
+        },
+      },
+      steps: [{ _key: "s1", title: "تصميم", text: "أ" }],
+      costFactors: [{ _key: "c1", text: "عدد الصفحات" }],
+      needs: [{ _key: "n1", text: "الشعار" }],
+      comparison: {
+        intro: "مقدمة",
+        other: "قالب",
+        ours: "مخصص",
+        rows: [{ _key: "r1", label: "الشكل", other: "مشترك", ours: "خاص" }],
+      },
+      kinds: [
+        {
+          _key: "k1",
+          plan: "company",
+          title: "شركة",
+          text: "نص",
+          parts: [{ _key: "p1", text: "الفريق" }],
+        },
+      ],
+    });
+  });
+
+  it("is null for each one an older document does not have", async () => {
+    expect(await read("en")).toMatchObject({
+      page: null,
+      bothLanguages: null,
+      steps: null,
+      costFactors: null,
+      needs: null,
+      comparison: null,
+      kinds: null,
+    });
+  });
+});
+
+describe("llmsServicesQuery", () => {
+  const read = (dataset?: SeedDocument[]) =>
+    run<LlmsServicesQueryResult>(llmsServicesQuery, { locale: "en" }, dataset);
+
+  // covers: AC-6 (spec 0023)
+  it("lists only visible services that name a page, with titles alone", async () => {
+    expect(await read()).toEqual([]);
+    expect(await read(edit("seed-service-web", mainPageFields))).toEqual([
+      {
+        slug: "test-web-development",
+        side: "built",
+        page: "web-development",
+        receives: ["Dashboard"],
+        costFactors: ["Number of pages"],
+      },
+    ]);
+    expect(
+      await read(
+        edit("seed-service-web", { ...mainPageFields, visible: false }),
+      ),
+    ).toEqual([]);
   });
 });

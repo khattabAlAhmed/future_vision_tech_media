@@ -7,10 +7,21 @@ import {
   type Locale,
 } from "@/lib/i18n/editions";
 import { editionPath } from "@/lib/i18n/paths";
+import { servicePageFor } from "@/lib/services/page-names";
 
 import type { OrganizationFacts } from "./json-ld";
 import { fixedRouteLive, type SeoRoute } from "./routes";
 import type { SeoRouteItem, SeoRoutesData } from "./sitemap";
+
+/** One service that names a main page, as `llmsServicesQuery` returns it. */
+export interface LlmsService {
+  slug: string | null;
+  side: string | null;
+  page: string | null;
+  /** Titles of the deliverables. */
+  receives: readonly (string | null)[] | null;
+  costFactors: readonly (string | null)[] | null;
+}
 
 export interface LlmsInput {
   origin: string;
@@ -19,6 +30,8 @@ export interface LlmsInput {
   facts: Record<Locale, OrganizationFacts>;
   /** `seoRoutesQuery` read once per language. */
   data: Record<Locale, SeoRoutesData>;
+  /** `llmsServicesQuery` read once per language. */
+  services: Record<Locale, readonly LlmsService[]>;
   dictionaries: Record<Locale, Dictionary>;
 }
 
@@ -34,6 +47,35 @@ function filled(value: string | null | undefined): value is string {
 function link(label: string, url: string, summary?: string | null): string {
   const text = label.replace(/([[\]\\])/g, "\\$1");
   return `- [${text}](${url})${filled(summary) ? `: ${summary.trim()}` : ""}`;
+}
+
+/**
+ * What the client receives and what affects the cost, under the link of a
+ * service that shows a main page (spec 0023, AC-6). Nothing for the others.
+ */
+function serviceLines(
+  input: LlmsInput,
+  locale: Locale,
+  type: string,
+  slug: string,
+): string[] {
+  const service =
+    type === "service"
+      ? input.services[locale].find((entry) => entry.slug === slug)
+      : undefined;
+  if (!service || !servicePageFor(service.page, service.side)) return [];
+  const { llms } = input.dictionaries[locale].seo;
+  const line = (
+    write: (items: readonly string[]) => string,
+    values: LlmsService["receives"],
+  ) => {
+    const items = (values ?? []).filter(filled).map((item) => item.trim());
+    return items.length > 0 ? [`  - ${write(items)}`] : [];
+  };
+  return [
+    ...line(llms.receives, service.receives),
+    ...line(llms.costFactors, service.costFactors),
+  ];
 }
 
 /** Both languages in one label, Arabic first, for the shared sections. */
@@ -97,7 +139,10 @@ function languageSection(input: LlmsInput, locale: Locale): string[] {
     if (route.kind !== "content") return [];
     const items = (data[locale].items?.[route.type] ?? []).flatMap((item) =>
       item.slug && filled(item.title) && !isSaudiOnly(item, route.type)
-        ? [link(item.title, url(route.path(item.slug)), item.summary)]
+        ? [
+            link(item.title, url(route.path(item.slug)), item.summary),
+            ...serviceLines(input, locale, route.type, item.slug),
+          ]
         : [],
     );
     if (items.length === 0) return [];
@@ -133,6 +178,7 @@ function saudiSection(input: LlmsInput): string[] {
                 `${origin}${editionPath(edition, route.path(item.slug))}`,
                 item.summary,
               ),
+              ...serviceLines(input, locale, route.type, item.slug),
             ]
           : [],
       );

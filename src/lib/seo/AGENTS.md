@@ -26,6 +26,8 @@ Search and AI reader basics, built once and reused by every page. Governed by [s
 
 - Every page under `(pages)` calls `pageMetadata(` in `generateMetadata` and has exactly one entry in `routes.ts`, or sits on the noindex allowlist in `seo-contract.test.ts` and sets `robots: { index: false }`. The Vitest guard fails otherwise.
 - Structured data goes through the `json-ld/` builders and `<JsonLd>`, never a hand written script tag. No builder may emit price, offer, rating or review keys (`builders.test.ts`).
+- A service page gets all its nodes from `servicePageNodes()` (service, page, breadcrumb through its side, questions), shared page or main page alike (spec 0023, AC-5).
+- The lines under a main page's service in `llms.txt` come from `llmsServicesQuery`, read only by that route. Do not add them to `seoRoutesQuery`, which the sitemap reads too.
 - A new content type with pages adds a `content` entry to `routes.ts`; its sitemap and `llms.txt` lines then follow on their own.
 - A fixed listing that must not exist while its content is empty sets `requires: "<type>"` (for example `/work`); `fixedRouteLive()` then leaves it out of the sitemap and `llms.txt`, the page answers 404, and its nav item sets the same `requires`.
 - Redirects are checked only on a path that would otherwise 404 (proxy not found branch, `[...missing]` route, `redirectOrNotFound()`). A live page is never redirected. One hop, 2 second timeout, then a normal 404.

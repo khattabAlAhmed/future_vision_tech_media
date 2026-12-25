@@ -43,6 +43,8 @@ npm run seed      # replace the `development` dataset with seed/seed.ndjson
 - Pick a language only as `select($locale == "ar" => x.ar, x.en)`; ESLint rejects `x[$locale]` and an `"en"` arm in `lib/` (spec 0002, AC-20).
 - Language, market and visibility rules come from `lib/fragments.ts`; no query writes its own. Fragments stay plain string constants so TypeGen can read every query.
 - The language list comes from `src/lib/i18n/editions.ts` (shared with the site); listable types build their common fields from `schemaTypes/shared/`.
+- A field that hides needs rules that pass while it is hidden: Sanity checks hidden fields too, and an editor cannot fix an error they cannot see. In `service.ts` wrap the rule in `whileShown()`.
+- A service's `page` picks its main page (spec 0023). Names live in `src/lib/services/page-names.ts`, components in `src/components/services/main-pages.ts`; add a page to both.
 - New schema types go in their own file under `schemaTypes/` and are added to `index.ts`.
 - No write token in the app. Agents draft content through the Sanity MCP server; a human publishes.
 

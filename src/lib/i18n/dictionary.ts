@@ -48,6 +48,9 @@ export interface Dictionary {
       };
       /** `###` headings, keyed by the registry's `llmsSection`. */
       sections: { services: string; work: string };
+      /** Under a service with a main page, one line each (spec 0023, AC-6). */
+      receives: (items: readonly string[]) => string;
+      costFactors: (items: readonly string[]) => string;
       founded: (facts: { name: string; year: number; city: string }) => string;
       serves: (markets: readonly string[]) => string;
       numbers: (numbers: ProofNumbers) => string;

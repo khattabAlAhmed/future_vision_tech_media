@@ -17,7 +17,7 @@ The visitor pulls a brass handle and the page they are reading comes apart into 
 - **AC-W4 The turn.** At `full` the V turns with the page, from one sheet of pictures that loads only when the handle is first touched. At `light` and `still` the V keeps its front picture and the sheet never loads.
 
 **The editor and the numbers**
-- **AC-W5 Try the dashboard.** Two headline fields, a picture ground choice and a Publish button. A change waits as a draft until Publish, then shows on both small pages, in the stage and in the `h1`. Nothing is sent or saved; a reload brings the real text back. Empty text keeps the last headline. The limit is 60 letters.
+- **AC-W5 Try the dashboard.** Two headline fields, a picture ground choice and a Publish button. A change waits as a draft until Publish, then shows on both small pages, in the stage and in the `h1`. Nothing is sent or saved; a reload brings the real text back. Empty text keeps the last headline. The limit is 34 letters, so it always fits.
 - **AC-W6 Real loading numbers.** First text, largest part and file size come from the visitor's own browser, on this page view. They stay on the device. A number the browser does not give is said to be missing, never guessed. After moving between pages inside the site, when the browser has no new numbers, the section says they belong to the first page opened.
 
 **Why us**

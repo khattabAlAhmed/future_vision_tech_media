@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { stegaClean } from "next-sanity";
 
 import { JsonLd } from "@/components/seo/json-ld";
+import { mainPageFor, type MainPage } from "@/components/services/main-pages";
 import { BuiltService } from "@/components/worlds/built/built-service";
 import { SeenService } from "@/components/worlds/seen/seen-service";
 import { toWorldServicePage } from "@/components/worlds/world-data";
@@ -15,12 +16,7 @@ import {
   type Market,
 } from "@/lib/i18n/editions";
 import { editionPath, marketsFor } from "@/lib/i18n/paths";
-import {
-  breadcrumbNode,
-  faqPageNode,
-  graph,
-  serviceNode,
-} from "@/lib/seo/json-ld";
+import { graph, servicePageNodes } from "@/lib/seo/json-ld";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { redirectOrNotFound } from "@/lib/seo/redirects";
 import { getSiteUrl } from "@/lib/site-url";
@@ -122,9 +118,6 @@ function ServiceJsonLd({
   locale: Locale;
 }) {
   if (!service.title || !service.side || !service.slug) return null;
-  const origin = getSiteUrl().origin;
-  const dictionary = dictionaryFor(locale);
-  const path = servicePath(service.slug);
   // FAQPage only when the page shows a FAQ (spec 0019.1, AC-D12).
   const faq = service.faq.flatMap((item) =>
     item.question?.trim() && item.answerText?.trim()
@@ -134,25 +127,20 @@ function ServiceJsonLd({
   return (
     <JsonLd
       data={graph(
-        serviceNode(
+        ...servicePageNodes(
           {
             name: service.title,
             description: service.summary ?? "",
-            path,
+            path: servicePath(service.slug),
             side: service.side,
             markets: marketsFor(service.market ?? "all", "service"),
+            updatedAt: service._updatedAt,
+            faq,
           },
           edition,
-          origin,
-          dictionary,
+          getSiteUrl().origin,
+          dictionaryFor(locale),
         ),
-        breadcrumbNode(
-          [{ name: service.title, path }],
-          edition,
-          origin,
-          dictionary,
-        ),
-        ...(faq.length > 0 ? [faqPageNode(faq)] : []),
       )}
     />
   );
@@ -180,21 +168,35 @@ type Contact = { whatsapp?: string | null; email?: string | null };
 
 // Pure body (spec 0010, R-3): takes its data, does no draft aware reads, so
 // the published and the draft branch render the same markup. The template
-// is picked only by the published side (spec 0019.1, AC-D16).
+// is picked only by the published side and page (spec 0019.1, AC-D16, and
+// spec 0023, AC-2).
 function ServiceBody({
   service,
   side,
+  MainPage,
   contact,
   edition,
   locale,
 }: {
   service: ServiceView;
   side: "built" | "seen";
+  /** Null for the shared page of the side. */
+  MainPage: MainPage | null;
   contact: Contact;
   edition: Edition;
   locale: Locale;
 }) {
   const page = toWorldServicePage(service);
+  if (MainPage) {
+    return (
+      <MainPage
+        service={page}
+        contact={contact}
+        edition={edition}
+        locale={locale}
+      />
+    );
+  }
   return side === "seen" ? (
     <SeenService
       service={page}
@@ -218,11 +220,13 @@ function ServiceBody({
 async function DraftServiceBody({
   slug,
   side,
+  MainPage,
   published,
   contact,
 }: {
   slug: string;
   side: "built" | "seen";
+  MainPage: MainPage | null;
   published: Service;
   contact: Contact;
 }) {
@@ -236,6 +240,7 @@ async function DraftServiceBody({
     <ServiceBody
       service={draft ?? published}
       side={side}
+      MainPage={MainPage}
       contact={contact}
       edition={edition}
       locale={locale}
@@ -258,8 +263,10 @@ export default async function Page({
   // The quote block always uses published settings, in draft mode too.
   const settings = await getSiteSettings(locale, market);
   const contact = { whatsapp: settings?.whatsapp, email: settings?.email };
-  // The world comes from the published side, outside DraftSwap (spec 0019).
+  // The world and the page come from the published side and page, outside
+  // DraftSwap (specs 0019 and 0023).
   const side = service.side === "seen" ? "seen" : "built";
+  const MainPage = mainPageFor(service.page, side);
 
   return (
     <>
@@ -275,6 +282,7 @@ export default async function Page({
             <ServiceBody
               service={service}
               side={side}
+              MainPage={MainPage}
               contact={contact}
               edition={edition}
               locale={locale}
@@ -284,6 +292,7 @@ export default async function Page({
             <DraftServiceBody
               slug={slug}
               side={side}
+              MainPage={MainPage}
               published={service}
               contact={contact}
             />
