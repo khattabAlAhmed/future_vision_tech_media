@@ -239,11 +239,12 @@ const barStyle = (bar: Bar, above: number) => ({
 /** Inline styles for each part, ready for `Object.assign(element.style, ...)`. */
 export function stageStyles(pose: StagePose) {
   const { rig, plates, emblem, rods, wires, floor, flat } = pose;
+  const size = Number(rig.scale.toFixed(5));
   return {
     rig: {
       transform: flat
         ? "none"
-        : `translate3d(${px(rig.x)}, ${px(rig.y)}, 0) scale(${Number(rig.scale.toFixed(5))}) rotateX(${deg(rig.pitch)}) rotateY(${deg(rig.yaw)})`,
+        : `translate3d(${px(rig.x)}, ${px(rig.y)}, 0) scale3d(${size}, ${size}, ${size}) rotateX(${deg(rig.pitch)}) rotateY(${deg(rig.yaw)})`,
     },
     plates: overLayers((index) => {
       const plate = plates[index as 0 | 1 | 2 | 3];

@@ -4,7 +4,7 @@ import type { ServicePageProps } from "../types";
 import { Answers } from "./answers";
 import { Editor } from "./editor";
 import { PageShell } from "./gate";
-import { Kinds } from "./kinds";
+import { hasKinds, Kinds } from "./kinds";
 import { samples } from "./sample";
 import { Speed } from "./speed";
 import { Stage } from "./stage";
@@ -33,8 +33,16 @@ export function WebDevelopmentPage(props: ServicePageProps) {
         words={words.why}
         samples={samples[editions[edition].market]}
       />
-      <Kinds kinds={service.kinds} locale={locale} words={words.kinds} />
-      <Answers {...props} words={words} />
+      <Kinds
+        kinds={service.kinds}
+        dir={editions[edition].dir}
+        words={words.kinds}
+      />
+      <Answers
+        {...props}
+        words={words}
+        before={hasKinds(service.kinds) ? "raised" : "base"}
+      />
     </PageShell>
   );
 }

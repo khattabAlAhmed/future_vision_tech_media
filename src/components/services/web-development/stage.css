@@ -1,3 +1,1434 @@
-/* The stage part of the Web development page (spec 0023.1). See base.css. */
+/*
+ * The stage, the editor and the loading numbers of the Web development page
+ * (spec 0023.1). See base.css. The stage's sizes agree with pose.ts: 760px is
+ * `phoneStage`, and the room under the page is `deckHeight`.
+ */
 @layer components {
+  /* ------------------------------------------------------------ the stage */
+
+  .ws-stage {
+    /* How far the page is apart, 0 to 1. stage-engine.ts writes it. */
+    --o: 0;
+    /* The far end of the cut corner, and the thickness of a layer. */
+    --ws-cut: 54px;
+    --ws-deep: 16px;
+    /* The site's column, inside a layer as wide as the screen. */
+    --ws-room: max(
+      var(--spacing-gutter),
+      calc((100% - var(--container-site)) / 2 + var(--spacing-gutter))
+    );
+    --ws-glass-line: color-mix(in srgb, var(--link) 80%, white);
+    --ws-sheet: var(--color-paper-50);
+
+    position: relative;
+    display: grid;
+    /* Longer words make it taller, so nothing is ever cut off. */
+    min-block-size: clamp(640px, 100svh - var(--header-h), 1000px);
+    /* Clip and not hidden: a field in a turned layer must not scroll it. */
+    overflow: clip;
+    background: var(--surface);
+  }
+
+  :root[data-theme="light"] .ws-stage {
+    --ws-glass-line: var(--link);
+    --ws-sheet: #ddd5c6;
+  }
+
+  .ws-cam {
+    display: grid;
+    min-inline-size: 0;
+    perspective: 2300px;
+  }
+
+  .ws-rig {
+    position: relative;
+    display: grid;
+    min-inline-size: 0;
+    transform-style: preserve-3d;
+    /* The layers are planes of the whole screen: only a face takes a press. */
+    pointer-events: none;
+  }
+
+  /* The page itself: the text on the first layer, the picture on the second. */
+  .ws-flow {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 5rem);
+    align-items: center;
+    padding-block: 44px 172px;
+    padding-inline: var(--ws-room);
+    transform-style: preserve-3d;
+  }
+
+  .ws-say {
+    pointer-events: auto;
+  }
+
+  .ws-path {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    margin-block: -0.5rem 0.4rem;
+    color: var(--web-soft);
+    font-size: 0.9375rem;
+  }
+
+  .ws-path ol {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.6rem;
+  }
+
+  .ws-path li + li::before {
+    content: "/";
+    margin-inline-end: 0.6rem;
+    color: var(--link);
+  }
+
+  .ws-path a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    /* A short word is still wide enough for a finger, and stays in its place. */
+    padding-inline: 0.5rem;
+    margin-inline: -0.5rem;
+    text-underline-offset: 0.25em;
+  }
+
+  .ws-path a:is(:hover, [aria-current]) {
+    color: var(--ink);
+  }
+
+  .ws-path a:hover {
+    text-decoration: underline;
+  }
+
+  .ws-title {
+    min-block-size: 1.14em;
+    font-size: clamp(2.9rem, 6.1vw, 5.6rem);
+    line-height: 1.14;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .ws-title[data-long] {
+    font-size: clamp(2.2rem, 4.2vw, 3.9rem);
+    line-height: 1.24;
+  }
+
+  .ws-intro {
+    max-inline-size: 35rem;
+    margin-block-start: 1.4rem;
+    font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
+    line-height: 1.8;
+    text-wrap: pretty;
+  }
+
+  .ws-action {
+    inline-size: fit-content;
+    margin-block-start: 2rem;
+  }
+
+  .ws-action > .btn,
+  .ws-controls .btn {
+    --facet: 14px;
+
+    padding: 1.15rem 2.3rem;
+    font-family: var(--font-display-stack);
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  /* Its amber stays on the design layer, and its words come with the text. */
+  .ws-stage[data-apart] .ws-action > .btn {
+    color: color-mix(
+      in srgb,
+      var(--color-ink-950),
+      var(--ink) calc(var(--o) * 100%)
+    );
+  }
+
+  .ws-stage[data-apart] .ws-action .facet-layer {
+    visibility: hidden;
+  }
+
+  /* A size container, so the V fits it before any code runs (`emblemBox`). */
+  .ws-picture {
+    --ws-emblem: min(102cqw, 112cqh);
+
+    position: relative;
+    block-size: 100%;
+    max-block-size: 600px;
+    container-type: size;
+    transform-style: preserve-3d;
+  }
+
+  .ws-panel {
+    --web-cut: 44px;
+
+    position: absolute;
+    inset: 0;
+  }
+
+  .ws-panel::after {
+    content: "";
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 0;
+    block-size: 8px;
+    background: #d59a47;
+  }
+
+  /*
+   * The V and its shadow keep one light in both languages, so they are placed
+   * by left and top and never mirrored.
+   */
+  .ws-emblem,
+  .ws-panel img {
+    position: absolute;
+    left: calc(50% - var(--ws-emblem) / 2);
+    top: calc(50% - var(--ws-emblem) / 2);
+    inline-size: var(--ws-emblem);
+    max-inline-size: none;
+    block-size: var(--ws-emblem);
+  }
+
+  .ws-panel img {
+    opacity: 0.55;
+    transform: translate(4%, 6%);
+  }
+
+  .ws-emblem img,
+  .ws-turn {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 100%;
+  }
+
+  .ws-turn {
+    background-size: 600% 400%;
+    visibility: hidden;
+  }
+
+  .ws-emblem[data-turned] img {
+    visibility: hidden;
+  }
+
+  .ws-emblem[data-turned] .ws-turn {
+    visibility: visible;
+  }
+
+  /* ----------------------------------------------------------- one layer */
+
+  .ws-plate {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+  }
+
+  .ws-face {
+    --web-cut: calc(var(--o) * var(--ws-cut));
+
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+  }
+
+  .ws-stage[data-open] .ws-face {
+    pointer-events: auto;
+  }
+
+  .ws-stage[data-apart]
+    :is(.ws-face, .ws-say, .ws-picture, .ws-emblem, .ws-rod, .ws-wire) {
+    will-change: transform;
+  }
+
+  /* Only the page itself is there until something moves. */
+  .ws-stage:not([data-apart])
+    :is(
+      .ws-plate-search,
+      .ws-plate-dashboard,
+      .ws-floor,
+      .ws-rod,
+      .ws-wire,
+      .ws-spec,
+      .ws-fill,
+      .ws-kit,
+      .ws-edge
+    ) {
+    visibility: hidden;
+  }
+
+  .ws-face::before,
+  .ws-face::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* The frame of a layer comes with it. */
+  .ws-face::after {
+    border: 2px solid var(--ws-frame, transparent);
+    opacity: var(--o);
+  }
+
+  .ws-plate-content {
+    --ws-side: var(--ws-glass-line);
+    --ws-frame: var(--ws-glass-line);
+  }
+
+  .ws-plate-content .ws-face::before {
+    background: color-mix(in srgb, var(--link) 13%, transparent);
+    opacity: var(--o);
+  }
+
+  .ws-plate-design {
+    --ws-side: #2f7774;
+    --ws-frame: var(--web-line);
+  }
+
+  .ws-plate-design .ws-face {
+    background: var(--surface-raised);
+  }
+
+  .ws-plate-design .ws-face::before {
+    background: var(--surface);
+    opacity: calc(1 - var(--o));
+  }
+
+  .ws-plate-dashboard {
+    --ws-side: #cfc7b8;
+
+    color: var(--color-ink-950);
+  }
+
+  .ws-plate-dashboard .ws-face {
+    background: var(--ws-sheet);
+  }
+
+  .ws-plate-search {
+    --ws-side: #1c4a4c;
+    --ws-frame: #35524f;
+
+    color: #dff3f4;
+  }
+
+  .ws-plate-search .ws-face {
+    background: #081415;
+  }
+
+  /*
+   * The three edges that can be seen: the two ends and the top. Real sides of
+   * a body in 3D, so right and left are meant.
+   */
+  .ws-edge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: var(--ws-deep);
+    background: var(--ws-side);
+    opacity: var(--o);
+    transform: rotateY(90deg);
+    transform-origin: 100% 50%;
+  }
+
+  .ws-edge:nth-of-type(2) {
+    right: auto;
+    left: 0;
+    transform: rotateY(-90deg);
+    transform-origin: 0 50%;
+  }
+
+  [dir="ltr"] .ws-edge:nth-of-type(1),
+  [dir="rtl"] .ws-edge:nth-of-type(2) {
+    top: var(--ws-cut);
+  }
+
+  .ws-edge:nth-of-type(3) {
+    inset-block: 0 auto;
+    inset-inline: 0 var(--ws-cut);
+    width: auto;
+    height: var(--ws-deep);
+    filter: brightness(1.25);
+    transform: rotateX(-90deg);
+    transform-origin: 50% 0;
+  }
+
+  .ws-nut {
+    --ws-in: 16px;
+
+    position: absolute;
+    inset-block-start: var(--ws-in);
+    inset-inline-start: var(--ws-in);
+    inline-size: 20px;
+    block-size: 20px;
+    background: linear-gradient(135deg, #ffe2a8, #d59a47 45%, #7a5320);
+    clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%);
+    transform: translateZ(2px);
+  }
+
+  .ws-nut::after {
+    content: "";
+    position: absolute;
+    inset: 30%;
+    border-radius: 50%;
+    background: #5d3d14;
+  }
+
+  /* Beside the cut corner, which grows as the page opens. */
+  .ws-nut:nth-of-type(5) {
+    inset-inline: auto var(--ws-in);
+    transform: translate3d(
+      calc(var(--o) * var(--ws-cut) * var(--motion-dir) * -1),
+      0,
+      2px
+    );
+  }
+
+  .ws-nut:nth-of-type(6) {
+    inset-block: auto var(--ws-in);
+  }
+
+  .ws-nut:nth-of-type(7) {
+    inset-block: auto var(--ws-in);
+    inset-inline: auto var(--ws-in);
+  }
+
+  .ws-rod,
+  .ws-wire {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100px;
+    height: 9px;
+    background: var(--web-brass);
+    transform-origin: 0 50%;
+  }
+
+  .ws-wire {
+    height: 4px;
+    background: var(--color-amber-400);
+  }
+
+  .ws-floor,
+  .ws-grid {
+    position: absolute;
+    background-image:
+      linear-gradient(to right, var(--web-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--web-line) 1px, transparent 1px);
+    background-size: 96px 96px;
+  }
+
+  .ws-floor {
+    mask:
+      linear-gradient(to right, transparent, black 25% 75%, transparent)
+        intersect,
+      linear-gradient(transparent, black 25% 75%, transparent);
+  }
+
+  .ws-grid {
+    inset: 0;
+    opacity: 0.42;
+  }
+
+  /* A copy of a part: stage-engine.ts lays it where the page has the part. */
+  .ws-at {
+    position: absolute;
+  }
+
+  .ws-stage code,
+  .ws-spec small,
+  .ws-kit {
+    font-family: var(--font-sans-stack);
+    font-weight: 500;
+  }
+
+  /* The code's own typeface waits until the handle is touched. */
+  .ws-stage[data-warm] :is(code, .ws-spec small, .ws-kit) {
+    font-family: var(--font-mono-stack);
+  }
+
+  /* ---------------------------------------------------- the design layer */
+
+  .ws-spec {
+    border: 1px dashed var(--link);
+    opacity: var(--o);
+  }
+
+  .ws-spec small {
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-start: 0;
+    color: var(--link);
+    font-size: 0.875rem;
+    line-height: 1.8;
+    white-space: nowrap;
+  }
+
+  .ws-spec-lines::before {
+    content: "";
+    position: absolute;
+    inset-block: 22%;
+    inset-inline: -40px;
+    border-block: 1px solid var(--link);
+  }
+
+  .ws-fill {
+    --web-cut: 14px;
+
+    background: var(--color-amber-400);
+  }
+
+  .ws-kit {
+    position: absolute;
+    inset-block-end: 52px;
+    inset-inline: var(--ws-room);
+    display: flex;
+    gap: 14px;
+    align-items: end;
+    color: var(--web-soft);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    opacity: var(--o);
+  }
+
+  .ws-kit i {
+    display: block;
+    inline-size: 92px;
+    block-size: 52px;
+    border: 1px solid var(--web-line);
+  }
+
+  .ws-kit b {
+    margin-inline-start: auto;
+    color: var(--ink);
+    font-family: var(--font-display-stack);
+    font-size: 3.4rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  /* -------------------------------------------------- the dashboard layer */
+
+  .ws-bar {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    transform: translateY(-46px);
+  }
+
+  .ws-bar span {
+    padding: 0.1rem 0.7rem;
+    background: #cfe9e3;
+    color: #12403e;
+    font-size: 0.875rem;
+  }
+
+  .ws-field > :is(label, span) {
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-start: 0;
+    padding-block-end: 0.25rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .ws-box {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: hidden;
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--color-teal-700);
+    background: white;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  .ws-field-headline .ws-box {
+    block-size: calc(100% - 14px);
+    border: 3px solid #c97e22;
+    font-size: clamp(1.6rem, 3.2vw, 3rem);
+    line-height: 1.3;
+  }
+
+  .ws-field-picture .ws-box {
+    display: grid;
+    place-items: center;
+    padding: 0;
+  }
+
+  .ws-panel,
+  .ws-field-picture .ws-box,
+  .ws-page-picture {
+    background: var(--web-ground);
+    transition: background-color 0.35s;
+  }
+
+  .ws-field-picture img {
+    inline-size: 78%;
+    block-size: auto;
+    margin: auto;
+  }
+
+  .ws-field-picture > [role] {
+    position: absolute;
+    inset-block-end: 1rem;
+    inset-inline-start: 1rem;
+  }
+
+  /* Over the picture, where paper can be seen on each of the three grounds. */
+  .ws-plate-dashboard .web-swatch:focus-visible {
+    outline-color: var(--color-paper-50);
+  }
+
+  /* -------------------------------------------------- the search layer */
+
+  .ws-stage code {
+    display: block;
+    color: #9fdde3;
+    font-size: 1rem;
+    line-height: 1.75;
+  }
+
+  .ws-tag,
+  .ws-data b {
+    color: var(--color-amber-400);
+    font-weight: 500;
+  }
+
+  .ws-plate-search .ws-at {
+    overflow: hidden;
+  }
+
+  .ws-plate-search [data-at="intro"] code {
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+
+  .ws-stage .ws-code-title {
+    color: white;
+    font-size: clamp(1.2rem, 2.3vw, 2.2rem);
+    line-height: 1.5;
+  }
+
+  .ws-deep {
+    display: grid;
+    gap: 1rem;
+    align-content: space-between;
+  }
+
+  .ws-deep small {
+    display: block;
+    margin-block-end: 0.35rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .ws-deep code {
+    font-size: 0.95rem;
+  }
+
+  .ws-result {
+    padding: 1.1rem 1.3rem;
+    background: var(--color-paper-50);
+    color: var(--color-ink-950);
+  }
+
+  .ws-result cite {
+    display: block;
+    color: #40595a;
+    font-size: 0.9rem;
+    font-style: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .ws-result strong {
+    display: block;
+    color: #1a4fb4;
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .ws-result p {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .ws-data > span {
+    display: block;
+    padding-inline-start: 1.4rem;
+    overflow-wrap: anywhere;
+  }
+
+  /* -------------------------------------------- the handle and its buttons */
+
+  .ws-deck {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 0;
+    z-index: 3;
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    column-gap: clamp(2rem, 4vw, 5rem);
+    align-items: end;
+    min-block-size: 148px;
+    padding-block-end: 26px;
+    padding-inline: var(--ws-room);
+    pointer-events: none;
+  }
+
+  .ws-deck > * {
+    pointer-events: auto;
+  }
+
+  .ws-tabs {
+    display: flex;
+    inline-size: fit-content;
+    border: 1px solid var(--web-line);
+    background: var(--surface);
+  }
+
+  .ws-tabs button {
+    min-block-size: 46px;
+    padding-inline: clamp(0.6rem, 1.3vw, 1.25rem);
+    font-size: 0.9375rem;
+    cursor: pointer;
+  }
+
+  .ws-tabs button + button {
+    border-inline-start: 1px solid var(--web-line);
+  }
+
+  .ws-tabs button:hover {
+    background: var(--surface-raised);
+  }
+
+  .ws-tabs button[aria-pressed="true"] {
+    background: var(--link);
+    color: var(--surface);
+  }
+
+  .ws-tabs button:focus-visible {
+    z-index: 1;
+  }
+
+  .ws-tell {
+    grid-column: 1;
+    min-block-size: 3.5rem;
+    max-inline-size: 40rem;
+    margin-block-start: 0.7rem;
+    line-height: 1.65;
+  }
+
+  .ws-tabs,
+  .ws-tell {
+    transition:
+      opacity 0.3s,
+      visibility 0.3s;
+  }
+
+  .ws-stage:not([data-open]) :is(.ws-tabs, .ws-tell) {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .ws-lever {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    container-type: inline-size;
+  }
+
+  /*
+   * Moved by a transform and not by its place, so the small movement after the
+   * page loads is no layout shift. `cqi` is the length of the rail.
+   */
+  .ws-lever .web-lever-knob {
+    inset-inline-start: 0;
+    transform: translateX(
+      calc(var(--at, 0) * (100cqi - var(--web-knob)) * var(--motion-dir))
+    );
+  }
+
+  .ws-pull,
+  .ws-back {
+    position: absolute;
+    inset-block-end: calc(100% - 22px);
+    inset-inline-start: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.75;
+  }
+
+  .ws-back {
+    z-index: 3;
+    min-block-size: 44px;
+    padding-block: 10px 2px;
+    border-block-end: 2px solid var(--color-amber-400);
+    cursor: pointer;
+  }
+
+  .ws-stage[data-open] .ws-pull,
+  .ws-stage:not([data-open]) .ws-back {
+    visibility: hidden;
+  }
+
+  /* Read aloud, and shown to whoever has no scripts. */
+  .ws-notes {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  @media (width <= 760px) {
+    .ws-stage {
+      --ws-deep: 10px;
+
+      min-block-size: clamp(660px, 100svh - var(--header-h), 840px);
+    }
+
+    .ws-cam {
+      perspective: 1500px;
+    }
+
+    .ws-flow {
+      grid-template-rows: auto minmax(200px, 1fr);
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.1rem;
+      align-items: stretch;
+      padding-block: 26px 132px;
+    }
+
+    .ws-path {
+      margin-block: -0.55rem 0;
+      font-size: 0.875rem;
+    }
+
+    .ws-title {
+      font-size: clamp(2.35rem, 11.5vw, 3.2rem);
+    }
+
+    .ws-title[data-long] {
+      font-size: clamp(1.7rem, 7.6vw, 2.2rem);
+    }
+
+    .ws-intro {
+      margin-block-start: 0.6rem;
+      font-size: 0.9688rem;
+      line-height: 1.65;
+    }
+
+    .ws-action {
+      margin-block-start: 0.9rem;
+    }
+
+    .ws-action > .btn {
+      min-block-size: 3rem;
+      padding: 0.85rem 1.5rem;
+      font-size: 1rem;
+    }
+
+    .ws-panel {
+      --web-cut: 28px;
+    }
+
+    .ws-nut {
+      --ws-in: 8px;
+
+      inline-size: 14px;
+      block-size: 14px;
+    }
+
+    .ws-kit {
+      inset-block-end: 34px;
+      gap: 8px;
+      font-size: 0.625rem;
+    }
+
+    .ws-kit i {
+      inline-size: 46px;
+      block-size: 34px;
+    }
+
+    .ws-kit b {
+      font-size: 1.75rem;
+    }
+
+    .ws-bar,
+    .ws-alt {
+      display: none;
+    }
+
+    .ws-stage code {
+      font-size: 0.8125rem;
+      line-height: 1.6;
+    }
+
+    .ws-stage .ws-code-title {
+      font-size: 1.25rem;
+    }
+
+    .ws-stage .ws-data {
+      font-size: 0.75rem;
+    }
+
+    .ws-plate-search .ws-deep {
+      overflow: visible;
+    }
+
+    .ws-result {
+      padding: 0.7rem 0.8rem;
+    }
+
+    .ws-result strong {
+      font-size: 1.0625rem;
+    }
+
+    .ws-result p {
+      font-size: 0.8125rem;
+      -webkit-line-clamp: 1;
+    }
+
+    .ws-field > :is(label, span) {
+      padding-block-end: 0.05rem;
+      font-size: 0.75rem;
+      line-height: 1.25;
+    }
+
+    .ws-box {
+      padding: 0.3rem 0.6rem;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+    }
+
+    .ws-field-headline .ws-box {
+      block-size: calc(100% - 9px);
+      padding: 0 0.6rem;
+      font-size: 1.35rem;
+      line-height: 1.2;
+    }
+
+    /* Always as tall as it gets, so nothing moves its place when it opens. */
+    .ws-deck {
+      grid-template-columns: minmax(0, 1fr);
+      min-block-size: 0;
+      padding-block-end: 8px;
+    }
+
+    .ws-deck::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--surface);
+      transform: translateY(calc(100% - 106px));
+    }
+
+    .ws-stage[data-open] .ws-deck::before {
+      transform: none;
+    }
+
+    .ws-lever {
+      grid-row: auto;
+      grid-column: 1;
+      block-size: 98px;
+      margin-block-start: 2px;
+    }
+
+    .ws-tabs {
+      inline-size: 100%;
+    }
+
+    .ws-tabs button {
+      flex: 1;
+      padding-inline: 0.3rem;
+      font-size: 0.8125rem;
+    }
+
+    .ws-tell {
+      min-block-size: 5.1rem;
+      margin-block-start: 0.5rem;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+  }
+
+  /* ----------------------------------------------------------- the editor */
+
+  .ws-desk {
+    display: grid;
+    grid-template-columns: minmax(270px, 21rem) minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 4.5rem);
+    align-items: center;
+  }
+
+  .ws-controls {
+    display: grid;
+    gap: 1.25rem;
+    padding: 1.75rem;
+    background: var(--color-paper-50);
+    color: var(--color-ink-950);
+  }
+
+  .ws-controls :is(label, div > span) {
+    display: block;
+    margin-block-end: 0.4rem;
+    font-weight: 600;
+  }
+
+  .ws-controls input {
+    inline-size: 100%;
+    min-block-size: 50px;
+    padding: 0.6rem 0.8rem;
+    border: 2px solid var(--color-teal-700);
+    background: white;
+  }
+
+  .ws-controls [role="status"] {
+    min-block-size: 1.75em;
+    font-size: 0.9375rem;
+  }
+
+  .ws-controls [data-status="draft"]::before {
+    content: "";
+    display: inline-block;
+    inline-size: 10px;
+    block-size: 10px;
+    margin-inline-end: 0.5rem;
+    background: #c97e22;
+  }
+
+  /*
+   * An open book. English always lies on the left and Arabic on the right,
+   * each on the side where it is read from, so the book itself never mirrors.
+   */
+  .ws-pages {
+    display: flex;
+    direction: ltr;
+    justify-content: center;
+    perspective: 2000px;
+    transform-style: preserve-3d;
+  }
+
+  .ws-page {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    order: 2;
+    min-inline-size: 0;
+    max-inline-size: 34rem;
+    aspect-ratio: 0.74;
+    background: #ece8e0;
+    color: var(--color-ink-950);
+    container-type: inline-size;
+    transform: rotateY(-11deg);
+    transform-origin: 0 50%;
+  }
+
+  .ws-page[lang="en"] {
+    order: 0;
+    background: var(--color-paper-50);
+    transform: rotateY(11deg);
+    transform-origin: 100% 50%;
+  }
+
+  .ws-page:only-child {
+    transform: none;
+  }
+
+  /* The brass spine between the two. */
+  .ws-pages:has(> :nth-child(2))::after {
+    content: "";
+    z-index: 1;
+    order: 1;
+    inline-size: 6px;
+    background: linear-gradient(to right, #7a5320, #f6cf8a, #7a5320);
+  }
+
+  .ws-page-bar {
+    display: flex;
+    gap: 3cqw;
+    align-items: center;
+    padding: 4cqw 6cqw;
+    border-block-end: 1px solid #c9c2b5;
+  }
+
+  .ws-page-bar svg {
+    inline-size: 9cqw;
+    block-size: 9cqw;
+    margin-inline-end: auto;
+  }
+
+  .ws-page-bar i {
+    inline-size: 9cqw;
+    block-size: 2px;
+    background: #40595a;
+  }
+
+  .ws-page-words {
+    padding: 7cqw 6cqw 6cqw;
+  }
+
+  /* Named again on the words: html:lang(en) [lang="ar"] sets its own font. */
+  .ws-page-words > * {
+    font-family: var(--font-sans-stack);
+  }
+
+  .ws-page-words > p {
+    display: -webkit-box;
+    overflow: hidden;
+    margin-block-start: 2cqw;
+    font-size: max(4.1cqw, 11px);
+    line-height: 1.65;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  .ws-page-words > .ws-page-title {
+    display: block;
+    min-block-size: 2.6em;
+    margin: 0;
+    font-family: var(--font-display-stack);
+    font-size: 10.5cqw;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .ws-page-words > span {
+    display: inline-block;
+    margin-block-start: 4cqw;
+    padding: 3cqw 5cqw;
+    background: var(--color-amber-400);
+    font-family: var(--font-display-stack);
+    font-size: max(4cqw, 11px);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .ws-page-picture {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    min-block-size: 0;
+    margin: 0 6cqw 6cqw;
+    overflow: hidden;
+  }
+
+  .ws-page-picture picture {
+    display: contents;
+  }
+
+  .ws-page-picture img {
+    inline-size: auto;
+    max-inline-size: none;
+    block-size: 112%;
+    min-block-size: 0;
+  }
+
+  /* Publishing: an amber line runs down, and the headline comes with it. */
+  .ws-page::after {
+    content: "";
+    position: absolute;
+    inset-block: 0 auto;
+    inset-inline: 0;
+    block-size: 6px;
+    background: var(--color-amber-400);
+    transform: scaleY(0);
+  }
+
+  .ws-pages[data-run] .ws-page::after {
+    animation: ws-run 0.75s cubic-bezier(0.6, 0, 0.3, 1);
+  }
+
+  .ws-pages[data-run] .ws-page-title {
+    animation: ws-show 0.75s linear;
+  }
+
+  @keyframes ws-run {
+    from {
+      top: 0;
+      transform: scaleY(1);
+    }
+
+    to {
+      top: 100%;
+      transform: scaleY(1);
+    }
+  }
+
+  @keyframes ws-show {
+    0%,
+    24% {
+      clip-path: inset(0 0 100% 0);
+    }
+
+    62%,
+    100% {
+      clip-path: inset(0);
+    }
+  }
+
+  html[data-motion="still"]
+    :is(.ws-stage, .ws-editor)
+    :is(*, *::before, *::after) {
+    animation: none;
+    transition: none;
+  }
+
+  /* ---------------------------------------------------------- the numbers */
+
+  .ws-loaded {
+    container-type: inline-size;
+  }
+
+  /*
+   * A number and its unit always share one line, so its size comes from the
+   * room that is left beside the unit. The widest number is --ws-wide times as
+   * wide as high: four digits with a comma, or on a phone 12.5 seconds.
+   */
+  .ws-numbers {
+    --ws-row: 3;
+    --ws-wide: 3;
+    --ws-most: 6rem;
+    --ws-unit: 5.5rem;
+    --ws-before: clamp(1rem, 2.6vw, 2.5rem);
+
+    display: grid;
+    grid-template-columns: repeat(var(--ws-row), minmax(0, 1fr));
+    border-block: 1px solid var(--web-line);
+  }
+
+  .ws-numbers > div {
+    padding-block: 1.5rem 1.75rem;
+  }
+
+  .ws-numbers > div + div {
+    border-inline-start: 1px solid var(--web-line);
+    padding-inline-start: var(--ws-before);
+  }
+
+  .ws-numbers dd {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    /* Fixed: the line that says a number is missing moves nothing either. */
+    block-size: max(1.15em, 2.75rem);
+    font-size: clamp(
+      1.7rem,
+      (100cqi / var(--ws-row) - var(--ws-before) - var(--ws-unit)) /
+        var(--ws-wide),
+      var(--ws-most)
+    );
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+  }
+
+  .ws-numbers small {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  /* Five lines and the scale over them: the room is there from the start. */
+  .ws-chart {
+    position: relative;
+    min-block-size: calc(2.25rem + 5 * 42px);
+    margin-block-start: 2.5rem;
+    padding-block-start: 2.25rem;
+  }
+
+  .ws-tick {
+    position: absolute;
+    inset-block: 0;
+    padding-inline-start: 0.4rem;
+    border-inline-start: 1px solid var(--web-line);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .ws-tick-good {
+    border-color: var(--color-amber-400);
+    border-inline-start-width: 3px;
+    white-space: nowrap;
+  }
+
+  .ws-tick-good > :last-child {
+    display: none;
+  }
+
+  .ws-row {
+    position: relative;
+    display: grid;
+    align-items: center;
+    block-size: 42px;
+  }
+
+  .ws-row i {
+    position: absolute;
+    inset-inline-start: var(--from);
+    inline-size: calc(var(--to) - var(--from));
+    min-inline-size: 4px;
+    block-size: 22px;
+    background: var(--color-amber-400);
+  }
+
+  .ws-row span {
+    position: absolute;
+    inset-inline-start: var(--to);
+    margin-inline-start: 0.3rem;
+    padding-inline: 0.4rem;
+    background: var(--surface);
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .ws-row[data-row="style"] i {
+    background: var(--color-turquoise-400);
+  }
+
+  .ws-row[data-row="font"] i {
+    background: #3d9a97;
+  }
+
+  .ws-row[data-row="code"] i {
+    background: #c97e22;
+  }
+
+  .ws-row[data-row="image"] i {
+    background: #2f7774;
+  }
+
+  .ws-reasons {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem clamp(1.5rem, 3vw, 3.5rem);
+    margin-block-start: 3rem;
+  }
+
+  .ws-numbers dt,
+  .ws-reasons p,
+  .ws-tick {
+    color: var(--web-soft);
+  }
+
+  @media (width <= 900px) {
+    .ws-desk,
+    .ws-reasons {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (width <= 760px) {
+    .ws-numbers {
+      --ws-row: 2;
+      --ws-wide: 2.3;
+      --ws-most: 3.5rem;
+      --ws-unit: 5rem;
+    }
+
+    .ws-numbers small {
+      font-size: 1rem;
+      line-height: 1.35;
+    }
+
+    .ws-numbers > div:last-child {
+      grid-column: 1 / -1;
+      border-block-start: 1px solid var(--web-line);
+      border-inline-start: 0;
+      padding-inline-start: 0;
+    }
+
+    .ws-page {
+      aspect-ratio: 0.6;
+    }
+
+    .ws-page-words > .ws-page-title {
+      font-size: 11.5cqw;
+    }
+
+    .ws-tick[data-extra],
+    .ws-tick-good > :first-child {
+      display: none;
+    }
+
+    .ws-tick-good > :last-child {
+      display: inline;
+    }
+  }
+
+  /* ------------------------------------------------------ without scripts */
+
+  /* Nothing that needs code is offered, and the four lines take its place. */
+  @media (scripting: none) {
+    .ws-deck,
+    .ws-controls,
+    .ws-loaded {
+      display: none;
+    }
+
+    .ws-stage {
+      grid-template-rows: 1fr auto;
+    }
+
+    .ws-flow {
+      padding-block-end: 44px;
+    }
+
+    /* What search engines read stands under the page it describes. */
+    .ws-rig > .ws-plate-search {
+      position: static;
+      order: 1;
+      padding-block: 26px;
+      padding-inline: var(--spacing-gutter);
+      background: #081415;
+      visibility: visible;
+    }
+
+    .ws-plate-search > :not(.ws-face),
+    .ws-plate-search .ws-at:not(.ws-deep) {
+      display: none;
+    }
+
+    .ws-plate-search :is(.ws-face, .ws-at) {
+      position: static;
+      clip-path: none;
+    }
+
+    .ws-notes {
+      position: static;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+      gap: 1.5rem clamp(1.5rem, 3vw, 3.5rem);
+      inline-size: auto;
+      block-size: auto;
+      padding-block-end: 44px;
+      padding-inline: var(--ws-room);
+      clip-path: none;
+    }
+
+    .ws-desk {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ws-reasons {
+      margin-block-start: 0;
+    }
+  }
 }

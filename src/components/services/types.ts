@@ -7,6 +7,8 @@ export interface ServicePageProps {
   service: WorldServicePage;
   /** From the published site settings, in draft mode too. */
   contact: WorldContact;
+  /** Follows the title in the page's head, so a page can show its real title. */
+  brandShort: string | null;
   edition: Edition;
   locale: Locale;
 }

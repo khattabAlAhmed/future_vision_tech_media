@@ -175,6 +175,7 @@ function ServiceBody({
   side,
   MainPage,
   contact,
+  brandShort,
   edition,
   locale,
 }: {
@@ -183,6 +184,7 @@ function ServiceBody({
   /** Null for the shared page of the side. */
   MainPage: MainPage | null;
   contact: Contact;
+  brandShort: string | null;
   edition: Edition;
   locale: Locale;
 }) {
@@ -192,6 +194,7 @@ function ServiceBody({
       <MainPage
         service={page}
         contact={contact}
+        brandShort={brandShort}
         edition={edition}
         locale={locale}
       />
@@ -223,12 +226,14 @@ async function DraftServiceBody({
   MainPage,
   published,
   contact,
+  brandShort,
 }: {
   slug: string;
   side: "built" | "seen";
   MainPage: MainPage | null;
   published: Service;
   contact: Contact;
+  brandShort: string | null;
 }) {
   const { edition, locale, market } = await getEdition();
   const options = await getDynamicFetchOptions();
@@ -242,6 +247,7 @@ async function DraftServiceBody({
       side={side}
       MainPage={MainPage}
       contact={contact}
+      brandShort={brandShort}
       edition={edition}
       locale={locale}
     />
@@ -263,6 +269,7 @@ export default async function Page({
   // The quote block always uses published settings, in draft mode too.
   const settings = await getSiteSettings(locale, market);
   const contact = { whatsapp: settings?.whatsapp, email: settings?.email };
+  const brandShort = settings?.brandShort ?? null;
   // The world and the page come from the published side and page, outside
   // DraftSwap (specs 0019 and 0023).
   const side = service.side === "seen" ? "seen" : "built";
@@ -284,6 +291,7 @@ export default async function Page({
               side={side}
               MainPage={MainPage}
               contact={contact}
+              brandShort={brandShort}
               edition={edition}
               locale={locale}
             />
@@ -295,6 +303,7 @@ export default async function Page({
               MainPage={MainPage}
               published={service}
               contact={contact}
+              brandShort={brandShort}
             />
           }
         />

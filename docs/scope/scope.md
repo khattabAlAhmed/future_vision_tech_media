@@ -236,7 +236,7 @@ The eight main services each get a page of their own, built around a small worki
 **Done when:** each main service has its page in all four versions of the site, in both themes, on a phone and a computer; every word can be read without JavaScript and comes from the dashboard or a typed words file; the answer to "what is this service" is the first thing on the page; an editor chooses the page from the dashboard; no page promises a ranking, a place in an AI answer, a price or a figure that is not real; and you have looked through each page and approved it. Checked without Playwright.
 - [x] Design it (spec): `/architect main service pages`, umbrella spec [0023](../specs/0023-main-service-pages/index.md) with its first page [0023.1 Web development](../specs/0023-main-service-pages/0001-web-development.md); the prototype and its "Why us" section approved by the owner (2026-12-25)
 - [ ] Build it: `/develop main service pages`
-  - [ ] Web development, with the "Why us" section (AC-1 to AC-9, AC-W1 to AC-W16)
+  - [x] Web development, with the "Why us" section (AC-1 to AC-9, AC-W1 to AC-W16)
   - [ ] Online stores and mobile apps
   - [ ] AI agents and custom systems
   - [ ] Brand identity and video production

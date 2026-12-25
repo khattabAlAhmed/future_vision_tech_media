@@ -408,6 +408,20 @@ Links: an internal path (starts with `/`) uses `next/link`; anything else a plai
 
 **BuiltOverview, SeenOverview, BuiltService, SeenService** (server, `src/components/worlds/`). The door pages and the service pages are two worlds, not one template; see The worlds below.
 
+**WebDevelopmentPage** (server, `src/components/services/web-development/`, [spec 0023.1](docs/specs/0023-main-service-pages/0001-web-development.md)). The first main service page: the shared service page gives way to one built around the thing it sells. How to build the next one is in [src/components/services/AGENTS.md](src/components/services/AGENTS.md). In order:
+
+- **The stage**: the page takes itself apart into content, design, dashboard and search data, by one brass handle. A brass handle always means "pull me" on this page.
+- **The editor and the numbers**: a small dashboard that changes the page itself, and loading numbers from the visitor's own browser.
+- **Why us**: a sample site on a bench, the assistant that reads it, and the plate of technologies. The sample is invented, and the page says so.
+- **The kinds of site**: nine blocks on a board, seen from above. They are the same blocks in every plan and only move and change size, so one kind turns into the next. Amber is the step the visitor came for, in the drawing and in the list. Pointing at a part, or focusing it, marks its block. The drawing is decoration; the list says the same in words. In Arabic the board turns to the other side.
+- **The answers**: comparison, what the client receives, cost and needs, steps, related work, questions, quote, other services. The comparison is one table; under 47.5rem each row becomes a small group with the two names repeated. The steps keep their picture in view and it follows the step being read.
+
+Its rules of layout:
+
+- **Grounds**: `surface` and `surface-raised` take turns. The assistant and what the client receives stand on deep teal, and the quote alone on amber. The numbers and "Why us" share one ground on purpose. Among the answers two neighbours never do: when one is empty, the ones after it change turns.
+- **Columns**: a heading and its paragraph, a pair of lists and the steps all share the same two columns, 1.12 to 1, so their edges line up down the page. Under 56.25rem there is one column.
+- **Rules, not cards**: rows are separated by a 1px line. A box is only for something the visitor can press or point at.
+
 **Disclosure** and **DisclosureGroup** (server). The browser's own `<details>` and `<summary>`: no script, the answer is always in the HTML, find in page opens it, Enter and Space toggle it, and the open state is announced natively. Props: `title`, `defaultOpen?`, `name?`. `DisclosureGroup` (`id` required, `exclusive?`) gives every item the same `name`, so opening one closes the others.
 
 **WorkCard, WorkListing, WorkFilter, CaseStudy** (`src/components/work/`). The listing (the Pentagram reference): a type only hero with the project count as eyebrow, then the filter as pill links (the chosen one filled in the door highlight, `aria-current`), then the case studies, the first across the row at 16/9 and the rest two per row at 4/3, each a `Card` with "client · year" as eyebrow and a Built or Seen `Tag` per side. The filter hides server rendered items with `hidden`; it never re-renders the list. The case study: the title at `display-1` with the facts (client, year, sector) as a `dl` under a rule at the inline end, then the cover or hero video full width; the story as heading-left, text-right rows; metrics as `display-2` values in the door highlight (values isolated LTR so a sign stays put in Arabic); the gallery full width, an odd first item across the row; the services as ruled link rows; the next case study as one large link with its cover; then the quote block.

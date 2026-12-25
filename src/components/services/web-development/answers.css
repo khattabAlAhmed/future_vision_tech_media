@@ -1,3 +1,824 @@
-/* The answers part of the Web development page (spec 0023.1). See base.css. */
+/*
+ * The answers part of the Web development page (spec 0023.1, AC-W13): the
+ * kinds of site, the comparison and all that follows. See base.css.
+ */
+
+/* Numbers, so a block can move between two plans. */
+@property --wa-x {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --wa-y {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --wa-w {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 10;
+}
+
+@property --wa-d {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 10;
+}
+
+/* The faces of the block read it too. */
+@property --wa-h {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 4;
+}
+
 @layer components {
+  /*
+   * The grounds (answers-order.ts). --wa-ground is the section's own colour
+   * and --wa-other the one that stands out on it.
+   */
+  .wa-base {
+    --wa-ground: var(--surface);
+    --wa-other: var(--surface-raised);
+  }
+
+  .wa-raised {
+    --wa-ground: var(--surface-raised);
+    --wa-other: var(--surface);
+  }
+
+  .web-page .wa-teal {
+    --wa-ground: var(--color-teal-700);
+    --web-line: #4b8885;
+  }
+
+  .wa-amber {
+    --wa-ground: var(--color-amber-400);
+  }
+
+  .wa-amber :focus-visible {
+    outline-color: var(--ink);
+  }
+
+  .wa-base,
+  .wa-raised,
+  .wa-teal,
+  .wa-amber {
+    background-color: var(--wa-ground);
+    color: var(--ink);
+    line-height: 1.75;
+    text-wrap: pretty;
+  }
+
+  /* What is set in the display face, whatever its size. */
+  .wa-kind button,
+  .wa-table thead,
+  .wa-item h3,
+  .wa-walk h3,
+  .wa-faq summary,
+  .wa-quote-title,
+  .wa-ways .wa-way,
+  .wa-card-title {
+    font-family: var(--font-display-stack);
+    font-weight: 600;
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+
+  .wa-title {
+    margin-block-end: 3rem;
+  }
+
+  .wa-title-small {
+    margin-block-end: 2rem;
+  }
+
+  /* Two columns on the same edges as a section's heading and paragraph. */
+  .wa-pair,
+  .wa-walk {
+    display: grid;
+    grid-template-columns: 1.12fr 1fr;
+    gap: 1.5rem clamp(2rem, 4vw, 5rem);
+  }
+
+  /* The kinds of site: the list, and the blocks beside it. */
+  .wa-kinds {
+    overflow: clip;
+  }
+
+  .wa-town {
+    display: grid;
+    grid-template-columns: minmax(18.75rem, 25rem) 1fr;
+    gap: 2rem;
+  }
+
+  .wa-kind {
+    border-block-start: 1px solid var(--web-line);
+  }
+
+  .wa-kind:last-child {
+    border-block-end: 1px solid var(--web-line);
+  }
+
+  .wa-kind button {
+    display: flex;
+    inline-size: 100%;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 0.95rem;
+    font-size: 1.1875rem;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .wa-kind button:hover {
+    color: var(--highlight);
+  }
+
+  /* A caret, turned over while the kind is open. */
+  .wa-kind button::after {
+    content: "";
+    flex: none;
+    inline-size: 12px;
+    block-size: 12px;
+    margin-inline: 1rem;
+    border: solid var(--highlight);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    transition: transform var(--wa-short);
+  }
+
+  .wa-kind[data-open] button::after {
+    transform: translateY(4px) rotate(225deg);
+  }
+
+  .wa-kind-more {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--wa-short);
+  }
+
+  .wa-kind-more > div {
+    overflow: hidden;
+    visibility: hidden;
+    transition: visibility var(--wa-short);
+  }
+
+  .wa-kind[data-open] .wa-kind-more {
+    grid-template-rows: 1fr;
+  }
+
+  .wa-kind[data-open] .wa-kind-more > div {
+    visibility: visible;
+  }
+
+  .wa-kind ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-block: 0.9rem 1.4rem;
+  }
+
+  .wa-kind li {
+    position: relative;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--web-line);
+    background: var(--wa-other);
+    font-size: 0.9375rem;
+  }
+
+  /* A target of 44px, a little larger than the box that shows. */
+  .wa-kind li::after {
+    position: absolute;
+    inset: -4px;
+    content: "";
+  }
+
+  .wa-kind li:hover {
+    border-color: var(--highlight);
+  }
+
+  /* Its ring stays inside: the box that opens and closes cuts what leaves it. */
+  .wa-kind li:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .wa-kind li:last-child {
+    border-color: var(--color-amber-400);
+    background: var(--color-amber-400);
+    color: var(--color-ink-950);
+  }
+
+  .wa-kind li:last-child:focus-visible {
+    outline-color: var(--color-ink-950);
+  }
+
+  /*
+   * The board. All in the units of the plans: 100 across, and one unit is a
+   * share of the board's width. Physical sides, since it is drawn in space;
+   * --motion-dir turns it to the side where the lines start.
+   */
+  .wa-board {
+    container-type: inline-size;
+    position: relative;
+    min-block-size: 560px;
+    perspective: 2600px;
+  }
+
+  .wa-plan {
+    --u: 0.74cqw;
+
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: calc(100 * var(--u));
+    height: calc(70 * var(--u));
+    margin: calc(-31 * var(--u)) 0 0 calc(-50 * var(--u));
+    transform: rotateX(55deg) rotateZ(calc(var(--motion-dir) * -34deg));
+    transform-style: preserve-3d;
+  }
+
+  .wa-floor {
+    position: absolute;
+    inset: calc(-5 * var(--u));
+    outline: 3px solid #b98236;
+    background:
+      linear-gradient(to right, var(--web-line) 1px, transparent 1px) 0 0 /
+        calc(5 * var(--u)) calc(5 * var(--u)),
+      linear-gradient(to bottom, var(--web-line) 1px, transparent 1px) 0 0 /
+        calc(5 * var(--u)) calc(5 * var(--u)),
+      var(--wa-other);
+  }
+
+  .wa-block {
+    --wa-lit: #2f7f7b;
+    --wa-face: #1c5553;
+    --wa-edge: #123c3b;
+
+    position: absolute;
+    top: calc(var(--wa-y) * var(--u));
+    left: calc(var(--wa-x) * var(--u));
+    width: calc(var(--wa-w) * var(--u));
+    height: calc(var(--wa-d) * var(--u));
+    transform-style: preserve-3d;
+    transition-duration: var(--wa-move);
+    transition-delay: calc(var(--wa-turn) * var(--wa-after));
+    transition-property: --wa-x, --wa-y, --wa-w, --wa-d, --wa-h;
+    transition-timing-function: cubic-bezier(0.5, 0, 0.1, 1);
+  }
+
+  .wa-top,
+  .wa-front,
+  .wa-side {
+    position: absolute;
+    transition: background-color var(--wa-short);
+  }
+
+  .wa-top {
+    inset: 0;
+    background-color: var(--wa-lit);
+    background-repeat: no-repeat;
+    transform: translateZ(calc(var(--wa-h) * var(--u)));
+  }
+
+  .wa-front {
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: calc(var(--wa-h) * var(--u));
+    background-color: var(--wa-face);
+    transform: rotateX(-90deg);
+    transform-origin: 50% 100%;
+  }
+
+  /* Only the side turned to the eye: the one where the lines start. */
+  .wa-side {
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: calc(var(--wa-h) * var(--u));
+    background-color: var(--wa-edge);
+    transform: rotateY(calc(var(--motion-dir) * -90deg));
+    transform-origin: calc(50% - var(--motion-dir) * 50%) 50%;
+  }
+
+  .wa-block-bar,
+  .wa-block-text {
+    --wa-lit: var(--color-paper-50);
+    --wa-face: #c9c2b5;
+    --wa-edge: #a49c8c;
+  }
+
+  .wa-block-foot {
+    --wa-lit: #24504e;
+    --wa-face: #17393a;
+    --wa-edge: #10292a;
+  }
+
+  .wa-block-media {
+    --wa-lit: var(--color-turquoise-400);
+    --wa-face: #37929b;
+    --wa-edge: #276e76;
+  }
+
+  .wa-block-act {
+    --wa-lit: var(--color-amber-400);
+    --wa-face: #bf7621;
+    --wa-edge: #8f5414;
+  }
+
+  .wa-block[data-marked] {
+    --wa-lit: #ffe2a8;
+    --wa-face: #d9a552;
+    --wa-edge: #a87630;
+  }
+
+  /*
+   * What lies on each block, drawn as plain bars. A place is measured from
+   * the middle, so --motion-dir mirrors it.
+   */
+  .wa-block-bar .wa-top {
+    background-image:
+      linear-gradient(var(--color-teal-700) 0 0),
+      repeating-linear-gradient(
+        to right,
+        #40595a 0 calc(5 * var(--u)),
+        transparent 0 calc(8 * var(--u))
+      );
+    background-position:
+      calc(50% - var(--motion-dir) * (50% - 2 * var(--u))) 50%,
+      calc(50% + var(--motion-dir) * 42%) 50%;
+    background-size:
+      calc(4 * var(--u)) 60%,
+      calc(29 * var(--u)) 14%;
+  }
+
+  .wa-block-lead .wa-top {
+    background-image:
+      linear-gradient(var(--color-paper-50) 0 0),
+      linear-gradient(var(--color-paper-50) 0 0), linear-gradient(#9fdde3 0 0);
+    background-position:
+      calc(50% - var(--motion-dir) * 40%) 22%,
+      calc(50% - var(--motion-dir) * 42%) 48%,
+      calc(50% - var(--motion-dir) * 41%) 72%;
+    background-size:
+      52% calc(2 * var(--u)),
+      36% calc(2 * var(--u)),
+      44% calc(0.7 * var(--u));
+  }
+
+  :is(.wa-block-a, .wa-block-b, .wa-block-c) .wa-top {
+    background-image:
+      linear-gradient(var(--color-turquoise-400) 0 0),
+      linear-gradient(#cfe9e3 0 0);
+    background-position:
+      50% 20%,
+      calc(50% - var(--motion-dir) * 32%) 82%;
+    background-size:
+      82% 46%,
+      52% calc(0.7 * var(--u));
+  }
+
+  .wa-block-text .wa-top {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      #40595a 0 calc(0.6 * var(--u)),
+      transparent 0 calc(2.1 * var(--u))
+    );
+    background-position: 50% calc(1.3 * var(--u));
+    background-size: 84% 100%;
+  }
+
+  .wa-block-act .wa-top {
+    background-image:
+      linear-gradient(var(--color-ink-950) 0 0),
+      linear-gradient(var(--color-ink-950) 0 0);
+    background-position:
+      50% 42%,
+      50% 62%;
+    background-size:
+      56% var(--u),
+      34% var(--u);
+  }
+
+  .wa-top img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+
+  /* The comparison. Our column is one teal panel from top to bottom. */
+  .wa-table {
+    inline-size: 100%;
+    border-collapse: collapse;
+  }
+
+  .wa-table :is(th, td) {
+    padding-block: 1.2rem;
+    padding-inline-end: 1.5rem;
+    border-block-start: 1px solid var(--web-line);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .wa-table tbody th {
+    inline-size: 22%;
+    font-weight: 600;
+  }
+
+  .wa-table thead :is(th, td) {
+    border: 0;
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .wa-table :is(th, td):last-child {
+    inline-size: 42%;
+    padding-inline: 1.75rem;
+    border-color: #3f7d7a;
+    background: var(--color-teal-700);
+    color: var(--color-paper-50);
+  }
+
+  /* The cut corner belongs to the cell's own ground, not to the cell. */
+  .wa-table thead th:last-child {
+    padding: 0;
+    background: none;
+  }
+
+  .wa-table thead th:last-child span {
+    display: block;
+    padding: 1.2rem 1.75rem;
+    background: var(--color-teal-700);
+  }
+
+  /* What the client receives. */
+  .wa-item {
+    row-gap: 0.25rem;
+    align-items: baseline;
+    padding-block: 1.5rem;
+    border-block-start: 1px solid var(--web-line);
+  }
+
+  .wa-item h3 {
+    font-size: clamp(1.35rem, 2.3vw, 2rem);
+  }
+
+  /* Cost and needs. */
+  .wa-costs {
+    row-gap: 3.5rem;
+  }
+
+  .wa-lines p {
+    max-inline-size: 36rem;
+    margin-block: 0.75rem 1.5rem;
+    color: var(--web-soft);
+    font-size: 1.125rem;
+  }
+
+  .wa-lines li {
+    padding-block: 0.95rem;
+    border-block-start: 1px solid var(--web-line);
+    font-size: 1.125rem;
+  }
+
+  /* The steps, with the picture that stays while they pass. */
+  .wa-see {
+    position: sticky;
+    inset-block-start: calc(var(--header-h) + 2.5rem);
+    align-self: start;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    background: var(--surface);
+  }
+
+  .wa-see > div {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(100% 0 0);
+    transition: clip-path var(--wa-wipe) cubic-bezier(0.6, 0, 0.2, 1);
+  }
+
+  .wa-see > [data-on] {
+    clip-path: inset(0);
+  }
+
+  /* These pictures have an entrance of their own here, or none. */
+  .web-page :is(.wa-see, .wa-card) .rendered-art[data-art-state] {
+    block-size: 100%;
+    opacity: 1;
+  }
+
+  .wa-walk li {
+    padding-block: 1.9rem 2.6rem;
+    border-block-start: 1px solid var(--web-line);
+    color: var(--web-soft);
+    transition: color var(--wa-short);
+  }
+
+  .wa-walk li[data-on] {
+    border-color: var(--color-amber-400);
+    color: var(--ink);
+  }
+
+  .wa-walk h3 {
+    font-size: 1.5rem;
+  }
+
+  /* Questions. */
+  .wa-faq {
+    display: grid;
+    grid-template-columns: 1fr 1.7fr;
+    gap: 2rem clamp(2rem, 4vw, 5rem);
+    align-items: start;
+  }
+
+  .wa-faq details {
+    border-block-start: 1px solid var(--web-line);
+  }
+
+  .wa-faq details:last-child {
+    border-block-end: 1px solid var(--web-line);
+  }
+
+  .wa-faq summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.3rem;
+    font-size: 1.1875rem;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .wa-faq summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* A plus, and a minus while the answer is open. */
+  .wa-faq summary::after {
+    content: "";
+    flex: none;
+    inline-size: 18px;
+    block-size: 18px;
+    margin-block-start: 0.35rem;
+    background:
+      linear-gradient(var(--highlight) 0 0) 50% / 100% 2px no-repeat,
+      linear-gradient(var(--highlight) 0 0) 50% / 2px 100% no-repeat;
+  }
+
+  .wa-faq [open] > summary::after {
+    background-size:
+      100% 2px,
+      0 0;
+  }
+
+  /* The text's own colour is --ink, so the answer sets that. */
+  .wa-faq summary + div {
+    --ink: var(--web-soft);
+
+    max-inline-size: 44rem;
+    padding-block-end: 1.6rem;
+  }
+
+  /* The quote. */
+  .wa-quote {
+    align-items: end;
+  }
+
+  .wa-quote-title {
+    font-size: clamp(2.2rem, 5vw, 4.6rem);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .wa-quote p {
+    max-inline-size: 36rem;
+    font-size: 1.125rem;
+  }
+
+  .wa-ways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-block-start: 1.75rem;
+  }
+
+  /* On amber the two buttons are ink and paper. */
+  .wa-ways .wa-way {
+    --facet: 14px;
+    --facet-fill: var(--color-paper-50);
+    --facet-border: transparent;
+
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+
+  .wa-ways .wa-way:hover {
+    --facet-fill: #ffffff;
+  }
+
+  .wa-ways .wa-way-first {
+    --facet-fill: var(--ink);
+
+    color: var(--color-paper-50);
+  }
+
+  .wa-ways .wa-way-first:hover {
+    --facet-fill: var(--color-teal-700);
+  }
+
+  /* Related work and other services. */
+  .wa-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+  }
+
+  .wa-cards-work {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .wa-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .wa-card-picture {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    margin-block-end: 0.9rem;
+    clip-path: inset(0);
+    transition: clip-path var(--wa-short);
+  }
+
+  .wa-card-picture:empty {
+    display: none;
+  }
+
+  .wa-card-picture img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .wa-card-title {
+    font-size: 1.0625rem;
+  }
+
+  .wa-card-caption {
+    color: var(--web-soft);
+    font-size: 0.9375rem;
+  }
+
+  .wa-card:hover {
+    color: var(--highlight);
+  }
+
+  .wa-card:hover .wa-card-picture {
+    clip-path: inset(3%);
+  }
+
+  /*
+   * How long things take: short at `light` and before a level is known, the
+   * full movement at `full`, nothing at `still`.
+   */
+  .web-page {
+    --wa-short: 200ms;
+    --wa-move: 250ms;
+    --wa-after: 0ms;
+    --wa-wipe: 250ms;
+  }
+
+  html[data-motion="full"] .web-page {
+    --wa-short: 400ms;
+    --wa-move: 800ms;
+    --wa-after: 35ms;
+    --wa-wipe: 600ms;
+  }
+
+  html[data-motion="still"] .web-page {
+    --wa-short: 0ms;
+    --wa-move: 0ms;
+    --wa-wipe: 0ms;
+  }
+
+  @media (width < 56.25rem) {
+    .wa-town,
+    .wa-walk,
+    .wa-faq,
+    .wa-costs,
+    .wa-quote {
+      grid-template-columns: 1fr;
+    }
+
+    .wa-cards {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* The picture stays over the steps. Its shadow covers what passes above
+       it, where the header is when it shows. */
+    .wa-see {
+      inset-block-start: var(--header-h);
+      z-index: 1;
+      box-shadow: 0 calc(-1 * var(--header-h)) 0 var(--wa-ground);
+    }
+
+    /* The heading is not one of them. */
+    .wa-title {
+      position: relative;
+      z-index: 2;
+    }
+
+    .wa-board {
+      order: -1;
+      min-block-size: 0;
+      aspect-ratio: 1.12;
+      margin-inline: calc(var(--spacing-gutter) * -0.5);
+    }
+
+    .wa-plan {
+      --u: 0.8cqw;
+    }
+  }
+
+  /* On a phone a row of the table is a group of its own. */
+  @media (width < 47.5rem) {
+    .wa-item,
+    .wa-cards-work {
+      grid-template-columns: 1fr;
+    }
+
+    .wa-table :is(tbody, tr, th, td) {
+      display: block;
+    }
+
+    .wa-table thead {
+      display: none;
+    }
+
+    .wa-table tbody tr {
+      padding-block: 1rem;
+      border-block-start: 1px solid var(--web-line);
+    }
+
+    .wa-table tbody :is(th, td),
+    .wa-table tbody td:last-child {
+      inline-size: auto;
+      padding: 0.7rem 1rem;
+      border: 0;
+    }
+
+    .wa-table tbody th {
+      padding-inline: 0;
+      font-family: var(--font-display-stack);
+      font-size: 1.1875rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .wa-table tbody td:not(:last-child) {
+      background: var(--wa-other);
+    }
+
+    .wa-table td::before {
+      content: attr(data-name);
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+  }
+
+  /* Without code every kind is open, and its button is only a heading. */
+  @media (scripting: none) {
+    .wa-kind button {
+      pointer-events: none;
+    }
+
+    .wa-kind button::after {
+      content: none;
+    }
+
+    .wa-kind .wa-kind-more {
+      grid-template-rows: 1fr;
+    }
+
+    .wa-kind .wa-kind-more > div {
+      visibility: visible;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .wa-block,
+    .wa-floor,
+    .wa-faq summary::after {
+      forced-color-adjust: none;
+    }
+  }
 }

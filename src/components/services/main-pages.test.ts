@@ -6,6 +6,12 @@ import { describe, expect, it, vi } from "vitest";
 import { servicePages } from "@/lib/services/page-names";
 
 vi.mock("next/root-params", () => ({ edition: vi.fn() }));
+// A page's pictures of past work read it when they are imported.
+vi.mock("@/sanity/env", () => ({
+  projectId: "proj",
+  dataset: "test",
+  offlineApiHost: undefined,
+}));
 
 const { mainPageFor } = await import("./main-pages");
 const { WebDevelopmentPage } =
