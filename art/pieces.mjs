@@ -8,6 +8,11 @@ export const layers = {
   state: { width: 1280, height: 960 },
   turn: { width: 600, height: 600 },
   front: { width: 1200, height: 1200 },
+  tile: { width: 1000, height: 1000 },
+  cut: { width: 1000, height: 1000 },
+  yard: { width: 1920, height: 1440 },
+  phone: { width: 1100, height: 2200 },
+  part: { width: 700, height: 700 },
 };
 
 const KB = 1024;
@@ -144,6 +149,60 @@ const webPageSample = [1, 2].map((variant) => ({
   exposure: { dark: 1, light: 1 },
   draft: true,
 }));
+
+/**
+ * A picture of the Online stores or the Mobile apps page (specs 0023.2 and
+ * 0023.3). Drafts for good: scripts/art/store-page.mjs and apps-page.mjs ship
+ * them, not the normal export.
+ */
+const pagePiece = (
+  /** @type {string} */ name,
+  /** @type {string} */ scene,
+  /** @type {number} */ variant,
+  /** @type {keyof typeof layers} */ layer,
+) => ({
+  name,
+  scene,
+  variant,
+  layer,
+  world: /** @type {const} */ ("built"),
+  // A black twin needs no light, only a clean edge.
+  samples: variant > 100 ? { dark: 24, light: 24 } : { dark: 128, light: 128 },
+  exposure: { dark: 1, light: 1 },
+  draft: true,
+});
+
+/** The sample shop's goods, the parcel, and the balance in parts. */
+/** @type {readonly Piece[]} */
+const storePage = [
+  pagePiece("jar", "honey", 1, "tile"),
+  pagePiece("comb", "honey", 2, "tile"),
+  pagePiece("gift", "honey", 3, "tile"),
+  pagePiece("jar-cut", "honey", 11, "cut"),
+  pagePiece("jar-black", "honey", 111, "cut"),
+  pagePiece("comb-cut", "honey", 12, "cut"),
+  pagePiece("comb-black", "honey", 112, "cut"),
+  pagePiece("gift-cut", "honey", 13, "cut"),
+  pagePiece("gift-black", "honey", 113, "cut"),
+  pagePiece("parcel-cut", "honey", 14, "cut"),
+  pagePiece("parcel-black", "honey", 114, "cut"),
+  ...["post", "beam", "pan", "weight-a", "weight-b"].flatMap((name, i) => [
+    pagePiece(name, "scale", i + 1, "cut"),
+    pagePiece(`${name}-black`, "scale", i + 101, "cut"),
+  ]),
+];
+
+/** The service center by day and with no power, the phone, and its parts. */
+/** @type {readonly Piece[]} */
+const appsPage = [
+  pagePiece("garage", "garage", 1, "yard"),
+  pagePiece("garage-off", "garage", 2, "yard"),
+  pagePiece("phone", "phone", 1, "phone"),
+  pagePiece("phone-black", "phone", 101, "phone"),
+  pagePiece("oil", "part", 1, "part"),
+  pagePiece("tire", "part", 2, "part"),
+  pagePiece("battery", "part", 3, "part"),
+];
 
 /** @type {readonly Piece[]} */
 export const pieces = [
@@ -294,6 +353,8 @@ export const pieces = [
   },
   ...webPageV,
   ...webPageSample,
+  ...storePage,
+  ...appsPage,
 ];
 
 /** The pieces the site ships: everything but the drafts. */

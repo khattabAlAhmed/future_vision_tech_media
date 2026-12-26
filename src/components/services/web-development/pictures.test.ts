@@ -5,6 +5,7 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
 import { turnSteps } from "../../../../art/pieces.mjs";
+import type { Picture } from "../shared/pictures";
 import {
   frontPicture,
   pictureBudgets,
@@ -12,16 +13,12 @@ import {
   shadowPicture,
   turnPictures,
   turnSheet,
-  type PictureFile,
 } from "./pictures";
 
 // The files as they ship. `npm run art:web` makes them; no master is needed.
 
 const folder = join(process.cwd(), "public");
-const both = (
-  picture: { avif: PictureFile; webp: PictureFile },
-  budget: number,
-) => [
+const both = (picture: Picture, budget: number) => [
   { ...picture.avif, budget },
   { ...picture.webp, budget },
 ];

@@ -21,6 +21,8 @@ npm run art:export -- web                                     # the shipped file
 npx vitest run src/lib/brand src/components/brand/art
 ```
 
+The main service pages take their pictures from three scripts of their own: `npm run art:web`, `art:store` and `art:apps` (`scripts/art/web-page.mjs`, `store-page.mjs`, `apps-page.mjs`; what they share is in `page-art.mjs`). Each one reads the page's own `pictures.ts` for names, sizes and weights. Their pieces stay `draft: true` for good, so the normal export leaves them alone.
+
 `art:render` starts the studio if it is not running and draws in a hidden Chrome or Edge already on the machine. A draft lands in `art/masters/drafts/<piece>-<theme>.png`; look at it, change the scene, run it again.
 
 To watch a picture form instead, run `npm run art:studio` and open `http://localhost:8123`. It lists the pieces. `/?piece=web&theme=dark&scale=0.5&spp=32` draws one, and `/batch?only=web,mobile` draws and saves. Options for all of these: `scale`, `spp`, `theme`, `raw=1` (skip the grain cleaning), `show=albedo` (flat colours only, good for checking materials). Restart the studio after editing `art/pieces.mjs`.
@@ -124,6 +126,12 @@ What made `web` look real, and works anywhere:
 - **Low shine on the hero part**. A coat over .03 on a big flat face mirrors the lamp and washes the colour to grey.
 - **The cut edge of glass**: return a rough turquoise `solid` where the normal points along the sheet. A polished edge breaks into black and white bars.
 - **Contact**. Sink the object .01 into the floor. A gap leaves a ragged black line.
+
+A few parts of the renderer are off unless a scene asks for them. Each is described at the top of `lib/trace.glsl`:
+
+- `#define FLOATS`: the object hangs free in the air, to be cut out. Draw a black twin too (`variant` + 100 with every material black); `cutOut` in `page-art.mjs` reads from it how solid each pixel is.
+- `SOAK`: a liquid inside glass, such as the honey in `honey.glsl`. `GOLD_ON_FLOOR` is the colour its light throws on the ground.
+- `LAMP`: a lamp that stands in the scene, such as the one in `garage.glsl`.
 
 ## The ground
 

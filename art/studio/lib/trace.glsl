@@ -52,11 +52,23 @@ layout(location = 2) out vec4 outNormal;  // surface direction, and depth
 //   placed by hand and stopped by nothing (a projector's cone, a lit panel).
 //   HAZE_MIN, HAZE_MAX hold it. In the light theme it tints the air instead.
 // FLOOR_GLOW: write `vec3 floorGlow(vec2 xz)`, coloured light on the floor.
+// SOAK: a liquid inside the glass (honey). shapes() sets `soakD`, negative in
+//   the liquid. SOAK is what it takes from light per unit, SOAK_SHADE the same
+//   for shadows; write `vec3 soakGlow(vec3 p)`, the light it holds, and
+//   `vec3 behind(vec3 d, vec3 p, int id)`, what is seen through it.
+// GOLD_ON_FLOOR: the colour of light that came through the liquid (light theme).
+// LAMP: a lamp that stands in the scene. Write `vec3 lampAt(vec3 p, vec2 r, out vec3 to)`:
+//   the light that reaches p from the point `to` of the lamp (r picks the point),
+//   and `vec3 lampOnFloor(vec3 light, vec3 p)`, what it does to the ground there.
 // MOVING, set by the studio, draws only the light that moves (AC-R12).
 #ifndef BEAM_SOFT
 #define BEAM_SOFT KEY_SOFT
 #endif
 
+// What the bright sheet behind the liquid stands in front of.
+#ifndef SOAK_HIDES
+#define SOAK_HIDES(id) false
+#endif
 #define FLOOR_ID -2
 #define WALL_ID -3
 #ifndef DEPTH
@@ -136,7 +148,12 @@ vec3 groundAt(vec3 p, vec3 light, bool wall) {
   float lit = maxOf(light);
   return g * (1. - .75 * k * lit * (1. - light / max(lit, 1e-3)));
 #else
+#ifdef GOLD_ON_FLOOR
+  float gold = max(clamp((light.r - light.b) * 1.15, 0., 1.) * .8, goldFloor(p.xz)) * min(1., 1.4 * k);
+  return mix(g * (1. - POOL_SHADE * min(1., 1.4 * k) * (1. - light)), GOLD_ON_FLOOR / exposure, gold * GOLD_AMOUNT);
+#else
   return g * (1. - POOL_SHADE * min(1., 1.4 * k) * (1. - light));
+#endif
 #endif
 #else
 #ifdef SUN_WINDOW
@@ -177,16 +194,24 @@ vec3 radiance(vec3 ro, vec3 rd, inout vec4 albedo, inout vec4 normal) {
   float side = 1.;      // -1 inside glass
   float path = 0.;
   int bounces = 0, turns = 0, task = SEEKS_LIGHT;
+  float soaked = 0.;
 
   int state = START, after = START, look_ = 0, id = -1, plane = -1;
   float t = 0., end = 0., tPlane = 1e5, askSide = 1.;
   vec3 p = ro, n = vec3(0), askFrom = ro, askDir = keyDir, light = vec3(1), askLight = vec3(0);
-  bool askGround = false, ends = false;
+  bool askGround = false, ends = false, onLamp = false;
+  float askFar = 1e5;
+  vec3 floorLamp = vec3(0);
 
   for (int i = 0; i < STEPS; i++) {
     if (state == START) {
       tPlane = 1e5; plane = -1;
-      if (side > 0. && rd.y < 0. && ro.y > 0.) { tPlane = -ro.y / rd.y; plane = FLOOR_ID; }
+#ifdef FLOATS
+      if (direct && side > 0. && rd.y < 0. && ro.y > 0.) {
+#else
+      if (side > 0. && rd.y < 0. && ro.y > 0.) {
+#endif
+        tPlane = -ro.y / rd.y; plane = FLOOR_ID; }
 #ifdef WALL_Z
       if (side > 0. && rd.z < 0. && ro.z > WALL_Z) {
         float w = (WALL_Z - ro.z) / rd.z;
@@ -216,7 +241,21 @@ vec3 radiance(vec3 ro, vec3 rd, inout vec4 albedo, inout vec4 normal) {
         n = vec3(0);
         look_ = 0;
         state = NORMAL;
-      } else t += d;
+      } else {
+#ifdef SOAK
+        if (side < 0.) {
+          d = min(d, max(abs(soakD), .012));
+          if (soakD < 0.) {
+            d = min(d, .09);
+            vec3 take = exp(-SOAK * d);
+            sum += left * soakGlow(q) * d;
+            left *= take;
+            soaked += d;
+          }
+        }
+#endif
+        t += d;
+      }
       if (state != MARCH) {
         if (mode == 1) return vec3(id >= 0 ? 1. : 0.);
         if (task != SEEKS_LIGHT && id < 0) break;
@@ -291,9 +330,21 @@ vec3 radiance(vec3 ro, vec3 rd, inout vec4 albedo, inout vec4 normal) {
           light *= m.kind == KIND_PANE ? m.color * .45 + .55 * m.color * m.color : sqrt(m.color) * .9;
         }
         t += .006;
-      } else t += d;
+      } else {
+#ifdef SOAK
+        if (askSide < 0.) {
+          d = min(d, max(abs(soakD), .02));
+          if (soakD < 0.) { d = min(d, .12); light *= exp(-SOAK_SHADE * d); }
+        }
+#endif
+        t += d;
+      }
       if (done) {
+#ifdef LAMP
+        sum += askLight * (askGround ? groundAt(p, onLamp ? vec3(0) : light * 4. / 3., id == WALL_ID) + (onLamp ? floorLamp * light : vec3(0)) : light);
+#else
         sum += askLight * (askGround ? groundAt(p, light, id == WALL_ID) : light);
+#endif
         if (ends) break;
         state = after;
       }
@@ -327,7 +378,15 @@ vec3 radiance(vec3 ro, vec3 rd, inout vec4 albedo, inout vec4 normal) {
     float lens = 0.;
     ends = false; askGround = false;
     askLight = vec3(0); askDir = keyDir; askSide = side;
+    onLamp = false; askFar = 1e5;
 
+#ifdef SOAK
+    if ((id < 0 || SOAK_HIDES(id)) && soaked > .04 && task == SEEKS_LIGHT) {
+      sum += left * behind(rd, p, id);
+      if (!noted) albedo += vec4(1);
+      break;
+    }
+#endif
     if (id == -1) {
       if (direct) {
         sum += left * GROUND / exposure;
@@ -380,6 +439,17 @@ vec3 radiance(vec3 ro, vec3 rd, inout vec4 albedo, inout vec4 normal) {
         }
         direct = false; shiny = true;
       }
+#ifdef LAMP
+      if ((frame & 3u) == 1u) {
+        vec3 to, l = lampAt(ro, r3, to);
+        askFar = length(to - ro);
+        askDir = (to - ro) / askFar;
+        askFar -= .07;
+        lens = 0.;
+        onLamp = true;
+        floorLamp = lampOnFloor(l * max(askDir.y, 0.), p) * 4.;
+      }
+#endif
     } else {
       if (task == MIRRORED) { sum -= held; task = SEEKS_LIGHT; }
       Mat m = material(id, p, n);
@@ -431,6 +501,16 @@ vec3 radiance(vec3 ro, vec3 rd, inout vec4 albedo, inout vec4 normal) {
           askDir = rim ? rimDir : keyDir;
           lens = rim ? .35 : KEY_SOFT;
           askLight = left * (rim ? RIM_COLOR * 4. : KEY_COLOR * (bounces == 0 ? 4. / 3. : 1.));
+#ifdef LAMP
+          if (bounces == 0 ? (frame & 3u) == 1u : (frame & 4u) == 4u) {
+            vec3 to, l = lampAt(ro, r3, to);
+            askFar = length(to - ro);
+            askDir = (to - ro) / askFar;
+            askFar -= .07;
+            lens = 0.;
+            askLight = left * l * (bounces == 0 ? 4. : 2.);
+          } else if (!rim) askLight *= bounces == 0 ? 1.5 : 2.;
+#endif
           bounces++;
           ends = bounces > BOUNCES;
           next = cosineDir(n, r2);
@@ -455,7 +535,7 @@ vec3 radiance(vec3 ro, vec3 rd, inout vec4 albedo, inout vec4 normal) {
       light = vec3(1);
       vec2 s = span(askFrom, askDir);
       t = max(s.x, .002);
-      end = s.y;
+      end = min(s.y, askFar);
 #ifdef SUN_WINDOW
       if (askDir.z < 0. && askFrom.z > SUN_Z) { light = sunThrough((askFrom + askDir * ((SUN_Z - askFrom.z) / askDir.z)).xy); end = 0.; }
 #elif defined(WALL_Z)

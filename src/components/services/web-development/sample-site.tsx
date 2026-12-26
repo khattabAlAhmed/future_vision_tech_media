@@ -1,6 +1,7 @@
 import type { Sample } from "./sample";
 import { benchFacts, seasonOf, type SampleTheme } from "./sample-parts";
-import { samplePictures, type Picture } from "./pictures";
+import type { Picture } from "../shared/pictures";
+import { samplePictures } from "./pictures";
 
 /** The roastery's sign: an eight pointed star. */
 export function RoasteryMark() {

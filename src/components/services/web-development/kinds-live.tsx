@@ -6,7 +6,7 @@ import { useMounted } from "@/components/motion/use-motion-level";
 import type { SiteKind } from "@/components/worlds/service-parts";
 import type { Direction } from "@/lib/i18n/editions";
 
-import type { Picture } from "./pictures";
+import type { Picture } from "../shared/pictures";
 import {
   placeBlock,
   planBlocks,

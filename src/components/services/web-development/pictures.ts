@@ -1,27 +1,17 @@
 import type { Direction, Locale } from "@/lib/i18n/editions";
 
+import {
+  pictureIn,
+  type Picture,
+  type PictureFile,
+} from "../shared/pictures.ts";
 import type { SampleTheme } from "./sample-parts";
 
 // The page's pictures (spec 0023.1, AC-W4, AC-W8, AC-W16): where each file is,
 // how large and how heavy it may be. `npm run art:web` makes them from this
 // list, and pictures.test.ts holds the files to it.
 
-export interface PictureFile {
-  src: string;
-  width: number;
-  height: number;
-}
-
-/** One picture as AVIF, with a WebP for browsers that cannot read AVIF. */
-export interface Picture {
-  avif: PictureFile;
-  webp: PictureFile;
-}
-
-const picture = (name: string, width: number, height: number): Picture => ({
-  avif: { src: `/art/web/${name}.avif`, width, height },
-  webp: { src: `/art/web/${name}.webp`, width, height },
-});
+const picture = pictureIn("web");
 
 /** The V from the front, cut out: every place that shows it uses this file. */
 export const frontPicture = picture("front", 1000, 1000);
