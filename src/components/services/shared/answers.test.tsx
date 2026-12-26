@@ -1,15 +1,11 @@
 import { prerender } from "react-dom/static";
-import type { ComponentType, ReactNode } from "react";
+import type { ComponentProps, ComponentType, ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { WorldServicePage } from "@/components/worlds/service-parts";
-import { editions, type Edition } from "@/lib/i18n/editions";
 
 import { answersOf, groundsFor, quoteHref } from "./answers-order";
-import { bareService, fullService, pageProps } from "./fixture";
-import { KindsLive } from "./kinds-live";
-import { frontPicture } from "./pictures";
-import { placeBlock, planBlocks, type PlanName } from "./plans";
+import { answersWords, bareService, fullService, pageProps } from "./fixture";
 
 vi.mock("@/sanity/env", () => ({
   projectId: "proj",
@@ -29,7 +25,6 @@ vi.mock("next/dynamic", async () => {
 vi.mock("next/root-params", () => ({ edition: async () => "en" }));
 
 const { Answers } = await import("./answers");
-const { webWords } = await import("./words");
 
 /** The server's HTML, once every lazy part and async button is in it. */
 async function render(node: ReactNode): Promise<string> {
@@ -37,10 +32,23 @@ async function render(node: ReactNode): Promise<string> {
   return new Response(prelude).text();
 }
 
-const answers = (props: Parameters<typeof pageProps>[0] = {}) => {
+const answers = (
+  props: Parameters<typeof pageProps>[0] = {},
+  own: Partial<ComponentProps<typeof Answers>> = {},
+) => {
   const page = pageProps(props);
   return render(
-    <Answers {...page} words={webWords[page.locale]} before="raised" />,
+    <Answers
+      {...page}
+      words={answersWords}
+      steps={(ground) => (
+        <section id="web-steps" className={`wa-${ground}`}>
+          {page.service.process.map(({ title, text }) => `${title} ${text}`)}
+        </section>
+      )}
+      before="raised"
+      {...own}
+    />,
   );
 };
 
@@ -98,6 +106,13 @@ describe("the answers", () => {
     expect(html).not.toContain("web-needs");
   });
 
+  // covers: AC-S8 (spec 0023.2)
+  it("leave out what the page shows in a section of its own", async () => {
+    const html = await answers({}, { elsewhere: ["compare"] });
+    expect(html).not.toContain("web-compare");
+    expect(html).toContain("web-receive");
+  });
+
   // covers: AC-W13
   it("show four other services at most, the same layer first", async () => {
     const html = await answers();
@@ -123,6 +138,15 @@ describe("the ground under the answers", () => {
       "base",
       "amber",
       "base",
+    ]);
+  });
+
+  it("is the one a page asks for, unless it repeats", () => {
+    const names = ["receive", "cost"] as const;
+    const wanted = { receive: "raised", cost: "raised" } as const;
+    expect(groundsFor(names, "base", wanted)).toEqual([
+      { name: "receive", ground: "raised" },
+      { name: "cost", ground: "base" },
     ]);
   });
 
@@ -173,44 +197,4 @@ describe("the quote", () => {
     expect(quoteHref(noContact, "sa-en")).toBe("/sa-en/contact");
     expect(quoteHref({ email: "test@example.com" }, "sa-en")).toBe("#quote");
   });
-});
-
-describe("the kinds of site", () => {
-  const { kinds } = fullService;
-  const draw = (edition: Edition) =>
-    render(
-      <KindsLive
-        kinds={kinds}
-        dir={editions[edition].dir}
-        picture={frontPicture}
-      />,
-    );
-
-  // covers: AC-4, AC-W13
-  it("give the server's HTML every kind with its text and its parts", async () => {
-    const html = await draw("en");
-    for (const { title, text, parts } of kinds)
-      for (const word of [title, text, ...parts]) expect(html).toContain(word);
-    expect(html.match(/<button/g)).toHaveLength(kinds.length);
-    // A state no code can change is not said.
-    expect(html).not.toContain("aria-expanded");
-    expect(html).not.toContain("tabindex");
-  });
-
-  // covers: AC-W13
-  it.each(["ar", "en"] as const)(
-    "set the blocks in the first kind's plan on %s",
-    async (edition) => {
-      const html = await draw(edition);
-      const first = kinds[0]?.plan as PlanName;
-      for (const name of planBlocks) {
-        const block = placeBlock(first, name, editions[edition].dir);
-        expect(html).toMatch(
-          new RegExp(
-            `wa-block-${name}" style="--wa-x:${block.x};--wa-y:${block.y};--wa-w:${block.width};--wa-d:${block.depth};--wa-h:${block.height};`,
-          ),
-        );
-      }
-    },
-  );
 });

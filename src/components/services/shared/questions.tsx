@@ -6,7 +6,7 @@ import type { SectionGround } from "./answers-order";
 import type { FaqWords } from "./words";
 
 /**
- * The questions, the first one open (AC-W13). The browser's own <details>, as
+ * The questions, the first one open. The browser's own <details>, as
  * in the site's `Disclosure`: no code, and every answer is in the HTML.
  */
 export function Questions({

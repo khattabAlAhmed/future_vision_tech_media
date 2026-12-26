@@ -3,8 +3,8 @@ import type { WorldContact } from "@/components/worlds/types";
 import type { Edition } from "@/lib/i18n/editions";
 import { editionPath } from "@/lib/i18n/paths";
 
-// Which answers the page has, in order, and the ground under each (spec
-// 0023.1, AC-W13). Pure, so an empty service can be tested without markup.
+// Which answers a main page has, in order, and the ground under each (spec
+// 0023). Pure, so an empty service can be tested without markup.
 
 export const answerNames = [
   "compare",
@@ -76,9 +76,10 @@ const ownGround: Readonly<Record<AnswerName, SectionGround>> = {
 export const groundsFor = (
   names: readonly AnswerName[],
   before: SectionGround,
+  wanted: Partial<Record<AnswerName, SectionGround>> = {},
 ): { name: AnswerName; ground: SectionGround }[] =>
   names.reduce<{ name: AnswerName; ground: SectionGround }[]>((done, name) => {
-    const own = ownGround[name];
+    const own = wanted[name] ?? ownGround[name];
     const other = own === "base" ? "raised" : "base";
     const last = done.at(-1)?.ground ?? before;
     return [...done, { name, ground: own === last ? other : own }];

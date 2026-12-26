@@ -1,6 +1,6 @@
 /*
- * The answers part of the Web development page (spec 0023.1, AC-W13): the
- * kinds of site, the comparison and all that follows. See base.css.
+ * The kinds of site and the steps of the Web development page (spec 0023.1,
+ * AC-W11, AC-W13). ../shared/answers.css comes before it.
  */
 
 /* Numbers, so a block can move between two plans. */
@@ -36,68 +36,14 @@
 }
 
 @layer components {
-  /*
-   * The grounds (answers-order.ts). --wa-ground is the section's own colour
-   * and --wa-other the one that stands out on it.
-   */
-  .wa-base {
-    --wa-ground: var(--surface);
-    --wa-other: var(--surface-raised);
-  }
-
-  .wa-raised {
-    --wa-ground: var(--surface-raised);
-    --wa-other: var(--surface);
-  }
-
-  .web-page .wa-teal {
-    --wa-ground: var(--color-teal-700);
-    --web-line: #4b8885;
-  }
-
-  .wa-amber {
-    --wa-ground: var(--color-amber-400);
-  }
-
-  .wa-amber :focus-visible {
-    outline-color: var(--ink);
-  }
-
-  .wa-base,
-  .wa-raised,
-  .wa-teal,
-  .wa-amber {
-    background-color: var(--wa-ground);
-    color: var(--ink);
-    line-height: 1.75;
-    text-wrap: pretty;
-  }
-
-  /* What is set in the display face, whatever its size. */
   .wa-kind button,
-  .wa-table thead,
-  .wa-item h3,
-  .wa-walk h3,
-  .wa-faq summary,
-  .wa-quote-title,
-  .wa-ways .wa-way,
-  .wa-card-title {
+  .wa-walk h3 {
     font-family: var(--font-display-stack);
     font-weight: 600;
     line-height: 1.45;
     text-wrap: balance;
   }
 
-  .wa-title {
-    margin-block-end: 3rem;
-  }
-
-  .wa-title-small {
-    margin-block-end: 2rem;
-  }
-
-  /* Two columns on the same edges as a section's heading and paragraph. */
-  .wa-pair,
   .wa-walk {
     display: grid;
     grid-template-columns: 1.12fr 1fr;
@@ -411,82 +357,6 @@
     object-fit: contain;
   }
 
-  /* The comparison. Our column is one teal panel from top to bottom. */
-  .wa-table {
-    inline-size: 100%;
-    border-collapse: collapse;
-  }
-
-  .wa-table :is(th, td) {
-    padding-block: 1.2rem;
-    padding-inline-end: 1.5rem;
-    border-block-start: 1px solid var(--web-line);
-    text-align: start;
-    vertical-align: top;
-  }
-
-  .wa-table tbody th {
-    inline-size: 22%;
-    font-weight: 600;
-  }
-
-  .wa-table thead :is(th, td) {
-    border: 0;
-    font-size: 1.375rem;
-    font-weight: 700;
-    line-height: 1.4;
-  }
-
-  .wa-table :is(th, td):last-child {
-    inline-size: 42%;
-    padding-inline: 1.75rem;
-    border-color: #3f7d7a;
-    background: var(--color-teal-700);
-    color: var(--color-paper-50);
-  }
-
-  /* The cut corner belongs to the cell's own ground, not to the cell. */
-  .wa-table thead th:last-child {
-    padding: 0;
-    background: none;
-  }
-
-  .wa-table thead th:last-child span {
-    display: block;
-    padding: 1.2rem 1.75rem;
-    background: var(--color-teal-700);
-  }
-
-  /* What the client receives. */
-  .wa-item {
-    row-gap: 0.25rem;
-    align-items: baseline;
-    padding-block: 1.5rem;
-    border-block-start: 1px solid var(--web-line);
-  }
-
-  .wa-item h3 {
-    font-size: clamp(1.35rem, 2.3vw, 2rem);
-  }
-
-  /* Cost and needs. */
-  .wa-costs {
-    row-gap: 3.5rem;
-  }
-
-  .wa-lines p {
-    max-inline-size: 36rem;
-    margin-block: 0.75rem 1.5rem;
-    color: var(--web-soft);
-    font-size: 1.125rem;
-  }
-
-  .wa-lines li {
-    padding-block: 0.95rem;
-    border-block-start: 1px solid var(--web-line);
-    font-size: 1.125rem;
-  }
-
   /* The steps, with the picture that stays while they pass. */
   .wa-see {
     position: sticky;
@@ -509,7 +379,7 @@
   }
 
   /* These pictures have an entrance of their own here, or none. */
-  .web-page :is(.wa-see, .wa-card) .rendered-art[data-art-state] {
+  .web-page .wa-see .rendered-art[data-art-state] {
     block-size: 100%;
     opacity: 1;
   }
@@ -530,196 +400,28 @@
     font-size: 1.5rem;
   }
 
-  /* Questions. */
-  .wa-faq {
-    display: grid;
-    grid-template-columns: 1fr 1.7fr;
-    gap: 2rem clamp(2rem, 4vw, 5rem);
-    align-items: start;
-  }
-
-  .wa-faq details {
-    border-block-start: 1px solid var(--web-line);
-  }
-
-  .wa-faq details:last-child {
-    border-block-end: 1px solid var(--web-line);
-  }
-
-  .wa-faq summary {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-block: 1.3rem;
-    font-size: 1.1875rem;
-    list-style: none;
-    cursor: pointer;
-  }
-
-  .wa-faq summary::-webkit-details-marker {
-    display: none;
-  }
-
-  /* A plus, and a minus while the answer is open. */
-  .wa-faq summary::after {
-    content: "";
-    flex: none;
-    inline-size: 18px;
-    block-size: 18px;
-    margin-block-start: 0.35rem;
-    background:
-      linear-gradient(var(--highlight) 0 0) 50% / 100% 2px no-repeat,
-      linear-gradient(var(--highlight) 0 0) 50% / 2px 100% no-repeat;
-  }
-
-  .wa-faq [open] > summary::after {
-    background-size:
-      100% 2px,
-      0 0;
-  }
-
-  /* The text's own colour is --ink, so the answer sets that. */
-  .wa-faq summary + div {
-    --ink: var(--web-soft);
-
-    max-inline-size: 44rem;
-    padding-block-end: 1.6rem;
-  }
-
-  /* The quote. */
-  .wa-quote {
-    align-items: end;
-  }
-
-  .wa-quote-title {
-    font-size: clamp(2.2rem, 5vw, 4.6rem);
-    font-weight: 700;
-    line-height: 1.2;
-  }
-
-  .wa-quote p {
-    max-inline-size: 36rem;
-    font-size: 1.125rem;
-  }
-
-  .wa-ways {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-block-start: 1.75rem;
-  }
-
-  /* On amber the two buttons are ink and paper. */
-  .wa-ways .wa-way {
-    --facet: 14px;
-    --facet-fill: var(--color-paper-50);
-    --facet-border: transparent;
-
-    font-size: 1.0625rem;
-    font-weight: 700;
-  }
-
-  .wa-ways .wa-way:hover {
-    --facet-fill: #ffffff;
-  }
-
-  .wa-ways .wa-way-first {
-    --facet-fill: var(--ink);
-
-    color: var(--color-paper-50);
-  }
-
-  .wa-ways .wa-way-first:hover {
-    --facet-fill: var(--color-teal-700);
-  }
-
-  /* Related work and other services. */
-  .wa-cards {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1.25rem;
-  }
-
-  .wa-cards-work {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .wa-card {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .wa-card-picture {
-    display: block;
-    overflow: hidden;
-    aspect-ratio: 4 / 3;
-    margin-block-end: 0.9rem;
-    clip-path: inset(0);
-    transition: clip-path var(--wa-short);
-  }
-
-  .wa-card-picture:empty {
-    display: none;
-  }
-
-  .wa-card-picture img {
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
-  }
-
-  .wa-card-title {
-    font-size: 1.0625rem;
-  }
-
-  .wa-card-caption {
-    color: var(--web-soft);
-    font-size: 0.9375rem;
-  }
-
-  .wa-card:hover {
-    color: var(--highlight);
-  }
-
-  .wa-card:hover .wa-card-picture {
-    clip-path: inset(3%);
-  }
-
-  /*
-   * How long things take: short at `light` and before a level is known, the
-   * full movement at `full`, nothing at `still`.
-   */
+  /* As in ../shared/answers.css: short at `light`, nothing at `still`. */
   .web-page {
-    --wa-short: 200ms;
     --wa-move: 250ms;
     --wa-after: 0ms;
     --wa-wipe: 250ms;
   }
 
   html[data-motion="full"] .web-page {
-    --wa-short: 400ms;
     --wa-move: 800ms;
     --wa-after: 35ms;
     --wa-wipe: 600ms;
   }
 
   html[data-motion="still"] .web-page {
-    --wa-short: 0ms;
     --wa-move: 0ms;
     --wa-wipe: 0ms;
   }
 
   @media (width < 56.25rem) {
     .wa-town,
-    .wa-walk,
-    .wa-faq,
-    .wa-costs,
-    .wa-quote {
+    .wa-walk {
       grid-template-columns: 1fr;
-    }
-
-    .wa-cards {
-      grid-template-columns: repeat(2, 1fr);
     }
 
     /* The picture stays over the steps. Its shadow covers what passes above
@@ -748,53 +450,6 @@
     }
   }
 
-  /* On a phone a row of the table is a group of its own. */
-  @media (width < 47.5rem) {
-    .wa-item,
-    .wa-cards-work {
-      grid-template-columns: 1fr;
-    }
-
-    .wa-table :is(tbody, tr, th, td) {
-      display: block;
-    }
-
-    .wa-table thead {
-      display: none;
-    }
-
-    .wa-table tbody tr {
-      padding-block: 1rem;
-      border-block-start: 1px solid var(--web-line);
-    }
-
-    .wa-table tbody :is(th, td),
-    .wa-table tbody td:last-child {
-      inline-size: auto;
-      padding: 0.7rem 1rem;
-      border: 0;
-    }
-
-    .wa-table tbody th {
-      padding-inline: 0;
-      font-family: var(--font-display-stack);
-      font-size: 1.1875rem;
-      font-weight: 700;
-      line-height: 1.4;
-    }
-
-    .wa-table tbody td:not(:last-child) {
-      background: var(--wa-other);
-    }
-
-    .wa-table td::before {
-      content: attr(data-name);
-      display: block;
-      font-size: 0.875rem;
-      font-weight: 600;
-    }
-  }
-
   /* Without code every kind is open, and its button is only a heading. */
   @media (scripting: none) {
     .wa-kind button {
@@ -816,8 +471,7 @@
 
   @media (forced-colors: active) {
     .wa-block,
-    .wa-floor,
-    .wa-faq summary::after {
+    .wa-floor {
       forced-color-adjust: none;
     }
   }

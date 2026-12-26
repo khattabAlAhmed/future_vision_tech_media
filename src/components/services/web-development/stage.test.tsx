@@ -10,7 +10,7 @@ import { serviceNode } from "@/lib/seo/json-ld";
 import { fullTitle } from "@/lib/seo/metadata";
 
 import type { ServicePageProps } from "../types";
-import { bareService, pageProps } from "./fixture";
+import { bareService, pageProps } from "../shared/fixture";
 import { PageStateProvider } from "./page-state-provider";
 import { stageLayers } from "./pose";
 import { searchData } from "./search-data";

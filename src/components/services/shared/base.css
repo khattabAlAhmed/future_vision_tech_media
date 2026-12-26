@@ -1,0 +1,117 @@
+/*
+ * What the main service pages share (spec 0023): their values, their column
+ * and their headings. Import it first in a page's shell, the client module it
+ * loads lazily, never in a server file, or every service page would download
+ * it (main-pages.ts).
+ *
+ * Buttons come from src/components/ui (`Button`, or `buttonStyles` in client
+ * parts). A cut corner is always at the top, on the side where lines end.
+ */
+@layer components {
+  /* The pages' few own values. Everything else is a site token. */
+  .web-page,
+  .web-page [data-tone="dark"] {
+    /* Secondary text, 9:1 on the page: a little stronger than --ink-muted. */
+    --web-soft: var(--color-slate-300);
+    /* Quiet rules and frames, between the site's two line colours. */
+    --web-line: #35524f;
+  }
+
+  :root[data-theme="light"] .web-page,
+  .web-page [data-tone="light"] {
+    --web-soft: var(--color-slate-900);
+    --web-line: #c9c2b5;
+  }
+
+  .web-page {
+    /* Polished brass, lit from above. */
+    --web-brass: linear-gradient(
+      180deg,
+      #7a5320,
+      #f6cf8a 34%,
+      #d59a47 56%,
+      #5d3d14
+    );
+    --web-section: clamp(4.5rem, 9vw, 8.5rem);
+  }
+
+  /* The page's column, on the same edges as the header and the footer. */
+  .web-wrap {
+    inline-size: 100%;
+    max-inline-size: var(--container-site);
+    margin-inline: auto;
+    padding-inline: var(--spacing-gutter);
+  }
+
+  /* The room above and below a section. */
+  .web-section {
+    padding-block: var(--web-section);
+  }
+
+  /* A section's heading with its one paragraph beside it. */
+  .web-head {
+    display: grid;
+    grid-template-columns: 1.12fr 1fr;
+    gap: 1rem clamp(2rem, 4vw, 5rem);
+    align-items: end;
+    margin-block-end: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  .web-head > p {
+    max-inline-size: 36rem;
+    color: var(--web-soft);
+    font-size: 1.125rem;
+    line-height: 1.75;
+    text-wrap: pretty;
+  }
+
+  /* The size of a section heading, whatever its level. */
+  .web-h2,
+  .web-h2-small {
+    font-family: var(--font-display-stack);
+    font-size: clamp(1.8rem, 3.5vw, 3.1rem);
+    font-weight: 700;
+    line-height: 1.28;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  /* The second heading of a section that has two. */
+  .web-h2-small {
+    font-size: clamp(1.6rem, 2.6vw, 2.3rem);
+  }
+
+  /* The heading of one item in a list. */
+  .web-h3 {
+    font-family: var(--font-display-stack);
+    font-size: 1.1875rem;
+    font-weight: 600;
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+
+  /*
+   * The cut corner. Set --web-cut on the element for another size. The points
+   * read --motion-dir (globals.css), so a part with a `dir` of its own, such
+   * as the small page in the other language, cuts its own side.
+   */
+  .web-cut {
+    --cut-end: calc((1 + var(--motion-dir)) / 2 * var(--web-cut, 22px));
+    --cut-start: calc((1 - var(--motion-dir)) / 2 * var(--web-cut, 22px));
+
+    clip-path: polygon(
+      var(--cut-start) 0,
+      calc(100% - var(--cut-end)) 0,
+      100% var(--cut-end),
+      100% 100%,
+      0 100%,
+      0 var(--cut-start)
+    );
+  }
+
+  @media (width < 56.25rem) {
+    .web-head {
+      grid-template-columns: 1fr;
+    }
+  }
+}

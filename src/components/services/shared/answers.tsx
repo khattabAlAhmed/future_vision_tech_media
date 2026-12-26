@@ -16,11 +16,10 @@ import { Questions } from "./questions";
 import { Quote } from "./quote";
 import { Receive } from "./receive";
 import { OtherServices, RelatedWork } from "./related";
-import { Steps } from "./steps";
-import type { WebWords } from "./words";
+import type { AnswersWords } from "./words";
 
 /**
- * What a client asks before choosing (AC-W13): the comparison, what they
+ * What a client asks before choosing (spec 0023): the comparison, what they
  * receive, cost and needs, the steps, related work, questions, the quote and
  * the other services. A part with no content is left out, heading included.
  */
@@ -30,9 +29,18 @@ export function Answers({
   edition,
   locale,
   words,
+  steps,
+  elsewhere,
+  grounds,
   before,
 }: ServicePageProps & {
-  words: Pick<WebWords, AnswerName>;
+  words: AnswersWords;
+  /** The steps are drawn by each page in its own way. Shown when it has any. */
+  steps: (ground: SectionGround) => ReactNode;
+  /** Answers the page already shows in a section of its own. */
+  elsewhere?: readonly AnswerName[];
+  /** The ground of an answer, where this page wants another. */
+  grounds?: Partial<Record<AnswerName, SectionGround>>;
   /** The ground of the section above. */
   before: SectionGround;
 }) {
@@ -63,9 +71,7 @@ export function Answers({
         words={words.cost}
       />
     ),
-    steps: (ground) => (
-      <Steps steps={service.process} ground={ground} words={words.steps} />
-    ),
+    steps,
     work: (ground) => (
       <RelatedWork
         work={service.relatedWork}
@@ -99,7 +105,10 @@ export function Answers({
     ),
   };
 
-  return groundsFor(answersOf(service, contact), before).map(
-    ({ name, ground }) => <Fragment key={name}>{show[name](ground)}</Fragment>,
+  const names = answersOf(service, contact).filter(
+    (name) => !elsewhere?.includes(name),
   );
+  return groundsFor(names, before, grounds).map(({ name, ground }) => (
+    <Fragment key={name}>{show[name](ground)}</Fragment>
+  ));
 }

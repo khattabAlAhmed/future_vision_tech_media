@@ -4,7 +4,7 @@ import { AnswerSection } from "./answer-section";
 import type { SectionGround } from "./answers-order";
 import type { ReceiveWords } from "./words";
 
-/** What the client has in hand at the end (AC-W13). */
+/** What the client has in hand at the end. */
 export function Receive({
   items,
   ground,

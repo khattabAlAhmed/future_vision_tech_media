@@ -9,7 +9,7 @@ import { editionPath } from "@/lib/i18n/paths";
 import { getSiteUrl } from "@/lib/site-url";
 
 import type { ServicePageProps } from "../types";
-import { quoteHref } from "./answers-order";
+import { quoteHref } from "../shared/answers-order";
 import { FirstFront, FrontCopy, Shadow } from "./front";
 import { GroundField, Headline, HeadlineField, StageLive } from "./gate";
 import { headlineLimit } from "./page-state";

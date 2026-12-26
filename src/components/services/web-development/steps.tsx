@@ -2,10 +2,10 @@ import { RenderedArt } from "@/components/brand/art/rendered-art";
 import { stageFor } from "@/components/brand/diagrams/process-art";
 import type { WorldStep } from "@/components/worlds/types";
 
-import { AnswerSection } from "./answer-section";
-import type { SectionGround } from "./answers-order";
+import { AnswerSection } from "../shared/answer-section";
+import type { SectionGround } from "../shared/answers-order";
 import { StepsLive } from "./gate";
-import type { StepsWords } from "./words";
+import type { StepsWords } from "../shared/words";
 
 const sizes =
   "(min-width: 88rem) 41rem, (min-width: 56.25rem) 48vw, calc(100vw - 2rem)";

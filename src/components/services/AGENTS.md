@@ -3,19 +3,20 @@
 A page made for one service, built around one small working example. A service without one keeps the shared page of its side (`src/components/worlds/`). All of them answer on the same route, `/services/<slug>`, and that one fact is behind most rules here.
 
 - `types.ts`: `ServicePageProps`, all that a page gets. `main-pages.ts`: which page a name shows, or null for the shared one.
+- `shared/`: what every main page uses. `base.css` (values, column, headings, the cut corner), `answers.css` and `answers.tsx` (the sections a page ends with, in the order and on the grounds of `answers-order.ts`), and for the tests `fixture.ts`, `outline.ts` and `weigh.ts`. A page passes its own `steps`, may show an answer `elsewhere`, and may want other `grounds`.
 - `web-development/`: the first page, and the one to copy from. Its spec is [0023.1](../../../docs/specs/0023-main-service-pages/0001-web-development.md).
 
 ## The one door
 
 - **`gate.tsx` is the only way to a page's styles and client code.** It is a client file that holds nothing but `dynamic(() => import(...))`. A static import of CSS, or of a `"use client"` file, from a server file would send it to every service page. `main-pages.test.ts` follows the imports and fails; fix the import, not the test.
 - `import()` in a server file splits nothing. Never use `ssr: false`: the text must be in the HTML.
-- `page-shell.tsx` imports all the page's CSS, in order, and everything else stands inside it. Rules live in `@layer components`, with a prefix for each part (`ws-`, `ww-`, `wa-`). The site's `[data-tone]` tokens are outside every layer, so they win over yours.
+- `page-shell.tsx` imports all the page's CSS, `../shared/base.css` and `../shared/answers.css` first, and everything else stands inside it, in a `.web-page`. Rules live in `@layer components`, with a prefix for each part (`ws-`, `ww-`, `wa-`). The site's `[data-tone]` tokens are outside every layer, so they win over yours.
 
 ## Words and content
 
 - What an editor would change comes from the dashboard, through `service`. Words of a control or an example live in `words.ts`, one record for both languages.
 - **Only the page file reads `words.ts` and `sample.ts`.** Every other file imports their types and gets its words as props, or the browser downloads both languages. `words.test.ts` checks it.
-- A part with no content is left out with its heading. Add a section in `answers-order.ts`: it decides which answers show and gives each a ground that never repeats the one before.
+- A part with no content is left out with its heading. `shared/answers-order.ts` decides which answers show and gives each a ground that never repeats the one before.
 - The quote section is not there when site settings has neither WhatsApp nor email. Any button that leads to it takes its address from `quoteHref()`, never `#quote` by hand.
 
 ## Without code, and with less motion
@@ -26,7 +27,7 @@ A page made for one service, built around one small working example. A service w
 
 ## Weight
 
-30 KB of code and 12 KB of styles for a page, compressed. `weight.test.ts` builds what the gate loads and adds it up. No new package, and no GSAP.
+30 KB of code and 12 KB of styles for a page, compressed. `shared/weigh.ts` builds what the gate loads and adds it up, the shared part included. No new package, and no GSAP.
 
 ## How to add a page
 

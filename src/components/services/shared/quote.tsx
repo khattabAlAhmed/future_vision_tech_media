@@ -6,7 +6,7 @@ import { AnswerSection } from "./answer-section";
 import { contactWays, type SectionGround } from "./answers-order";
 import type { QuoteWords } from "./words";
 
-/** WhatsApp first and email second, the service named in both (AC-W13). */
+/** WhatsApp first and email second, the service named in both. */
 export function Quote({
   contact,
   message,

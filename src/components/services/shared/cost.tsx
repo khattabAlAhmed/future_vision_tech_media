@@ -30,7 +30,7 @@ function Lines({
   );
 }
 
-/** What the cost depends on, and what we need from the client (AC-W13). */
+/** What the cost depends on, and what we need from the client. */
 export function Cost({
   factors,
   needs,

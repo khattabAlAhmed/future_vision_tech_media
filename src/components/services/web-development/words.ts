@@ -1,5 +1,6 @@
 import { localeNames, type Locale } from "@/lib/i18n/editions";
 
+import type { AnswersWords, Note } from "../shared/words";
 import type { StageLayer } from "./pose";
 import type { SampleSize, SampleTheme } from "./sample-parts";
 import type { Technology } from "./technologies";
@@ -12,12 +13,6 @@ import type { Technology } from "./technologies";
 // Server components only: a client component takes its section's words as props
 // and imports nothing from here but types, so a visitor never downloads the
 // other language. `words.test.ts` checks that.
-
-/** A name and one line about it. */
-export interface Note {
-  title: string;
-  text: string;
-}
 
 /** The picture's three grounds, in the order of `Ground` in page-state.ts. */
 export type GroundNames = readonly [string, string, string];
@@ -127,56 +122,12 @@ export interface KindsWords {
   textFor: Readonly<Record<number, string>>;
 }
 
-export interface CompareWords {
-  title: string;
-}
-
-export interface ReceiveWords {
-  title: string;
-}
-
-export interface CostWords {
-  cost: Note;
-  needs: Note;
-}
-
-export interface StepsWords {
-  title: string;
-}
-
-export interface WorkWords {
-  title: string;
-}
-
-export interface FaqWords {
-  title: string;
-}
-
-export interface QuoteWords {
-  title: string;
-  text: string;
-  whatsapp: string;
-  email: string;
-}
-
-export interface OthersWords {
-  title: string;
-}
-
-export interface WebWords {
+export interface WebWords extends AnswersWords {
   stage: StageWords;
   editor: EditorWords;
   speed: SpeedWords;
   why: WhyWords;
   kinds: KindsWords;
-  compare: CompareWords;
-  receive: ReceiveWords;
-  cost: CostWords;
-  steps: StepsWords;
-  work: WorkWords;
-  faq: FaqWords;
-  quote: QuoteWords;
-  others: OthersWords;
 }
 
 const grounds = {

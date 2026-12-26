@@ -5,7 +5,8 @@ import { describe, expect, it, vi } from "vitest";
 import { editionKeys, editions } from "@/lib/i18n/editions";
 
 import type { ServicePageProps } from "../types";
-import { bareService, fullService, pageProps } from "./fixture";
+import { bareService, fullService, pageProps } from "../shared/fixture";
+import { idsIn, outlineFaults } from "../shared/outline";
 
 // The whole page as the server sends it (spec 0023.1, AC-W15).
 
@@ -36,19 +37,6 @@ async function render(props?: Partial<ServicePageProps>): Promise<string> {
   return new Response(prelude).text();
 }
 
-const all = (html: string, pattern: RegExp) =>
-  [...html.matchAll(pattern)].map((match) => match[1] ?? "");
-
-/** Every id the page has, and every id one part names in another. */
-const idsIn = (html: string) => all(html, /\sid="([^"]+)"/g);
-const namedIn = (html: string) =>
-  all(
-    html,
-    /\s(?:aria-labelledby|aria-describedby|aria-controls|for)="([^"]+)"/g,
-  )
-    .flatMap((ids) => ids.split(" "))
-    .concat(all(html, /href="#([^"]+)"/g));
-
 const pages: [string, Partial<ServicePageProps>][] = [
   ...editionKeys.map((edition): [string, Partial<ServicePageProps>] => [
     `the full page on ${edition}`,
@@ -59,31 +47,9 @@ const pages: [string, Partial<ServicePageProps>][] = [
 ];
 
 describe.each(pages)("%s", (_, props) => {
-  // covers: AC-4, AC-W15 (spec 0023.1)
-  it("has one h1 and headings that skip no level", async () => {
-    const levels = all(await render(props), /<h([1-6])[\s>]/g).map(Number);
-    expect(levels[0]).toBe(1);
-    expect(levels.filter((level) => level === 1)).toHaveLength(1);
-    const jumps = levels.filter((level, i) => level > (levels[i - 1] ?? 0) + 1);
-    expect(jumps).toEqual([]);
-  });
-
-  // covers: AC-W13, AC-W15
-  it("has every id once, and names or links to none that is missing", async () => {
-    const html = await render(props);
-    const ids = idsIn(html);
-    expect(ids).toEqual([...new Set(ids)]);
-    expect(namedIn(html).filter((id) => !ids.includes(id))).toEqual([]);
-  });
-
-  // covers: AC-W15
-  it("names every section, and leaves the main landmark to the route", async () => {
-    const html = await render(props);
-    const sections = all(html, /<section([^>]*)>/g);
-    expect(sections.length).toBeGreaterThan(3);
-    for (const attributes of sections)
-      expect(attributes).toMatch(/aria-label(ledby)?="[^"]+"/);
-    expect(html).not.toMatch(/<main[\s>]/);
+  // covers: AC-4, AC-W13, AC-W15 (spec 0023.1)
+  it("has a sound outline, every id once and every section named", async () => {
+    expect(outlineFaults(await render(props))).toEqual([]);
   });
 });
 

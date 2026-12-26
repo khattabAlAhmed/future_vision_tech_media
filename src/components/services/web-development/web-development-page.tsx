@@ -1,13 +1,14 @@
 import { editions } from "@/lib/i18n/editions";
 
+import { Answers } from "../shared/answers";
 import type { ServicePageProps } from "../types";
-import { Answers } from "./answers";
 import { Editor } from "./editor";
 import { PageShell } from "./gate";
 import { hasKinds, Kinds } from "./kinds";
 import { samples } from "./sample";
 import { Speed } from "./speed";
 import { Stage } from "./stage";
+import { Steps } from "./steps";
 import { Why } from "./why";
 import { webWords } from "./words";
 
@@ -41,6 +42,9 @@ export function WebDevelopmentPage(props: ServicePageProps) {
       <Answers
         {...props}
         words={words}
+        steps={(ground) => (
+          <Steps steps={service.process} ground={ground} words={words.steps} />
+        )}
         before={hasKinds(service.kinds) ? "raised" : "base"}
       />
     </PageShell>

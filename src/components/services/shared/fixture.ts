@@ -1,7 +1,9 @@
 import type { WorldServicePage } from "@/components/worlds/service-parts";
-import type { ServicePageProps } from "../types";
 
-// For the tests only: a service that fills every part of the page, and one
+import type { ServicePageProps } from "../types";
+import type { AnswersWords } from "./words";
+
+// For the tests of every main page: a service that fills every part of the page, and one
 // that has nothing but its title and summary.
 
 const step = (name: string) => ({
@@ -116,3 +118,17 @@ export const pageProps = (
   locale: "en",
   ...props,
 });
+
+const title = (name: string) => ({ title: `The ${name} heading` });
+const note = (name: string) => ({ ...title(name), text: `About ${name}` });
+
+export const answersWords: AnswersWords = {
+  compare: title("comparison"),
+  receive: title("receive"),
+  cost: { cost: note("cost"), needs: note("needs") },
+  steps: title("steps"),
+  work: title("work"),
+  faq: title("questions"),
+  quote: { ...note("quote"), whatsapp: "WhatsApp", email: "Email" },
+  others: title("others"),
+};
