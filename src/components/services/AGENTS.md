@@ -6,7 +6,8 @@ A page made for one service, built around one small working example. A service w
 - `shared/`: what every main page uses. `base.css` (values, column, headings, the cut corner), `answers.css` and `answers.tsx` (the sections a page ends with, in the order and on the grounds of `answers-order.ts`), and for the tests `fixture.ts`, `outline.ts` and `weigh.ts`. A page passes its own `steps`, may show an answer `elsewhere`, and may want other `grounds`.
 - `web-development/`: the first page, and the one to copy from. Its spec is [0023.1](../../../docs/specs/0023-main-service-pages/0001-web-development.md).
 - `online-stores/` ([0023.2](../../../docs/specs/0023-main-service-pages/0002-online-stores.md)) and `mobile-apps/` ([0023.3](../../../docs/specs/0023-main-service-pages/0003-mobile-apps.md)): each has one reducer for its example, tested without a browser.
-- `<page>/pictures.ts`: the page's pictures, their sizes and weights. `npm run art:web`, `art:store` and `art:apps` make the files from it. Node runs these lists, so they import each other with `.ts`.
+- `ai-agents/` ([0023.4](../../../docs/specs/0023-main-service-pages/0004-ai-agents.md)): no message leaves the page and no AI service is called. `custom-systems/` ([0023.5](../../../docs/specs/0023-main-service-pages/0005-custom-systems.md)): its sheet makes a real WhatsApp or email link from the visitor's choices (`request.ts`).
+- `<page>/pictures.ts`: the page's pictures, their sizes and weights. `npm run art:web`, `art:store`, `art:apps`, `art:agents` and `art:systems` make the files from it. Node runs these lists, so they import each other with `.ts`.
 
 ## The one door
 

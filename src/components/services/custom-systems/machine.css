@@ -1,0 +1,2067 @@
+/*
+ * The first screen of the Custom systems page (spec 0023.5): the words and the
+ * switches, and beside them the machine. The machine is a thing of its own, so
+ * its colours stay in both themes. Where its bays, its parts and its lock are
+ * comes from geometry.ts, in a style of its own. Below 80rem the machine is the
+ * tall one, as there.
+ */
+@layer components {
+  .web-page {
+    /* The shadow the machine stands on. */
+    --cs-under: #061112;
+    --cs-lit: #ffd58d;
+  }
+
+  :root[data-theme="light"] .web-page {
+    --cs-under: #6f675a;
+  }
+
+  /* What is set in the display face, whatever its size. */
+  .cs-stage :is(h1, h2, h3),
+  .cs-parts b,
+  .cs-say,
+  .cs-add b,
+  .cs-count,
+  .cs-tubes b,
+  .cs-tills .cs-drum,
+  .cs-total b,
+  .cs-wire,
+  .cs-blind b,
+  .cs-go,
+  .cs-print,
+  .cs-paper :is(a, button),
+  .cs-how li,
+  .cs-clean .cs-hd,
+  .cs-clean [data-column="0"],
+  .cs-record :is(h3, b),
+  .cs-tally,
+  .cs-fields tbody th,
+  .cs-links h3,
+  .cs-steps :is(h3, li > b) {
+    font-family: var(--font-display-stack);
+    font-weight: 600;
+  }
+
+  .cs-stage :is(h1, h2, h3),
+  .cs-record h3,
+  .cs-links h3,
+  .cs-steps h3 {
+    text-wrap: balance;
+  }
+
+  .cs-stage button,
+  .cs-stage label {
+    cursor: pointer;
+  }
+
+  /* A control that is drawn by what stands beside it. */
+  .cs-stage label input,
+  .cs-roller input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    cursor: pointer;
+    opacity: 0;
+  }
+
+  /* ------------------------------------------------ the words and switches */
+
+  .cs-stage {
+    container-type: inline-size;
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    text-wrap: pretty;
+  }
+
+  .cs-grid {
+    display: grid;
+    grid-template:
+      "words floor" auto
+      "setup floor" auto
+      "parts floor" auto / clamp(20.5rem, 35.6vw - 8rem, 27.5rem)
+      minmax(0, 1fr);
+    align-content: center;
+    column-gap: clamp(1.25rem, 2.1vw, 2.75rem);
+    min-block-size: clamp(760px, 100svh - var(--header-h), 1040px);
+    padding-block: 1.5rem 1.35rem;
+    padding-inline: max(
+        var(--spacing-gutter),
+        (100cqi - var(--container-site)) / 2 + var(--spacing-gutter)
+      )
+      clamp(1rem, 1.6vw, 1.75rem);
+  }
+
+  .cs-words {
+    grid-area: words;
+    margin-block-end: clamp(1.4rem, 4svh, 3.25rem);
+  }
+
+  .cs-path {
+    margin-block: -0.6rem -0.5rem;
+    color: var(--web-soft);
+    font-size: 0.9375rem;
+  }
+
+  .cs-path ol {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.6rem;
+  }
+
+  .cs-path li + li::before {
+    content: "/";
+    margin-inline-end: 0.6rem;
+    color: var(--link);
+  }
+
+  .cs-path a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    /* A short word is still wide enough for a finger, and stays in its place. */
+    padding-inline: 0.5rem;
+    margin-inline: -0.5rem;
+    text-underline-offset: 0.25em;
+  }
+
+  .cs-path a:is(:hover, [aria-current]) {
+    color: var(--ink);
+  }
+
+  .cs-path a:hover {
+    text-decoration: underline;
+  }
+
+  .cs-stage h1 {
+    margin-block: 0.55rem 0.8rem;
+    font-size: clamp(2.5rem, 3.5vw, 3.75rem);
+    font-weight: 700;
+    line-height: 1.17;
+  }
+
+  [dir="ltr"] .cs-stage h1 {
+    margin-block-start: 0.5rem;
+    font-size: clamp(2.4rem, 4.4vw - 1.06rem, 3.4rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+
+  .cs-lead {
+    line-height: 1.68;
+  }
+
+  [dir="ltr"] .cs-lead {
+    line-height: 1.6;
+  }
+
+  .cs-words .btn {
+    --facet: 14px;
+
+    min-block-size: 44px;
+    padding: 1.05rem 2rem;
+    margin-block-start: 1.1rem;
+    font-family: var(--font-display-stack);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .cs-setup {
+    grid-area: setup;
+  }
+
+  .cs-setup h2 {
+    margin-block-end: 0.7rem;
+    font-size: 1.25rem;
+    line-height: 1.45;
+  }
+
+  [dir="ltr"] .cs-setup h2 {
+    font-size: clamp(1rem, 1.18vw, 1.25rem);
+  }
+
+  /* Four solid keys. The chosen one stays down, as on a tape recorder. */
+  .cs-keys {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3px;
+    padding: 5px 5px 7px;
+    background: #061112;
+  }
+
+  .cs-keys label {
+    position: relative;
+  }
+
+  .cs-keys span {
+    display: grid;
+    place-items: center;
+    block-size: 44px;
+    padding-inline: 0.25rem;
+    border-block-end: 7px solid #b9ae98;
+    background: var(--color-paper-50);
+    color: var(--color-ink-950);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    transition:
+      transform 0.12s,
+      border-width 0.12s,
+      background 0.12s;
+  }
+
+  .cs-keys label:hover span {
+    background: #fff;
+  }
+
+  .cs-keys label :checked + span {
+    block-size: 41px;
+    border-block-end: 2px solid #2b7a76;
+    background: var(--color-turquoise-400);
+    transform: translateY(3px);
+  }
+
+  .cs-keys :focus-visible + span {
+    outline: 3px solid var(--color-teal-700);
+    outline-offset: -5px;
+  }
+
+  /* Seven parts, each with a brass switch in the part's colour. */
+  .cs-parts {
+    grid-area: parts;
+    display: grid;
+    margin-block-start: 0.85rem;
+  }
+
+  .cs-parts label {
+    position: relative;
+    display: grid;
+    grid-template-columns: 50px minmax(5.6rem, auto) 1fr;
+    column-gap: 0.85rem;
+    align-items: center;
+    min-block-size: 38px;
+    border-block-start: 1px solid var(--web-line);
+    line-height: 1.3;
+  }
+
+  .cs-parts label:last-child {
+    border-block-end: 1px solid var(--web-line);
+  }
+
+  .cs-parts b {
+    min-inline-size: 6.6rem;
+    font-size: 0.9375rem;
+  }
+
+  .cs-parts span {
+    color: var(--web-soft);
+    font-size: 0.875rem;
+  }
+
+  .cs-parts i {
+    position: relative;
+    block-size: 26px;
+    border: 3px solid;
+    border-color: #f6cf8a #a4702c #7a5320 #d59a47;
+    border-radius: 4px;
+    background: #061112;
+    box-shadow:
+      0 0 0 1px #4a300d,
+      inset 0 3px #000;
+  }
+
+  .cs-parts i::before {
+    content: "";
+    position: absolute;
+    inset-block: 1px;
+    inset-inline-start: 1px;
+    inline-size: 21px;
+    border-block-end: 4px solid #2c4443;
+    border-radius: 2px;
+    background: linear-gradient(#ffffff59 0 2px, #0000 2px), #54706e;
+    transition: translate 0.16s cubic-bezier(0.3, 0.9, 0.4, 1.1);
+  }
+
+  .cs-parts :checked + i::before {
+    border-block-end-color: color-mix(in srgb, var(--c) 58%, #1a0f00);
+    background: linear-gradient(#ffffff99 0 2px, #0000 2px), var(--c);
+    translate: calc(var(--motion-dir) * 21px);
+  }
+
+  .cs-parts label:hover b {
+    color: var(--highlight);
+  }
+
+  .cs-parts label:has(:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+
+  [data-color="turquoise"] {
+    --c: #5ec6d0;
+  }
+  [data-color="cream"] {
+    --c: #f5f3ef;
+  }
+  [data-color="amber"] {
+    --c: #f2a541;
+  }
+  [data-color="ink"] {
+    --c: #9fb4b1;
+  }
+  [data-color="coral"] {
+    --c: #ff7a59;
+  }
+  [data-color="teal"] {
+    --c: #3f9a95;
+  }
+  [data-color="strip"] {
+    --c: #ffd58d;
+  }
+
+  /* ----------------------------------------------- the machine and its bays */
+
+  .cs-floor {
+    grid-area: floor;
+    display: grid;
+    align-self: center;
+    justify-items: center;
+    row-gap: clamp(1rem, 2.4svh, 1.75rem);
+  }
+
+  .cs-mach {
+    position: relative;
+    container: cs-mach / inline-size;
+    inline-size: min(
+      100%,
+      1060px,
+      (max(760px, 100svh - var(--header-h)) - 140px) * 1.4545
+    );
+  }
+
+  .cs-mach > *,
+  .cs-bay,
+  .cs-part,
+  .cs-part > *,
+  .cs-in,
+  .cs-sleep {
+    position: absolute;
+  }
+
+  .cs-body,
+  .cs-bays,
+  .cs-add,
+  .cs-in,
+  .cs-sleep,
+  .cs-glow,
+  .cs-fly {
+    inset: 0;
+  }
+
+  .cs-body img,
+  .cs-skin img {
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 100%;
+  }
+
+  .cs-ground {
+    inset: auto 1% calc(var(--feet) - 2.4cqw);
+    block-size: 5.4cqw;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      var(--cs-under),
+      color-mix(in srgb, var(--cs-under) 45%, #0000) 55%,
+      #0000
+    );
+    opacity: 0.75;
+  }
+
+  /* The bay that a part goes into or comes out of. */
+  .cs-bay[data-up] {
+    z-index: 4;
+  }
+
+  .cs-add {
+    position: absolute;
+    inline-size: 100%;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    color: #b9c7c5;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  .cs-add b {
+    font-size: clamp(1rem, 2cqw, 1.25rem);
+  }
+
+  .cs-add span {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(50% + 1rem);
+    color: var(--cs-lit);
+    font-weight: 600;
+  }
+
+  .cs-add::before {
+    content: "";
+    position: absolute;
+    inset: 3%;
+    border: 2px solid var(--color-amber-400);
+    border-radius: 10px;
+  }
+
+  .cs-add span,
+  .cs-add::before,
+  .cs-off {
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .cs-add:is(:hover, :focus-visible) {
+    color: #fff;
+  }
+
+  .cs-add:is(:hover, :focus-visible) :is(span, b),
+  .cs-add:is(:hover, :focus-visible)::before {
+    opacity: 1;
+  }
+
+  .cs-bay[data-full] .cs-add {
+    visibility: hidden;
+  }
+
+  /* The long bay has its contacts in the middle, so its name is at the start. */
+  .cs-bay[data-part="alerts"] .cs-add {
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    gap: 1rem;
+    padding-inline-start: 7cqw;
+  }
+
+  .cs-bay[data-part="alerts"] .cs-add span {
+    position: static;
+    order: 1;
+  }
+
+  /* -------------------------------------------------------- a part in a bay */
+
+  .cs-part {
+    z-index: 1;
+    color: var(--color-ink-950);
+  }
+
+  .cs-rim {
+    border: solid #0000;
+  }
+
+  .cs-bar {
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-inline: 0.15rem;
+    font-size: 0.8125rem;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  :is([data-color="ink"], [data-color="strip"]) .cs-bar {
+    color: var(--color-paper-50);
+  }
+
+  [data-color="teal"] .cs-bar {
+    color: #fff;
+  }
+
+  .cs-off {
+    position: relative;
+    font-weight: 600;
+  }
+
+  /* As large as a finger. */
+  .cs-off::before {
+    content: "";
+    position: absolute;
+    inset: -16px -12px;
+  }
+
+  .cs-off span:first-child {
+    border-block-end: 1px solid;
+  }
+
+  .cs-part:hover .cs-off,
+  .cs-off:focus-visible {
+    opacity: 1;
+  }
+
+  .cs-off:focus-visible {
+    outline-color: currentColor;
+    outline-offset: 3px;
+  }
+
+  .cs-screen {
+    container-type: size;
+    overflow: clip;
+    border-radius: 3.5% / 5%;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .cs-sleep {
+    background: #0b1a1c;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* The old content is still before the new one (run-engine.ts). */
+  .cs-in[data-away] {
+    visibility: hidden;
+  }
+
+  .cs-glow {
+    z-index: 2;
+    border-radius: 4% / 6%;
+    box-shadow:
+      inset 0 0 0 3px #fff3d6,
+      inset 0 0 26px 6px var(--cs-lit);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* The one entrance: the first parts stand a little out and sink in. */
+  html[data-motion="full"] .cs-bays[data-fresh] .cs-part {
+    animation: cs-settle 0.46s 0.26s backwards;
+  }
+
+  html[data-motion="full"] .cs-bays[data-fresh] :nth-child(2) > .cs-part {
+    animation-delay: 0.45s;
+  }
+
+  html[data-motion="full"] .cs-bays[data-fresh] :nth-child(4) > .cs-part {
+    animation-delay: 0.64s;
+  }
+
+  @keyframes cs-settle {
+    from {
+      transform: translateY(-13%) scale(1.13);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.6);
+    }
+    55% {
+      transform: scale(1.01);
+      animation-timing-function: ease-out;
+    }
+    74% {
+      transform: scale(0.975);
+      animation-timing-function: ease-in-out;
+    }
+  }
+
+  /* --------------------------------------------------- the day, and the time */
+
+  .cs-times {
+    --tc: 52px;
+
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(#d3ecef 0 0) calc((1 - var(--motion-dir)) * 50%)
+      0 / var(--tc) 100% no-repeat;
+  }
+
+  .cs-times[data-days] {
+    --tc: 72px;
+  }
+
+  .cs-times li {
+    display: grid;
+    flex: 1;
+    grid-template-columns: var(--tc) auto 1fr;
+    align-items: center;
+    min-block-size: 0;
+  }
+
+  .cs-times li:not(.cs-hand) + li:not(.cs-hand) {
+    border-block-start: 1px solid #cfdcd9;
+  }
+
+  .cs-when {
+    padding-inline-start: 9px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .cs-times b {
+    padding-inline-start: 8px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .cs-kind {
+    padding-inline: 5px 8px;
+    color: #40595a;
+    font-size: 13px;
+    line-height: 1.2;
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  .cs-times [data-at="past"] {
+    color: #566967;
+  }
+
+  .cs-times [data-at="past"] :is(b, .cs-when) {
+    font-weight: 400;
+  }
+
+  .cs-times .cs-hand {
+    position: relative;
+    display: flex;
+    flex: none;
+    justify-content: end;
+    block-size: 19px;
+  }
+
+  .cs-hand::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0 8px;
+    top: 7px;
+    block-size: 4px;
+    background: linear-gradient(#f6cf8a, #b27a31 50%, #5d3d14);
+  }
+
+  .cs-hand::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: calc(var(--tc) - 8px);
+    top: 1px;
+    inline-size: 16px;
+    block-size: 16px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 35% 30%,
+      #fff0c9,
+      #d59a47 42%,
+      #6a4718 90%
+    );
+  }
+
+  .cs-hand span {
+    position: relative;
+    padding-inline: 9px;
+    background: #6a4718;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 19px;
+  }
+
+  /* ----------------------------------------- a counter, and the card index */
+
+  .cs-drum {
+    --high: 1.15em;
+
+    display: inline-flex;
+    direction: ltr;
+  }
+
+  .cs-drum :is(i, u) {
+    display: block;
+    block-size: var(--high);
+    font-style: normal;
+    line-height: var(--high);
+    text-decoration: none;
+  }
+
+  .cs-drum i {
+    overflow: clip;
+  }
+
+  .cs-drum b {
+    display: block;
+    font-weight: inherit;
+    transform: translateY(calc(var(--d) * -1 * var(--high)));
+  }
+
+  .cs-drum u {
+    min-inline-size: 0.62em;
+    text-align: center;
+  }
+
+  .cs-count {
+    position: absolute;
+    z-index: 1;
+    top: -2px;
+    inset-inline-start: 10px;
+    color: var(--color-teal-700);
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  /* Each card's tab carries its name. The card in front is whole. */
+  .cs-deck {
+    position: absolute;
+    inset: 5px 8px 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    overflow: clip;
+  }
+
+  .cs-deck li {
+    --t: #5ec6d0;
+
+    position: relative;
+    display: flex;
+    flex: 0 1 30px;
+    flex-direction: column;
+    min-block-size: 0;
+    white-space: nowrap;
+  }
+
+  .cs-deck li:nth-child(2) {
+    --t: #f2a541;
+  }
+
+  .cs-deck li:nth-child(3) {
+    --t: #ff7a59;
+  }
+
+  .cs-deck li:last-child {
+    flex-basis: 54px;
+  }
+
+  .cs-deck li::before {
+    content: "";
+    position: absolute;
+    inset: 20px 0 -30px;
+    border: 1px solid #b3a37f;
+    border-block-start: 3px solid var(--t);
+    border-radius: 3px 3px 0 0;
+    background: #fffdf8;
+    box-shadow: 0 -2px 3px #0e1f211f;
+  }
+
+  .cs-deck b {
+    position: relative;
+    flex: none;
+    align-self: end;
+    block-size: 21px;
+    padding-inline: 9px;
+    margin-inline: 6px;
+    border: 1px solid #0e1f2140;
+    border-block-end: 0;
+    border-radius: 4px 4px 0 0;
+    background: var(--t);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 20px;
+  }
+
+  .cs-deck li:nth-child(2) b {
+    align-self: center;
+  }
+
+  .cs-deck li:nth-child(3) b {
+    align-self: start;
+  }
+
+  .cs-deck span {
+    display: none;
+  }
+
+  .cs-deck li:last-child > span {
+    position: relative;
+    display: block;
+    flex: 1;
+    align-content: center;
+    min-block-size: 0;
+    padding: 2px 11px 0;
+    color: #26403f;
+  }
+
+  /* ----------------------------------------------- what is left, and money */
+
+  .cs-tubes {
+    position: absolute;
+    inset: 7px 6px 5px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .cs-tubes li {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 4px;
+    justify-items: center;
+    min-block-size: 0;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  .cs-tubes span:first-child {
+    white-space: nowrap;
+  }
+
+  .cs-tubes b {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .cs-tubes span:last-child {
+    min-block-size: 1.2em;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .cs-glass {
+    position: relative;
+    inline-size: 30px;
+    min-block-size: 0;
+    border: solid;
+    border-width: 5px 2px;
+    border-color: #b27a31 #8fa9a6;
+    background: #e4ecea;
+    overflow: clip;
+  }
+
+  .cs-glass i {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      #d98a22,
+      #f7bd6b 30%,
+      #f2a541 55%,
+      #c97a16
+    );
+    transform: translateY(calc((1 - var(--v)) * 100%));
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .cs-tubes [data-low] .cs-glass i {
+    background: linear-gradient(
+      90deg,
+      #e25a39,
+      #ff9d83 30%,
+      #ff7a59 55%,
+      #d94f2e
+    );
+  }
+
+  .cs-tubes [data-low] b {
+    color: #b0361a;
+  }
+
+  .cs-glass::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 5px;
+    inline-size: 4px;
+    background: #ffffff8c;
+  }
+
+  .cs-tills {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+  }
+
+  .cs-tills div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-inline: 12px 10px;
+  }
+
+  .cs-tills div + div {
+    border-block-start: 1px solid #c9d6d2;
+  }
+
+  .cs-tills dt {
+    font-weight: 600;
+  }
+
+  .cs-tills .cs-drum {
+    --high: 1.5em;
+
+    gap: 2px;
+    padding: 4px;
+    background: #0b1a1c;
+    font-size: 24px;
+    font-weight: 700;
+  }
+
+  .cs-tills .cs-drum i {
+    inline-size: 26px;
+    background: linear-gradient(
+      #22393a,
+      #f5f3ef 26%,
+      #fff 48%,
+      #e6dfd0 72%,
+      #3a4f4f
+    );
+  }
+
+  /* ------------------------------------------------- tasks, alerts, report */
+
+  .cs-todo {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-auto-rows: 1fr;
+  }
+
+  .cs-todo li + li {
+    border-block-start: 1px solid #dccfc3;
+  }
+
+  .cs-todo label {
+    position: relative;
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 9px;
+    align-items: center;
+    block-size: 100%;
+    padding-inline: 10px 6px;
+  }
+
+  .cs-todo i {
+    position: relative;
+    inline-size: 22px;
+    block-size: 22px;
+    border: 2px solid var(--color-ink-950);
+    background: #fff;
+  }
+
+  .cs-todo :focus-visible + i {
+    outline: 3px solid var(--color-teal-700);
+    outline-offset: 2px;
+  }
+
+  .cs-todo i::before {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: 4px;
+    inline-size: 10px;
+    block-size: 19px;
+    border: solid #c8421f;
+    border-width: 0 4px 4px 0;
+    transform: rotate(42deg) scale(0);
+    transition: transform 0.18s cubic-bezier(0.3, 0.9, 0.4, 1.4);
+  }
+
+  .cs-todo :checked + i::before {
+    transform: rotate(42deg);
+  }
+
+  .cs-todo :is(b, small) {
+    display: block;
+    line-height: 1.25;
+  }
+
+  .cs-todo b {
+    font-weight: 600;
+  }
+
+  .cs-todo small {
+    font-size: 13px;
+  }
+
+  .cs-todo small,
+  .cs-todo :checked ~ span b {
+    color: #40595a;
+  }
+
+  .cs-todo :checked ~ span b {
+    text-decoration: line-through;
+  }
+
+  .cs-wire {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+  }
+
+  .cs-wire > span {
+    position: absolute;
+    inset: 0;
+    align-content: center;
+    padding-inline: 14px;
+    color: var(--cs-lit);
+    font-size: clamp(14px, 2.05cqw, 18px);
+    line-height: 1.2;
+    text-shadow: 0 0 14px #f2a541aa;
+    white-space: nowrap;
+  }
+
+  [data-screen="report"] {
+    color: var(--color-paper-50);
+  }
+
+  [data-screen="report"] .cs-in {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 4px;
+    min-block-size: 0;
+    padding: 5px 12px;
+  }
+
+  .cs-total,
+  .cs-days {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .cs-total {
+    font-weight: 600;
+  }
+
+  .cs-total b {
+    color: var(--cs-lit);
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .cs-days {
+    color: #cfdad8;
+    font-size: 13px;
+  }
+
+  .cs-days span:last-child {
+    color: var(--cs-lit);
+  }
+
+  .cs-bars {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+    border-block-end: 2px solid #5ec6d0;
+    overflow: clip;
+  }
+
+  .cs-bars li {
+    position: relative;
+  }
+
+  .cs-bars i {
+    position: absolute;
+    inset: 0;
+    background: #5ec6d0;
+    transform: scaleY(var(--v));
+    transform-origin: 50% 100%;
+    transition: transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+
+  .cs-bars li:last-child i {
+    background: var(--color-amber-400);
+  }
+
+  .cs-alone {
+    grid-row: 1 / 4;
+    place-self: center;
+    padding-inline: 8px;
+    font-size: 15px;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  /* ----------------------------------------------------------- the shutters */
+
+  .cs-shut {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  .cs-blind {
+    position: absolute;
+    inset: 0;
+    transform: translateY(-103%);
+    transition: transform 0.42s cubic-bezier(0.45, 0, 0.35, 1)
+      calc(var(--i, 0) * 60ms);
+  }
+
+  [data-closed] .cs-shut {
+    pointer-events: auto;
+  }
+
+  [data-closed] .cs-blind {
+    transform: none;
+  }
+
+  .cs-slats {
+    position: absolute;
+    inset: 0;
+    background-position: 50% 100%;
+    background-repeat: repeat-y;
+    background-size: 100% auto;
+  }
+
+  .cs-blind img {
+    position: absolute;
+    inset: auto 0 0;
+    inline-size: 100%;
+  }
+
+  .cs-blind p {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    inline-size: max-content;
+    max-inline-size: 88%;
+    padding: 0.3rem 0.8rem 0.35rem;
+    background: var(--color-paper-50);
+    color: var(--color-ink-950);
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: center;
+    transform: translate(-50%, -50%);
+  }
+
+  .cs-blind b {
+    display: block;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  [data-part="alerts"] .cs-slats {
+    background-size: 100% 24px;
+  }
+
+  [data-part="alerts"] .cs-blind p {
+    display: flex;
+    gap: 0.7rem;
+    align-items: baseline;
+    white-space: nowrap;
+  }
+
+  html[data-motion="light"] .cs-blind {
+    opacity: 0;
+    transform: none;
+    transition: opacity 0.25s;
+  }
+
+  html[data-motion="light"] [data-closed] .cs-blind {
+    opacity: 1;
+  }
+
+  /* ------------------------------------------ the button, the lock, the slot */
+
+  .cs-con {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding-inline: 1.1cqw;
+    color: var(--color-paper-50);
+  }
+
+  .cs-con :focus-visible {
+    outline-color: var(--cs-lit);
+  }
+
+  .cs-go {
+    display: flex;
+    gap: 0.9cqw;
+    align-items: center;
+    font-size: clamp(0.9375rem, 1.7cqw, 1.125rem);
+    line-height: 1.4;
+    text-align: start;
+  }
+
+  .cs-go i {
+    position: relative;
+    flex: none;
+    inline-size: 11.6cqw;
+    aspect-ratio: 1;
+    margin-block: -1cqw;
+  }
+
+  .cs-go img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .cs-go picture:last-child,
+  .cs-go:is(:active, [data-in]) picture:first-child {
+    opacity: 0;
+  }
+
+  .cs-go:is(:active, [data-in]) picture:last-child {
+    opacity: 1;
+  }
+
+  .cs-go span {
+    max-inline-size: 13.5cqw;
+  }
+
+  .cs-go:hover span,
+  .cs-print:hover span {
+    color: var(--cs-lit);
+  }
+
+  .cs-roles {
+    position: relative;
+    inline-size: 36cqw;
+    block-size: 100%;
+  }
+
+  .cs-lock {
+    --at: 50%;
+
+    position: absolute;
+    bottom: calc(var(--low) * var(--lw) * -1 - 2px);
+    left: calc(var(--at) - var(--cx) * var(--lw));
+    inline-size: var(--lw);
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .cs-lock img {
+    inline-size: 100%;
+  }
+
+  .cs-key {
+    position: absolute;
+    transform: rotate(calc(var(--a) * 1deg));
+    transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1.25);
+  }
+
+  .cs-key[data-held],
+  html[data-motion="light"] .cs-key {
+    transition: none;
+  }
+
+  /* Three name plates, screwed on around the lock where the key points. */
+  .cs-roles label {
+    position: absolute;
+    top: max(13px, 1.5cqw);
+    display: grid;
+    place-items: center;
+    block-size: 44px;
+    white-space: nowrap;
+  }
+
+  .cs-roles label span {
+    padding: 0.2rem 0.7rem 0.25rem;
+    border: 1px solid #d59a47;
+    background: var(--color-ink-950);
+    color: #dbe6e4;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .cs-roles label:hover span {
+    background: var(--color-teal-700);
+    color: #fff;
+  }
+
+  .cs-roles label :checked + span {
+    border-color: #fff0c9;
+    background: var(--color-paper-50);
+    color: var(--color-ink-950);
+  }
+
+  .cs-roles :focus-visible + span {
+    outline: 3px solid var(--cs-lit);
+    outline-offset: 2px;
+  }
+
+  .cs-roles label:nth-of-type(1) {
+    inset-inline-end: calc(50% + 3.9cqw + 8px);
+  }
+
+  .cs-roles label:nth-of-type(3) {
+    inset-inline-start: calc(50% + 3.9cqw + 8px);
+  }
+
+  .cs-roles label:nth-of-type(2) {
+    top: -13px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .cs-roles label:nth-of-type(2) span {
+    padding-block: 0 1px;
+    line-height: 17px;
+  }
+
+  .cs-print {
+    display: grid;
+    justify-self: end;
+    inline-size: 28.5cqw;
+    font-size: clamp(0.9375rem, 1.7cqw, 1.0625rem);
+    line-height: 1.4;
+  }
+
+  .cs-print img {
+    inline-size: 100%;
+    margin-block: -0.4cqw -0.8cqw;
+  }
+
+  /* ----------------------------------------- the sheet, out of the slot */
+
+  /* Its place over the slot is measured (run-engine.ts). */
+  .cs-feed {
+    z-index: 6;
+    top: -80px;
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  .cs-lift {
+    position: absolute;
+    inset: auto 0 0;
+    transform-origin: 50% 100%;
+  }
+
+  .cs-shade {
+    position: absolute;
+    inset: 24px 0 0;
+    box-shadow: 0 0 34px 10px #020808b3;
+  }
+
+  .cs-paper {
+    position: relative;
+    padding: 1.4rem 1.1rem 1rem;
+    background: linear-gradient(#d8cdb4, #fffdf6 16px, #fbf6ea 30px);
+    color: var(--color-ink-950);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    mask: conic-gradient(
+        from 135deg at top,
+        #0000,
+        #000 1deg 89deg,
+        #0000 90deg
+      )
+      50% 0 / 12px 100%;
+    outline-offset: -6px;
+    pointer-events: auto;
+  }
+
+  .cs-paper:focus-visible,
+  .cs-paper :focus-visible {
+    outline-color: #b0601a;
+  }
+
+  .cs-paper h2 {
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .cs-paper dl {
+    margin-block: 0.3rem 0.6rem;
+  }
+
+  .cs-paper dl div {
+    padding-block: 0.35rem;
+    border-block-start: 1px solid #cfc4aa;
+  }
+
+  .cs-paper dt {
+    color: #40595a;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  .cs-paper dd {
+    font-weight: 600;
+  }
+
+  .cs-paper dd span {
+    display: inline-block;
+    margin-inline-end: 0.7rem;
+  }
+
+  .cs-paper p {
+    margin-block-end: 0.5rem;
+    font-size: 0.8125rem;
+  }
+
+  .cs-paper :is(a, button) {
+    display: grid;
+    place-content: center;
+    inline-size: 100%;
+    min-block-size: 44px;
+    margin-block-start: 6px;
+    background: var(--color-teal-700);
+    color: var(--color-paper-50);
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  .cs-paper a:hover {
+    background: #174746;
+  }
+
+  .cs-paper [data-way="email"],
+  .cs-paper button:hover {
+    background: var(--color-ink-950);
+    color: var(--color-paper-50);
+  }
+
+  .cs-paper button {
+    background: none;
+    box-shadow: inset 0 0 0 2px var(--color-ink-950);
+    color: inherit;
+  }
+
+  /* ------------------------------------------------ the light on the rails */
+
+  .cs-fly {
+    z-index: 5;
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  .cs-bead {
+    --s: 32px;
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    inline-size: var(--s);
+    block-size: var(--s);
+    margin: calc(var(--s) / -2);
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      #fff 14%,
+      #ffe9b8 26%,
+      #f2a54199 44%,
+      #f2a54100
+    );
+    opacity: 0;
+  }
+
+  .cs-bead:first-child {
+    --s: 46px;
+
+    z-index: 1;
+  }
+
+  .cs-bead:last-child {
+    --s: 22px;
+  }
+
+  .cs-tell {
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+    justify-content: space-between;
+    inline-size: min(100%, 1060px);
+    min-block-size: 2.9rem;
+    padding-inline: 1.5%;
+    line-height: 1.5;
+  }
+
+  .cs-say {
+    display: flex;
+    gap: 0.8rem;
+    align-items: center;
+    font-size: 1.0625rem;
+  }
+
+  .cs-say::before {
+    content: "";
+    flex: none;
+    inline-size: 12px;
+    block-size: 24px;
+    background: var(--color-amber-400);
+  }
+
+  .cs-note {
+    flex: none;
+    color: var(--web-soft);
+    font-size: 0.875rem;
+  }
+
+  /* --------------------------------------------- the same on small screens */
+
+  @container (183px <= width <= 245px) {
+    [dir="ltr"] .cs-times {
+      --tc: 44px;
+
+      font-size: 13px;
+      letter-spacing: -0.02em;
+    }
+
+    [dir="ltr"] .cs-times[data-days] {
+      --tc: 58px;
+    }
+
+    [dir="ltr"] .cs-when {
+      padding-inline-start: 6px;
+    }
+
+    [dir="ltr"] .cs-kind {
+      padding-inline-end: 5px;
+    }
+  }
+
+  @container (183px <= width <= 215px) {
+    [dir="ltr"] .cs-times:not([data-days]) {
+      --tc: 42px;
+    }
+
+    [dir="ltr"] .cs-when {
+      padding-inline-start: 5px;
+    }
+
+    [dir="ltr"] .cs-times b {
+      padding-inline-start: 4px;
+      letter-spacing: -0.035em;
+    }
+
+    [dir="ltr"] .cs-kind {
+      padding-inline: 2px 3px;
+      letter-spacing: -0.045em;
+    }
+  }
+
+  @container (width <= 224px) {
+    .cs-todo label {
+      grid-template-columns: 20px 1fr;
+      gap: 7px;
+      padding-inline: 8px 2px;
+    }
+
+    .cs-todo i {
+      inline-size: 20px;
+      block-size: 20px;
+    }
+
+    .cs-todo :is(b, small) {
+      font-size: 13px;
+      line-height: 1.15;
+    }
+
+    .cs-todo b {
+      letter-spacing: -0.01em;
+    }
+  }
+
+  /* A small screen shows the two rows that matter most. */
+  @container (width <= 182px) {
+    .cs-in {
+      font-size: 13px;
+      line-height: 1.25;
+    }
+
+    .cs-times {
+      background: none;
+    }
+
+    .cs-times li:not(.cs-hand, [data-at="next"], :last-child),
+    .cs-deck li:nth-last-child(3),
+    .cs-tubes [data-spare],
+    .cs-todo li:nth-last-child(3) {
+      display: none;
+    }
+
+    .cs-times li:not(.cs-hand) {
+      grid-template:
+        "when name" auto
+        "kind kind" auto / auto 1fr;
+      column-gap: 6px;
+      align-content: center;
+      padding-inline: 7px 2px;
+    }
+
+    .cs-times :is(.cs-when, b, .cs-kind) {
+      padding: 0;
+      text-align: start;
+    }
+
+    .cs-when {
+      color: var(--color-teal-700);
+    }
+
+    .cs-kind {
+      grid-area: kind;
+    }
+
+    .cs-hand::after {
+      inset-inline-start: 24px;
+    }
+
+    .cs-count {
+      top: 0;
+      font-size: 23px;
+    }
+
+    .cs-deck {
+      inset: 26px 6px 0;
+    }
+
+    .cs-deck li {
+      flex-basis: 27px;
+    }
+
+    .cs-deck li:last-child {
+      flex-basis: 46px;
+    }
+
+    .cs-deck b {
+      padding-inline: 7px;
+      margin-inline: 4px;
+    }
+
+    [dir="ltr"] .cs-deck b {
+      letter-spacing: -0.03em;
+    }
+
+    .cs-deck li:nth-child(2) b {
+      align-self: start;
+    }
+
+    .cs-deck li:nth-child(3) b {
+      align-self: end;
+    }
+
+    .cs-deck li:last-child > span {
+      padding-inline: 9px;
+    }
+
+    .cs-tubes {
+      inset: 4px 0 3px;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .cs-tills div {
+      flex-direction: column;
+      gap: 1px;
+      align-items: start;
+      justify-content: center;
+      padding-inline: 8px;
+    }
+
+    .cs-tills dt {
+      line-height: 1.2;
+    }
+
+    .cs-tills .cs-drum {
+      --high: 1.35em;
+
+      padding: 2px;
+      font-size: 17px;
+    }
+
+    .cs-tills .cs-drum i {
+      inline-size: 22px;
+    }
+
+    .cs-todo li:nth-last-child(2) {
+      border-block-start: 0;
+    }
+
+    .cs-todo label {
+      gap: 5px;
+      padding-inline: 5px 0;
+    }
+
+    [data-screen="report"] .cs-in {
+      padding-inline: 7px;
+    }
+
+    .cs-total b {
+      font-size: 19px;
+    }
+
+    .cs-days {
+      flex-wrap: wrap;
+      column-gap: 8px;
+      block-size: 1.3em;
+      overflow: clip;
+    }
+
+    .cs-bars {
+      gap: 4px;
+    }
+
+    .cs-alone {
+      font-size: 13px;
+    }
+  }
+
+  @container (width <= 134px) {
+    [dir="ltr"] .cs-deck b {
+      padding-inline: 4px;
+      margin-inline: 3px;
+      letter-spacing: -0.05em;
+    }
+  }
+
+  /*
+   * A narrow part has no room for a word beside a long name. A brass grip
+   * pulls it out, and the word is still read aloud.
+   */
+  @container cs-mach (width <= 460px) {
+    [dir="ltr"] :not([data-color="strip"]) > .cs-bar .cs-off span:first-child {
+      display: block;
+      inline-size: 22px;
+      block-size: 11px;
+      border: 0;
+      border-radius: 2px;
+      background: repeating-linear-gradient(
+        90deg,
+        #5d3d14 0 1px,
+        #f6cf8a 1px 3px,
+        #b27a31 3px 5px
+      );
+      box-shadow: 0 1px 0 1px #4a300d;
+      overflow: hidden;
+      text-indent: 40px;
+    }
+
+    [dir="ltr"] .cs-bar h3 {
+      letter-spacing: -0.02em;
+    }
+  }
+
+  @container cs-mach (width <= 400px) {
+    [dir="ltr"] .cs-bar h3 {
+      letter-spacing: -0.045em;
+    }
+
+    [dir="ltr"] .cs-times li:not(.cs-hand) {
+      column-gap: 4px;
+      padding-inline-start: 5px;
+      letter-spacing: -0.02em;
+    }
+
+    [dir="ltr"] .cs-when {
+      font-weight: 400;
+    }
+  }
+
+  @container cs-mach (width <= 355px) {
+    .cs-bar {
+      gap: 0.2rem;
+      padding-inline: 0;
+    }
+
+    [dir="rtl"] .cs-bar {
+      font-size: 0.78rem;
+    }
+
+    [dir="ltr"] .cs-times li:not(.cs-hand) {
+      column-gap: 3px;
+      padding-inline-start: 4px;
+      letter-spacing: -0.045em;
+    }
+  }
+
+  @media (hover: none) {
+    .cs-off {
+      opacity: 1;
+    }
+
+    .cs-parts label {
+      min-block-size: 44px;
+    }
+  }
+
+  /* In a low window the machine stays in view while the list passes. */
+  @media (width >= 80rem) and (height <= 860px) {
+    .cs-floor {
+      position: sticky;
+      top: calc(var(--header-h) + 1rem);
+      align-self: start;
+    }
+  }
+
+  /* The tall machine, beside the words. */
+  @media (width < 80rem) {
+    .cs-grid {
+      grid-template:
+        "words floor" auto
+        "setup floor" auto
+        "parts floor" 1fr / minmax(0, 1fr) auto;
+      column-gap: clamp(1.75rem, 4vw, 3rem);
+      padding-inline: var(--spacing-gutter);
+    }
+
+    .cs-words {
+      margin-block-end: 1.75rem;
+    }
+
+    .cs-floor {
+      align-self: start;
+      inline-size: clamp(
+        23rem,
+        min((100svh - var(--header-h) - 9rem) * 0.5618, 46vw),
+        31rem
+      );
+    }
+
+    .cs-mach {
+      inline-size: 100%;
+    }
+
+    .cs-parts {
+      align-content: start;
+    }
+
+    .cs-parts label {
+      min-block-size: 46px;
+    }
+
+    .cs-tell {
+      flex-direction: column;
+      gap: 0.3rem;
+      align-items: start;
+      justify-content: start;
+      min-block-size: 5.6rem;
+      padding: 0;
+    }
+
+    .cs-say {
+      align-items: start;
+    }
+
+    .cs-say::before {
+      block-size: 22px;
+    }
+
+    .cs-add b {
+      font-size: 1.0625rem;
+    }
+
+    .cs-bay[data-part="alerts"] .cs-add {
+      padding-inline-start: 11cqw;
+    }
+
+    .cs-wire > span {
+      padding-inline: 9px;
+      font-family: var(--font-sans-stack);
+      font-size: clamp(13px, 4cqw, 16px);
+    }
+
+    .cs-con {
+      grid-template: 25px minmax(0, 1fr) / 37.2cqw 1fr 28.8cqw;
+      padding-inline: 0.8cqw;
+    }
+
+    .cs-con > button {
+      z-index: 1;
+      font-family: var(--font-sans-stack);
+      font-size: clamp(13px, 3.4cqw, 15px);
+      line-height: 1.22;
+    }
+
+    .cs-go {
+      grid-area: 2 / 1;
+      gap: 1cqw;
+    }
+
+    .cs-go i {
+      inline-size: 18cqw;
+    }
+
+    .cs-go span {
+      max-inline-size: none;
+    }
+
+    .cs-print {
+      position: relative;
+      grid-area: 2 / 3;
+      inline-size: auto;
+    }
+
+    /* As large as a finger, also where the slot is thin. */
+    .cs-print::before {
+      content: "";
+      position: absolute;
+      inset: -6px 0 -10px;
+    }
+
+    .cs-print img {
+      margin-block: 0 -1cqw;
+    }
+
+    .cs-roles {
+      grid-area: 1 / 1 / 3 / 4;
+      display: flex;
+      gap: 4px;
+      align-items: start;
+      justify-content: center;
+      inline-size: 100%;
+      padding-inline-start: 8cqw;
+      pointer-events: none;
+    }
+
+    .cs-roles > * {
+      pointer-events: auto;
+    }
+
+    .cs-roles label:nth-of-type(n) {
+      position: relative;
+      inset: auto;
+      margin-block-start: -11px;
+      transform: none;
+    }
+
+    .cs-roles label:nth-of-type(n) span {
+      padding: 0.05rem 0.5rem 0.1rem;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .cs-lock {
+      --at: calc(50% + var(--motion-dir) * 4cqw);
+    }
+
+    [dir="ltr"] .cs-con {
+      grid-template-columns: 38.6cqw 1fr 27.4cqw;
+    }
+
+    [dir="ltr"] .cs-lock {
+      --at: calc(50% + 5.4cqw);
+    }
+
+    [dir="ltr"] .cs-roles {
+      padding-inline-start: 10.8cqw;
+    }
+
+    [dir="ltr"] .cs-go {
+      gap: 0.6cqw;
+      letter-spacing: -0.02em;
+    }
+  }
+
+  @media (width < 60rem) {
+    .cs-grid {
+      grid-template-areas:
+        "words words"
+        "setup floor"
+        "parts floor";
+    }
+
+    .cs-stage h1 {
+      font-size: clamp(2.6rem, 6.2vw, 3.8rem);
+    }
+
+    .cs-lead {
+      max-inline-size: 42rem;
+    }
+
+    .cs-keys {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .cs-parts label {
+      grid-template-columns: 50px 1fr;
+      align-content: center;
+      padding-block: 0.5rem;
+    }
+
+    .cs-parts i {
+      grid-row: 1 / 3;
+    }
+
+    .cs-parts span {
+      grid-column: 2;
+    }
+  }
+
+  /* On a phone the machine comes right after its keys. */
+  @media (width < 47.5rem) {
+    .cs-stage {
+      font-size: 1rem;
+    }
+
+    .cs-grid {
+      display: flex;
+      flex-direction: column;
+      min-block-size: 0;
+      padding-block: 1.1rem 2.5rem;
+    }
+
+    .cs-stage h1,
+    [dir="ltr"] .cs-stage h1 {
+      font-size: clamp(2.3rem, 10.4vw, 3.4rem);
+    }
+
+    .cs-words {
+      margin-block-end: 1.6rem;
+    }
+
+    .cs-words .btn {
+      font-size: 1rem;
+    }
+
+    /* The three names stay on one line at 360 pixels too. */
+    .cs-path {
+      font-size: 0.875rem;
+    }
+
+    .cs-path ol {
+      column-gap: 0.4rem;
+    }
+
+    .cs-path li + li::before {
+      margin-inline-end: 0.4rem;
+    }
+
+    .cs-keys {
+      grid-template-columns: repeat(4, auto);
+      margin-inline: calc(10px - var(--spacing-gutter));
+    }
+
+    .cs-keys span {
+      block-size: 48px;
+      padding-inline: 0.3rem;
+      font-size: 0.8125rem;
+    }
+
+    .cs-keys label :checked + span {
+      block-size: 45px;
+    }
+
+    .cs-floor {
+      order: 1;
+      inline-size: calc(100cqi - 10px);
+      margin-block-start: 0.7rem;
+      margin-inline: calc(5px - var(--spacing-gutter));
+    }
+
+    .cs-mach {
+      inline-size: min(100%, 27rem);
+    }
+
+    .cs-tell {
+      inline-size: 100%;
+      padding-inline: calc(var(--spacing-gutter) - 5px);
+    }
+
+    .cs-parts {
+      order: 2;
+      margin-block-start: 1.25rem;
+    }
+  }
+}

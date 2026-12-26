@@ -11,6 +11,8 @@ import { writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import aiAgents from "./showcase/ai-agents.mjs";
+import customSystems from "./showcase/custom-systems.mjs";
 import mobileApps from "./showcase/mobile-apps.mjs";
 import onlineStores from "./showcase/online-stores.mjs";
 
@@ -161,8 +163,8 @@ const services = [
     art: "ai-agents",
     title: ["وكلاء الذكاء الاصطناعي", "AI agents"],
     summary: [
-      "وكلاء ذكاء اصطناعي يردّون على عملائك ويخدمون فريقك بالعربية والإنجليزية، مربوطين ببياناتك.",
-      "AI agents that answer your clients and help your team in Arabic and English, connected to your own data.",
+      "نبني مساعدًا ذكيًا يرد على عملائكم بالعربية والإنجليزية من معلومات شركتكم، في موقعكم وعلى واتساب. نختبره برسائل باللهجتين اليمنية والخليجية، ويحوّل ما لا يعرفه إلى فريقكم.",
+      "We build an AI assistant that answers your customers in Arabic and English from your company's own information, on your website and on WhatsApp. We test it with messages in Yemeni and Gulf Arabic, and it passes what it does not know to your team.",
     ],
     lead: [
       "نبني وكلاء ذكاء اصطناعي يعملون على موقعك أو واتساب أو أنظمتك الداخلية: يجيبون الأسئلة المتكررة، يجمعون الطلبات، ويحوّلون الحالات المهمة لفريقك.",
@@ -188,8 +190,8 @@ const services = [
     art: "systems",
     title: ["أنظمة ولوحات تحكم مخصصة", "Custom systems and dashboards"],
     summary: [
-      "أنظمة إدارة داخلية، CRM، وحجوزات مبنية على طريقة عملك أنت، لا العكس.",
-      "Internal management systems, CRM and bookings built around the way you work, not the other way round.",
+      "نصمم ونطوّر أنظمة داخلية للشركات والمؤسسات في اليمن والخليج، تجمع المواعيد والمخزون والعملاء والتقارير في مكان واحد. يعمل النظام بالعربية والإنجليزية، ويرى كل موظف ما يخص عمله.",
+      "We design and build internal systems for companies and organizations in Yemen and the Gulf, with bookings, stock, clients and reports in one place. The system works in Arabic and English, and each employee sees what concerns their work.",
     ],
     lead: [
       "عندما لا يناسبك أي برنامج جاهز، نبني نظاماً على مقاس عملك: إدارة العملاء، الحجوزات، الطلبات، أو لوحات متابعة لحظية للإدارة.",
@@ -922,6 +924,8 @@ const mainPages = {
   },
   "online-stores": onlineStores,
   "mobile-apps": mobileApps,
+  "ai-agents": aiAgents,
+  "custom-systems": customSystems,
 };
 
 const keyed = (name, list, toItem) =>

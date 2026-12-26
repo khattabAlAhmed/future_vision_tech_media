@@ -13,7 +13,7 @@ A machine of enamel and brass with empty bays. The visitor chooses a field (clin
 **The machine**
 - **AC-C1 Whole first.** The server HTML shows the `h1`, the summary, the quote button, the four fields, the seven parts with a line about each, and the machine as a clinic with its first three parts running. It needs no code to look finished. The site's own header stays.
 - **AC-C2 Build it.** Each part can be added and removed, from the list or in its own bay, and both always agree. Every part has one fixed place, so every combination looks right. Changing the field keeps the parts and changes their content.
-- **AC-C3 Entered once.** The big button enters one new thing. It reaches each part that is there, in one order, and each takes it in its own way: a new row, a count that grows, stock that drops, a message. The sentence names the parts it reached. With no parts it says so, and nothing is entered.
+- **AC-C3 Entered once.** The big button enters one new thing. It reaches each part that is there, in one order, and each takes it in its own way: a new row, a count that grows, stock that drops, a message. The sentence names the parts that changed (stock changes only where the entry takes something from the shelf). With no parts it says so, and nothing is entered.
 - **AC-C4 The key.** Three roles for each field. The first sees everything. For the others, shutters close over the parts outside their role, and a closed part is hidden from assistive technology too. A new entry still reaches closed parts.
 - **AC-C5 The sheet.** The machine prints the field, the parts and the roles. The visitor can send it by WhatsApp or by email, with exactly those choices written in the message. Only the ways that site settings holds are shown. With neither, the sheet leads to the contact page. It is a dialog: focus moves to it, Escape closes it, and focus returns.
 - **AC-C6 Nothing leaves the page by itself.** Nothing is sent or saved until the visitor sends the message from their own app, and a reload starts again. The page says that the names and numbers are made up.
@@ -53,7 +53,7 @@ A machine of enamel and brass with empty bays. The visitor chooses a field (clin
 
 **Pictures** in `public/art/systems/`, made by `scripts/art/systems-page.mjs` from the studio scenes `machine.glsl`, `plate.glsl`, `console.glsl`, `roller.glsl` and `dial.glsl` (drafts in `art/pieces.mjs`). The machine is the same in both directions; the first bay is the right one in Arabic.
 
-**Movement**: parts drop in, shutters roll and the sheet feeds by CSS or the Web Animations API. The bead of light and the needle move by time in a `requestAnimationFrame` loop that stops at rest, off screen and in a hidden tab, and never through React state. At `light` parts fade and change together; at `still` everything lands at once. No GSAP.
+**Movement**: parts drop in, shutters roll and the sheet feeds by CSS or the Web Animations API. The bead of light moves by the same API and lands at once when the tab is hidden or another press comes. The needle and the roller move by time in a `requestAnimationFrame` loop that stops at rest, off screen and in a hidden tab. No movement goes through React state. At `light` parts fade and change together; at `still` everything lands at once. No GSAP.
 
 **Without JavaScript**: the machine with its three parts, the seven parts with a line about each, the clean table with its states and the values as they came, and all answers are readable. Controls that would do nothing are hidden with `@media (scripting: none)`.
 

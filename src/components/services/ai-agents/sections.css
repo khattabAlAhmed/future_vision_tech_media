@@ -1,0 +1,822 @@
+/*
+ * The AI agents page under its first screen (spec 0023.4): the paper tape with
+ * three sentences, the switchboard, the limits, the conversations, and the
+ * stages under hanging lamps. The switchboard and the lamps keep their own
+ * dark colours in both themes. The paper and the brass come from desk.css.
+ */
+@layer components {
+  /* ----------------------------------------- three sentences on one tape */
+
+  .aa-how {
+    --aa-tooth: 13px;
+
+    overflow: clip;
+    padding-block: clamp(3.5rem, 6vw, 5.75rem);
+    background: #1b504f;
+  }
+
+  .aa-how ol {
+    position: relative;
+    z-index: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding-inline: calc(var(--aa-room) - 1.25rem) 1.25rem;
+    margin-inline-end: clamp(1.5rem, 3.6vw, 4.5rem);
+    filter: drop-shadow(0 3px 2px #0005) drop-shadow(0 18px 16px #0006);
+  }
+
+  /* The paper, torn off at the end. Drawn for English, and turned for Arabic. */
+  .aa-how ol::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background:
+      linear-gradient(90deg, #0000 82%, #b59f7426 94%, #fff6 97%, #0000),
+      linear-gradient(#e4d8bd, #fbf5e6 9% 86%, #dccfb1);
+    mask:
+      linear-gradient(90deg, #000 calc(100% - var(--aa-tooth)), #0000 0),
+      conic-gradient(from 236deg at 100% 50%, #000 68deg, #0000 0) 100% 0 /
+        var(--aa-tooth) 17px repeat-y;
+    scale: var(--motion-dir) 1;
+  }
+
+  .aa-how li {
+    position: relative;
+    display: grid;
+    align-content: center;
+    padding: clamp(2.5rem, 4vw, 3.75rem) clamp(1.25rem, 2.4vw, 2.75rem);
+    color: var(--aa-ink);
+    font-size: clamp(1.3rem, 1.9vw, 1.9rem);
+    line-height: 1.55;
+    text-wrap: balance;
+  }
+
+  [dir="ltr"] .aa-how li {
+    line-height: 1.38;
+  }
+
+  /* The holes to tear along. */
+  .aa-how li + li::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: -4px;
+    inline-size: 8px;
+    background: radial-gradient(
+        circle,
+        #1b504f 2.3px,
+        #8d7c5a66 2.6px 3.1px,
+        #0000 3.4px
+      )
+      0 4px / 8px 13px;
+  }
+
+  /* ---------------------------------------------------- the switchboard */
+
+  .aa-links {
+    --aa-frame: 16px;
+
+    position: relative;
+    padding-block: clamp(4rem, 6.5vw, 6.5rem) clamp(3.5rem, 5vw, 5rem);
+    background: #0b1a1c;
+    color: var(--ink);
+  }
+
+  /* A brass frame with a screw in each corner. */
+  .aa-links::before {
+    --aa-near: calc(var(--aa-frame) * 0.8);
+    --aa-far: calc(100% - var(--aa-frame) * 0.8);
+
+    content: "";
+    position: absolute;
+    inset: var(--aa-frame);
+    border: 1.5px solid #d59a47;
+    background:
+      var(--aa-screw) var(--aa-near) var(--aa-near),
+      var(--aa-screw) var(--aa-far) var(--aa-near),
+      var(--aa-screw) var(--aa-near) var(--aa-far),
+      var(--aa-screw) var(--aa-far) var(--aa-far);
+    background-repeat: no-repeat;
+    background-size: var(--aa-frame) var(--aa-frame);
+    pointer-events: none;
+  }
+
+  .aa-links .web-wrap {
+    position: relative;
+  }
+
+  .aa-links .web-head {
+    margin-block-end: clamp(1.5rem, 3vw, 2.75rem);
+  }
+
+  .aa-links .web-head > p {
+    color: var(--aa-pale);
+  }
+
+  .aa-board {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(10rem, 30vw, 27rem);
+    user-select: none;
+  }
+
+  .aa-side {
+    min-inline-size: 0;
+  }
+
+  .aa-side legend {
+    padding-block-end: 0.6rem;
+    color: var(--color-slate-300);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .aa-port {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 84px;
+    align-items: center;
+    column-gap: 1.25rem;
+    min-block-size: 100px;
+    border-block-start: 1px solid var(--web-line);
+    cursor: pointer;
+  }
+
+  .aa-port:last-child {
+    border-block-end: 1px solid var(--web-line);
+  }
+
+  [data-side="system"] .aa-port {
+    grid-template-columns: 84px 1fr;
+  }
+
+  [data-side="system"] .aa-jack {
+    order: -1;
+  }
+
+  .aa-port:has(:focus-visible) {
+    outline: 3px solid var(--color-amber-400);
+    outline-offset: -3px;
+  }
+
+  .aa-name {
+    color: var(--aa-pale);
+    font-size: clamp(1.35rem, 2.1vw, 1.9rem);
+    line-height: 1.3;
+    transition: color 0.25s;
+  }
+
+  .aa-port:hover .aa-name {
+    color: #ffffff;
+  }
+
+  .aa-port:has(:checked) .aa-name {
+    color: #ffd391;
+  }
+
+  .aa-jack {
+    justify-self: center;
+    position: relative;
+    inline-size: 80px;
+    block-size: 96px;
+  }
+
+  .aa-jack img,
+  .aa-lit {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .aa-lit {
+    opacity: 0;
+    transition: opacity 0.18s;
+  }
+
+  .aa-port:has(:checked) .aa-lit {
+    opacity: 1;
+  }
+
+  /* The other half of each sentence: only for a page without code. */
+  .aa-more {
+    display: none;
+    grid-column: 1 / -1;
+    order: 9;
+    padding-block-end: 1rem;
+    color: var(--aa-pale);
+  }
+
+  /* board-engine.ts places both from the board's own corner. */
+  .aa-cord,
+  .aa-plug {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  .aa-cord {
+    /* board-engine.ts draws the cord with these. */
+    --aa-cord-shadow: #000;
+    --aa-cord-edge: #a35d17;
+    --aa-cord-body: #e08b2d;
+    --aa-cord-weave: #fbeccb;
+    --aa-cord-low: #2b1503;
+    --aa-cord-high: #fff6df;
+
+    z-index: 2;
+    max-inline-size: none;
+    pointer-events: none;
+  }
+
+  .aa-plugs {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .aa-board:not([data-ready]) :is(.aa-cord, .aa-plugs) {
+    visibility: hidden;
+  }
+
+  .aa-plug img {
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 100%;
+    /* The engine says how much of it is inside the hole. */
+    clip-path: inset(-20% -20% -20% var(--aa-cut, -20%));
+    pointer-events: none;
+  }
+
+  /* A little more to take hold of than the drawing. */
+  .aa-plug::after {
+    content: "";
+    position: absolute;
+    inset: -14px -10px;
+  }
+
+  html[data-motion="full"] .aa-plug {
+    cursor: grab;
+    pointer-events: auto;
+    touch-action: none;
+    will-change: transform;
+  }
+
+  html[data-motion="full"] .aa-plug:active {
+    cursor: grabbing;
+  }
+
+  .aa-both {
+    display: grid;
+    grid-template-columns: 1.75fr 1fr;
+    align-items: start;
+    gap: 1rem clamp(2rem, 4vw, 5rem);
+    margin-block-start: clamp(4.75rem, 6vw, 6rem);
+  }
+
+  .aa-both > :first-child {
+    font-size: clamp(1.4rem, 2.35vw, 2.15rem);
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+
+  [dir="ltr"] .aa-both > :first-child {
+    line-height: 1.32;
+  }
+
+  .aa-both > :last-child {
+    padding-block-start: 0.45rem;
+    color: var(--aa-pale);
+  }
+
+  html[data-motion] .aa-both [data-new] {
+    animation: aa-fresh 260ms;
+  }
+
+  html[data-motion="still"] .aa-both [data-new] {
+    animation: none;
+  }
+
+  @keyframes aa-fresh {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* -------------------------------------------------------- the limits */
+
+  .aa-limits .web-head {
+    padding-block-start: clamp(4.5rem, 8vw, 7.5rem);
+  }
+
+  .aa-fields {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    color: var(--aa-ink);
+  }
+
+  .aa-fields > div {
+    padding-block: clamp(2.25rem, 4vw, 4rem) clamp(3rem, 5vw, 5.5rem);
+    padding-inline: clamp(1.5rem, 3vw, 3.25rem);
+    background: #efe4cb;
+  }
+
+  .aa-fields > :first-child {
+    padding-inline-start: var(--aa-room);
+    background: var(--color-turquoise-400);
+  }
+
+  .aa-fields > :last-child {
+    padding-inline-end: var(--aa-room);
+    background: var(--color-coral-400);
+  }
+
+  .aa-fields h3 {
+    min-block-size: 2.6em;
+    margin-block-end: clamp(1.5rem, 4vw, 4rem);
+    font-size: clamp(1.7rem, 3vw, 2.7rem);
+    font-weight: 700;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  .aa-fields li {
+    min-block-size: 5rem;
+    padding-block: 1rem;
+    border-block-start: 2px solid var(--aa-ink);
+    font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+    line-height: 1.5;
+  }
+
+  .aa-mistakes {
+    padding-block: clamp(3rem, 5vw, 5rem) clamp(4.5rem, 8vw, 7.5rem);
+    font-size: clamp(1.3rem, 2.2vw, 2rem);
+    line-height: 1.6;
+  }
+
+  [dir="ltr"] .aa-mistakes {
+    line-height: 1.42;
+  }
+
+  /* --------------------------------------------------- the conversations */
+
+  .aa-data {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    align-items: start;
+    gap: 2rem clamp(2rem, 5vw, 6rem);
+  }
+
+  .aa-data p {
+    color: var(--web-soft);
+    font-size: 1.125rem;
+  }
+
+  .aa-stay {
+    position: sticky;
+    inset-block-start: calc(var(--header-h) + 2.5rem);
+  }
+
+  .aa-stay p {
+    margin-block-start: 1rem;
+  }
+
+  .aa-data li {
+    padding-block: 1.6rem;
+    border-block-start: 1px solid var(--web-line);
+  }
+
+  .aa-data li:last-child {
+    border-block-end: 1px solid var(--web-line);
+  }
+
+  .aa-data h3 {
+    margin-block-end: 0.35rem;
+    font-size: clamp(1.25rem, 1.9vw, 1.6rem);
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+
+  /* ---------------------------------------------------- the hanging lamps */
+
+  /*
+   * Down the page first: one cord at the side and a lamp for each stage. It
+   * is so on a phone, and on any screen for more stages than fit in a row.
+   */
+  .aa-steps {
+    --aa-braid:
+      linear-gradient(90deg, #2b150399, #fff3 30%, #0000 55%, #2b150380),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' preserveAspectRatio='none'%3E%3Cpath fill='%23df8a2c' d='M0 0h14v14H0z'/%3E%3Cpath fill='%23fbeccb' d='M3.6 0 7 7 3.6 14 .3 7zM10.4 0l3.3 7-3.3 7L7 7z'/%3E%3C/svg%3E");
+    --aa-lamp: 80px;
+
+    overflow: clip;
+    background: #081416;
+    color: var(--ink);
+  }
+
+  .aa-steps h2 {
+    margin-block-end: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .aa-hang ol {
+    position: relative;
+  }
+
+  .aa-hang ol::before {
+    content: "";
+    position: absolute;
+    inset-block: -1.5rem 5rem;
+    inset-inline-start: calc(
+      var(--spacing-gutter) + var(--aa-lamp) / 2 - 1.6px
+    );
+    inline-size: 3.2px;
+    background: var(--aa-braid) 50% 0 / 100% 3.2px;
+  }
+
+  .aa-hang li {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--aa-lamp) minmax(0, 1fr);
+    gap: 1.1rem;
+    padding-block: 1.4rem 1.6rem;
+  }
+
+  .aa-pendant {
+    position: relative;
+    z-index: 1;
+    inline-size: var(--aa-lamp);
+    max-inline-size: 100%;
+    transform-origin: 50% 0;
+  }
+
+  .aa-bulb {
+    position: relative;
+  }
+
+  .aa-bulb img {
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .aa-on {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.28s;
+  }
+
+  .aa-cone {
+    --aa-deep: calc(1.4rem + var(--aa-lamp) * 1.17);
+
+    position: absolute;
+    inset-block: var(--aa-deep) -1.4rem;
+    inset-inline-start: calc(var(--aa-lamp) / 2 - 90px);
+    inline-size: 180px;
+    background: conic-gradient(
+      from 168.5deg at 50% calc(var(--aa-lamp) * -2),
+      #ffb45a00,
+      #ffc27a66 3.5deg 19.5deg,
+      #ffb45a00 23deg
+    );
+    mask-image: linear-gradient(#000, #0009 45%, #0000);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .aa-hang [data-lit] :is(.aa-on, .aa-cone) {
+    opacity: 1;
+  }
+
+  .aa-step {
+    position: relative;
+    z-index: 1;
+  }
+
+  .aa-step b {
+    display: block;
+    color: #8ea5a3;
+    font-size: 2.6rem;
+    font-weight: 700;
+    line-height: 1;
+    transition: color 0.3s;
+  }
+
+  .aa-hang [data-lit] b {
+    color: #ffd391;
+  }
+
+  .aa-step h3 {
+    margin-block: 0.5rem 0.4rem;
+    font-size: 1.25rem;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  .aa-step p {
+    color: #d6dfdd;
+    line-height: 1.65;
+  }
+
+  [dir="ltr"] .aa-step p {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .aa-rail,
+  .aa-flex {
+    display: none;
+  }
+
+  /* In a row under a brass rail, each on a cord of its own length. */
+  @media (width >= 60rem) {
+    .aa-hang:not([data-down]) {
+      --aa-lamp: 150px;
+
+      .aa-rail,
+      .aa-flex {
+        display: block;
+      }
+
+      .aa-rail {
+        block-size: 12px;
+        background: var(--aa-brass);
+        box-shadow: 0 8px 12px -4px #000;
+      }
+
+      .aa-flex {
+        inline-size: 5.8px;
+        block-size: var(--aa-drop);
+        margin-inline: auto;
+        background: var(--aa-braid) 50% 100% / 100% 5.9px;
+      }
+
+      ol {
+        display: grid;
+        grid-template-columns: repeat(var(--aa-count), minmax(0, 1fr));
+      }
+
+      ol::before {
+        content: none;
+      }
+
+      li {
+        --aa-drop: 96px;
+
+        display: block;
+        padding: 0 0.5rem;
+        text-align: center;
+      }
+
+      li:nth-child(2) {
+        --aa-drop: 190px;
+      }
+
+      li:nth-child(3) {
+        --aa-drop: 128px;
+      }
+
+      li:nth-child(4) {
+        --aa-drop: 224px;
+      }
+
+      li:nth-child(5) {
+        --aa-drop: 76px;
+      }
+
+      li:nth-child(6) {
+        --aa-drop: 160px;
+      }
+
+      .aa-pendant {
+        margin-inline: auto;
+      }
+
+      .aa-cone {
+        --aa-deep: calc(var(--aa-drop) + var(--aa-lamp) * 0.97);
+
+        inset-block-end: -30px;
+        inset-inline: calc(50% - max(62%, 120px));
+        inline-size: auto;
+      }
+
+      .aa-step {
+        padding-block-start: 1.1rem;
+      }
+
+      .aa-step b {
+        font-size: clamp(3rem, 4.6vw, 4.4rem);
+        line-height: 1.1;
+      }
+
+      .aa-step h3 {
+        margin-block-start: 0.35rem;
+      }
+    }
+  }
+
+  /* ------------------------------------------------------ other windows */
+
+  @media (width < 60rem) {
+    /* Here the tape runs down the page. */
+    .aa-how {
+      padding-block: 0 3.5rem;
+    }
+
+    .aa-how ol {
+      grid-template-columns: 1fr;
+      padding: 1rem 0 0.75rem;
+      margin-inline: var(--aa-room);
+    }
+
+    .aa-how ol::before {
+      background:
+        linear-gradient(#0003, #0000 1.5rem),
+        linear-gradient(#0000 88%, #b59f7426 95%, #fff6 97%, #0000),
+        linear-gradient(90deg, #e4d8bd, #fbf5e6 6% 92%, #dccfb1);
+      mask:
+        linear-gradient(#000 calc(100% - var(--aa-tooth)), #0000 0),
+        conic-gradient(from 326deg at 50% 100%, #000 68deg, #0000 0) 0 100% /
+          17px var(--aa-tooth) repeat-x;
+      scale: none;
+    }
+
+    .aa-how li {
+      padding: 2rem 1.5rem;
+    }
+
+    .aa-how li + li::before {
+      inset: -4px 0 auto;
+      inline-size: auto;
+      block-size: 8px;
+      background-position: 4px 0;
+      background-size: 13px 8px;
+    }
+
+    .aa-links .web-head {
+      gap: 0.75rem;
+    }
+
+    .aa-port {
+      column-gap: 0.9rem;
+    }
+
+    .aa-name {
+      font-size: 1.0625rem;
+    }
+
+    .aa-both {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+      margin-block-start: 4.25rem;
+    }
+
+    .aa-both > :last-child {
+      padding: 0;
+    }
+
+    .aa-fields {
+      grid-template-columns: 1fr;
+    }
+
+    .aa-fields > div {
+      padding: 2.5rem var(--aa-room) 2.75rem;
+    }
+
+    .aa-fields h3 {
+      min-block-size: 0;
+      margin-block-end: 1.5rem;
+    }
+
+    .aa-fields li {
+      min-block-size: 0;
+    }
+
+    .aa-data {
+      grid-template-columns: 1fr;
+    }
+
+    .aa-stay {
+      position: static;
+      margin-block-end: 1rem;
+    }
+  }
+
+  /*
+   * The channels stand over the systems (board-engine.ts). The sockets are
+   * along the middle and the names outside them, so the cord has its own way.
+   */
+  @media (width < 47.5rem) {
+    .aa-links {
+      --aa-frame: 7px;
+    }
+
+    .aa-links::before {
+      background-size: 11px 11px;
+    }
+
+    .aa-links .web-wrap {
+      padding-inline: calc(var(--spacing-gutter) + 6px);
+    }
+
+    .aa-board {
+      grid-template-columns: 1fr;
+      row-gap: 5.25rem;
+    }
+
+    .aa-side {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .aa-side legend {
+      grid-column: 1 / -1;
+      padding-block-end: 0.5rem;
+    }
+
+    .aa-side .aa-port {
+      grid-template-columns: 1fr;
+      align-content: center;
+      min-block-size: 98px;
+      padding-inline-end: 15px;
+    }
+
+    .aa-port:nth-last-child(2) {
+      border-block-end: 1px solid var(--web-line);
+    }
+
+    .aa-name {
+      justify-self: start;
+      line-height: 1.35;
+    }
+
+    .aa-side .aa-jack {
+      order: 1;
+      justify-self: end;
+      inline-size: 60px;
+      block-size: 72px;
+      margin-block-start: -4px;
+    }
+
+    .aa-side .aa-port:nth-of-type(even) {
+      padding-inline: 15px 0;
+    }
+
+    .aa-port:nth-of-type(even) .aa-name {
+      justify-self: end;
+    }
+
+    .aa-side .aa-port:nth-of-type(even) .aa-jack {
+      justify-self: start;
+    }
+  }
+
+  /* Without code every name stands with its sentence, and every lamp is on. */
+  @media (scripting: none) {
+    .aa-port {
+      cursor: auto;
+    }
+
+    .aa-port input,
+    .aa-cord,
+    .aa-plugs {
+      display: none;
+    }
+
+    .aa-more,
+    .aa-more span {
+      display: block;
+    }
+
+    .aa-on,
+    .aa-cone {
+      opacity: 1;
+    }
+
+    .aa-step b {
+      color: #ffd391;
+    }
+
+    @media (width < 47.5rem) {
+      .aa-side .aa-port:nth-of-type(n) {
+        grid-column: 1 / -1;
+        grid-template-columns: 1fr 62px;
+        padding: 0.75rem 0;
+      }
+
+      .aa-side .aa-port:nth-of-type(n) :is(.aa-name, .aa-jack) {
+        justify-self: start;
+      }
+
+      .aa-board {
+        row-gap: 2.5rem;
+      }
+    }
+  }
+
+  html[data-motion="still"] .aa-page * {
+    transition: none;
+  }
+}

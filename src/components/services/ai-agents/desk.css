@@ -1,0 +1,1749 @@
+/*
+ * The first screen of the AI agents page (spec 0023.4): a dark desk with six
+ * papers under a reading lamp. The desk is a place of its own, so its colours
+ * stay in both themes. lamp-engine.ts moves the lamp and its light, and
+ * screen.ts changes to the phone's layout at the same width as here.
+ */
+@property --aa-room {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@layer components {
+  /* ----------------------------------------------- what the parts share */
+
+  .aa-page {
+    /* Brass lit from above, the head of a screw, and paper by lamplight. */
+    --aa-brass: linear-gradient(
+      #8a5f27,
+      #f6cf8a 18%,
+      #fff0c9 26%,
+      #e2ab55 42%,
+      #b27a31 62%,
+      #6a4718 88%,
+      #4a300d
+    );
+    --aa-screw: radial-gradient(
+      circle closest-side,
+      #ffe9b8,
+      #d59a47 50%,
+      #6a4718 84%,
+      #3f290b 92%,
+      #0000 94%
+    );
+    --aa-paper: #fbf4e3;
+    --aa-ink: var(--color-ink-950);
+    --aa-pale: #cfd9d7;
+
+    container-type: inline-size;
+    font-size: 1.0625rem;
+    line-height: 1.75;
+  }
+
+  /* From the edge of the screen to the site's column. */
+  .aa-page > * {
+    --aa-room: max(
+      var(--spacing-gutter),
+      calc((100cqi - var(--container-site)) / 2 + var(--spacing-gutter))
+    );
+  }
+
+  .aa-stage :is(h1, h2, h3),
+  .aa-invite,
+  .aa-back,
+  .aa-tabs button,
+  .aa-pile b,
+  .aa-how li,
+  .aa-name,
+  .aa-both > :first-child,
+  .aa-fields h3,
+  .aa-mistakes,
+  .aa-data h3,
+  .aa-step :is(b, h3) {
+    font-family: var(--font-display-stack);
+    font-weight: 600;
+  }
+
+  .aa-page bdi {
+    unicode-bidi: isolate;
+  }
+
+  :where(.aa-page) p {
+    text-wrap: pretty;
+  }
+
+  /* Several texts in one place: the longest one makes the room. */
+  .aa-room {
+    display: grid;
+  }
+
+  .aa-room > * {
+    grid-area: 1 / 1;
+  }
+
+  .aa-room i {
+    font-style: normal;
+    visibility: hidden;
+  }
+
+  .aa-room i::before {
+    content: attr(data-text);
+  }
+
+  /* ---------------------------------------------------------- the desk */
+
+  .aa-stage {
+    --aa-gut: min(var(--aa-room), 4.5rem);
+    --aa-full: clamp(760px, 100svh - var(--header-h), 1040px);
+    /* The tape, and what is over it in its own row. */
+    --aa-tape: 82px;
+    --aa-above: 8px;
+
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    display: grid;
+    grid-template:
+      "intro desk" auto
+      "customer desk" minmax(0, 1fr)
+      "customer fore" auto
+      "trace trace" calc(var(--aa-above) + var(--aa-tape) + 8px)
+      / 32% minmax(0, 1fr);
+    min-block-size: var(--aa-full);
+    background: #0a1c1e
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='turbulence' baseFrequency='.23' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='1.1' lighting-color='%239fd0cf'%3E%3CfeDistantLight azimuth='225' elevation='52'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23g)' opacity='.11'/%3E%3C/svg%3E");
+    color: var(--ink);
+  }
+
+  [dir="ltr"] .aa-stage {
+    --aa-tape: 90px;
+
+    grid-template-columns: 32.8% minmax(0, 1fr);
+  }
+
+  /* The brass inlay that frames it. */
+  .aa-stage::before {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border: 1px solid #d59a4766;
+    pointer-events: none;
+  }
+
+  .aa-stage button {
+    cursor: pointer;
+  }
+
+  .aa-intro {
+    grid-area: intro;
+    position: relative;
+    z-index: 5;
+    padding-block-start: 1rem;
+    padding-inline-start: var(--aa-gut);
+  }
+
+  .aa-path {
+    margin-block: -0.45rem -0.5rem;
+    color: var(--web-soft);
+    font-size: 0.9375rem;
+  }
+
+  .aa-path ol {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.6rem;
+  }
+
+  .aa-path li + li::before {
+    content: "/";
+    margin-inline-end: 0.6rem;
+    color: var(--link);
+  }
+
+  .aa-path a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    /* A short word is still wide enough for a finger. */
+    padding-inline: 0.5rem;
+    margin-inline: -0.5rem;
+    text-underline-offset: 0.25em;
+  }
+
+  .aa-path a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+
+  .aa-stage h1 {
+    margin-block-end: 1.65rem;
+    font-size: clamp(2.7rem, 4.15vw, 4.6rem);
+    font-weight: 700;
+    line-height: 1.17;
+    text-wrap: balance;
+  }
+
+  [dir="ltr"] .aa-stage h1 {
+    margin-block: 0.35rem 0.5rem;
+    font-size: clamp(3rem, 5vw, 5.4rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .aa-stage h1[data-long],
+  [dir="ltr"] .aa-stage h1[data-long] {
+    font-size: clamp(1.9rem, 2.6vw, 2.8rem);
+    line-height: 1.24;
+    overflow-wrap: anywhere;
+  }
+
+  .aa-lead {
+    color: #dfe6e4;
+    font-size: 1rem;
+    line-height: 1.68;
+  }
+
+  [dir="ltr"] .aa-lead {
+    margin-inline-end: -8px;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .aa-intro .btn {
+    --facet: 14px;
+
+    min-block-size: 44px;
+    padding: 0.8rem 1.6rem;
+    margin-block-start: 0.7rem;
+    font-family: var(--font-display-stack);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  /* ------------------------------------------------------- the messages */
+
+  .aa-customer {
+    grid-area: customer;
+    align-self: end;
+    position: relative;
+    z-index: 5;
+    padding-block: 0.8rem 0.4rem;
+    padding-inline-start: var(--aa-gut);
+  }
+
+  .aa-invite {
+    margin-block-end: 0.5rem;
+    font-size: 1.1875rem;
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+
+  [dir="ltr"] .aa-invite {
+    font-size: 1.125rem;
+    line-height: 1.4;
+  }
+
+  /* Only where the lamp can be moved. */
+  .aa-hint {
+    display: none;
+    margin-block: -0.5rem 0.4rem;
+    color: #dfe6e4;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  html[data-motion="full"] .aa-hint {
+    display: block;
+  }
+
+  /* A fieldset is never narrower than its content unless it is told so. */
+  .aa-asks {
+    min-inline-size: 0;
+  }
+
+  .aa-ask {
+    position: relative;
+  }
+
+  .aa-ask label {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-content: center;
+    align-items: baseline;
+    column-gap: 0.75rem;
+    min-block-size: 44px;
+    padding-block: 0.45rem;
+    border-block-start: 1px solid #ffffff24;
+    line-height: 1.45;
+    cursor: pointer;
+    transition:
+      color 0.2s,
+      translate 0.35s cubic-bezier(0.3, 0.9, 0.3, 1);
+  }
+
+  .aa-ask:last-child label {
+    border-block-end: 1px solid #ffffff24;
+  }
+
+  .aa-stage input,
+  .aa-port input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .aa-question {
+    font-size: 1.0625rem;
+  }
+
+  .aa-tongue,
+  .aa-original {
+    color: var(--color-slate-300);
+    font-size: 0.8125rem;
+  }
+
+  .aa-tongue {
+    white-space: nowrap;
+  }
+
+  /* In English the message stands over its Arabic and its dialect. */
+  [dir="ltr"] .aa-ask {
+    margin-inline-end: -12px;
+  }
+
+  [dir="ltr"] .aa-ask label {
+    grid-template-columns: auto 1fr;
+    column-gap: 0.6rem;
+    padding-block: 0.22rem 0.3rem;
+    line-height: 1.34;
+  }
+
+  [dir="ltr"] .aa-question {
+    grid-column: 1 / -1;
+    font-size: 0.9375rem;
+  }
+
+  /* The site gives a lone Arabic word a system face, and this is a message. */
+  [dir="ltr"] .aa-original {
+    justify-self: start;
+    font-family: var(--font-sans-stack) !important;
+  }
+
+  /* The chosen message lies on a paper slip and comes a little forward. */
+  .aa-ask label::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: -1px;
+    inset-inline: -14px -6px;
+    background: var(--aa-paper);
+    box-shadow:
+      0 7px 12px -4px #0009,
+      0 1px 0 #fff8 inset;
+    opacity: 0;
+    scale: 0.96 1;
+    transition:
+      opacity 0.16s,
+      scale 0.35s cubic-bezier(0.3, 0.9, 0.3, 1);
+  }
+
+  [dir="ltr"] .aa-ask label::before {
+    inset-inline-end: -4px;
+  }
+
+  .aa-ask label:hover {
+    color: #ffd391;
+  }
+
+  .aa-ask label:has(:checked) {
+    border-color: #0000;
+    color: var(--aa-ink);
+    translate: calc(var(--motion-dir) * 10px);
+  }
+
+  .aa-ask label:has(:checked)::before {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .aa-ask label:has(:checked) :is(.aa-tongue, .aa-original) {
+    color: #42595a;
+  }
+
+  .aa-ask:has(:checked) + .aa-ask label {
+    border-color: #0000;
+  }
+
+  .aa-ask label:has(:focus-visible) {
+    outline: 3px solid var(--color-amber-400);
+    outline-offset: 2px;
+  }
+
+  /* The reply under its message: only for a page without code. */
+  .aa-ans {
+    display: none;
+    padding-block: 0.1rem 0.9rem;
+    color: #dfe6e4;
+    font-size: 0.9375rem;
+  }
+
+  /* --------------------------------------------------------- the papers */
+
+  .aa-desk {
+    grid-area: desk;
+    position: relative;
+    z-index: 1;
+    container-type: inline-size;
+    min-block-size: 516px;
+    user-select: none;
+  }
+
+  .aa-tabs {
+    display: none;
+  }
+
+  .aa-papers {
+    /* As large as the window lets them, and never too small for their words. */
+    --aa-wide: min(
+      28.2cqi,
+      max((var(--aa-full) - 314px) * 0.513, 272px),
+      350px
+    );
+
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(3, var(--aa-wide));
+    align-content: center;
+    justify-content: space-between;
+    row-gap: 36px;
+    padding-block: 14px 8px;
+    padding-inline: 2.7cqi 9.1cqi;
+  }
+
+  .aa-paper {
+    --aa-turn: 0deg;
+
+    position: relative;
+    aspect-ratio: 640 / 540;
+    translate: 0 var(--aa-down, 0);
+  }
+
+  .aa-paper[data-paper="delivery"] {
+    --aa-turn: -1.3deg;
+    --aa-down: -4px;
+  }
+
+  .aa-paper[data-paper="returns"] {
+    --aa-turn: 1.6deg;
+    --aa-down: 2px;
+  }
+
+  .aa-paper[data-paper="warranty"] {
+    --aa-turn: -0.8deg;
+    --aa-down: 4px;
+  }
+
+  .aa-paper[data-paper="branches"] {
+    --aa-turn: 1.2deg;
+    --aa-down: -4px;
+  }
+
+  .aa-paper[data-paper="rules"] {
+    --aa-down: 4px;
+  }
+
+  .aa-paper[data-paper="orders"] {
+    --aa-turn: -0.6deg;
+    --aa-down: 6px;
+  }
+
+  .aa-sheet {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    rotate: var(--aa-turn);
+    color: var(--aa-ink);
+    touch-action: pan-y;
+    transition: translate 0.35s;
+  }
+
+  .aa-sheet img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 100%;
+    filter: drop-shadow(0 5px 6px #0008);
+  }
+
+  .aa-sheet :focus-visible {
+    outline-color: currentColor;
+  }
+
+  .aa-text {
+    position: absolute;
+    top: calc(var(--aa-top) - 4px);
+    right: var(--aa-right);
+    bottom: calc(var(--aa-bottom) + 19px);
+    left: var(--aa-left);
+  }
+
+  .aa-text h3 {
+    margin-block-end: 0.2rem;
+    font-size: 1.0625rem;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .aa-text ol {
+    counter-reset: line;
+  }
+
+  .aa-text li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.05rem 1fr;
+    padding-block: 1.5px;
+    font-size: clamp(0.875rem, var(--aa-wide) * 0.0475, 1rem);
+    line-height: 1.33;
+    counter-increment: line;
+  }
+
+  [dir="ltr"] .aa-text {
+    top: calc(var(--aa-top) - 5px);
+  }
+
+  [dir="ltr"] .aa-text h3 {
+    margin-block-end: 0.05rem;
+    font-size: 0.96875rem;
+    line-height: 1.25;
+  }
+
+  [dir="ltr"] .aa-text li {
+    padding-block: 0.5px;
+    font-size: clamp(0.875rem, var(--aa-wide) * 0.0435, 0.9375rem);
+    line-height: 1.24;
+  }
+
+  .aa-text li::before {
+    content: counter(line);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.75;
+    opacity: 0.75;
+  }
+
+  .aa-text li > span {
+    position: relative;
+    z-index: 1;
+    justify-self: start;
+  }
+
+  /* The marker. Before its rows are measured the line has a plain ground. */
+  .aa-text [data-marked]:not([data-inked]) > span {
+    background: #f7c873;
+  }
+
+  .aa-stroke {
+    position: absolute;
+    rotate: -0.4deg;
+    clip-path: polygon(
+      0.6% 14%,
+      30% 4%,
+      62% 9%,
+      99% 0,
+      100% 78%,
+      71% 94%,
+      38% 89%,
+      0 100%
+    );
+    background: #f5bc5c;
+    transform-origin: calc(50% - 50% * var(--motion-dir)) 50%;
+  }
+
+  .aa-stroke + .aa-stroke {
+    rotate: 0.5deg;
+  }
+
+  html[data-motion="full"] .aa-stroke[data-drawn] {
+    animation: aa-draw 260ms cubic-bezier(0.4, 0.1, 0.4, 1) backwards;
+  }
+
+  .aa-stroke[data-drawn] + .aa-stroke[data-drawn] {
+    animation-delay: 200ms;
+  }
+
+  /* The instructions are screwed down, and the orders are on a screen. */
+  .aa-paper[data-paper="rules"] img {
+    filter: none;
+  }
+
+  .aa-paper[data-paper="rules"] .aa-sheet {
+    color: #ffffff;
+  }
+
+  /* Its name stays clear where the lamp's glow reaches it. */
+  .aa-paper[data-paper="rules"] h3 {
+    text-shadow:
+      0 0 5px #0b3a38,
+      0 1px 3px #0b3a38;
+  }
+
+  .aa-paper[data-paper="orders"] .aa-sheet {
+    color: #d3f3f4;
+  }
+
+  .aa-paper[data-paper="returns"] .aa-sheet {
+    color: #050e0f;
+  }
+
+  .aa-paper[data-paper="orders"] :is(h3, li > span) {
+    text-shadow: 0 0 9px #5ec6d066;
+  }
+
+  .aa-paper .aa-text [data-marked] > span {
+    color: var(--aa-ink);
+    text-shadow: none;
+    transition: color 0.1s 0.12s;
+  }
+
+  .aa-take,
+  .aa-kind {
+    position: absolute;
+    bottom: calc(var(--aa-bottom) - 14px);
+    display: flex;
+    align-items: center;
+    block-size: 44px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .aa-take {
+    inset-inline-start: calc(var(--aa-left) - 0.5rem);
+    padding-inline: 0.5rem;
+  }
+
+  .aa-take span {
+    padding-block-end: 1px;
+    border-block-end: 1.5px solid;
+  }
+
+  .aa-take:hover span {
+    background: #f5bc5c;
+    color: var(--aa-ink);
+  }
+
+  .aa-kind {
+    inset-inline-end: var(--aa-right);
+  }
+
+  .aa-paper[data-paper="rules"] .aa-kind {
+    inset-inline: var(--aa-left) auto;
+  }
+
+  [dir="ltr"] .aa-paper[data-paper="orders"] .aa-kind {
+    bottom: calc(var(--aa-bottom) + 5px);
+    inset-inline: var(--aa-left) auto;
+  }
+
+  /* The empty place of a paper that is away. */
+  .aa-gone {
+    position: absolute;
+    inset: 0;
+    rotate: var(--aa-turn);
+    filter: drop-shadow(0 0 0.7px #a9c2bfcc) drop-shadow(0 0 7px #8fb0ad40);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .aa-gone i {
+    position: absolute;
+    inset: 0;
+    background: #06141699;
+    mask-position: center;
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
+  }
+
+  .aa-paper[data-away] .aa-gone {
+    opacity: 1;
+  }
+
+  .aa-paper[data-away] .aa-sheet,
+  .aa-paper:not([data-away]) .aa-hole {
+    visibility: hidden;
+  }
+
+  .aa-hole {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    display: grid;
+    place-content: start center;
+    justify-items: center;
+    gap: 0.1rem;
+    padding-block-start: 11%;
+    color: #d3dcda;
+    font-size: 0.9375rem;
+    text-align: center;
+  }
+
+  .aa-back {
+    min-block-size: 44px;
+    color: var(--ink);
+    font-size: 1rem;
+    line-height: 1.3;
+    text-decoration: underline 2px var(--color-amber-400);
+    text-underline-offset: 6px;
+  }
+
+  .aa-back:hover {
+    color: var(--color-amber-400);
+  }
+
+  .aa-paper[data-near]:not([data-held]) .aa-sheet {
+    translate: 0 -2px;
+  }
+
+  .aa-paper[data-held] {
+    z-index: 6;
+  }
+
+  .aa-paper[data-held] .aa-sheet {
+    cursor: grabbing;
+  }
+
+  /* ---------------------------------------------- the light and the lamp */
+
+  .aa-light {
+    display: contents;
+  }
+
+  /* lamp-engine.ts places all of this from the stage's own corner. */
+  .aa-light > *,
+  .aa-shade > *,
+  .aa-lamp > * {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+  }
+
+  .aa-stage:not([data-ready]) :is(.aa-lamp, .aa-light > *) {
+    visibility: hidden;
+  }
+
+  .aa-warm {
+    inline-size: 760px;
+    block-size: 760px;
+    margin: -380px 0 0 -380px;
+    background: radial-gradient(
+      closest-side,
+      #ffc27a5c,
+      #ffb45a2b 45%,
+      #ffb45a00
+    );
+    will-change: transform, opacity;
+  }
+
+  .aa-light .aa-shade,
+  .aa-light .aa-night {
+    z-index: 2;
+    inset: 0;
+  }
+
+  .aa-shade {
+    opacity: 0.5;
+  }
+
+  .aa-dim {
+    z-index: 3;
+    max-inline-size: none;
+    will-change: transform, opacity;
+  }
+
+  .aa-light .aa-night {
+    z-index: 3;
+    background: #021518;
+    opacity: 0;
+  }
+
+  .aa-lamp {
+    position: absolute;
+    z-index: 7;
+    inset: 0;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .aa-lamp > * {
+    will-change: transform;
+  }
+
+  :is(.aa-lamp, .aa-shade) img {
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 100%;
+  }
+
+  .aa-arm {
+    border: 0 solid #0000;
+    /* lamp-view.ts makes the two ends as wide as this. */
+    border-image-slice: 0 24% fill;
+  }
+
+  .aa-lamp-head > *,
+  .aa-glow img {
+    position: absolute;
+    inset: 0;
+  }
+
+  .aa-lamp-head .aa-halo {
+    inset: -55%;
+    background: radial-gradient(
+      closest-side,
+      #ffcf8a59,
+      #ffb95a1f 55%,
+      #ffb95a00
+    );
+    pointer-events: none;
+  }
+
+  html[data-motion="full"] .aa-lamp > .aa-lamp-head {
+    cursor: grab;
+    pointer-events: auto;
+    touch-action: none;
+  }
+
+  html[data-motion="full"] .aa-lamp > .aa-lamp-head:active {
+    cursor: grabbing;
+  }
+
+  /* ----------------------------------------- what lies along the front */
+
+  .aa-fore {
+    grid-area: fore;
+    position: relative;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+    align-items: end;
+    gap: clamp(1rem, 2vw, 2.25rem);
+    padding-block-end: 0.5rem;
+    padding-inline: 1.35rem calc(var(--aa-gut) * 0.5 + 6px);
+  }
+
+  .aa-fore h2,
+  .aa-trace h2 {
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  .aa-slip {
+    position: relative;
+    padding: 0.6rem 1.25rem 0.65rem;
+    background: var(--aa-paper);
+    box-shadow: 0 9px 16px -5px #000a;
+    color: var(--aa-ink);
+  }
+
+  .aa-slip h2 {
+    color: var(--color-teal-700);
+  }
+
+  /* The last reply leaves while the assistant looks for the next one. */
+  .aa-slip[data-off] {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 170ms,
+      translate 170ms,
+      visibility 0s 170ms;
+  }
+
+  html[data-motion="full"] .aa-slip[data-off] {
+    translate: calc(var(--motion-dir) * -40px);
+  }
+
+  .aa-slip .aa-room {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  [dir="ltr"] .aa-slip .aa-room {
+    font-size: 1.0625rem;
+    line-height: 1.4;
+  }
+
+  .aa-source {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.6rem;
+    min-block-size: 1.5rem;
+    margin-block-start: 0.3rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .aa-source > span:first-child {
+    color: #42595a;
+  }
+
+  .aa-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-block-size: 48px;
+    margin-block-start: 0.3rem;
+  }
+
+  .aa-say {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .aa-again {
+    flex: none;
+    min-block-size: 44px;
+    padding-inline: 1.1rem;
+    background: var(--color-amber-400);
+    color: var(--aa-ink);
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .aa-again:hover {
+    background: #ffbe66;
+  }
+
+  .aa-note {
+    color: var(--aa-pale);
+    font-size: 0.875rem;
+    line-height: 1.42;
+  }
+
+  .aa-team {
+    position: relative;
+  }
+
+  .aa-team h2 {
+    margin-block-end: 0.4rem;
+  }
+
+  .aa-tray {
+    position: relative;
+    inline-size: min(100% - 92px, 240px);
+    aspect-ratio: 640 / 480;
+  }
+
+  .aa-tray img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .aa-floor {
+    position: absolute;
+    top: var(--aa-top);
+    right: var(--aa-right);
+    bottom: var(--aa-bottom);
+    left: var(--aa-left);
+    display: grid;
+  }
+
+  .aa-empty {
+    place-self: center;
+    padding-inline: 0.5rem;
+    color: #f0e4d4;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .aa-pile li {
+    position: absolute;
+    inset: 0;
+    padding: 0.5rem 0.8rem;
+    background: var(--aa-paper);
+    box-shadow: 0 3px 7px #0007;
+    rotate: var(--aa-turn);
+    translate: var(--aa-x) var(--aa-y);
+    color: var(--aa-ink);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  .aa-pile b {
+    display: inline-block;
+    font-size: 0.9375rem;
+  }
+
+  .aa-pile b::first-letter {
+    text-transform: uppercase;
+  }
+
+  .aa-bell {
+    position: absolute;
+    inset-block-end: 8px;
+    inset-inline-end: 0;
+    inline-size: 80px;
+  }
+
+  .aa-bell img {
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .aa-ring {
+    position: absolute;
+    inset: 4%;
+    border: 3px solid #ffd391;
+    border-radius: 50%;
+    opacity: 0;
+  }
+
+  /* ----------------------------------------------------------- the tape */
+
+  /*
+   * It comes out of the printer at the far end and leaves under a brass guide
+   * where lines begin, so its steps read in order. No question takes more than
+   * six steps: a sixth of the free tape for each keeps them clear of both.
+   */
+  .aa-trace {
+    --aa-guide: calc(var(--aa-gut) + 8.4rem);
+    --aa-high: calc(var(--aa-tape) * var(--aa-slot) * 0.88);
+    --aa-long: calc(var(--aa-high) * var(--aa-shape));
+    /* How much of the printer is over the edge of the desk. */
+    --aa-over: 0.48;
+
+    grid-area: trace;
+    position: relative;
+    z-index: 5;
+  }
+
+  .aa-trace h2 {
+    --aa-hole: calc(50% + (50% - 14px) * var(--motion-dir));
+
+    position: absolute;
+    z-index: 3;
+    inset-block-start: 3px;
+    inset-inline-start: 0;
+    display: flex;
+    align-items: center;
+    inline-size: var(--aa-guide);
+    block-size: calc(var(--aa-tape) + 10px);
+    padding-inline-start: var(--aa-gut);
+    background:
+      var(--aa-screw) var(--aa-hole) 9px / 10px 10px no-repeat,
+      var(--aa-screw) var(--aa-hole) calc(100% - 9px) / 10px 10px no-repeat,
+      var(--aa-brass);
+    box-shadow: 0 6px 12px -3px #000b;
+    color: var(--aa-ink);
+  }
+
+  .aa-ribbon {
+    position: absolute;
+    inset-block-start: var(--aa-above);
+    inset-inline: 0
+      calc(var(--aa-long) * (1 - var(--aa-slot-x) - var(--aa-over)) - 9px);
+    overflow: hidden;
+    block-size: var(--aa-tape);
+    clip-path: inset(0 0 -20px);
+    background: linear-gradient(#e9dfc8, #fdf8ea 9% 88%, #ddd1b6);
+    box-shadow: 0 7px 10px -3px #000a;
+    color: var(--aa-ink);
+  }
+
+  .aa-tape {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: flex-end;
+    padding-inline: calc(var(--aa-guide) + 2px) 14px;
+  }
+
+  .aa-tape li {
+    flex: none;
+    align-content: center;
+    max-inline-size: min(100% / 6, 15rem);
+    padding-inline: 10px;
+    border-inline-start: 1.5px dashed #b6a888;
+    font-size: 0.875rem;
+    line-height: 1.32;
+  }
+
+  .aa-tape b {
+    display: block;
+    color: var(--color-teal-700);
+  }
+
+  .aa-tape span {
+    display: block;
+    text-wrap: balance;
+  }
+
+  [dir="ltr"] .aa-tape li {
+    line-height: 1.2;
+  }
+
+  .aa-printer {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: calc(
+      var(--aa-above) + var(--aa-tape) / 2 - var(--aa-high) * var(--aa-slot-y)
+    );
+    inset-inline-end: calc(var(--aa-long) * var(--aa-over) * -1);
+    inline-size: var(--aa-long);
+    block-size: var(--aa-high);
+    scale: calc(var(--motion-dir) * -1) 1;
+  }
+
+  .aa-printer img {
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 100%;
+  }
+
+  @keyframes aa-draw {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  /* ------------------------------------------------------ other windows */
+
+  /* Two English lines stay on the light part of the brass. */
+  @media (width >= 85rem) {
+    [dir="ltr"] .aa-trace h2 {
+      padding-block-end: 8px;
+      line-height: 1.25;
+    }
+  }
+
+  @media (width >= 100rem) {
+    .aa-team {
+      padding-inline-end: 2rem;
+    }
+  }
+
+  @media (width >= 100rem) and (height >= 64rem) {
+    .aa-papers {
+      --aa-wide: min(28.2cqi, (var(--aa-full) - 348px) * 0.513, 350px);
+
+      row-gap: 56px;
+    }
+
+    [dir="ltr"] .aa-text li {
+      padding-block: 1px;
+      line-height: 1.28;
+    }
+  }
+
+  @media (80rem <= width < 86.3125rem) {
+    .aa-papers {
+      --aa-wide: min(29cqi, 268px);
+
+      row-gap: 50px;
+      padding-block: 6px;
+      padding-inline: 2cqi 9cqi;
+    }
+
+    .aa-text h3 {
+      margin-block-end: 0.1rem;
+      font-size: 1rem;
+      line-height: 1.28;
+    }
+
+    .aa-text li {
+      padding-block: 1px;
+      line-height: 1.32;
+    }
+
+    [dir="ltr"] .aa-stage {
+      grid-template-columns: 31% minmax(0, 1fr);
+    }
+
+    [dir="ltr"] .aa-papers {
+      --aa-wide: min(29.7cqi, 268px);
+
+      row-gap: 46px;
+      padding-inline: 1.4cqi 7.4cqi;
+    }
+
+    [dir="ltr"] .aa-text h3 {
+      margin: 0;
+      font-size: 0.9375rem;
+    }
+  }
+
+  /* Not enough tape for six steps beside its name: the name stands over it. */
+  @media (60rem <= width < 85rem) {
+    .aa-stage {
+      --aa-above: 46px;
+    }
+
+    .aa-trace {
+      --aa-guide: 6px;
+    }
+
+    .aa-trace h2 {
+      inset-block-start: 6px;
+      inline-size: auto;
+      block-size: 40px;
+      padding-inline-end: 3rem;
+    }
+  }
+
+  /* The title and the messages stand side by side over the desk. */
+  @media (60rem <= width < 80rem) {
+    .aa-stage,
+    [dir="ltr"] .aa-stage {
+      grid-template:
+        "intro customer" auto
+        "desk desk" 540px
+        "fore fore" auto
+        "trace trace" calc(var(--aa-above) + var(--aa-tape) + 12px)
+        / 1fr 1fr;
+    }
+
+    .aa-intro {
+      padding-block: 2rem 1.5rem;
+    }
+
+    .aa-stage h1:not([data-long]) {
+      font-size: 3.4rem;
+    }
+
+    .aa-customer {
+      padding-block-end: 4.75rem;
+      padding-inline: 2rem var(--aa-gut);
+    }
+
+    [dir="ltr"] .aa-ask {
+      margin: 0;
+    }
+
+    .aa-papers {
+      --aa-wide: min(28cqi, 290px);
+
+      padding-inline: var(--aa-gut) 10cqi;
+    }
+
+    .aa-fore {
+      padding-inline-start: var(--aa-gut);
+    }
+
+    .aa-ribbon {
+      inset-inline-end: 0;
+    }
+
+    .aa-tape {
+      padding-inline-end: 6px;
+    }
+
+    .aa-printer {
+      display: none;
+    }
+  }
+
+  @media (60rem <= width < 63rem) {
+    [dir="ltr"] .aa-stage {
+      --aa-tape: 106px;
+    }
+  }
+
+  /* One paper in front, the others under it with their names standing out. */
+  @media (width < 60rem) {
+    .aa-stage {
+      display: flex;
+      flex-direction: column;
+      min-block-size: 0;
+      padding-block-end: 2rem;
+    }
+
+    .aa-stage::before,
+    .aa-printer {
+      display: none;
+    }
+
+    .aa-lamp {
+      z-index: 4;
+    }
+
+    .aa-intro {
+      padding: 1.5rem var(--aa-gut) 0;
+    }
+
+    .aa-stage h1:not([data-long]) {
+      margin-block: 0.5rem 1.5rem;
+      font-size: clamp(2.6rem, 11.5vw, 4.6rem);
+    }
+
+    [dir="ltr"] .aa-stage h1 {
+      margin-block-end: 0.9rem;
+    }
+
+    .aa-lead {
+      font-size: 1.0625rem;
+      line-height: 1.7;
+    }
+
+    [dir="ltr"] .aa-lead {
+      font-size: 1.0625rem;
+      line-height: 1.55;
+    }
+
+    .aa-intro .btn {
+      margin-block-start: 1.25rem;
+    }
+
+    /* The messages are a row of slips to swipe. */
+    .aa-customer {
+      align-self: stretch;
+      padding: 2.25rem 0 0;
+    }
+
+    .aa-invite,
+    [dir="ltr"] .aa-invite {
+      padding-inline: var(--aa-gut);
+      margin-block-end: 0.35rem;
+      font-size: 1.1875rem;
+    }
+
+    html[data-motion] .aa-hint {
+      display: none;
+    }
+
+    .aa-asks {
+      display: flex;
+      align-items: stretch;
+      gap: 0.75rem;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      padding: 0.6rem var(--aa-gut) 1rem;
+      scroll-padding-inline: var(--aa-gut);
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    .aa-ask {
+      flex: 0 0 min(72vw, 20rem);
+      scroll-snap-align: start;
+    }
+
+    [dir="ltr"] .aa-ask {
+      margin: 0;
+    }
+
+    .aa-ask label,
+    [dir="ltr"] .aa-ask label {
+      grid-template-columns: 1fr;
+      align-content: space-between;
+      row-gap: 0.15rem;
+      min-block-size: 100%;
+      padding: 0.6rem 0.95rem 0.65rem;
+      border: 0;
+      background: #cdc4b0;
+      box-shadow: 0 5px 9px -3px #000a;
+      color: var(--aa-ink);
+    }
+
+    .aa-ask label > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .aa-ask label > input {
+      position: absolute;
+      z-index: 2;
+    }
+
+    .aa-ask label::before,
+    [dir="ltr"] .aa-ask label::before {
+      z-index: 0;
+      inset: 0;
+      box-shadow: none;
+      scale: none;
+    }
+
+    .aa-ask label::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      block-size: 5px;
+      background: var(--color-amber-400);
+      scale: 0 1;
+      transition: scale 0.3s;
+    }
+
+    .aa-ask label:has(:checked) {
+      translate: 0 -4px;
+    }
+
+    .aa-ask label:has(:checked)::after {
+      scale: 1;
+    }
+
+    .aa-ask label:is(:hover, :has(:checked)) :is(.aa-tongue, .aa-original),
+    .aa-ask :is(.aa-tongue, .aa-original) {
+      color: #22383a;
+    }
+
+    .aa-desk {
+      block-size: 414px;
+      min-block-size: 0;
+    }
+
+    .aa-papers {
+      display: contents;
+    }
+
+    .aa-paper {
+      --aa-front: min(100% - var(--aa-gut) * 2 - 14px, 21rem);
+
+      position: absolute;
+      inset-block-start: 28px;
+      inset-inline-start: max(var(--aa-gut), 50% - var(--aa-front) / 2 - 8px);
+      inline-size: var(--aa-front);
+      translate: none;
+      visibility: hidden;
+    }
+
+    .aa-paper:is([data-front], [data-held]) {
+      visibility: visible;
+    }
+
+    .aa-paper[data-front] {
+      z-index: 3;
+    }
+
+    .aa-paper:not([data-front], [data-held]) .aa-hole {
+      visibility: hidden;
+    }
+
+    .aa-text h3,
+    [dir="ltr"] .aa-text h3 {
+      font-size: 1.125rem;
+    }
+
+    .aa-text li,
+    [dir="ltr"] .aa-text li {
+      font-size: 0.9375rem;
+      line-height: 1.4;
+    }
+
+    .aa-take,
+    .aa-kind {
+      font-size: 0.875rem;
+    }
+
+    .aa-tabs {
+      position: absolute;
+      z-index: 1;
+      inset-block-end: 10px;
+      inset-inline: calc(var(--aa-gut) - 6px);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0 5px;
+    }
+
+    .aa-tabs button {
+      display: grid;
+      place-content: end center;
+      min-block-size: 62px;
+      padding: 0.5rem 0.2rem calc(0.35rem + 9px);
+      background: #ece4d0;
+      box-shadow: 0 5px 8px -2px #000c;
+      color: var(--aa-ink);
+      font-size: 0.8125rem;
+      line-height: 1.3;
+      rotate: -0.8deg;
+      text-wrap: balance;
+    }
+
+    .aa-tabs button:nth-child(-n + 3) {
+      margin-block-end: -9px;
+    }
+
+    .aa-tabs button:nth-child(n + 4) {
+      z-index: 1;
+      place-content: center;
+      min-block-size: 50px;
+      padding-block: 0.35rem;
+    }
+
+    .aa-tabs [data-tab="returns"] {
+      background: #dba868;
+      rotate: 0.9deg;
+    }
+
+    .aa-tabs [data-tab="warranty"] {
+      background: #e8d9b4;
+    }
+
+    .aa-tabs [data-tab="branches"] {
+      background: #c4e4e4;
+      rotate: 0.7deg;
+    }
+
+    .aa-tabs [data-tab="rules"] {
+      background: var(--color-teal-700);
+      color: #ffffff;
+      rotate: none;
+    }
+
+    .aa-tabs [data-tab="orders"] {
+      border: 2px solid #b27a31;
+      background: #0c1819;
+      color: #d3f3f4;
+      rotate: -0.6deg;
+    }
+
+    .aa-tabs [aria-current] span {
+      text-decoration: underline 3px #d98718;
+      text-underline-offset: 4px;
+    }
+
+    .aa-tabs [data-tab][data-away] {
+      outline: 1.5px dashed #7fa3a1;
+      outline-offset: -4px;
+      background: #0a191b;
+      color: #d3dcda;
+    }
+
+    .aa-tabs [data-tab]:focus-visible {
+      z-index: 2;
+      outline: 3px solid var(--color-amber-400);
+      outline-offset: 0;
+    }
+
+    /* On a handover the tray stands right under the reply. */
+    .aa-fore {
+      grid-template:
+        "slip slip" auto
+        "state tray" auto
+        "state name" auto
+        "note note" auto
+        / minmax(0, 1fr) minmax(0, min(56%, 15rem));
+      align-items: start;
+      gap: 0.6rem 0.9rem;
+      padding: 0 var(--aa-gut);
+    }
+
+    .aa-reply,
+    .aa-team {
+      display: contents;
+    }
+
+    .aa-slip {
+      grid-area: slip;
+      padding: 0.75rem 1.1rem;
+    }
+
+    .aa-slip .aa-room {
+      font-size: 1.0625rem;
+    }
+
+    [dir="ltr"] .aa-slip .aa-room {
+      font-size: 0.9375rem;
+      line-height: 1.45;
+    }
+
+    .aa-status {
+      grid-area: state;
+      display: block;
+      margin: 0;
+    }
+
+    .aa-again {
+      inline-size: 100%;
+      padding: 0.4rem 0.5rem;
+      margin-block-start: 0.6rem;
+    }
+
+    .aa-tray {
+      grid-area: tray;
+      inline-size: 100%;
+    }
+
+    .aa-pile li {
+      padding: 0.4rem 0.65rem;
+      font-size: 0.8125rem;
+      line-height: 1.42;
+    }
+
+    .aa-note {
+      grid-area: note;
+    }
+
+    .aa-team h2 {
+      grid-area: name;
+      align-self: center;
+      padding-inline-end: 62px;
+      margin: 0;
+    }
+
+    .aa-bell {
+      grid-area: name;
+      justify-self: end;
+      position: relative;
+      inset: auto;
+      inline-size: 54px;
+    }
+
+    /* The tape runs down, one step on each row. */
+    .aa-trace {
+      margin: 2.25rem var(--aa-gut) 0;
+    }
+
+    .aa-trace h2 {
+      position: static;
+      inline-size: auto;
+      block-size: 44px;
+      padding-inline: 1.1rem;
+      font-size: 1rem;
+    }
+
+    .aa-ribbon {
+      position: relative;
+      inset: auto;
+      block-size: auto;
+      min-block-size: 17.5rem;
+      margin-inline: 12px;
+      background: linear-gradient(#cfc3a6, #fdf8ea 16px);
+    }
+
+    .aa-tape {
+      position: static;
+      display: block;
+      padding: 0;
+    }
+
+    .aa-tape li,
+    [dir="ltr"] .aa-tape li {
+      display: grid;
+      grid-template-columns: 6.6rem 1fr;
+      gap: 0.6rem;
+      max-inline-size: none;
+      padding: 0.6rem 1rem;
+      border: 0;
+      font-size: 0.9375rem;
+      line-height: 1.4;
+    }
+
+    .aa-tape li + li,
+    [dir="ltr"] .aa-tape li + li {
+      border-block-start: 1.5px dashed #b6a888;
+    }
+
+    .aa-tape b {
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+  }
+
+  /*
+   * Without code every message stands with its reply, every paper lies in the
+   * light, and nothing is offered that would do nothing.
+   */
+  @media (scripting: none) {
+    .aa-stage
+      :is(
+        input,
+        .aa-invite,
+        .aa-take,
+        .aa-status,
+        .aa-tabs,
+        .aa-light,
+        .aa-lamp
+      ) {
+      display: none;
+    }
+
+    .aa-stage label {
+      cursor: auto;
+    }
+
+    .aa-stage .aa-ans {
+      display: block;
+    }
+
+    .aa-papers {
+      align-content: start;
+    }
+
+    .aa-customer,
+    .aa-fore {
+      align-self: start;
+    }
+
+    @media (width >= 80rem) {
+      .aa-stage {
+        grid-template-rows:
+          auto auto minmax(0, 1fr)
+          calc(var(--aa-above) + var(--aa-tape) + 8px);
+      }
+
+      .aa-customer {
+        padding-block-end: 2rem;
+      }
+
+      .aa-fore {
+        margin-block-start: 1.75rem;
+      }
+
+      .aa-note {
+        margin-block-start: 0.75rem;
+      }
+    }
+
+    @media (width < 60rem) {
+      .aa-asks {
+        display: block;
+        overflow: visible;
+      }
+
+      .aa-ask + .aa-ask {
+        margin-block-start: 0.75rem;
+      }
+
+      .aa-ans {
+        padding: 0.6rem 0.95rem;
+      }
+
+      .aa-desk {
+        block-size: auto;
+      }
+
+      .aa-papers {
+        position: static;
+        display: flex;
+        gap: 1rem;
+        overflow-x: auto;
+        padding: 2rem var(--aa-gut);
+        scroll-snap-type: x mandatory;
+      }
+
+      .aa-paper {
+        position: relative;
+        inset: auto;
+        flex: 0 0 min(80vw, 21rem);
+        scroll-snap-align: center;
+        visibility: visible;
+      }
+    }
+  }
+}

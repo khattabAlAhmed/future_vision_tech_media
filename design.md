@@ -430,6 +430,20 @@ Links: an internal path (starts with `/`) uses `next/link`; anything else a plai
 - **The way to the stores**: two lines, App Store and Google Play, that leave development and meet again when the app is out.
 - **The answers**, with the steps as large amber numbers beside a heading that stays in view.
 
+**AiAgentsPage** (server, `src/components/services/ai-agents/`, [spec 0023.4](docs/specs/0023-main-service-pages/0004-ai-agents.md)). Built around a lamp that shows where an answer comes from. In order:
+
+- **The desk**: six papers of an invented showroom under a brass reading lamp. The visitor picks a customer's message, the lamp swings to the paper that holds the answer and marks the line, and the reply names it. Away from the lamp a paper is dimmer and still easy to read. A paper can be taken away, and the assistant then says it found nothing and passes the question to a person. The page says that the messages and answers are written in advance.
+- **The switchboard**: four channels and four systems, joined by one hanging cord that a hand, a press or the arrow keys can move. A sentence says what the assistant does between the two.
+- **The limits and the conversations**: what it does, what it passes on and what it does not do, then where the conversations go.
+- **The answers**, with the six stages under six hanging lamps; the one being read is lit.
+
+**CustomSystemsPage** (server, `src/components/services/custom-systems/`, [spec 0023.5](docs/specs/0023-main-service-pages/0005-custom-systems.md)). Built around a machine the visitor assembles. In order:
+
+- **The machine**: enamel and brass from exactly in front, the same in both directions. Parts drop into its bays, and each has one place and one enamel colour. One press on the amber button enters one thing, a bead of light runs along the rails, and each part takes it. A brass key changes the role, and shutters close over the rest. The slot prints a sheet with the choices, which goes out by WhatsApp or email from the visitor's own app. A phone has a tall machine of its own.
+- **The roller**: rows from a messy Excel file on one side of a printer's roller and the clean ones on the other. What is missing stays missing, and the state is written, not only coloured.
+- **The fields and the connections**: one table, then a plain list.
+- **The answers**, with the six stages on a brass dial whose needle follows the step being read.
+
 Its rules of layout:
 
 - **Grounds**: `surface` and `surface-raised` take turns. The assistant and what the client receives stand on deep teal, and the quote alone on amber. The numbers and "Why us" share one ground on purpose. Among the answers two neighbours never do: when one is empty, the ones after it change turns.
