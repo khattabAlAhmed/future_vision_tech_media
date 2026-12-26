@@ -6,6 +6,7 @@ Every picture here is a small 3D scene written in code, lit by real light, drawn
 |---|---|
 | `art/pieces.mjs` | The list of pieces, their samples and exposure, the weight budgets, the `look` numbers |
 | `art/scenes/<piece>.glsl` | One scene: its shapes, materials and camera |
+| `art/machine-layout.mjs` | The sizes of the Custom systems machine, read by its scenes and its page's test |
 | `art/studio/lib/` | Shared helpers: samples and colours, shapes, materials, the two worlds, the renderer |
 | `art/source.mjs` | Builds the shader, and the hash that says a picture is out of date |
 | `art/masters/` | Finished renders, 1920 by 1440, and `drafts/`. Not in git |
@@ -21,7 +22,7 @@ npm run art:export -- web                                     # the shipped file
 npx vitest run src/lib/brand src/components/brand/art
 ```
 
-The main service pages take their pictures from three scripts of their own: `npm run art:web`, `art:store` and `art:apps` (`scripts/art/web-page.mjs`, `store-page.mjs`, `apps-page.mjs`; what they share is in `page-art.mjs`). Each one reads the page's own `pictures.ts` for names, sizes and weights. Their pieces stay `draft: true` for good, so the normal export leaves them alone.
+The main service pages take their pictures from scripts of their own: `npm run art:web`, `art:store`, `art:apps`, `art:agents` and `art:systems` (`scripts/art/web-page.mjs` and the others beside it; what they share is in `page-art.mjs`). Each one reads the page's own `pictures.ts` for names, sizes and weights. Their pieces stay `draft: true` for good, so the normal export leaves them alone.
 
 `art:render` starts the studio if it is not running and draws in a hidden Chrome or Edge already on the machine. A draft lands in `art/masters/drafts/<piece>-<theme>.png`; look at it, change the scene, run it again.
 
@@ -38,6 +39,8 @@ To watch a picture form instead, run `npm run art:studio` and open `http://local
 5. Render the masters, export, run the tests, look at the page.
 
 **A set drawn from one scene** (the six process stages, the number blocks): give each piece the same `scene` and its own `variant`. The scene reads it as `VARIANT`, from 1, and leaves parts out with `#if`. The variant is in the hash; a change to the shared scene marks the whole set out of date.
+
+**Several scenes with one room or one set of materials** (`desk`, `board`, `pendant`): write the shared part in a file of its own and bring it in with a line `#include "desk-room.glsl"`. **Sizes that the page needs too** (the machine): keep them in one `.mjs` file and pass them to the piece as `defines`; the scene reads them by name. Both are in the hash.
 
 Nothing else changes: `ServiceScene` shows the rendered picture as soon as the manifest has it.
 
@@ -109,13 +112,15 @@ The export turns black into nothing, keeps it within 40 KB, and lists it as `mov
 
 The export also makes the two copies the share images use, 1200 by 630, one for each reading direction. The image generator cannot read AVIF. After a new emblem, raise `SHARE_ART_VERSION` in `src/lib/seo/share-art.ts`.
 
-## The two worlds
+## The worlds
 
 `world` in `art/pieces.mjs` picks the lamps, the ground and the ready made materials. Themes are handled for you; use `#ifdef LIGHT` only where one theme needs another colour (white words on a paper ground, for example).
 
 **Built**, a dark workshop: `INK_ENAMEL` `TEAL_ENAMEL` `TURQUOISE_ENAMEL` `PAPER_ENAMEL` `AMBER_ENAMEL` · `INK_METAL` `TEAL_METAL` `BRASS` (and `warmBrass(colour, rough, warmth, p, n)` for large brass parts: no olive in the dark, no flat orange in the light) · `CLEAR_GLASS`. One amber part, and it is the hero part or sits on it.
 
 **Seen**, a plaster room: `PLASTER` `PLASTER_SMOOTH` · `CORAL_ENAMEL` `AMBER_ENAMEL` `TEAL_ENAMEL` `TURQUOISE_ENAMEL` · `BRASS` · `CLEAR_GLASS` `CORAL_GLASS` `AMBER_GLASS` `TURQUOISE_GLASS` `TEAL_GLASS` · stained panes with `pane(glassTone(0 to 4), brightness)`: they glow as if lit from behind, and colour the light that passes.
+
+**Bench**, a photographer's table for the Custom systems page: things seen from exactly in front, one light from the upper left, all to be cut out. `variant` + 100 is the black twin, + 200 also puts a white board behind, which shows the shadow they throw (`cutWithShadow` in `scripts/art/systems-page.mjs`).
 
 For anything else: `solid(colour, rough, coat)`, `metal(colour, rough)`, `glass(tint)`, `glowing(colour, brightness)`. Take colours from the names in `lib/core.glsl` or `hex(0x1F5C5A)`; stay inside the brand list.
 
@@ -132,6 +137,9 @@ A few parts of the renderer are off unless a scene asks for them. Each is descri
 - `#define FLOATS`: the object hangs free in the air, to be cut out. Draw a black twin too (`variant` + 100 with every material black); `cutOut` in `page-art.mjs` reads from it how solid each pixel is.
 - `SOAK`: a liquid inside glass, such as the honey in `honey.glsl`. `GOLD_ON_FLOOR` is the colour its light throws on the ground.
 - `LAMP`: a lamp that stands in the scene, such as the one in `garage.glsl`.
+- `ORTHO`: no perspective at all, for a thing seen from exactly in front (`machine.glsl`).
+- `BEND`: turns the surface a little without a new shape: a crown, a wave, brush lines (`machine.glsl`).
+- `HIT_GROW`: a smaller number for a scene seen from far off with thin glass in it (`desk.glsl`).
 
 ## The ground
 

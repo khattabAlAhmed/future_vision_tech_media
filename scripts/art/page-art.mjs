@@ -1,7 +1,7 @@
 // What the scripts for the main service pages share (spec 0023): read a
 // finished master, cut a thing out of its ground, fade a picture into the
-// page, and write files that fit their budget. Used by web-page.mjs,
-// store-page.mjs and apps-page.mjs.
+// page, and write files that fit their budget. Used by the scripts beside it,
+// one for each page.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename } from "node:path";
@@ -74,9 +74,16 @@ export async function readMaster(name, theme = "dark") {
 
 /**
  * A thing on nothing. It is drawn twice, in its colours and in black on the
- * same ground, and the black one says how solid each pixel is.
+ * same ground, and the black one says how solid each pixel is. `crisp` brings
+ * back the fine marks that making it smaller washes out.
  */
-export async function cutOut(name, blackName, toWidth, toHeight = toWidth) {
+export async function cutOut(
+  name,
+  blackName,
+  toWidth,
+  toHeight = toWidth,
+  { crisp = false } = {},
+) {
   const { data, width, height } = await readMaster(name);
   const { data: black } = await readMaster(blackName);
   // The first pixel is bare ground.
@@ -97,8 +104,15 @@ export async function cutOut(name, blackName, toWidth, toHeight = toWidth) {
       );
     pixels[i * 4 + 3] = Math.round(solid * 255);
   }
-  return sharp(pixels, { raw: { width, height, channels: 4 } })
+  const small = await sharp(pixels, { raw: { width, height, channels: 4 } })
     .resize(toWidth, toHeight, { kernel: "lanczos3" })
+    .raw()
+    .toBuffer();
+  if (!crisp) return small;
+  return sharp(small, {
+    raw: { width: toWidth, height: toHeight, channels: 4 },
+  })
+    .sharpen({ sigma: 0.6, m1: 0.4, m2: 1.2 })
     .raw()
     .toBuffer();
 }

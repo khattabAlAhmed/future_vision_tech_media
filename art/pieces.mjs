@@ -1,6 +1,25 @@
 // The list of rendered pieces (spec 0021). The studio, the export and the
 // tests all read this one list. How to add a piece: art/README.md.
 
+import {
+  boxes,
+  buttonParts,
+  machineDefines,
+  partDefines,
+  parts,
+  plateDefines,
+  plateFrames,
+  slat,
+  tall,
+  wide,
+} from "./machine-layout.mjs";
+
+/** A layer as tall as the thing it shows. */
+const layerOf = (
+  /** @type {number} */ width,
+  /** @type {{ w: number, h: number }} */ { w, h },
+) => ({ width, height: Math.round((width * h) / w) });
+
 /** Master sizes by layer, in pixels. `state` is for all small art. */
 export const layers = {
   hero: { width: 1920, height: 1440 },
@@ -13,6 +32,34 @@ export const layers = {
   yard: { width: 1920, height: 1440 },
   phone: { width: 1100, height: 2200 },
   part: { width: 700, height: 700 },
+  // The AI agents page: its desk, its switchboard and its hanging lamps.
+  lampBase: { width: 900, height: 900 },
+  lampArm: { width: 2000, height: 400 },
+  lampHead: { width: 1000, height: 800 },
+  paper: { width: 1280, height: 1080 },
+  printer: { width: 1260, height: 525 },
+  tray: { width: 1280, height: 960 },
+  bell: { width: 700, height: 700 },
+  jack: { width: 600, height: 720 },
+  plug: { width: 1260, height: 360 },
+  pendant: { width: 1000, height: 1200 },
+  // The Custom systems page: its machine, the parts that drop into it, and
+  // the instruments round it.
+  machine: layerOf(1920, wide),
+  machineTall: layerOf(1000, tall),
+  plate: layerOf(1280, boxes.plate),
+  plateTall: layerOf(840, boxes.plateTall),
+  strip: layerOf(1920, boxes.strip),
+  stripTall: layerOf(1200, boxes.stripTall),
+  shutter: layerOf(1280, parts.shutter),
+  foot: layerOf(1280, parts.foot),
+  lock: layerOf(720, parts.lock),
+  key: layerOf(480, parts.key),
+  button: layerOf(720, parts.button),
+  slot: layerOf(1280, parts.slot),
+  roller: layerOf(1920, parts.roller),
+  dial: layerOf(1200, parts.dial),
+  needle: layerOf(480, parts.needle),
 };
 
 const KB = 1024;
@@ -39,7 +86,7 @@ export const themes = /** @type {const} */ (["dark", "light"]);
  * of date, so all of them must be rendered again. For a new helper, a speed up
  * or a fix no finished piece shows, leave it.
  */
-export const look = { shared: 1, built: 1, seen: 1 };
+export const look = { shared: 1, built: 1, seen: 1, bench: 1 };
 
 /**
  * @typedef {object} Piece
@@ -47,7 +94,9 @@ export const look = { shared: 1, built: 1, seen: 1 };
  * @property {string} [scene] The scene file a set of pieces shares.
  * @property {number} [variant] Which one of that set this is, from 1: `VARIANT` in the scene.
  * @property {keyof typeof layers} layer
- * @property {"built" | "seen"} world
+ * @property {Record<string, string>} [defines] Sizes the scene reads as `#define` lines.
+ * @property {"built" | "seen" | "bench"} world `bench` is a photographer's table: things
+ *   seen from exactly in front, to be cut out.
  * @property {{ dark: number, light: number }} samples Light samples a pixel: 64, 128 or 256.
  * @property {{ dark: number, light: number }} exposure
  * @property {boolean} [moving] An emblem: it has a second picture holding only its moving
@@ -151,9 +200,9 @@ const webPageSample = [1, 2].map((variant) => ({
 }));
 
 /**
- * A picture of the Online stores or the Mobile apps page (specs 0023.2 and
- * 0023.3). Drafts for good: scripts/art/store-page.mjs and apps-page.mjs ship
- * them, not the normal export.
+ * A picture of the Online stores, the Mobile apps or the AI agents page (specs
+ * 0023.2 to 0023.4). Drafts for good: store-page.mjs, apps-page.mjs and
+ * agents-page.mjs under scripts/art/ ship them, not the normal export.
  */
 const pagePiece = (
   /** @type {string} */ name,
@@ -203,6 +252,177 @@ const appsPage = [
   pagePiece("tire", "part", 2, "part"),
   pagePiece("battery", "part", 3, "part"),
 ];
+
+/**
+ * The desk under the lamp, the switchboard and the hanging lamps. A black twin
+ * serves every piece of the same shape.
+ */
+/** @type {readonly Piece[]} */
+const agentsPage = [
+  ...[
+    pagePiece("lamp-base", "desk", 1, "lampBase"),
+    pagePiece("lamp-arm", "desk", 2, "lampArm"),
+    pagePiece("lamp-forearm", "desk", 3, "lampArm"),
+    pagePiece("lamp-head", "desk", 4, "lampHead"),
+    pagePiece("doc-delivery", "desk", 6, "paper"),
+    pagePiece("doc-returns", "desk", 7, "paper"),
+    pagePiece("doc-warranty", "desk", 8, "paper"),
+    pagePiece("doc-branches", "desk", 9, "paper"),
+    pagePiece("doc-rules", "desk", 10, "paper"),
+    pagePiece("doc-orders", "desk", 11, "paper"),
+    pagePiece("tape", "desk", 12, "printer"),
+    pagePiece("tray", "desk", 13, "tray"),
+    pagePiece("bell", "desk", 14, "bell"),
+    pagePiece("jack", "board", 1, "jack"),
+    pagePiece("plug", "board", 3, "plug"),
+    pagePiece("pendant-on", "pendant", 1, "pendant"),
+  ].flatMap((piece) => [
+    piece,
+    {
+      ...pagePiece(
+        `${piece.name}-black`,
+        piece.scene,
+        piece.variant + 100,
+        piece.layer,
+      ),
+      samples: { dark: 48, light: 48 },
+    },
+  ]),
+  pagePiece("lamp-head-off", "desk", 5, "lampHead"),
+  pagePiece("jack-lit", "board", 2, "jack"),
+  pagePiece("pendant-off", "pendant", 2, "pendant"),
+];
+
+/** The colours of the machine's parts, in the order of scenes/plate.glsl. */
+export const plateColors = /** @type {const} */ ([
+  "turquoise",
+  "amber",
+  "coral",
+  "cream",
+  "teal",
+  "ink",
+]);
+
+/**
+ * A picture of the Custom systems page (spec 0023.5). Drafts for good:
+ * scripts/art/systems-page.mjs ships them.
+ */
+const benchPiece = (
+  /** @type {string} */ name,
+  /** @type {string} */ scene,
+  /** @type {number} */ variant,
+  /** @type {keyof typeof layers} */ layer,
+  /** @type {Record<string, string>} */ defines,
+) => ({
+  name,
+  scene,
+  variant,
+  layer,
+  world: /** @type {const} */ ("bench"),
+  defines,
+  samples:
+    variant > 200
+      ? { dark: 64, light: 64 }
+      : variant > 100
+        ? { dark: 24, light: 24 }
+        : { dark: 128, light: 128 },
+  exposure: { dark: 1, light: 1 },
+  draft: true,
+});
+/** Its black twin, for how solid each pixel is. */
+const benchBlack = (
+  /** @type {ReturnType<typeof benchPiece>} */ piece,
+  name = `${piece.name}-black`,
+) =>
+  benchPiece(
+    name,
+    piece.scene,
+    piece.variant + 100,
+    piece.layer,
+    piece.defines,
+  );
+/** The same on a white board, for the shadow it throws. */
+const benchBoard = (/** @type {ReturnType<typeof benchPiece>} */ piece) =>
+  benchPiece(
+    `${piece.name}-board`,
+    piece.scene,
+    piece.variant + 200,
+    piece.layer,
+    piece.defines,
+  );
+
+const consoleDefines = (/** @type {keyof typeof parts} */ name) => ({
+  ...partDefines(parts[name]),
+  SLAT: String(slat.pitch),
+});
+
+/** @type {readonly Piece[]} */
+const systemsPage = (() => {
+  const plates = plateColors.flatMap((color, i) => [
+    benchPiece(
+      `plate-${color}`,
+      "plate",
+      i + 1,
+      "plate",
+      plateDefines(boxes.plate, plateFrames.plate),
+    ),
+    benchPiece(
+      `plate-tall-${color}`,
+      "plate",
+      i + 1,
+      "plateTall",
+      plateDefines(boxes.plateTall, plateFrames.plateTall),
+    ),
+  ]);
+  const free = [
+    benchPiece("machine", "machine", 1, "machine", {
+      ...machineDefines(wide),
+      BAY_R: ".28",
+    }),
+    benchPiece("machine-tall", "machine", 2, "machineTall", {
+      ...machineDefines(tall),
+      BAY_R: ".26",
+    }),
+    benchPiece(
+      "plate-strip",
+      "plate",
+      6,
+      "strip",
+      plateDefines(boxes.strip, plateFrames.strip),
+    ),
+    benchPiece(
+      "plate-tall-strip",
+      "plate",
+      6,
+      "stripTall",
+      plateDefines(boxes.stripTall, plateFrames.stripTall),
+    ),
+    benchPiece("shutter-foot", "console", 2, "foot", consoleDefines("foot")),
+    benchPiece("roller", "roller", 1, "roller", partDefines(parts.roller)),
+    benchPiece("dial", "dial", 1, "dial", partDefines(parts.dial)),
+  ];
+  const standing = [
+    benchPiece("lock", "console", 3, "lock", consoleDefines("lock")),
+    benchPiece("key", "console", 4, "key", consoleDefines("key")),
+    ...buttonParts.map((name, i) =>
+      benchPiece(name, "console", 5 + i, "button", consoleDefines("button")),
+    ),
+    benchPiece("slot", "console", 7, "slot", consoleDefines("slot")),
+    benchPiece("needle", "dial", 2, "needle", partDefines(parts.needle)),
+  ];
+  return [
+    benchPiece("shutter", "console", 1, "shutter", consoleDefines("shutter")),
+    ...plates,
+    // The six colours have one shape.
+    ...plates
+      .slice(0, 2)
+      .map((plate) =>
+        benchBlack(plate, plate.name.replace("turquoise", "black")),
+      ),
+    ...[...free, ...standing].flatMap((piece) => [piece, benchBlack(piece)]),
+    ...standing.map(benchBoard),
+  ];
+})();
 
 /** @type {readonly Piece[]} */
 export const pieces = [
@@ -355,6 +575,8 @@ export const pieces = [
   ...webPageSample,
   ...storePage,
   ...appsPage,
+  ...agentsPage,
+  ...systemsPage,
 ];
 
 /** The pieces the site ships: everything but the drafts. */

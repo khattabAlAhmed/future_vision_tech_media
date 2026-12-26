@@ -60,7 +60,16 @@ layout(location = 2) out vec4 outNormal;  // surface direction, and depth
 // LAMP: a lamp that stands in the scene. Write `vec3 lampAt(vec3 p, vec2 r, out vec3 to)`:
 //   the light that reaches p from the point `to` of the lamp (r picks the point),
 //   and `vec3 lampOnFloor(vec3 light, vec3 p)`, what it does to the ground there.
+// HIT_GROW: how much looser a touch may be for each unit walked. A scene seen
+//   from far off (a very long lens) with thin glass in it wants less, or the
+//   ray stops above the glass and never gets in.
+// BEND: write `vec3 bend(int id, vec3 p, vec3 n)`, the surface direction to
+//   use: a crown, a wave, brush lines.
+// ORTHO: the height of the picture in units; no perspective at all.
 // MOVING, set by the studio, draws only the light that moves (AC-R12).
+#ifndef HIT_GROW
+#define HIT_GROW .00005
+#endif
 #ifndef BEAM_SOFT
 #define BEAM_SOFT KEY_SOFT
 #endif
@@ -236,7 +245,7 @@ vec3 radiance(vec3 ro, vec3 rd, inout vec4 albedo, inout vec4 normal) {
         id = plane;
         t = plane == -1 ? 1e4 : tPlane;
         state = SHADE;
-      } else if (d < .0004 + .00005 * t) {
+      } else if (d < .0004 + HIT_GROW * t) {
         id = solidD <= g ? solidId : glassId;
         n = vec3(0);
         look_ = 0;
@@ -317,7 +326,14 @@ vec3 radiance(vec3 ro, vec3 rd, inout vec4 albedo, inout vec4 normal) {
       }
     } else if (state == NORMAL) {
       n += e * d;
-      if (++look_ == 4) { n = normalize(n); state = SHADE; }
+      if (++look_ == 4) {
+        n = dot(n, n) > 1e-16 ? normalize(n) : -rd;
+#ifdef BEND
+        n = normalize(bend(id, p, n));
+        if (dot(n, rd) > -.02) n = normalize(n - rd * (dot(n, rd) + .02));
+#endif
+        state = SHADE;
+      }
     } else {
       bool done = over;
       if (!over && solidD < .0006) {
@@ -560,15 +576,21 @@ void main() {
   vec2 r = rand2() * 2. - 1.;
   r = sign(r) * (1. - sqrt(1. - abs(r))) * .75;
   vec2 uv = (gl_FragCoord.xy + r - .5 * size) / size.y;
+  vec3 ro = camPos;
   vec3 rd = normalize(camForward * camLens + camRight * uv.x + camUp * uv.y);
+#ifdef ORTHO
+  ro = camPos + (camRight * uv.x + camUp * uv.y) * ORTHO;
+  rd = normalize(camForward + camRight * 1e-5 + camUp * 1e-5);
+#endif
   vec2 border = min(gl_FragCoord.xy, size - gl_FragCoord.xy) / size.y;
   frameFade = smoothstep(.012, .20, border.x) * smoothstep(.012, .15, border.y);
   vec4 albedo = vec4(0), normal = vec4(0);
-  vec3 c = radiance(camPos, rd, albedo, normal);
+  vec3 c = radiance(ro, rd, albedo, normal);
   if (any(isnan(c)) || any(isinf(c))) c = vec3(0);
   // One lucky ray must not leave a bright dot.
   c *= min(1., 6. / max(maxOf(c), 1e-4));
   outColor = vec4(c, luma(c) * luma(c));
+  if (any(isnan(albedo)) || any(isnan(normal)) || any(isinf(normal))) { albedo = vec4(.02, .02, .02, 1.); normal = vec4(0, 0, 1, 1); }
   outAlbedo = albedo;
   outNormal = normal;
 }

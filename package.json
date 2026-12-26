@@ -26,6 +26,8 @@
     "art:web": "node scripts/art/web-page.mjs",
     "art:store": "node scripts/art/store-page.mjs",
     "art:apps": "node scripts/art/apps-page.mjs",
+    "art:agents": "node scripts/art/agents-page.mjs",
+    "art:systems": "node scripts/art/systems-page.mjs",
     "prepare": "husky",
     "typegen": "sanity schema extract --path=schema.json --force && sanity typegen generate",
     "seed": "sanity dataset import seed/seed.ndjson --dataset development --replace",
