@@ -237,7 +237,7 @@ The eight main services each get a page of their own, built around a small worki
 - [x] Design it (spec): `/architect main service pages`, umbrella spec [0023](../specs/0023-main-service-pages/index.md) with its first page [0023.1 Web development](../specs/0023-main-service-pages/0001-web-development.md); the prototype and its "Why us" section approved by the owner (2026-12-25)
 - [ ] Build it: `/develop main service pages`
   - [x] Web development, with the "Why us" section (AC-1 to AC-9, AC-W1 to AC-W16)
-  - [ ] Online stores and mobile apps
+  - [ ] Online stores ([0023.2](../specs/0023-main-service-pages/0002-online-stores.md)) and mobile apps ([0023.3](../specs/0023-main-service-pages/0003-mobile-apps.md)); both prototypes approved by the owner (2026-12-26)
   - [ ] AI agents and custom systems
   - [ ] Brand identity and video production
   - [ ] Social media, and the stronger shared page for the other services

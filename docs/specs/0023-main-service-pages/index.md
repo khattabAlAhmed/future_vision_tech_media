@@ -12,7 +12,9 @@ This file holds the rules every main page shares. Each page has a part of its ow
 ## Structure
 
 - [0023.1 Web development](0001-web-development.md): the page takes itself apart, with the "Why us" section. Approved by the owner on 2026-12-25.
-- Later parts, one per service: online stores, mobile apps, AI agents, custom systems, brand identity, video production, social media. Each starts from a prototype the owner approves.
+- [0023.2 Online stores](0002-online-stores.md): buy something, and see both sides of the counter. Approved by the owner on 2026-12-26.
+- [0023.3 Mobile apps](0003-mobile-apps.md): a phone that keeps working without the internet. Approved by the owner on 2026-12-26.
+- Later parts, one per service: AI agents, custom systems, brand identity, video production, social media. Each starts from a prototype the owner approves.
 
 ## Rationale
 
@@ -55,6 +57,8 @@ See [rationale.md](rationale.md).
 **Where words live**: what an editor would change comes from the dashboard: name, summary, deliverables, steps, cost, needs, comparison, questions. Words that belong to a control or an example live in a typed words file beside the page, one record for both languages, so a missing word fails `npm run typecheck`. They reach client code as props.
 
 **Which page renders**: `ServiceBody` looks up `page` in `src/components/services/main-pages.ts`; no match gives today's `BuiltService` or `SeenService`. The published side and page are read outside `DraftSwap`, as the side is today.
+
+**What the pages share in code**: `src/components/services/shared/` holds the base styles, the sections every page ends with (comparison, receive, cost and needs, related work, questions, quote, other services) and the helpers of their tests. A page passes its own part where it differs, such as its steps, and keeps everything else of its own in its own folder.
 
 **Empty parts**: a section with no content is left out, heading included. The page still works with only a title and a summary.
 
