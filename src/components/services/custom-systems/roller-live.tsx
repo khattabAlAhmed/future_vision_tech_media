@@ -20,6 +20,15 @@ import type { SheetWords } from "./words";
 const turnLines = Array.from({ length: 9 }, (_, i) => i);
 const place = (at: number) => String(Math.round(at * 100));
 
+/**
+ * A hand that takes the roller needs no focus ring. `focusVisible` is newer
+ * than the types of TypeScript 5.
+ */
+const quietly: FocusOptions & { focusVisible?: boolean } = {
+  preventScroll: true,
+  focusVisible: false,
+};
+
 /** Down goes down, whatever a sideways control does with these keys. */
 const keySteps: Readonly<Record<string, number>> = {
   ArrowDown: 0.05,
@@ -96,7 +105,7 @@ export function RollerLive({
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
     hold.current = { y: event.clientY, at: millRef.current.goal() };
-    range.current?.focus({ preventScroll: true, focusVisible: false });
+    range.current?.focus(quietly);
   }
   function onMove({ clientY }: PointerEvent) {
     const from = hold.current;
