@@ -2,14 +2,17 @@
 // work with the offline content server. Services, door intros and the message
 // come from prd.md. It holds no clients, testimonials, work or numbers, since
 // those must be real (the honesty rules), and its contact details are
-// placeholders. The Web development page uses the words of its approved
-// prototype (spec 0023.1). The test seed (seed/seed.ndjson) stays as it is.
+// placeholders. The main service pages use the words of their approved
+// prototypes (spec 0023). The test seed (seed/seed.ndjson) stays as it is.
 //
 //   node scripts/build-showcase.mjs
 
 import { writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+
+import mobileApps from "./showcase/mobile-apps.mjs";
+import onlineStores from "./showcase/online-stores.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -92,8 +95,8 @@ const services = [
     art: "mobile",
     title: ["تطبيقات الجوال", "Mobile apps"],
     summary: [
-      "تطبيقات iOS وAndroid من كود واحد، بتجربة سلسة وتحديثات منتظمة بعد الإطلاق.",
-      "iOS and Android apps from one codebase, with a smooth experience and regular updates after launch.",
+      "نصمم ونطوّر تطبيقات iPhone وAndroid بالعربية والإنجليزية للشركات في اليمن والخليج. تستلمون تطبيقًا ننشره في المتجرين بحسابات باسمكم، ولوحة تديرون منها المحتوى والطلبات، ومتابعة بعد الإطلاق.",
+      "We build Arabic and English iPhone and Android apps for companies in Yemen and the Gulf. You get an app on both stores under your accounts, a dashboard for your team, and follow up after launch.",
     ],
     lead: [
       "نصمم ونبني تطبيقات تخدم عملاءك أو فريقك يومياً: حجوزات، طلبات، ولاء، أو أدوات داخلية. من الفكرة إلى النشر في المتاجر.",
@@ -128,8 +131,8 @@ const services = [
     art: "commerce",
     title: ["المتاجر الإلكترونية", "Online stores"],
     summary: [
-      "متاجر تبيع فعلاً: دفع محلي ودولي، شحن، وتجربة شراء سهلة على الجوال.",
-      "Stores that actually sell: local and international payment, shipping, and an easy checkout on mobile.",
+      "نصمم ونطوّر متاجر بالعربية والإنجليزية للشركات والمحلات في اليمن والخليج. تستلمون متجرًا يشتري منه عملاؤكم من الجوال، وشاشة لإدارة المنتجات والطلبات والمخزون، وربطًا بطرق الدفع والتوصيل.",
+      "We build Arabic and English online stores for businesses in Yemen and the Gulf. You get a store that sells on phones, a screen to run orders and stock, and links to local payment and delivery.",
     ],
     lead: [
       "نبني متاجر إلكترونية تناسب حجم عملك اليوم وتكبر معك، مع بوابات دفع يعرفها عملاؤك وربط بالشحن والمخزون.",
@@ -917,6 +920,8 @@ const mainPages = {
       },
     ],
   },
+  "online-stores": onlineStores,
+  "mobile-apps": mobileApps,
 };
 
 const keyed = (name, list, toItem) =>
@@ -950,7 +955,7 @@ const mainPageFields = (main) => ({
       ours: ls(...ours),
     })),
   },
-  kinds: keyed("kind", main.kinds, ({ plan, title, text, parts }) => ({
+  kinds: keyed("kind", main.kinds ?? [], ({ plan, title, text, parts }) => ({
     _type: "kind",
     plan,
     title: ls(...title),

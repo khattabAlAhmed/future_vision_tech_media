@@ -1,0 +1,996 @@
+/*
+ * The sections under the stage that only the Mobile apps page has (spec
+ * 0023.3): the three sentences, one app on two systems, the route to the
+ * stores, and the stages of the work.
+ */
+@layer components {
+  /* ------------------------------------------------------- how it works */
+
+  .ma-how {
+    display: grid;
+    grid-template-columns: 1fr min(100% / 3, var(--container-site) / 3) 1fr;
+    container-type: inline-size;
+    background: var(--surface);
+  }
+
+  .ma-how li {
+    --ma-cable: linear-gradient(var(--color-amber-400) 0 0);
+
+    padding: clamp(3.4rem, 6vw, 5rem) clamp(1.5rem, 3vw, 3.5rem)
+      clamp(2.6rem, 4.5vw, 4rem);
+    background: var(--ma-cable) 0 0 / 100% 8px no-repeat;
+    font: 600 clamp(1.125rem, 1.6vw, 1.5rem) / 1.6 var(--font-display-stack);
+    text-wrap: pretty;
+  }
+
+  .ma-how li:first-child {
+    padding-inline-start: max(
+      var(--spacing-gutter),
+      (100cqi - var(--container-site)) / 2 + var(--spacing-gutter)
+    );
+  }
+
+  .ma-how li:last-child {
+    padding-inline-end: max(
+      var(--spacing-gutter),
+      (100cqi - var(--container-site)) / 2 + var(--spacing-gutter)
+    );
+  }
+
+  /* The cable over the three is whole, cut, and whole again. */
+  .ma-how li:nth-child(2) {
+    --ma-cable: linear-gradient(
+      var(--ma-along, 90deg),
+      #4b5a57 38%,
+      #0000 0 62%,
+      #4b5a57 0
+    );
+
+    background-color: var(--ma-night);
+    color: var(--color-paper-50);
+  }
+
+  /* --------------------------------------------- one app on two systems */
+
+  .ma-systems > .web-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3rem clamp(2rem, 5vw, 6rem);
+    align-items: center;
+  }
+
+  .ma-tell > p {
+    max-inline-size: 34rem;
+    margin-block-start: 1rem;
+    font-size: 1.125rem;
+  }
+
+  .ma-tell ul {
+    margin-block-start: 2.25rem;
+  }
+
+  .ma-tell li {
+    max-inline-size: 36rem;
+    padding-block: 1.1rem;
+    border-block-start: 1px solid var(--web-line);
+  }
+
+  .ma-tell li p {
+    color: var(--web-soft);
+  }
+
+  .ma-both {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    column-gap: clamp(1rem, 1.8vw, 2rem);
+    align-items: end;
+  }
+
+  .ma-both > b {
+    padding-block-end: 5.2rem;
+    font: 700 clamp(1.5rem, 2.3vw, 2.4rem) / 1.2 var(--font-display-stack);
+  }
+
+  .ma-both > b:first-child {
+    text-align: end;
+  }
+
+  .ma-compare {
+    /* The width of the thumb, and so how near the line gets to the edges. */
+    --ma-thumb: 56px;
+    --ma-line: calc(
+      var(--ma-thumb) / 2 + var(--ma-at) * (100% - var(--ma-thumb))
+    );
+
+    position: relative;
+    padding-block-end: 76px;
+  }
+
+  .ma-compare .ma-phone {
+    block-size: clamp(570px, 100svh - 236px, 730px);
+    pointer-events: none;
+  }
+
+  .ma-compare .ma-glass {
+    container-type: inline-size;
+  }
+
+  /* Every size follows the screen's width, so the two sides always meet. */
+  .ma-system {
+    position: absolute;
+    inset: 0;
+    background: #fbf4f1;
+    color: #101b1d;
+    font-size: calc(100cqw / 21);
+    line-height: 1.4;
+  }
+
+  .ma-system p {
+    text-wrap: nowrap;
+  }
+
+  /*
+   * The iPhone's side ends at the line. The line is a share of the phone, so
+   * the phone's width is counted back from the width of its screen.
+   */
+  .ma-ios {
+    --ma-body: calc(100% / var(--ma-glass-w));
+    --ma-rest: calc(
+      100% - var(--ma-thumb) / 2 - var(--ma-at) *
+        (var(--ma-body) - var(--ma-thumb)) + var(--ma-glass-x) * var(--ma-body)
+    );
+
+    background: #f0eff4;
+    clip-path: inset(0 var(--ma-rest) 0 0);
+  }
+
+  [dir="rtl"] .ma-ios {
+    clip-path: inset(0 0 0 var(--ma-rest));
+  }
+
+  .ma-system > * {
+    position: absolute;
+    inset-inline: 1em;
+    display: flex;
+    align-items: center;
+  }
+
+  .ma-system > .ma-system-bar {
+    inset-block-start: 0;
+    inset-inline: 1.7em;
+    justify-content: space-between;
+    block-size: 3.1em;
+    font-weight: 600;
+  }
+
+  .ma-system-bar > i {
+    position: absolute;
+    inset: 0;
+    inline-size: 1em;
+    block-size: 1em;
+    margin: auto;
+    border-radius: 1em;
+    background: #05090a;
+  }
+
+  .ma-ios .ma-system-bar > i {
+    inline-size: 6.4em;
+    block-size: 1.85em;
+  }
+
+  .ma-system-title {
+    inset-block-start: 3.4em;
+    block-size: 3.2em;
+  }
+
+  .ma-system-title b {
+    font: 700 1.0625em / 1.4 var(--font-display-stack);
+  }
+
+  .ma-system-title i {
+    inline-size: 0.8em;
+    block-size: 0.8em;
+    border: solid #101b1d;
+    border-width: 0 0 0.17em 0.17em;
+    rotate: calc(135deg - 90deg * var(--motion-dir));
+  }
+
+  .ma-ios .ma-system-title {
+    justify-content: center;
+  }
+
+  .ma-ios .ma-system-title i {
+    position: absolute;
+    inset-inline-start: 0.5em;
+    border-color: #d2482a;
+  }
+
+  .ma-android .ma-system-title {
+    gap: 1.1em;
+    padding-inline-start: 0.5em;
+  }
+
+  .ma-android .ma-system-title i {
+    position: relative;
+  }
+
+  /* The shaft that makes it Android's arrow. */
+  .ma-android .ma-system-title i::after {
+    content: "";
+    position: absolute;
+    left: -0.12em;
+    bottom: -0.12em;
+    inline-size: 1.15em;
+    block-size: 0.17em;
+    background: #101b1d;
+    rotate: -45deg;
+    transform-origin: 0 100%;
+  }
+
+  .ma-field {
+    inset-block-start: 7.4em;
+    justify-content: space-between;
+    block-size: 3.7em;
+    padding-inline: 1em;
+  }
+
+  .ma-field + .ma-field {
+    inset-block-start: 11.6em;
+  }
+
+  .ma-field b {
+    font-weight: 600;
+  }
+
+  .ma-ios :is(.ma-field, .ma-system-times) {
+    border-radius: 0.9em;
+    background: #fff;
+  }
+
+  .ma-android .ma-field {
+    border-radius: 0.35em;
+    box-shadow: inset 0 0 0 1px #8b7770;
+  }
+
+  .ma-system-label {
+    inset-block-start: 16.1em;
+    padding-inline: 1em;
+    font-weight: 600;
+  }
+
+  .ma-system-times {
+    inset-block-start: 18.4em;
+    block-size: 8.6em;
+  }
+
+  .ma-ios .ma-system-times {
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .ma-ios .ma-system-times > span {
+    block-size: 1.8em;
+    line-height: 1.8em;
+    opacity: 0.5;
+    transform: scaleY(0.86);
+  }
+
+  .ma-ios .ma-system-times > :is(span:first-child, span:last-child) {
+    opacity: 0.25;
+    transform: scaleY(0.6) scaleX(0.94);
+  }
+
+  .ma-ios .ma-system-times > [data-on] {
+    align-self: stretch;
+    margin-inline: 0.5em;
+    border-radius: 0.45em;
+    background: #efedf1;
+    font-size: 1.15em;
+    font-weight: 600;
+    text-align: center;
+    opacity: 1;
+    transform: none;
+  }
+
+  .ma-android .ma-system-times {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.6em 0.5em;
+    align-content: center;
+  }
+
+  .ma-android .ma-system-times > span {
+    display: grid;
+    place-items: center;
+    block-size: 3.4em;
+    border-radius: 0.55em;
+    box-shadow: inset 0 0 0 1px #8b7770;
+    font-size: 0.95em;
+  }
+
+  .ma-android .ma-system-times > [data-on] {
+    background: #ffcabb;
+    box-shadow: none;
+    font-weight: 600;
+  }
+
+  .ma-system > .ma-remind {
+    inset-block-start: 27.7em;
+    box-shadow: none;
+  }
+
+  .ma-remind i {
+    position: relative;
+    flex: none;
+    inline-size: 3.25em;
+    block-size: 2em;
+    border-radius: 2em;
+    background: #8f2f16;
+  }
+
+  .ma-remind i::after {
+    content: "";
+    position: absolute;
+    inset-block: 0.25em;
+    inset-inline-end: 0.25em;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  .ma-ios .ma-remind i {
+    background: #ff7a59;
+  }
+
+  .ma-ios .ma-remind i::after {
+    inset-block: 0.13em;
+    inset-inline-end: 0.13em;
+    box-shadow: 0 0.1em 0.3em #0004;
+  }
+
+  .ma-system-go {
+    inset-block-start: 32.4em;
+    justify-content: center;
+    block-size: 3.3em;
+    border-radius: 2em;
+    background: #ff7a59;
+    font: 700 1em / 1.3 var(--font-display-stack);
+  }
+
+  .ma-ios .ma-system-go {
+    border-radius: 0.95em;
+  }
+
+  .ma-system > .ma-system-tabs {
+    --ma-tray: #f4e7e2;
+
+    inset-block-end: 1.6em;
+    inset-inline: 0;
+    block-size: 3.6em;
+    background: var(--ma-tray);
+    box-shadow: 0 1.6em 0 var(--ma-tray);
+  }
+
+  .ma-ios > .ma-system-tabs {
+    --ma-tray: #f8f7fa;
+
+    border-block-start: 1px solid #d5d3da;
+  }
+
+  .ma-system-tabs span {
+    flex: 1;
+    color: #56625f;
+    font-size: 0.92em;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .ma-ios .ma-system-tabs [data-on] {
+    color: #c33d1f;
+  }
+
+  .ma-android .ma-system-tabs [data-on] {
+    background: radial-gradient(#ffcabb 0 0) 50% / 6.4em 100% no-repeat;
+    color: #101b1d;
+    line-height: 2.1em;
+    clip-path: inset(0 calc(50% - 3.2em) round 1.1em);
+  }
+
+  .ma-system > .ma-system-end {
+    inset-block-end: 0.55em;
+    inset-inline: calc(50% - 4em);
+    block-size: 0.3em;
+    border-radius: 1em;
+    background: #101b1d;
+  }
+
+  /* A brass rod across the phone, moved by the knob under it. */
+  .ma-rod,
+  .ma-grip {
+    position: absolute;
+    z-index: 3;
+    inset-inline-start: var(--ma-line);
+  }
+
+  .ma-rod {
+    inset-block: -14px 50px;
+    inline-size: 6px;
+    margin-inline-start: -3px;
+    background: linear-gradient(
+      90deg,
+      #7a5320,
+      #ffe2a8 40%,
+      #d59a47 62%,
+      #5d3d14
+    );
+    box-shadow: 0 0 6px #0e1f2155;
+  }
+
+  .ma-grip {
+    --ma-c: 8px;
+
+    inset-block-end: 0;
+    inline-size: 64px;
+    block-size: 54px;
+    margin-inline-start: -32px;
+    background: var(--ma-ribs);
+  }
+
+  /* The range lies over the whole phone, unseen: any point of it drags. */
+  .ma-compare input {
+    position: absolute;
+    z-index: 4;
+    inset: 0;
+    appearance: none;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    background: none;
+    opacity: 0;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+
+  .ma-compare input::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: var(--ma-thumb);
+    block-size: 2000px;
+  }
+
+  .ma-compare input::-moz-range-thumb {
+    inline-size: var(--ma-thumb);
+    block-size: 900px;
+    border: 0;
+  }
+
+  .ma-compare input:focus-visible + .ma-grip {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+    clip-path: none;
+  }
+
+  /* -------------------------------------------------------- the route map */
+
+  .ma-route {
+    overflow: clip;
+  }
+
+  .ma-route .web-head {
+    margin-block-end: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  /*
+   * The rings stand on a grid. route-engine.ts measures them and draws the
+   * lines through their middles, 11 pixels thick (route-lines.ts).
+   */
+  .ma-map {
+    --ma-a: var(--color-turquoise-400);
+    --ma-b: var(--color-amber-400);
+    --ma-ring: 36px;
+
+    position: relative;
+    display: grid;
+    grid-template:
+      auto 60px 90px 60px auto 76px auto 72px auto / minmax(0, 1.02fr)
+      minmax(0, 1.25fr) repeat(4, minmax(0, 1fr)) minmax(0, 1.42fr);
+  }
+
+  :root[data-theme="light"] .ma-map {
+    --ma-a: #35aebb;
+    --ma-b: #ee9a30;
+  }
+
+  .ma-lines {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    fill: none;
+    stroke-width: 11;
+    stroke-linejoin: round;
+  }
+
+  .ma-lines :is([data-line="a"], [data-line="afterA"]) {
+    stroke: var(--ma-a);
+  }
+
+  .ma-lines :is([data-line="b"], [data-line="afterB"]) {
+    stroke: var(--ma-b);
+  }
+
+  .ma-line-light {
+    stroke: #fff;
+    stroke-width: 6;
+    stroke-linecap: round;
+    opacity: 0;
+  }
+
+  .ma-map :is(h3, h4) {
+    font: 600 1.0625rem / 1.45 var(--font-display-stack);
+    text-wrap: balance;
+  }
+
+  .ma-map p {
+    color: var(--web-soft);
+    font-size: 0.9375rem;
+    line-height: 1.65;
+  }
+
+  .ma-ring {
+    position: relative;
+    z-index: 1;
+    display: block;
+    flex: none;
+    align-self: center;
+    inline-size: var(--ma-ring);
+    block-size: var(--ma-ring);
+    border: 8px solid var(--ink);
+    border-radius: 50%;
+    background: var(--surface);
+  }
+
+  .ma-ring::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: 50%;
+    background: var(--ma-colour, var(--ink));
+    scale: 0;
+    transition: scale 0.25s;
+  }
+
+  .ma-stop {
+    outline-offset: 8px;
+  }
+
+  .ma-stop:is(:hover, :focus-visible) .ma-ring::after {
+    scale: 1;
+    transition-delay: var(--ma-wait, 0s);
+  }
+
+  .ma-store,
+  .ma-map ol {
+    display: contents;
+  }
+
+  .ma-store-a {
+    --ma-colour: var(--ma-a);
+  }
+
+  .ma-store-b {
+    --ma-colour: var(--ma-b);
+  }
+
+  .ma-map li {
+    display: grid;
+    justify-items: start;
+    padding-inline-end: 1.1rem;
+  }
+
+  .ma-store li:nth-child(1) {
+    grid-column: 3;
+  }
+
+  .ma-store li:nth-child(2) {
+    grid-column: 4;
+  }
+
+  .ma-store li:nth-child(3) {
+    grid-column: 5;
+  }
+
+  .ma-store li:nth-child(4) {
+    grid-column: 6;
+  }
+
+  /* App Store's words stand over its line, Google Play's under. */
+  .ma-store-a li {
+    grid-row: 1 / 3;
+    grid-template-rows: subgrid;
+  }
+
+  .ma-store-a .ma-ring {
+    grid-row: 2;
+  }
+
+  .ma-store-a li div {
+    grid-row: 1;
+    align-self: end;
+    padding-block-end: 0.4rem;
+  }
+
+  .ma-store-b li {
+    grid-row: 4 / 6;
+    grid-template-rows: subgrid;
+  }
+
+  .ma-map :is(.ma-store-b, .ma-updates) li div {
+    padding-block-start: 0.4rem;
+  }
+
+  .ma-store-name {
+    position: relative;
+    z-index: 1;
+    grid-row: 2;
+    grid-column: 2;
+    place-self: center end;
+    margin-inline-end: 1.4rem;
+  }
+
+  .ma-store-b .ma-store-name {
+    grid-row: 4;
+  }
+
+  .ma-store-name span {
+    display: block;
+    inline-size: fit-content;
+    padding: 0.3rem 0.85rem;
+    background: var(--ma-colour);
+    color: var(--color-ink-950);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .ma-start {
+    display: grid;
+    grid-row: 3 / 6;
+    grid-column: 1;
+    grid-template-rows: 90px auto;
+  }
+
+  .ma-start div {
+    padding-block-start: 0.2rem;
+    padding-inline-end: 1rem;
+  }
+
+  .ma-live {
+    --ma-ring: 78px;
+
+    display: grid;
+    grid-row: 1 / 4;
+    grid-column: 7;
+    grid-template-rows: subgrid;
+    padding-inline-start: 5.6rem;
+  }
+
+  .ma-live .ma-ring {
+    grid-row: 3;
+    border-width: 12px;
+  }
+
+  .ma-live div {
+    grid-row: 1 / 3;
+    align-self: end;
+    padding-block-end: 0.4rem;
+  }
+
+  .ma-map .ma-live h3 {
+    font-size: 1.375rem;
+  }
+
+  .ma-updates {
+    --ma-colour: var(--color-turquoise-400);
+
+    display: grid;
+    grid-row: 6 / 10;
+    grid-column: 1 / 7;
+    grid-template-rows: subgrid;
+    grid-template-columns: repeat(4, 1fr);
+    padding-inline-start: 3.4rem;
+  }
+
+  .ma-map .ma-updates > h3 {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    padding-block: 0.4rem;
+    font-size: clamp(1.5rem, 2.6vw, 2.3rem);
+    font-weight: 700;
+  }
+
+  .ma-updates li {
+    grid-row: 3 / 5;
+    grid-template-rows: subgrid;
+    padding-inline-end: 1.6rem;
+  }
+
+  .ma-route-note {
+    max-inline-size: 58rem;
+    margin-block-start: 3rem;
+    color: var(--web-soft);
+    font-size: 0.9375rem;
+  }
+
+  /* ----------------------------------------------- the stages of the work */
+
+  .ma-steps {
+    display: grid;
+    grid-template-columns: 1fr 1.7fr;
+    gap: 2rem clamp(2rem, 4vw, 5rem);
+    align-items: start;
+  }
+
+  .ma-steps h2 {
+    position: sticky;
+    inset-block-start: calc(var(--header-h) + 2.25rem);
+  }
+
+  .ma-steps ol {
+    counter-reset: ma-step;
+  }
+
+  .ma-steps li {
+    display: grid;
+    grid-template:
+      "number name" auto "number text" 1fr / clamp(6rem, 14vw, 13rem)
+      1fr;
+    column-gap: 1.5rem;
+    align-items: start;
+    padding-block: 1.6rem 3.2rem;
+    counter-increment: ma-step;
+  }
+
+  .ma-steps li:last-child {
+    padding-block-end: 0;
+  }
+
+  .ma-steps li::before {
+    content: counter(ma-step);
+    grid-area: number;
+    color: var(--color-amber-400);
+    font: 700 clamp(5.5rem, 12vw, 11rem) / 0.8 var(--font-display-stack);
+  }
+
+  :root[data-theme="light"] .ma-steps li::before {
+    color: var(--color-teal-700);
+  }
+
+  .ma-steps h3 {
+    grid-area: name;
+    font: 600 clamp(1.35rem, 2.1vw, 1.9rem) / 1.45 var(--font-display-stack);
+  }
+
+  .ma-steps p {
+    grid-area: text;
+    max-inline-size: 32rem;
+    margin-block-start: 0.4rem;
+    color: var(--web-soft);
+    font-size: 1.125rem;
+  }
+
+  /* ------------------------------------------------------- other widths */
+
+  /* The map stands up, with a column for each store. */
+  @media (width <= 68.75rem) {
+    .ma-map {
+      --ma-ring: 34px;
+      --ma-indent: 96px;
+
+      grid-template:
+        "start start" auto
+        "a b" auto
+        "live live" auto
+        "updates updates" auto / 1fr 1fr;
+      column-gap: 2rem;
+    }
+
+    .ma-map .ma-stop {
+      position: relative;
+      display: block;
+      padding-inline: var(--ma-indent) 0;
+    }
+
+    .ma-map .ma-stop div {
+      padding-block: 0;
+    }
+
+    .ma-map .ma-ring {
+      position: absolute;
+      inset-block-start: -4px;
+      inset-inline-start: calc(62px - var(--ma-ring) / 2);
+    }
+
+    .ma-map li {
+      min-block-size: 92px;
+      padding-block-end: 2rem;
+    }
+
+    .ma-map li p {
+      max-inline-size: 26rem;
+    }
+
+    .ma-start {
+      grid-area: start;
+      min-block-size: 132px;
+    }
+
+    .ma-map .ma-start h3 {
+      font-size: 1.375rem;
+    }
+
+    .ma-store {
+      display: block;
+    }
+
+    .ma-store-a {
+      grid-area: a;
+    }
+
+    .ma-store-b {
+      grid-area: b;
+    }
+
+    .ma-store-name {
+      place-self: stretch;
+      margin: 0 0 2rem;
+      padding-inline-start: 44px;
+    }
+
+    .ma-live {
+      --ma-ring: 84px;
+      --ma-indent: 124px;
+
+      grid-area: live;
+      min-block-size: 84px;
+      margin-block-start: 104px;
+    }
+
+    .ma-map .ma-live .ma-ring {
+      inset-block-start: 0;
+    }
+
+    .ma-map .ma-live div {
+      padding-block-start: 0.6rem;
+    }
+
+    .ma-updates {
+      display: block;
+      grid-area: updates;
+      padding: 3.5rem 0 3rem;
+    }
+
+    .ma-map .ma-updates > h3 {
+      padding-block: 0 1.75rem;
+      padding-inline-start: var(--ma-indent);
+    }
+  }
+
+  @media (width <= 62.5rem) {
+    .ma-systems > .web-wrap {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (47.5rem <= width <= 62.5rem) {
+    .ma-tell ul {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 2.5rem;
+    }
+
+    .ma-steps {
+      grid-template-columns: 1fr 1.9fr;
+    }
+  }
+
+  @media (width < 47.5rem) {
+    .ma-how {
+      grid-template-columns: 1fr;
+    }
+
+    .ma-how li,
+    .ma-how li:first-child,
+    .ma-how li:last-child {
+      --ma-along: 180deg;
+
+      padding: 2.4rem var(--spacing-gutter) 2rem;
+      background-position-x: calc(50% - 50% * var(--motion-dir));
+      background-size: 8px 100%;
+      font-size: 1.125rem;
+    }
+
+    .ma-systems > .web-wrap {
+      gap: 2.5rem;
+    }
+
+    .ma-both {
+      grid-template-columns: 1fr 1fr;
+      row-gap: 1.25rem;
+    }
+
+    .ma-both > b,
+    .ma-both > b:first-child {
+      padding: 0;
+      font-size: 1.75rem;
+      text-align: start;
+    }
+
+    .ma-both > b:last-child {
+      grid-row: 1;
+      grid-column: 2;
+      text-align: end;
+    }
+
+    .ma-compare {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      justify-self: center;
+    }
+
+    .ma-compare .ma-phone {
+      inline-size: min(82vw, 340px);
+      block-size: auto;
+    }
+
+    /* One column: the two lines pass beside each other's stops. */
+    .ma-map {
+      grid-template:
+        "start" auto
+        "a" auto
+        "b" auto
+        "live" auto
+        "updates" auto / minmax(0, 1fr);
+    }
+
+    .ma-start {
+      min-block-size: 128px;
+    }
+
+    .ma-store-b {
+      padding-block-start: 3.2rem;
+    }
+
+    .ma-steps {
+      grid-template-columns: 1fr;
+    }
+
+    .ma-steps h2 {
+      position: static;
+    }
+
+    .ma-steps li {
+      grid-template-columns: 5.4rem 1fr;
+      column-gap: 1rem;
+      padding-block: 0.8rem 2.2rem;
+    }
+
+    .ma-steps li::before {
+      font-size: 5.2rem;
+    }
+
+    .ma-steps p {
+      font-size: 1rem;
+    }
+  }
+
+  @media (scripting: none) {
+    .ma-compare :is(input, .ma-grip) {
+      display: none;
+    }
+
+    .ma-rod {
+      inset-block-end: 62px;
+    }
+  }
+}

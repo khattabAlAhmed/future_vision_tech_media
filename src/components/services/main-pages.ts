@@ -5,6 +5,8 @@ import {
   type ServicePageName,
 } from "@/lib/services/page-names";
 
+import { MobileAppsPage } from "./mobile-apps/mobile-apps-page";
+import { OnlineStoresPage } from "./online-stores/online-stores-page";
 import type { ServicePageProps } from "./types";
 import { WebDevelopmentPage } from "./web-development/web-development-page";
 
@@ -22,6 +24,8 @@ export type MainPage = (
 
 const mainPages: Readonly<Record<ServicePageName, MainPage>> = {
   "web-development": WebDevelopmentPage,
+  "online-stores": OnlineStoresPage,
+  "mobile-apps": MobileAppsPage,
 };
 
 /**

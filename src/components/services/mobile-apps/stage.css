@@ -1,0 +1,1042 @@
+/*
+ * The first screen of the Mobile apps page (spec 0023.3): the title, the
+ * phone, the service center with its wire, the switch, and the center's
+ * sheet. The app inside the phone is in app.css.
+ *
+ * `data-night` on the stage is the internet switched off. The stage takes the
+ * dark tone then, in both themes, and everything lit hangs on --ma-on.
+ */
+@property --ma-bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0e1f21;
+}
+
+@layer components {
+  .web-page {
+    --ma-night: #060f11;
+    /* The theme's own values, whatever tone the stage takes. */
+    --ma-day: var(--surface);
+    --ma-show-dark: var(--art-show-dark);
+    --ma-show-light: var(--art-show-light);
+    /* A heavy ribbed knob of brass. */
+    --ma-ribs:
+      repeating-linear-gradient(
+          90deg,
+          rgb(60 36 6 / 0.6) 0 2px,
+          rgb(255 240 200 / 0.35) 2px 3px,
+          transparent 3px 9px
+        )
+        50%,
+      linear-gradient(180deg, #8a5f27, #ffe2a8 26%, #e2a955 56%, #6a4718);
+  }
+
+  /* Brass is never round here: all four corners are cut, by --ma-c. */
+  .ma-switch,
+  .ma-switch::before,
+  .ma-knob::before,
+  .ma-grip,
+  .ma-sheet::before {
+    clip-path: polygon(
+      var(--ma-c) 0,
+      calc(100% - var(--ma-c)) 0,
+      100% var(--ma-c),
+      100% calc(100% - var(--ma-c)),
+      calc(100% - var(--ma-c)) 100%,
+      var(--ma-c) 100%,
+      0 calc(100% - var(--ma-c)),
+      0 var(--ma-c)
+    );
+  }
+
+  .ma-stage {
+    /* The same edges as the header and the footer. */
+    --ma-room: max(
+      var(--spacing-gutter),
+      (100% - var(--container-site)) / 2 + var(--spacing-gutter)
+    );
+    --ma-tall: clamp(700px, 100svh - var(--header-h), 980px);
+    --ma-foot-room: 34px;
+    --ma-col: clamp(19rem, 30.5vw, 30rem);
+    --ma-gap: clamp(1.75rem, 3.6vw, 3.25rem);
+    --ma-phone-x: calc(var(--ma-room) + var(--ma-col) + var(--ma-gap));
+    /* The garage runs over the edge, but never away from the phone. */
+    --ma-gh: calc(var(--ma-tall) * 0.73);
+    --ma-garage-x: max(
+      var(--ma-gh) * -0.1,
+      100% - var(--ma-phone-x) - (var(--ma-tall) - 62px) * 0.49 - var(--ma-gh) *
+        1.16
+    );
+    --ma-bg: var(--ma-day);
+    --ma-on: 1;
+    --ma-off: 0;
+    --ma-paper: #f6eedb;
+    --ma-paper-ink: var(--color-ink-950);
+
+    position: relative;
+    display: grid;
+    grid-template: auto 1fr / var(--ma-col);
+    block-size: calc(var(--ma-tall) + var(--header-h));
+    /* Under the header too, which then stands on the stage's own ground. */
+    margin-block-start: calc(var(--header-h) * -1);
+    padding-block-start: var(--header-h);
+    padding-inline: var(--ma-room);
+    overflow: clip;
+    background: var(--ma-bg);
+    color: var(--ink);
+  }
+
+  :root[data-theme="light"] .ma-stage:not([data-night]) {
+    --ma-paper: #f2e4c4;
+  }
+
+  .ma-stage[data-night] {
+    --ma-bg: var(--ma-night);
+    --ma-on: 0;
+    --ma-off: 1;
+    --ma-paper: #24302f;
+    --ma-paper-ink: #e3e8e6;
+  }
+
+  /*
+   * Light: the page opens with its lamps going on, as the switch does it.
+   * Night: they flicker first, and the ground follows.
+   */
+  .ma-stage {
+    animation: ma-dawn 0.5s 0.36s backwards;
+  }
+
+  .ma-stage[data-night] {
+    transition:
+      --ma-bg 0.3s 0.26s,
+      color 0.3s 0.26s;
+    animation: ma-dip 0.3s;
+  }
+
+  @keyframes ma-dawn {
+    from {
+      --ma-bg: var(--ma-night);
+
+      color: var(--color-paper-50);
+    }
+  }
+
+  @keyframes ma-dip {
+    0%,
+    100% {
+      --ma-bg: var(--ma-day);
+    }
+
+    35% {
+      --ma-bg: color-mix(in oklab, var(--ma-day) 55%, var(--ma-night));
+    }
+  }
+
+  /* The quieter words change with the ground and not before it. */
+  .ma-stage :is(.ma-path, .ma-path [aria-current], .ma-note) {
+    animation: ma-soft 0.5s 0.36s backwards;
+  }
+
+  .ma-stage[data-night] :is(.ma-path, .ma-path [aria-current], .ma-note) {
+    transition: color 0.3s 0.26s;
+    animation: none;
+  }
+
+  @keyframes ma-soft {
+    from {
+      color: var(--color-slate-300);
+    }
+  }
+
+  /*
+   * The header goes dark with the stage under it, and light again a moment
+   * after the switch, when the ground does. Its scrim is not needed here: at
+   * the top of the page only the stage's plain ground is behind it.
+   */
+  body:has(> main > .web-page > .ma-stage[data-night="seen"]) .site-header {
+    --surface: #060f11;
+    --surface-raised: #060f11;
+    --ink: var(--color-paper-50);
+    --ink-muted: var(--color-slate-500);
+    --line: var(--color-slate-600);
+    --line-subtle: var(--color-ink-800);
+    --link: var(--color-turquoise-400);
+    --focus: var(--color-turquoise-400);
+    --highlight: var(--color-turquoise-400);
+    --icon-accent: var(--color-amber-400);
+
+    transition:
+      translate var(--motion-duration-fast) var(--motion-ease-out),
+      --ink 0s 0.4s allow-discrete,
+      --ink-muted 0s 0.4s allow-discrete,
+      --link 0s 0.4s allow-discrete;
+  }
+
+  /*
+   * The two doors in the header, and their open menus, name a highlight of
+   * their own for the light theme, outside every layer. That would be dark on
+   * dark here.
+   */
+  body:has(> main > .web-page > .ma-stage[data-night="seen"])
+    .site-header
+    [data-door] {
+    --highlight: var(--color-turquoise-400) !important;
+    --highlight-rule: var(--color-turquoise-400) !important;
+  }
+
+  body:has(> main > .web-page > .ma-stage[data-night="seen"])
+    .site-header
+    [data-door="seen"] {
+    --highlight: var(--accent) !important;
+    --highlight-rule: var(--accent) !important;
+  }
+
+  html[data-motion="full"]
+    body:has(> main > .web-page > .ma-stage[data-dawn])
+    .site-header {
+    animation: ma-header 0.5s;
+  }
+
+  @keyframes ma-header {
+    0%,
+    99% {
+      --ink: var(--color-paper-50);
+      --ink-muted: var(--color-slate-500);
+      --link: var(--color-turquoise-400);
+    }
+  }
+
+  body:has(> main > .web-page > .ma-stage) .site-header-bar::before {
+    display: none;
+  }
+
+  /* ---------------------------------------------------------- the words */
+
+  .ma-words,
+  .ma-controls {
+    position: relative;
+    z-index: 3;
+  }
+
+  .ma-words {
+    padding-block-start: clamp(0.9rem, 3.8vh, 2.5rem);
+  }
+
+  .ma-path {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    margin-block-end: -0.55rem;
+    color: var(--web-soft);
+    font-size: 0.9375rem;
+  }
+
+  .ma-path ol {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.6rem;
+  }
+
+  .ma-path li + li::before {
+    content: "/";
+    margin-inline-end: 0.6rem;
+    color: var(--link);
+  }
+
+  .ma-path a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: 0.5rem;
+    margin-inline: -0.5rem;
+    text-underline-offset: 0.25em;
+  }
+
+  .ma-path a:is(:hover, [aria-current]) {
+    color: var(--ink);
+  }
+
+  .ma-path a:hover {
+    text-decoration: underline;
+  }
+
+  .ma-title {
+    margin-block: 0.35rem 0.5rem;
+    font: 700 clamp(3rem, 5.1vw, 5.6rem) / 1.2 var(--font-display-stack);
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  [dir="ltr"] .ma-title {
+    margin-block: 0.6rem 0.9rem;
+    font-size: clamp(3rem, 5.4vw, 5.9rem);
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+  }
+
+  .ma-summary {
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    text-wrap: pretty;
+  }
+
+  [dir="ltr"] .ma-summary {
+    line-height: 1.6;
+  }
+
+  .ma-quote {
+    margin-block-start: 1.25rem;
+  }
+
+  .ma-controls {
+    align-self: end;
+    padding-block: 1.6rem calc(var(--ma-foot-room) - 6px);
+  }
+
+  .ma-try {
+    font: 600 clamp(1.25rem, 1.75vw, 1.7rem) / 1.5 var(--font-display-stack);
+    text-wrap: balance;
+  }
+
+  .ma-say {
+    min-block-size: 3.5em;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .ma-note {
+    color: var(--web-soft);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  /* --------------------------------------------------------- the switch */
+
+  .ma-net {
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+    margin-block: 1rem 0.9rem;
+  }
+
+  .ma-stage :is(.ma-net, .ma-bar) p {
+    font-size: 1.0625rem;
+    line-height: 1.35;
+  }
+
+  :is(.ma-net, .ma-bar) b {
+    display: block;
+    font: 700 1.5rem / 1.35 var(--font-display-stack);
+  }
+
+  /* A slotted plate, and the knob at the end of the reading line when on. */
+  .ma-switch {
+    --ma-c: 10px;
+    --ma-throw: 66px;
+
+    position: relative;
+    flex: none;
+    inline-size: 156px;
+    block-size: 70px;
+    background: linear-gradient(
+      135deg,
+      #ffe9bd,
+      #e0ab58 22%,
+      #b27a31 58%,
+      #7a5320
+    );
+    touch-action: pan-y;
+  }
+
+  .ma-switch::before {
+    --ma-c: 8px;
+
+    content: "";
+    position: absolute;
+    inset: 3px;
+    background: linear-gradient(
+      180deg,
+      #c68f41,
+      #f0c47c 30%,
+      #d9a250 62%,
+      #a9762f
+    );
+  }
+
+  .ma-slot {
+    position: absolute;
+    inset: 19px 14px;
+    background: linear-gradient(90deg, #f2a541, #ffdf9c);
+    box-shadow:
+      inset 0 4px 5px #2b1804cc,
+      inset 0 -1px 0 #ffeec5;
+  }
+
+  .ma-slot::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#050302, #21160a);
+    box-shadow: inset 0 4px 6px #000;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .ma-knob {
+    position: absolute;
+    inset-block-start: 7px;
+    inset-inline-start: 12px;
+    inline-size: 66px;
+    block-size: 56px;
+    translate: calc(var(--motion-dir) * var(--ma-throw));
+    filter: drop-shadow(0 3px 2px #2b1804aa);
+    transition: translate 0.2s cubic-bezier(0.5, 0, 0.3, 1.25);
+  }
+
+  .ma-knob::before {
+    --ma-c: 8px;
+
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--ma-ribs);
+  }
+
+  .ma-switch[aria-checked="false"] .ma-knob {
+    translate: 0;
+  }
+
+  .ma-switch[aria-checked="false"] .ma-slot::before {
+    opacity: 1;
+  }
+
+  .ma-switch:hover .ma-knob::before {
+    filter: brightness(1.08);
+  }
+
+  .ma-switch:active .ma-knob {
+    scale: 0.97;
+  }
+
+  /* Its corners are cut, and a ring outside would be cut with them. */
+  .ma-switch:focus-visible {
+    outline: 3px solid var(--color-ink-950);
+    outline-offset: -5px;
+  }
+
+  /* --------------------------------------------------------- the garage */
+
+  .ma-scene {
+    position: absolute;
+    inset: var(--header-h) 0 0;
+    pointer-events: none;
+  }
+
+  .ma-garage {
+    position: absolute;
+    inset-block-end: calc(
+      var(--ma-foot-room) + var(--ma-tall) * 0.07 - (1 - var(--ma-ground)) *
+        var(--ma-gh)
+    );
+    inset-inline-end: var(--ma-garage-x);
+    block-size: var(--ma-gh);
+    aspect-ratio: 4 / 3;
+  }
+
+  /* The car always looks away from the phone. */
+  .ma-turned {
+    position: absolute;
+    inset: 0;
+    scale: calc(-1 * var(--motion-dir)) 1;
+  }
+
+  .ma-turned > i {
+    position: absolute;
+    inset: 0;
+  }
+
+  .ma-garage img {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .ma-garage-dark {
+    display: var(--ma-show-dark);
+  }
+
+  .ma-garage-light {
+    display: var(--ma-show-light);
+  }
+
+  /* The pictures end softly, so no edge shows on the page. */
+  .ma-turned > :is(.ma-lit, .ma-off, .ma-cast) {
+    mask:
+      linear-gradient(90deg, #0000, #000 4% 96%, #0000) intersect,
+      linear-gradient(#0000, #000 3% 97%, #0000);
+  }
+
+  .ma-lit {
+    opacity: var(--ma-on);
+    animation: ma-light 0.5s 0.34s backwards;
+  }
+
+  [data-night] .ma-lit {
+    animation: ma-out 0.6s linear;
+  }
+
+  @keyframes ma-light {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes ma-out {
+    0%,
+    30% {
+      opacity: 1;
+    }
+
+    11% {
+      opacity: 0.5;
+    }
+
+    44% {
+      opacity: 0.92;
+    }
+
+    100% {
+      opacity: 0;
+    }
+  }
+
+  .ma-off {
+    opacity: var(--ma-off);
+    filter: url("#ma-dusk");
+    transition: opacity 0.5s 0.34s;
+  }
+
+  [data-night] .ma-off {
+    transition: opacity 0.24s 0.3s;
+  }
+
+  /* The same picture again, brighter: the phone lights what is near it. */
+  .ma-turned > .ma-cast {
+    opacity: var(--ma-off);
+    filter: url("#ma-dusk") brightness(3.1) saturate(0.9);
+    mask:
+      radial-gradient(48% 62% at 92% 82%, #000, #0006 45%, #0000) intersect,
+      linear-gradient(#0000, #000 3% 96%, #0000);
+    transition: opacity 0.3s;
+  }
+
+  [data-night] .ma-cast {
+    transition: opacity 0.6s 0.5s;
+  }
+
+  /* Places in the picture, which is turned as a whole: left is meant. */
+  .ma-turned > .ma-lamp {
+    inset: auto;
+    left: var(--ma-lamp-x);
+    top: var(--ma-lamp-y);
+    inline-size: 130px;
+    block-size: 130px;
+    margin: -65px;
+    border-radius: 50%;
+    background: radial-gradient(
+      #fff3d2,
+      #ffc766 7%,
+      #f2a54188 20%,
+      #f2a54130 42%,
+      #0000 68%
+    );
+    opacity: var(--ma-on);
+    transition: opacity 0.16s;
+  }
+
+  .ma-turned > .ma-door {
+    inset: auto;
+    left: calc(var(--ma-door-x) - var(--ma-door-w) * 0.2);
+    top: calc(var(--ma-door-y) - var(--ma-door-h) * 0.1);
+    inline-size: calc(var(--ma-door-w) * 1.4);
+    block-size: calc(var(--ma-door-h) * 1.45);
+    background: radial-gradient(50% 50%, #ffc06acc, #ffa04055 45%, #0000);
+    mix-blend-mode: screen;
+    opacity: 0;
+  }
+
+  /* A booking has arrived. */
+  .ma-lamp[data-hit] {
+    animation: ma-hit 0.7s;
+  }
+
+  .ma-door[data-hit] {
+    animation: ma-warm 1s;
+  }
+
+  @keyframes ma-hit {
+    30% {
+      scale: 1.9;
+      filter: brightness(1.25);
+    }
+  }
+
+  @keyframes ma-warm {
+    35% {
+      opacity: 1;
+    }
+  }
+
+  /* ----------------------------------------------------------- the wire */
+
+  .ma-wire {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ma-wire-line {
+    stroke: #f2a541;
+    stroke-width: 4.5;
+    transition: stroke 0.3s 0.3s;
+  }
+
+  .ma-wire-edge {
+    stroke: #38220a;
+    stroke-width: 8;
+    transition: none;
+  }
+
+  [data-night] .ma-wire-line {
+    stroke: #4b5a57;
+    transition: stroke 0.1s;
+  }
+
+  [data-night] .ma-wire-edge {
+    stroke: #0b1517;
+  }
+
+  .ma-wire-tail {
+    stroke: #fff6dd;
+    stroke-width: 5;
+    filter: drop-shadow(0 0 5px #ffc766);
+    opacity: 0;
+  }
+
+  .ma-bead {
+    fill: #fffbee;
+    filter: drop-shadow(0 0 4px #ffd68a) drop-shadow(0 0 12px #f2a541);
+    opacity: 0;
+  }
+
+  :is(.ma-wire-tail, .ma-bead)[data-on] {
+    opacity: 1;
+  }
+
+  /* wire-engine.ts puts it where the wire leaves the phone. */
+  .ma-plug {
+    position: absolute;
+    border: 1px solid #4a300d;
+    background: linear-gradient(#8a5f27, #ffe2a8 30%, #d59a47 60%, #5d3d14);
+    visibility: hidden;
+  }
+
+  /* ---------------------------------------------------------- the phone */
+
+  .ma-phone {
+    position: relative;
+    aspect-ratio: var(--ma-ratio);
+  }
+
+  .ma-scene .ma-phone {
+    position: absolute;
+    z-index: 2;
+    inset-block-end: var(--ma-foot-room);
+    inset-inline-start: var(--ma-phone-x);
+    block-size: calc(var(--ma-tall) - var(--ma-foot-room) - 28px);
+    pointer-events: auto;
+  }
+
+  /* The picture is not mirrored with the page: left is meant. */
+  .ma-metal img {
+    position: absolute;
+    left: var(--ma-metal-x);
+    top: var(--ma-metal-y);
+    inline-size: var(--ma-metal-w);
+    max-inline-size: none;
+    block-size: var(--ma-metal-h);
+    filter: saturate(0.66) brightness(0.96);
+    transition: filter 0.4s 0.35s;
+  }
+
+  [data-night] .ma-metal img {
+    filter: saturate(0.66) brightness(0.62);
+  }
+
+  .ma-glass {
+    position: absolute;
+    left: calc(var(--ma-glass-x) * 100%);
+    top: var(--ma-glass-y);
+    inline-size: calc(var(--ma-glass-w) * 100%);
+    block-size: var(--ma-glass-h);
+    border-radius: var(--ma-glass-round);
+    overflow: clip;
+    background: #fff;
+  }
+
+  /* Its shadow, and at night the light of its screen on the ground. */
+  .ma-floor {
+    position: absolute;
+    z-index: 1;
+    inset-block-end: calc(var(--ma-foot-room) - 26px);
+    inset-inline-start: calc(var(--ma-phone-x) - 60px);
+    inline-size: calc((var(--ma-tall) - 62px) * 0.49 + 120px);
+    block-size: 56px;
+  }
+
+  .ma-floor::before,
+  .ma-floor::after {
+    content: "";
+    position: absolute;
+    inset: 14px 34px;
+    border-radius: 50%;
+    background: radial-gradient(50% 50%, #020708cc, #02070866 55%, #0000);
+  }
+
+  .ma-floor::after {
+    inset: -70px -190px -40px;
+    background: radial-gradient(50% 50%, #cfeef0, #cfeef055 30%, #0000 72%);
+    opacity: calc(var(--ma-off) * 0.34);
+    transition: opacity 0.5s;
+  }
+
+  .ma-open {
+    display: none;
+  }
+
+  /* ---------------------------------------------- the center's own sheet */
+
+  .ma-sheet {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: calc(var(--header-h) + 24px);
+    inset-inline-end: max(
+      var(--spacing-gutter),
+      var(--ma-garage-x) + var(--ma-gh) * 0.17
+    );
+    inline-size: clamp(236px, 23vw, 340px);
+    min-block-size: 150px;
+    padding: 1.5rem 1.1rem 1rem;
+    background: var(--ma-paper);
+    color: var(--ma-paper-ink);
+    font-size: 0.9375rem;
+    transition:
+      background 0.4s 0.35s,
+      color 0.4s 0.35s;
+  }
+
+  /* The brass pin that holds it. */
+  .ma-sheet::before {
+    --ma-c: 5px;
+
+    content: "";
+    position: absolute;
+    inset-block-start: -9px;
+    inset-inline-start: calc(50% - 27px);
+    inline-size: 54px;
+    block-size: 20px;
+    background: linear-gradient(
+      180deg,
+      #8a5f27,
+      #f6cf8a 18%,
+      #fff0c9 26%,
+      #e2ab55 42%,
+      #b27a31 62%,
+      #6a4718 88%,
+      #4a300d
+    );
+  }
+
+  .ma-sheet h2 {
+    font: 600 1.125rem / 1.5 var(--font-display-stack);
+  }
+
+  .ma-sheet > p {
+    margin-block-start: 0.25rem;
+    line-height: 1.6;
+  }
+
+  .ma-sheet ul:not(:empty) {
+    margin-block-start: 0.4rem;
+  }
+
+  .ma-sheet li {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.8rem;
+    padding-block: 0.4rem;
+    border-block-start: 1px solid
+      color-mix(in srgb, currentcolor 22%, transparent);
+    line-height: 1.5;
+  }
+
+  .ma-sheet b {
+    flex: 1 0 auto;
+    font-weight: 600;
+  }
+
+  .ma-sheet span {
+    white-space: nowrap;
+  }
+
+  .ma-sheet li[data-new] {
+    animation: ma-ink 0.9s;
+  }
+
+  @keyframes ma-ink {
+    from {
+      background: #f2a541;
+    }
+  }
+
+  /* On a wide screen the lamp stands right under the sheet. */
+  @media (width >= 47.5rem) {
+    .ma-sheet li:nth-last-child(n + 3) {
+      display: none;
+    }
+  }
+
+  /* ------------------------------------------------------- other widths */
+
+  @media (width > 62.5rem) and ((width <= 81.25rem) or (height <= 53.75rem)) {
+    [dir="ltr"] .ma-title {
+      font-size: clamp(2.75rem, 4.6vw, 4.8rem);
+      white-space: nowrap;
+    }
+
+    .ma-stage {
+      --ma-gh: calc(var(--ma-tall) * 0.69);
+    }
+
+    .ma-sheet {
+      inset-block-start: calc(var(--header-h) + 22px);
+      min-block-size: 148px;
+      padding-block-start: 1.35rem;
+    }
+  }
+
+  @media (62.5rem < width <= 77.5rem) {
+    .ma-words {
+      padding-block-start: 0.9rem;
+    }
+
+    .ma-summary {
+      font-size: 1rem;
+      line-height: 1.68;
+    }
+
+    .ma-quote {
+      margin-block-start: 0.9rem;
+    }
+
+    .ma-net {
+      margin-block: 0.7rem 0.6rem;
+    }
+  }
+
+  @media (62.5rem < width <= 68.75rem) {
+    .ma-stage {
+      --ma-gh: calc(var(--ma-tall) * 0.65);
+    }
+  }
+
+  /* The words and the switch above, the scene below. */
+  @media (47.5rem <= width <= 62.5rem) {
+    .ma-stage {
+      --ma-tall: clamp(640px, 68svh, 760px);
+      --ma-phone-x: var(--ma-room);
+      --ma-gh: calc(var(--ma-tall) * 0.7);
+      --ma-garage-x: calc(var(--ma-gh) * -0.1);
+
+      grid-template:
+        "words controls" auto
+        "scene scene" var(--ma-tall) / 1.15fr 1fr;
+      column-gap: 2.5rem;
+      block-size: auto;
+    }
+
+    .ma-words {
+      grid-area: words;
+    }
+
+    .ma-controls {
+      grid-area: controls;
+      padding-block-end: 0;
+    }
+
+    .ma-scene {
+      position: relative;
+      grid-area: scene;
+      inset: auto;
+      margin-inline: calc(var(--ma-room) * -1);
+    }
+
+    .ma-sheet {
+      position: relative;
+      grid-area: scene;
+      inset-block-start: 26px;
+      inset-inline-end: 0;
+      place-self: start end;
+    }
+  }
+
+  /* On a phone: the words, the scene, and the switch right under it. */
+  @media (width < 47.5rem) {
+    .ma-stage {
+      --ma-foot-room: 0px;
+      --ma-phone-w: min(79vw, 330px);
+
+      grid-template: none / minmax(0, 1fr);
+      block-size: auto;
+      padding-block-end: 2rem;
+    }
+
+    .ma-words {
+      padding-block-start: 0.75rem;
+    }
+
+    .ma-title,
+    [dir="ltr"] .ma-title {
+      margin-block: 0.25rem 0.5rem;
+      font-size: clamp(2.9rem, 14.4vw, 5rem);
+    }
+
+    .ma-summary {
+      font-size: 1rem;
+    }
+
+    .ma-quote {
+      margin-block-start: 1.1rem;
+    }
+
+    .ma-controls {
+      display: contents;
+    }
+
+    .ma-try {
+      position: relative;
+      z-index: 3;
+      order: 1;
+      margin-block-start: 2.25rem;
+      font-size: 1.3125rem;
+    }
+
+    .ma-open {
+      position: relative;
+      z-index: 3;
+      display: block;
+      order: 1;
+      min-block-size: 52px;
+      margin-block-start: 1rem;
+      padding: 0.6rem 1rem;
+      background: var(--ink);
+      color: var(--ma-bg);
+      font: 600 1.0625rem / 1.4 var(--font-display-stack);
+    }
+
+    .ma-open:active {
+      scale: 0.985;
+    }
+
+    .ma-scene {
+      position: relative;
+      order: 2;
+      inset: auto;
+      margin-inline: calc(var(--ma-room) * -1);
+      padding: 34vw var(--ma-room) 0;
+    }
+
+    .ma-net {
+      order: 3;
+      margin-block: 1.25rem 0.75rem;
+    }
+
+    .ma-say {
+      order: 4;
+      min-block-size: 5.2em;
+      font-size: 1rem;
+    }
+
+    .ma-note {
+      order: 5;
+    }
+
+    .ma-scene .ma-phone {
+      position: relative;
+      inset: auto;
+      inline-size: var(--ma-phone-w);
+      block-size: auto;
+    }
+
+    .ma-garage {
+      --ma-gh: 84vw;
+
+      inset-block: 0 auto;
+      inset-inline-end: -13vw;
+    }
+
+    .ma-floor {
+      inset-block-end: 46px;
+      inset-inline-start: 0;
+      inline-size: calc(var(--ma-phone-w) + 2 * var(--ma-room));
+    }
+
+    .ma-sheet {
+      position: relative;
+      order: 6;
+      inset: auto;
+      inline-size: 100%;
+      min-block-size: 148px;
+      margin-block-start: 1.75rem;
+    }
+
+    .ma-net .ma-switch {
+      --ma-throw: 73px;
+
+      inline-size: 168px;
+      block-size: 74px;
+    }
+
+    .ma-net .ma-slot {
+      inset: 20px 15px;
+    }
+
+    .ma-net .ma-knob {
+      inline-size: 71px;
+      block-size: 60px;
+    }
+  }
+
+  /* ------------------------------------------------------------- motion */
+
+  /* Below the full level a change only fades. */
+  html:not([data-motion="full"]) .ma-stage,
+  html:not([data-motion="full"])
+    .ma-stage
+    :not(.btn, .ma-page, .ma-page *, .ma-full) {
+    transition-duration: 0.25s;
+    transition-delay: 0s;
+    animation: none;
+  }
+
+  /* Nothing that needs code is offered without it. */
+  @media (scripting: none) {
+    .ma-stage :is(.ma-try, .ma-open, .ma-net, .ma-say, .ma-tabs) {
+      display: none;
+    }
+  }
+}

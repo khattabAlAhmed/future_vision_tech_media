@@ -1,0 +1,2104 @@
+/*
+ * The first screen of the Online stores page (spec 0023.2): the title over a
+ * counter with a customer on one side and the shop's owner on the other. The
+ * two sides are places of their own, so their colours stay in both themes.
+ * Anything 56.25rem wide or less lays the counter flat, as in flights.ts.
+ */
+@layer components {
+  /* ----------------------------------------------- what the parts share */
+
+  .web-page {
+    /* A brass bar lit from above, and one that stands. */
+    --os-brass: linear-gradient(
+      #8a5f27,
+      #f6cf8a 18%,
+      #fff0c9 26%,
+      #e2ab55 42%,
+      #b27a31 62%,
+      #6a4718 88%,
+      #4a300d
+    );
+    --os-post: linear-gradient(
+      90deg,
+      #3f290b,
+      #8a5f27 9%,
+      #f6cf8a 27%,
+      #fff0c9 33%,
+      #e2ab55 45%,
+      #b27a31 62%,
+      #6a4718 82%,
+      #a87433 92%,
+      #4a300d
+    );
+    --os-nut: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%);
+    /* An enamel plank: the top face, a brass line, the thick front edge. */
+    --os-plank: linear-gradient(
+      #34595a 0 7px,
+      #d59a47 7px 9px,
+      #24494a 9px,
+      #17302f 70%,
+      #102425
+    );
+    --os-lit: #ffbe66;
+    --os-ring: #c25e00;
+  }
+
+  /* One cut out thing. Its box is its solid part; the picture is larger. */
+  .os-pc {
+    position: relative;
+    display: block;
+    flex: none;
+    block-size: calc(var(--ph) * var(--k, 1));
+    aspect-ratio: var(--ar);
+  }
+
+  .os-pc img {
+    position: absolute;
+    top: calc(100% * var(--it));
+    left: calc(100% * var(--il) / var(--ar));
+    inline-size: calc(100% * var(--is) / var(--ar));
+    max-inline-size: none;
+    block-size: calc(100% * var(--is));
+  }
+
+  /* Its shadow on whatever it stands on. */
+  .os-pc::before {
+    content: "";
+    position: absolute;
+    inset: auto -4% -5%;
+    block-size: 14%;
+    border-radius: 50%;
+    background: radial-gradient(#000c, #0000 70%);
+  }
+
+  /* A copy of it is in the air (flights.ts, swing.ts). */
+  .web-page [data-air] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .os-stage button:not(:disabled),
+  .os-clear {
+    cursor: pointer;
+  }
+
+  .os-stage :is(h1, h2, h3, legend),
+  .os-invite,
+  .os-stage .btn,
+  .os-place,
+  .os-act,
+  .os-amount output,
+  .os-total b,
+  .os-got,
+  .os-sales b,
+  .os-paper header,
+  .os-side legend,
+  .os-says,
+  .os-lands th,
+  .os-route h3 {
+    font-family: var(--font-display-stack);
+    font-weight: 700;
+    text-wrap: balance;
+  }
+
+  /* ------------------------------------------------ the title and its text */
+
+  .os-stage {
+    /* The site's column, on two halves that reach the edges of the screen. */
+    --os-room: max(
+      var(--spacing-gutter),
+      calc((100cqi - var(--container-site)) / 2 + var(--spacing-gutter))
+    );
+
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    /* As high as the window, but never higher than its pictures can fill. */
+    min-block-size: min(
+      100svh - var(--header-h),
+      18.25rem + min(37.5vw, 33.75rem)
+    );
+    font-size: 1.0625rem;
+    line-height: 1.75;
+  }
+
+  .os-band {
+    display: grid;
+    grid-template:
+      "title lead" auto
+      "ask lead" 1fr / auto minmax(18rem, 31rem);
+    justify-content: space-between;
+    column-gap: clamp(2rem, 5vw, 6rem);
+    padding-block: 1.6rem 1.25rem;
+    padding-inline: var(--os-room);
+    text-wrap: pretty;
+  }
+
+  .os-title {
+    grid-area: title;
+  }
+
+  .os-lead {
+    grid-area: lead;
+    align-self: center;
+  }
+
+  .os-ask {
+    grid-area: ask;
+    align-self: end;
+  }
+
+  .os-path {
+    margin-block: -0.6rem -0.5rem;
+    color: var(--web-soft);
+    font-size: 0.9375rem;
+  }
+
+  .os-path ol {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.6rem;
+  }
+
+  .os-path li + li::before {
+    content: "/";
+    margin-inline-end: 0.6rem;
+    color: var(--link);
+  }
+
+  .os-path a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    /* A short word is still wide enough for a finger, and stays in its place. */
+    padding-inline: 0.5rem;
+    margin-inline: -0.5rem;
+    text-underline-offset: 0.25em;
+  }
+
+  .os-path a:is(:hover, [aria-current]) {
+    color: var(--ink);
+  }
+
+  .os-path a:hover {
+    text-decoration: underline;
+  }
+
+  .os-title h1 {
+    margin-block: 0.1rem 0.7rem;
+    font-size: clamp(2.7rem, 5.7vw, 5.4rem);
+    line-height: 1.16;
+    white-space: nowrap;
+  }
+
+  [dir="ltr"] .os-title h1 {
+    margin-block: 0.35rem 0.5rem;
+    font-size: clamp(3rem, 7vw, 6.4rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+
+  .os-stage .os-title h1[data-long] {
+    font-size: clamp(2rem, 3.6vw, 3.2rem);
+    line-height: 1.24;
+    white-space: normal;
+  }
+
+  [dir="ltr"] .os-band {
+    grid-template-columns: auto minmax(18rem, 38rem);
+  }
+
+  .os-lead p {
+    line-height: 1.72;
+  }
+
+  .os-lead .btn {
+    --facet: 14px;
+
+    min-block-size: 44px;
+    padding: 1.05rem 2rem;
+    margin-block-start: 1rem;
+    font-size: 1.0625rem;
+    line-height: 1.3;
+  }
+
+  .os-invite {
+    font-size: clamp(1.2rem, 1.75vw, 1.6rem);
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  [dir="ltr"] .os-invite {
+    font-size: clamp(1.15rem, 1.5vw, 1.4rem);
+  }
+
+  .os-note {
+    color: var(--web-soft);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  /* ----------------------------------------------------------- the counter */
+
+  .os-counter {
+    /* Where the post stands, and the size of its hatch. */
+    --at: 55%;
+    --strip: 52px;
+    --lipw: 86px;
+    --liph: 152px;
+    --rim: 14px;
+    --floor: 16px;
+
+    position: relative;
+    display: grid;
+    flex: 1;
+    grid-template: minmax(min-content, 1fr) var(--strip) / var(--at) 1fr;
+    min-block-size: 580px;
+    /* Clip and not hidden, so the strip can stay in view on a phone. */
+    overflow: clip;
+  }
+
+  .os-half {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+
+  .os-shop {
+    padding-inline: var(--os-room) calc(var(--lipw) / 2 + 16px);
+    background: #bfe0e4;
+    color: var(--color-ink-950);
+  }
+
+  .os-owner {
+    padding-inline: calc(var(--lipw) / 2 + 18px) var(--os-room);
+    background: #0b1a1c;
+    color: var(--color-paper-50);
+  }
+
+  .os-counter :focus-visible {
+    outline: 3px solid var(--color-amber-400);
+    outline-offset: 3px;
+  }
+
+  .os-shop :focus-visible {
+    outline-color: var(--os-ring);
+  }
+
+  .os-first {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: none;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-block-size: 60px;
+  }
+
+  .os-first h2 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  /* The switch between the two countries. */
+  .os-countries {
+    position: relative;
+    display: grid;
+    flex: none;
+    grid-template-columns: 1fr 1fr;
+    padding: 3px;
+    background: var(--color-ink-950);
+    color: var(--color-paper-50);
+  }
+
+  .os-countries label {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    min-inline-size: 6.4rem;
+    min-block-size: 40px;
+    padding-inline: 0.9rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: color 0.2s;
+  }
+
+  .os-countries input,
+  .os-pick input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .os-countries input {
+    inset-block: -3px;
+    block-size: calc(100% + 6px);
+  }
+
+  .os-countries > i {
+    position: absolute;
+    inset-block: 3px;
+    inset-inline-start: 3px;
+    inline-size: calc(50% - 3px);
+    background: var(--color-paper-50);
+    transition: translate 0.28s cubic-bezier(0.3, 0.9, 0.3, 1);
+  }
+
+  .os-countries:has([value="sa"]:checked) > i {
+    translate: calc(var(--motion-dir) * 100%);
+  }
+
+  .os-countries label:has(:checked) {
+    color: var(--color-ink-950);
+  }
+
+  .os-countries label:has(:focus-visible) {
+    outline: 3px solid var(--os-ring);
+    outline-offset: 4px;
+  }
+
+  /* The products. */
+  .os-goods {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(0.75rem, 1.6vw, 1.75rem);
+    min-block-size: 0;
+  }
+
+  .os-good {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+
+  .os-shot {
+    position: relative;
+    flex: 1;
+    min-block-size: 130px;
+    cursor: pointer;
+  }
+
+  .os-shot img {
+    position: absolute;
+    inset: auto 0 -8px;
+    inline-size: 100%;
+    block-size: calc(100% + 26px);
+    object-fit: contain;
+    object-position: 50% 100%;
+    mask:
+      linear-gradient(90deg, #0000, #000 6% 94%, #0000) intersect,
+      linear-gradient(#0000, #000 5% 95%, #0000);
+    transform-origin: 50% 88%;
+    transition: scale 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+
+  .os-good:not([data-out]) .os-shot:hover img {
+    scale: 1.05;
+  }
+
+  .os-good[data-out] .os-shot {
+    cursor: default;
+  }
+
+  .os-good[data-out] img {
+    opacity: 0.38;
+  }
+
+  .os-what {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 0.5rem;
+    align-items: baseline;
+    line-height: 1.4;
+  }
+
+  .os-what h3 {
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  .os-price {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .os-size {
+    grid-column: 1 / -1;
+    color: #2c4a4c;
+    font-size: 0.9375rem;
+  }
+
+  @container (width <= 12.4rem) {
+    .os-what {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .os-buy {
+    display: grid;
+    block-size: 46px;
+    margin-block: 0.55rem 0.95rem;
+  }
+
+  .os-add {
+    padding: 0.3rem 0.4rem;
+    background: var(--color-ink-950);
+    color: var(--color-paper-50);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.25;
+    transition: background-color 0.15s;
+  }
+
+  .os-add:disabled {
+    background: none;
+    box-shadow: inset 0 0 0 2px #7ba6ab;
+    color: #2c4a4c;
+  }
+
+  .os-amount {
+    display: grid;
+    grid-template-columns: minmax(44px, 1fr) minmax(0, 1fr) minmax(44px, 1fr);
+    background: var(--color-paper-50);
+    box-shadow: inset 0 0 0 2px var(--color-ink-950);
+  }
+
+  .os-amount output {
+    display: grid;
+    place-items: center;
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+
+  .os-amount button {
+    position: relative;
+    background: var(--color-ink-950);
+  }
+
+  .os-amount button::before,
+  .os-more::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    inline-size: 14px;
+    block-size: 2px;
+    margin: -1px 0 0 -7px;
+    background: var(--color-paper-50);
+  }
+
+  .os-more::after {
+    rotate: 90deg;
+  }
+
+  .os-amount button:disabled {
+    background: #6d8a8d;
+  }
+
+  :is(.os-add, .os-amount button):not(:disabled):hover {
+    background: var(--color-teal-700);
+  }
+
+  /* --------------------------------------- the basket, and then the order */
+
+  .os-sheet {
+    --web-cut: 26px;
+
+    position: relative;
+    display: grid;
+    flex: none;
+    padding: 1rem 1.4rem 1.1rem;
+    background: var(--color-paper-50);
+  }
+
+  /* Both lie in the same place, so the sheet keeps its height. */
+  .os-sheet > * {
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+    min-block-size: 178px;
+  }
+
+  .os-stage [data-off] {
+    visibility: hidden;
+  }
+
+  .os-basket {
+    display: grid;
+    grid-template:
+      "list pay ship" 1fr
+      "list pay place" auto / 1.12fr 1fr 1.14fr;
+    column-gap: 1.5rem;
+  }
+
+  .os-sheet :is(h3, legend) {
+    margin-block-end: 0.1rem;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .os-list {
+    display: flex;
+    grid-area: list;
+    flex-direction: column;
+  }
+
+  .os-pay {
+    grid-area: pay;
+    min-inline-size: 0;
+  }
+
+  .os-ship {
+    grid-area: ship;
+    min-inline-size: 0;
+  }
+
+  .os-lines {
+    flex: 1;
+    font-size: 0.9375rem;
+    line-height: 1.7;
+  }
+
+  .os-lines p {
+    max-inline-size: 13rem;
+    padding-block-start: 0.25rem;
+  }
+
+  .os-lines li {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .os-lines span + span {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .os-lines [data-new] {
+    animation: os-fresh 0.7s;
+  }
+
+  @keyframes os-fresh {
+    from {
+      background: var(--color-amber-400);
+    }
+  }
+
+  .os-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding-block-start: 0.45rem;
+    border-block-start: 2px solid var(--color-ink-950);
+    font-weight: 600;
+  }
+
+  .os-total b {
+    font-size: 1.25rem;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .os-pick {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-block-size: 44px;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+
+  .os-pick::before {
+    content: "";
+    flex: none;
+    inline-size: 20px;
+    block-size: 20px;
+    border: 2px solid var(--color-teal-700);
+    border-radius: 50%;
+    background: #ffffff;
+    transition:
+      border-width 0.15s,
+      border-color 0.15s;
+  }
+
+  .os-pick:has(:checked)::before {
+    border-width: 6px;
+  }
+
+  .os-pick:hover::before {
+    border-color: var(--color-ink-950);
+  }
+
+  .os-pick:has(:focus-visible) {
+    outline: 3px solid var(--os-ring);
+    outline-offset: -1px;
+  }
+
+  .os-place {
+    --web-cut: 14px;
+
+    grid-area: place;
+    min-block-size: 44px;
+    padding: 0.85rem 0.5rem;
+    margin-block-start: 0.5rem;
+    background: var(--color-amber-400);
+    font-size: 1rem;
+    line-height: 1.3;
+    transition: background-color 0.15s;
+  }
+
+  [dir="ltr"] .os-place {
+    font-size: 0.9375rem;
+  }
+
+  .os-place:disabled {
+    background: #ddd8cc;
+    color: #5d6867;
+  }
+
+  :is(.os-place, .os-act):not(:disabled):hover {
+    background: var(--os-lit);
+  }
+
+  /* The cut corner would also cut a ring around it. */
+  .os-place:focus-visible {
+    outline-color: var(--color-ink-950);
+    outline-offset: -6px;
+  }
+
+  .os-track {
+    display: grid;
+    grid-template:
+      "got again spot" auto
+      "line line spot" 1fr / 1fr auto 150px;
+    column-gap: 1.25rem;
+  }
+
+  .os-got {
+    grid-area: got;
+    align-self: center;
+    font-size: 1.5rem;
+    line-height: 1.5;
+  }
+
+  .os-again,
+  .os-clear {
+    min-block-size: 46px;
+    padding-inline: 1.1rem;
+    border: 2px solid;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .os-again {
+    grid-area: again;
+  }
+
+  .os-again:hover {
+    border-color: var(--color-ink-950);
+    background: var(--color-ink-950);
+    color: var(--color-paper-50);
+  }
+
+  .os-stages {
+    position: relative;
+    display: grid;
+    grid-area: line;
+    grid-template-columns: repeat(4, 1fr);
+    align-self: center;
+    font-size: 0.9375rem;
+  }
+
+  .os-stages::before,
+  .os-stages::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 7px;
+    inset-inline: 12.5%;
+    block-size: 8px;
+    background: #cbc4b4;
+  }
+
+  .os-stages::after {
+    background: var(--color-amber-400);
+    scale: var(--p) 1;
+    transform-origin: calc((1 - var(--motion-dir)) * 50%) 50%;
+    transition: scale 0.6s cubic-bezier(0.5, 0, 0.2, 1);
+  }
+
+  .os-stages li {
+    position: relative;
+    z-index: 1;
+    color: #536363;
+    line-height: 1.35;
+    text-align: center;
+    transition: color 0.3s 0.3s;
+  }
+
+  .os-stages i {
+    display: block;
+    inline-size: 22px;
+    block-size: 22px;
+    margin: 0 auto 0.55rem;
+    border: 5px solid #cbc4b4;
+    border-radius: 50%;
+    background: var(--color-paper-50);
+    transition:
+      background-color 0.25s 0.4s,
+      border-color 0.25s 0.4s;
+  }
+
+  .os-stages [data-on] {
+    color: var(--color-ink-950);
+    font-weight: 600;
+  }
+
+  .os-stages [data-on] i {
+    border-color: var(--color-amber-400);
+    background: var(--color-ink-950);
+  }
+
+  .os-spot {
+    position: relative;
+    grid-area: spot;
+  }
+
+  .os-spot::before {
+    content: "";
+    position: absolute;
+    inset: auto 6px 0;
+    block-size: 13px;
+    border-radius: 50%;
+    background: #ddd6c6;
+  }
+
+  .os-parcel {
+    --ph: clamp(74px, 7.2vw, 104px);
+  }
+
+  .os-spot .os-parcel {
+    position: absolute;
+    inset-block-end: 5px;
+    inset-inline-start: calc(50% - var(--ph) * var(--ar) / 2);
+  }
+
+  /* ------------------------------------------------------ the owner's side */
+
+  .os-sales {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+    font-size: 0.9375rem;
+  }
+
+  .os-sales b {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: end;
+    column-gap: 1.1rem;
+    color: #f6cf8a;
+    font-size: 1.375rem;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .os-shelves {
+    --jg: var(--spread);
+    --edge: 32px;
+    --ph: min(
+      calc(50cqh - 15px - var(--edge)),
+      calc((100cqw - 34px) / var(--fit))
+    );
+
+    container-type: size;
+    display: grid;
+    flex: 1;
+    grid-template: 1fr 1fr / minmax(0, 1fr);
+    gap: 10px;
+    min-block-size: 196px;
+  }
+
+  .os-shelf {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 14px;
+  }
+
+  .os-shelf::before {
+    content: "";
+    position: absolute;
+    inset: auto -14px 0;
+    block-size: calc(var(--edge) + 7px);
+    background: var(--os-plank);
+    box-shadow: 0 14px 18px -6px #03090a;
+  }
+
+  .os-group {
+    position: relative;
+    min-inline-size: calc(var(--ph) * var(--run) + 6px);
+    padding-block-end: var(--edge);
+  }
+
+  .os-group[data-good="jar"] {
+    flex: 1;
+  }
+
+  .os-row {
+    display: flex;
+    align-items: end;
+    block-size: calc(var(--ph) + 4px);
+    padding-block-end: 4px;
+    padding-inline-start: 4px;
+  }
+
+  .os-row .os-pc + .os-pc {
+    margin-inline-start: calc(var(--ph) * var(--gap));
+  }
+
+  .os-tag {
+    position: absolute;
+    inset-block-end: 3px;
+    inset-inline-start: 0;
+    display: flex;
+    gap: 0.55rem;
+    align-items: center;
+    block-size: 24px;
+    padding-inline: 0.6rem;
+    background: var(--color-paper-50);
+    color: var(--color-ink-950);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .os-tag b {
+    font-weight: 600;
+  }
+
+  [data-level="low"] .os-tag {
+    background: var(--color-amber-400);
+  }
+
+  [data-level="none"] .os-tag {
+    background: #0b1a1c;
+    box-shadow: inset 0 0 0 1px #d59a47;
+    color: #f6cf8a;
+  }
+
+  .os-refill {
+    position: absolute;
+    inset-block-end: calc(var(--edge) + 14px);
+    inset-inline-start: 4px;
+    min-block-size: 44px;
+    padding-inline: 1.1rem;
+    background: var(--color-amber-400);
+    color: var(--color-ink-950);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .os-refill:hover {
+    background: var(--os-lit);
+  }
+
+  /* The orders: one on the bench, its slip on the rail, the rest beside it. */
+  .os-orders {
+    position: relative;
+    display: grid;
+    flex: none;
+    grid-template: "side slip" 1fr / minmax(112px, 0.62fr) minmax(0, 1fr);
+    column-gap: 1.25rem;
+    block-size: 246px;
+    padding-block-end: var(--floor);
+    margin-block-start: 22px;
+  }
+
+  .os-orders::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    block-size: 8px;
+    background: var(--os-brass);
+  }
+
+  .os-orders::after {
+    content: "";
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: -60px calc(var(--os-room) * -1);
+    block-size: var(--floor);
+    background: linear-gradient(#34595a 0 5px, #d59a47 5px 7px, #1c3a3a 7px);
+  }
+
+  .os-orders > h3 {
+    grid-area: side;
+    padding-block-start: 14px;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .os-none {
+    grid-area: side / side / slip / slip;
+    align-self: center;
+    max-inline-size: 24rem;
+    color: var(--color-slate-300);
+  }
+
+  .os-rest {
+    display: flex;
+    grid-area: side;
+    flex-wrap: wrap;
+    align-content: start;
+    gap: 6px;
+    margin-block-start: 44px;
+  }
+
+  .os-rest button {
+    min-inline-size: 6rem;
+    min-block-size: 46px;
+    padding: 0.25rem 0.6rem;
+    background: #e6dfcf;
+    color: var(--color-ink-950);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  .os-rest button:hover {
+    background: #ffffff;
+  }
+
+  .os-rest :is(b, button > span) {
+    display: block;
+  }
+
+  .os-rest i {
+    display: none;
+    font-style: normal;
+    font-weight: 600;
+  }
+
+  /* The torn lower edge of a receipt. */
+  .os-paper,
+  [data-free] .os-rest button {
+    background: #fbf6ea;
+    mask: conic-gradient(
+        from -45deg at bottom,
+        #0000,
+        #000 1deg 89deg,
+        #0000 90deg
+      )
+      50% / 14px 100%;
+  }
+
+  /* With nothing on the bench the finished ones take its room. */
+  [data-free] .os-rest {
+    grid-area: side / side / slip / slip;
+    gap: 14px;
+    margin-block-start: 52px;
+  }
+
+  [data-free] .os-rest button {
+    min-inline-size: 9.5rem;
+    padding: 0.7rem 0.95rem 1.1rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  [data-free] .os-rest b {
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+
+  [data-free] .os-rest i {
+    display: block;
+  }
+
+  [data-free] .os-rest button:focus-visible {
+    outline-color: var(--color-teal-700);
+    outline-offset: -4px;
+  }
+
+  .os-bench {
+    --ph: clamp(46px, 4.3vw, 62px);
+
+    position: relative;
+    grid-area: side;
+    align-self: end;
+    block-size: 112px;
+  }
+
+  .os-bench .os-pc {
+    --step: min(
+      calc(var(--ph) * 0.84),
+      calc((100% - var(--ph) * 1.25) / var(--of, 1))
+    );
+
+    position: absolute;
+    z-index: calc(3 - var(--r, 0));
+    inset-block-end: calc(var(--r, 0) * 13px);
+    inset-inline-start: calc(
+      50% + var(--c, 0) * var(--step) - var(--ph) * var(--k, 1) * var(--ar) / 2
+    );
+  }
+
+  .os-hang {
+    position: relative;
+    grid-area: slip;
+    justify-self: end;
+    inline-size: 100%;
+    max-inline-size: 21rem;
+  }
+
+  /* The clip on the rail that holds the slip. */
+  .os-hang:not(:empty)::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset-block-start: -5px;
+    inset-inline-start: calc(50% - 24px);
+    inline-size: 48px;
+    block-size: 20px;
+    background: var(--os-brass);
+  }
+
+  .os-paper {
+    display: grid;
+    gap: 0.1rem;
+    padding: 1.1rem 1.1rem 1.15rem;
+    color: var(--color-ink-950);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .os-paper header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    font-size: 1.1875rem;
+  }
+
+  .os-items {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.1rem;
+    font-weight: 600;
+  }
+
+  .os-items span {
+    white-space: nowrap;
+  }
+
+  .os-act {
+    min-block-size: 46px;
+    margin-block: 0.55rem 0.35rem;
+    background: var(--color-amber-400);
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+
+  .os-paper :focus-visible {
+    outline-color: var(--color-teal-700);
+    outline-offset: 1px;
+  }
+
+  /* ---------------------------------------- the post, its hatch, the strip */
+
+  .os-post {
+    position: absolute;
+    inset-block: 0 var(--strip);
+    inset-inline-start: var(--at);
+    inline-size: 0;
+    pointer-events: none;
+  }
+
+  .os-col {
+    position: absolute;
+    z-index: 3;
+    inset-block: 0 var(--liph);
+    left: -15px;
+    inline-size: 30px;
+    background: var(--os-post);
+    box-shadow: 0 0 22px 2px #0e1f2166;
+  }
+
+  .os-col-end {
+    display: none;
+  }
+
+  .os-lip {
+    position: absolute;
+    z-index: 3;
+    bottom: 0;
+    left: calc(var(--lipw) / -2);
+    inline-size: var(--lipw);
+    block-size: var(--liph);
+    border: var(--rim) solid;
+    border-color: #ffe2a8 #b27a31 #7a5320 #e2ab55;
+    box-shadow:
+      0 0 22px 2px #0e1f2166,
+      inset 0 0 0 2px #4a300d,
+      0 0 0 1px #5d3d14;
+  }
+
+  .os-lip i {
+    position: absolute;
+    inset: -13px auto auto -13px;
+    inline-size: 12px;
+    block-size: 12px;
+    background: linear-gradient(135deg, #fff0c9, #d59a47 45%, #6a4718);
+    clip-path: var(--os-nut);
+  }
+
+  .os-lip i:nth-child(even) {
+    right: -13px;
+    left: auto;
+  }
+
+  .os-lip i:nth-child(n + 3) {
+    top: auto;
+    bottom: -13px;
+  }
+
+  /* The dark inside the hatch, under whatever passes through it. */
+  .os-dark {
+    position: absolute;
+    z-index: 1;
+    bottom: 0;
+    left: calc(var(--lipw) / -2 + 2px);
+    inline-size: calc(var(--lipw) - 4px);
+    block-size: calc(var(--liph) - 2px);
+    background: linear-gradient(
+      #020606 0 20%,
+      #0a1718 78%,
+      #2a4746 calc(100% - var(--rim) - 6px),
+      #34595a 0
+    );
+  }
+
+  .os-fly {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .os-fly > * {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+  }
+
+  .os-strip {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: 0.9rem;
+    padding-inline: var(--os-room);
+    border-block: 2px solid #d59a47;
+    border-block-end-color: #35524f;
+    background: var(--color-ink-950);
+    color: var(--color-paper-50);
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .os-strip::before {
+    content: "";
+    flex: none;
+    inline-size: 12px;
+    block-size: 24px;
+    background: var(--color-amber-400);
+  }
+
+  /* ------------------------------------------ side by side, in less room */
+
+  @media (56.25rem < width <= 87.5rem) {
+    .os-pick {
+      gap: 0.5rem;
+      font-size: 0.875rem;
+    }
+
+    .os-counter {
+      min-block-size: 540px;
+    }
+  }
+
+  @media (56.25rem < width <= 76.875rem) {
+    .os-stage {
+      min-block-size: min(100svh - var(--header-h), 35rem + 16vw);
+    }
+
+    .os-goods {
+      gap: 1rem;
+    }
+
+    .os-what h3 {
+      font-size: 1rem;
+    }
+
+    .os-size,
+    .os-stage .os-place,
+    .os-paper,
+    .os-total {
+      font-size: 0.875rem;
+    }
+
+    .os-sheet {
+      padding-inline: 1.1rem;
+    }
+
+    .os-track {
+      grid-template:
+        "got spot" auto
+        "line spot" 1fr
+        "again spot" auto / 1fr 112px;
+      column-gap: 0.75rem;
+    }
+
+    .os-again {
+      justify-self: start;
+    }
+
+    .os-stages {
+      margin-inline-start: -0.75rem;
+      font-size: 0.8125rem;
+    }
+
+    .os-orders {
+      column-gap: 0.9rem;
+    }
+
+    .os-paper {
+      padding-inline: 0.85rem;
+    }
+
+    [data-level="low"] .os-tag b {
+      display: none;
+    }
+
+    .os-rest button {
+      min-inline-size: 0;
+    }
+  }
+
+  /*
+   * A low window, or a narrow one with two halves: everything a little
+   * tighter, so the order button is in the first screen.
+   */
+  @media (width > 56.25rem) and (height <= 53.75rem),
+    (56.25rem < width <= 87.5rem) and (height <= 58.75rem),
+    (56.25rem < width <= 76.875rem) {
+    .os-stage .os-band {
+      grid-template-columns: auto minmax(0, 36rem);
+      column-gap: 2.25rem;
+      padding-block: 0.9rem 0.8rem;
+    }
+
+    .os-title h1 {
+      margin-block: -0.1rem 0.7rem;
+      font-size: clamp(3rem, min(6.2vw, 7.9svh), 4.4rem);
+    }
+
+    [dir="ltr"] .os-title h1 {
+      margin-block: 0.1rem 0.3rem;
+      font-size: clamp(3rem, min(6.4vw, 9svh), 4.9rem);
+    }
+
+    .os-lead p {
+      font-size: 1rem;
+      line-height: 1.65;
+    }
+
+    [dir="ltr"] .os-lead p {
+      line-height: 1.55;
+    }
+
+    .os-lead .btn {
+      padding: 0.75rem 1.5rem;
+      margin-block-start: 0.6rem;
+      font-size: 1rem;
+    }
+
+    .os-invite {
+      font-size: 1.2rem;
+    }
+
+    [dir="ltr"] .os-invite {
+      font-size: clamp(1rem, 1.45vw, 1.25rem);
+    }
+
+    .os-note {
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+
+    .os-counter {
+      --strip: 44px;
+      --liph: 132px;
+
+      min-block-size: 0;
+    }
+
+    .os-strip {
+      font-size: 1rem;
+    }
+
+    .os-first {
+      min-block-size: 52px;
+    }
+
+    .os-shot {
+      min-block-size: 112px;
+    }
+
+    .os-buy {
+      block-size: 44px;
+      margin-block: 0.4rem 0.7rem;
+    }
+
+    /* Nothing is left for a ring between the picture and the button. */
+    .os-buy :focus-visible {
+      outline-offset: 0;
+    }
+
+    .os-sheet {
+      padding-block: 0.7rem 0.75rem;
+    }
+
+    .os-sheet > * {
+      min-block-size: 156px;
+    }
+
+    .os-sheet :is(h3, legend) {
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    .os-place {
+      padding-block: 0.7rem;
+      margin-block-start: 0.25rem;
+    }
+
+    .os-shelves {
+      --edge: 30px;
+      --ph: min(
+        calc(50cqh - 12px - var(--edge)),
+        calc((100cqw - 34px) / var(--fit))
+      );
+
+      gap: 8px;
+      min-block-size: 168px;
+    }
+
+    .os-orders {
+      block-size: 228px;
+      margin-block-start: 14px;
+    }
+
+    .os-paper {
+      padding-block: 0.85rem 0.95rem;
+      font-size: 0.875rem;
+      line-height: 1.42;
+    }
+
+    .os-paper header {
+      font-size: 1.0625rem;
+    }
+
+    .os-act {
+      min-block-size: 44px;
+      margin-block: 0.4rem 0.25rem;
+    }
+
+    .os-bench {
+      --ph: clamp(42px, 4vw, 54px);
+
+      block-size: 96px;
+    }
+
+    .os-parcel {
+      --ph: clamp(72px, 6.6vw, 90px);
+    }
+  }
+
+  /*
+   * Beside a narrow counter: the button under the title, the text beside
+   * both, and the line that invites to try across them.
+   */
+  @media (56.25rem < width <= 76.875rem) {
+    .os-stage .os-band {
+      grid-template:
+        "title text" auto
+        "button text" auto
+        "ask ask" auto / auto minmax(0, 1fr);
+      row-gap: 0.5rem;
+      padding-block: 0.7rem 0.65rem;
+    }
+
+    .os-lead {
+      display: contents;
+    }
+
+    .os-lead p {
+      grid-area: text;
+      align-self: center;
+    }
+
+    .os-lead .btn {
+      grid-area: button;
+      justify-self: start;
+      margin: 0;
+    }
+
+    .os-ask {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0 1rem;
+      white-space: nowrap;
+    }
+
+    .os-title h1 {
+      font-size: clamp(3rem, 5.9vw, 4.4rem);
+    }
+
+    .os-invite {
+      font-size: 1.125rem;
+    }
+
+    [dir="ltr"] .os-invite {
+      font-size: 1rem;
+    }
+
+    .os-note {
+      font-size: 0.8125rem;
+    }
+
+    .os-counter {
+      --lipw: 76px;
+    }
+
+    .os-shop {
+      padding-inline-end: calc(var(--lipw) / 2 + 12px);
+    }
+
+    .os-owner {
+      padding-inline-start: calc(var(--lipw) / 2 + 14px);
+    }
+
+    .os-shot {
+      min-block-size: 100px;
+    }
+
+    .os-buy {
+      margin-block-end: 0.6rem;
+    }
+
+    .os-basket {
+      grid-template-columns: 1.18fr 0.94fr 1.17fr;
+      column-gap: 0.8rem;
+    }
+
+    .os-lines,
+    .os-pick,
+    .os-items {
+      font-size: 0.8125rem;
+    }
+
+    .os-lines li {
+      gap: 0.35rem;
+      white-space: nowrap;
+    }
+
+    .os-pick {
+      gap: 0.45rem;
+      line-height: 1.25;
+    }
+
+    .os-total {
+      flex-wrap: wrap;
+      column-gap: 0.35rem;
+    }
+
+    .os-total b {
+      font-size: 1.0625rem;
+    }
+
+    .os-got {
+      font-size: 1.25rem;
+    }
+
+    .os-orders {
+      grid-template-columns: 112px minmax(0, 1fr);
+    }
+
+    .os-paper header {
+      flex-wrap: wrap;
+      column-gap: 0.5rem;
+      font-size: 0.9375rem;
+      white-space: nowrap;
+    }
+
+    .os-items {
+      column-gap: 0.75rem;
+    }
+  }
+
+  @media (56.25rem < width <= 62.5rem) {
+    .os-orders {
+      block-size: 276px;
+    }
+  }
+
+  /* There the price can stand beside the size, one line less. */
+  @media (width > 76.875rem) and (height <= 53.75rem),
+    (76.875rem < width <= 87.5rem) and (height <= 58.75rem) {
+    .os-good .os-what {
+      grid-template-columns: 1fr auto;
+    }
+
+    .os-what h3 {
+      grid-column: 1 / -1;
+    }
+
+    .os-size {
+      grid-area: 2 / 1;
+      font-size: 0.8125rem;
+      white-space: nowrap;
+    }
+
+    .os-price {
+      grid-area: 2 / 2;
+      font-size: 0.9375rem;
+    }
+
+    .os-got {
+      font-size: 1.3125rem;
+      white-space: nowrap;
+    }
+
+    .os-place {
+      font-size: 0.9375rem;
+    }
+  }
+
+  /* ---------------- the counter lies flat, the shop above and the owner below */
+
+  @media (width <= 56.25rem) {
+    .os-stage .os-band {
+      grid-template: "title" "lead" "ask" / minmax(0, 1fr);
+      row-gap: 1.1rem;
+      padding-block: 1.4rem 1.1rem;
+    }
+
+    .os-title h1 {
+      margin-block: 0.3rem 0.4rem;
+      font-size: min(4.6rem, calc((100vw - 2 * var(--spacing-gutter)) / 8.7));
+    }
+
+    [dir="ltr"] .os-title h1 {
+      font-size: clamp(2.9rem, 10vw, 4.8rem);
+    }
+
+    .os-counter {
+      --at: 50%;
+      --lipw: 152px;
+      --liph: 78px;
+      --side: 124px;
+      /* The middle of the hatch, over the owner's bench. */
+      --hx: calc(var(--spacing-gutter) + var(--side) / 2);
+
+      grid-template: auto 30px auto auto / minmax(0, 1fr);
+    }
+
+    .os-half {
+      padding-inline: var(--spacing-gutter);
+    }
+
+    .os-shop {
+      grid-row: 1;
+    }
+
+    .os-owner {
+      grid-row: 3;
+      padding-block: 30px 1.5rem;
+    }
+
+    .os-goods {
+      padding-block-start: 0.5rem;
+    }
+
+    .os-shot {
+      flex: none;
+      block-size: clamp(108px, 27vw, 210px);
+      min-block-size: 0;
+    }
+
+    .os-sheet {
+      padding-block-end: 38px;
+    }
+
+    .os-sheet > * {
+      min-block-size: 0;
+    }
+
+    .os-sheet > [data-off] {
+      display: none;
+    }
+
+    .os-post {
+      position: relative;
+      inset: auto;
+      grid-row: 2;
+      inline-size: auto;
+    }
+
+    .os-col {
+      display: block;
+      inset: 0 auto auto;
+      inset-inline-start: 0;
+      inline-size: calc(var(--hx) - var(--lipw) / 2);
+      block-size: 30px;
+      background: var(--os-brass);
+    }
+
+    .os-col-end {
+      inset-inline: calc(var(--hx) + var(--lipw) / 2) 0;
+      inline-size: auto;
+    }
+
+    .os-lip,
+    .os-dark {
+      inset: -24px auto auto;
+      inset-inline-start: calc(var(--hx) - var(--lipw) / 2);
+    }
+
+    .os-dark {
+      background: linear-gradient(#020606, #0a1718 70%, #2a4746);
+    }
+
+    .os-strip {
+      position: sticky;
+      inset-block-end: 0;
+      grid-area: 4 / 1;
+      min-block-size: 60px;
+      padding-block: 0.6rem;
+      font-size: 1rem;
+    }
+
+    .os-orders {
+      order: 1;
+      grid-template-columns: var(--side) minmax(0, 1fr);
+      column-gap: 14px;
+      block-size: auto;
+      min-block-size: 236px;
+      margin-block-start: 12px;
+    }
+
+    .os-orders::after {
+      inset-inline: calc(var(--spacing-gutter) * -1);
+    }
+
+    .os-parcel {
+      --ph: 78px;
+    }
+
+    .os-bench {
+      --ph: 54px;
+    }
+
+    .os-shelves {
+      --jg: 0.05;
+      --ph: min(92px, calc((100cqw - 12px) / var(--fit1)));
+
+      container-type: inline-size;
+      display: block;
+      flex: none;
+      order: 2;
+      min-block-size: 0;
+      margin-block-start: 1.5rem;
+    }
+
+    .os-shelf {
+      display: contents;
+    }
+
+    .os-group {
+      min-inline-size: 0;
+      min-block-size: calc(var(--ph) + var(--edge) + 18px);
+      padding-block-start: 14px;
+    }
+
+    .os-group::before {
+      content: "";
+      position: absolute;
+      inset: auto calc(var(--spacing-gutter) * -1) 0;
+      block-size: calc(var(--edge) + 7px);
+      background: var(--os-plank);
+    }
+
+    .os-hang {
+      max-inline-size: none;
+    }
+  }
+
+  @media (40rem < width <= 56.25rem) {
+    .os-counter {
+      --side: 190px;
+    }
+
+    .os-hang {
+      max-inline-size: 24rem;
+    }
+
+    .os-track {
+      grid-template:
+        "spot got again" auto
+        "spot line line" 1fr / 190px 1fr auto;
+      row-gap: 0.75rem;
+      min-block-size: 130px;
+    }
+  }
+
+  @media (width <= 40rem) {
+    .os-stage,
+    .os-lead p {
+      font-size: 1rem;
+    }
+
+    .os-lead p {
+      line-height: 1.65;
+    }
+
+    .os-lead .btn {
+      padding-block: 0.9rem;
+      margin-block-start: 0.8rem;
+      font-size: 1rem;
+    }
+
+    .os-first {
+      flex-wrap: wrap;
+      align-content: center;
+      gap: 0.5rem;
+      min-block-size: 64px;
+      padding-block: 0.5rem;
+    }
+
+    .os-first h2 {
+      font-size: 1rem;
+    }
+
+    .os-countries label {
+      min-inline-size: 0;
+      padding-inline: 0.7rem;
+      font-size: 0.875rem;
+    }
+
+    /* The names, the prices and the buttons stand on the same three lines. */
+    .os-goods {
+      grid-template-rows: auto auto auto;
+      gap: 0 10px;
+    }
+
+    .os-good {
+      container-type: normal;
+      display: grid;
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+    }
+
+    .os-what {
+      grid-template-columns: 1fr;
+      align-content: start;
+    }
+
+    .os-what h3 {
+      font-size: 1rem;
+    }
+
+    .os-size {
+      font-size: 0.8125rem;
+    }
+
+    .os-price {
+      font-size: 0.9375rem;
+    }
+
+    .os-add {
+      font-size: 0.8125rem;
+    }
+
+    .os-sheet {
+      padding-inline: 1.1rem;
+      margin-inline: -0.35rem;
+    }
+
+    .os-basket {
+      grid-template: "list" "pay" "ship" "place" / minmax(0, 1fr);
+      row-gap: 0.9rem;
+    }
+
+    .os-lines {
+      min-block-size: 2rem;
+    }
+
+    .os-lines p {
+      max-inline-size: none;
+    }
+
+    .os-total {
+      margin-block-start: 0.4rem;
+    }
+
+    .os-stage .os-place {
+      padding-block: 1rem;
+      font-size: 1.0625rem;
+    }
+
+    .os-track {
+      grid-template:
+        "got got" auto
+        "line line" auto
+        "spot again" 92px / var(--side) 1fr;
+      gap: 0.5rem 0;
+    }
+
+    .os-got {
+      font-size: 1.25rem;
+    }
+
+    .os-again {
+      align-self: end;
+      justify-self: end;
+    }
+
+    .os-stages {
+      margin-inline: -0.6rem;
+      font-size: 0.8125rem;
+    }
+
+    .os-stages i {
+      margin-block-end: 0.3rem;
+    }
+
+    .os-spot {
+      margin-inline-start: -0.75rem;
+    }
+
+    .os-sales {
+      flex-wrap: wrap;
+      justify-content: end;
+      column-gap: 0.5rem;
+      line-height: 1.4;
+    }
+
+    .os-sales b {
+      font-size: 1.1875rem;
+    }
+
+    .os-paper {
+      padding-inline: 0.85rem;
+    }
+
+    .os-paper header {
+      flex-wrap: wrap;
+      column-gap: 0.75rem;
+      font-size: 1.0625rem;
+    }
+
+    .os-rest {
+      flex-direction: column;
+    }
+
+    .os-rest button {
+      inline-size: 100%;
+      min-inline-size: 0;
+    }
+
+    [data-free] .os-rest {
+      flex-direction: row;
+    }
+
+    [data-free] .os-rest button {
+      inline-size: auto;
+      min-inline-size: 8.6rem;
+    }
+  }
+
+  /*
+   * A small phone: the sheet from its title, the slip, its button and the
+   * pieces all fit above the strip.
+   */
+  @media (width <= 40rem) and (height <= 50rem) {
+    .os-track {
+      grid-template-rows: auto auto 70px;
+      row-gap: 0.35rem;
+    }
+
+    .os-got {
+      line-height: 1.35;
+    }
+
+    .os-sheet {
+      padding-block: 0.8rem 34px;
+    }
+
+    .os-parcel {
+      --ph: 66px;
+    }
+
+    .os-owner {
+      padding-block-start: 26px;
+    }
+
+    .os-owner .os-first {
+      min-block-size: 46px;
+      padding-block: 0.25rem;
+    }
+
+    .os-orders {
+      min-block-size: 200px;
+      margin-block-start: 6px;
+    }
+
+    .os-bench {
+      --ph: 50px;
+
+      block-size: 90px;
+    }
+
+    .os-paper {
+      padding: 0.9rem 0.85rem 1rem;
+      font-size: 0.875rem;
+      line-height: 1.4;
+    }
+
+    .os-paper header {
+      row-gap: 0;
+      font-size: 1rem;
+    }
+
+    .os-act {
+      margin-block: 0.4rem 0.25rem;
+    }
+  }
+
+  @media (width <= 23.75rem) {
+    [dir="ltr"] .os-stages {
+      font-size: 0.75rem;
+    }
+  }
+
+  /*
+   * Lower still, as when the browser shows its bars: the parcel's place moves
+   * beside the four stages.
+   */
+  @media (width <= 40rem) and (height <= 43.75rem) {
+    .os-track {
+      grid-template:
+        "got again again" auto
+        "line line spot" auto / minmax(0, 1fr) 34px 78px;
+      row-gap: 0.5rem;
+    }
+
+    .os-got {
+      font-size: 1.0625rem;
+      white-space: nowrap;
+    }
+
+    .os-again {
+      min-block-size: 44px;
+      padding-inline: 0.75rem;
+    }
+
+    .os-stages {
+      margin-inline: -0.5rem 0.25rem;
+      font-size: 0.75rem;
+    }
+
+    .os-spot {
+      min-block-size: 58px;
+      margin: 0;
+    }
+
+    .os-spot::before {
+      inset-inline: 0;
+      block-size: 10px;
+    }
+
+    .os-parcel {
+      --ph: 52px;
+    }
+  }
+
+  /* -------------------------------------------------- less motion, no code */
+
+  html[data-motion="still"] .web-page :is([class^="os-"], [class^="os-"] *),
+  html[data-motion="still"] .web-page [class^="os-"] *::before,
+  html[data-motion="still"] .web-page [class^="os-"] *::after {
+    animation: none;
+    transition: none;
+  }
+
+  /* A choice that would change nothing is only read. */
+  @media (scripting: none) {
+    .os-invite,
+    .os-countries,
+    .os-buy,
+    .os-place,
+    .os-strip,
+    .os-clear,
+    .os-choice input {
+      display: none;
+    }
+
+    .os-counter {
+      --strip: 0px;
+    }
+
+    .os-what {
+      margin-block-end: 0.95rem;
+    }
+
+    .os-pick,
+    .os-shot {
+      pointer-events: none;
+    }
+
+    .os-pick::before {
+      inline-size: 8px;
+      block-size: 8px;
+      border: 0;
+      background: var(--color-teal-700);
+    }
+  }
+}

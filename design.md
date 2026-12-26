@@ -414,7 +414,21 @@ Links: an internal path (starts with `/`) uses `next/link`; anything else a plai
 - **The editor and the numbers**: a small dashboard that changes the page itself, and loading numbers from the visitor's own browser.
 - **Why us**: a sample site on a bench, the assistant that reads it, and the plate of technologies. The sample is invented, and the page says so.
 - **The kinds of site**: nine blocks on a board, seen from above. They are the same blocks in every plan and only move and change size, so one kind turns into the next. Amber is the step the visitor came for, in the drawing and in the list. Pointing at a part, or focusing it, marks its block. The drawing is decoration; the list says the same in words. In Arabic the board turns to the other side.
-- **The answers**: comparison, what the client receives, cost and needs, steps, related work, questions, quote, other services. The comparison is one table; under 47.5rem each row becomes a small group with the two names repeated. The steps keep their picture in view and it follows the step being read.
+- **The answers**: comparison, what the client receives, cost and needs, steps, related work, questions, quote, other services. Every main service page ends with them (`src/components/services/shared/`); only the steps are drawn anew for each page. The comparison is one table; under 47.5rem each row becomes a small group with the two names repeated. The steps keep their picture in view and it follows the step being read.
+
+**OnlineStoresPage** (server, `src/components/services/online-stores/`, [spec 0023.2](docs/specs/0023-main-service-pages/0002-online-stores.md)). Built around one order, seen from both sides. In order:
+
+- **The counter**: a sample honey shop on one side and the owner's screen on the other. The visitor places a pretend order; the product flies into a parcel, the order arrives on the owner's side and the stock drops at the same moment. The country switch changes the currency, payment and delivery. Goods stand on their own pale blue, `#bfe0e4`, in both themes. The prices are invented, and the page says so.
+- **Two countries**: how payment and delivery work in Yemen and in Saudi Arabia, side by side.
+- **The balance**: a merchant's brass scale. Each thing the visitor says about their business is a weight, turquoise for a ready made platform and amber for a custom store, and the beam tips toward the better fit. The comparison table stands under it.
+- **The answers**, with the steps as a parcel that moves along a brass rail.
+
+**MobileAppsPage** (server, `src/components/services/mobile-apps/`, [spec 0023.3](docs/specs/0023-main-service-pages/0003-mobile-apps.md)). Built around a phone that keeps working without internet. In order:
+
+- **The phone and the service center**: a sample booking app beside the place that receives the booking, joined by one wire. Turning the internet off cuts the wire and the center goes dark; the app goes on, and the saved booking travels when the internet returns. On a real phone the sample fills the screen. A green tick means arrived, a hollow coral ring means waiting: the shape says it too, not the colour alone.
+- **One app, two systems**: the same screen as iPhone and as Android, compared by a brass handle.
+- **The way to the stores**: two lines, App Store and Google Play, that leave development and meet again when the app is out.
+- **The answers**, with the steps as large amber numbers beside a heading that stays in view.
 
 Its rules of layout:
 

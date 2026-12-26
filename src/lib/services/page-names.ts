@@ -7,6 +7,8 @@ import type { Side } from "@/lib/nav/nav";
 
 export const servicePages = [
   { value: "web-development", title: "Web development", side: "built" },
+  { value: "online-stores", title: "Online stores", side: "built" },
+  { value: "mobile-apps", title: "Mobile apps", side: "built" },
 ] as const satisfies readonly { value: string; title: string; side: Side }[];
 
 export type ServicePageName = (typeof servicePages)[number]["value"];
