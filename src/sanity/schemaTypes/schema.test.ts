@@ -389,7 +389,7 @@ describe("service with a main page", () => {
 
   it("offers the page choice only on a side that has pages", () => {
     expect(hidden("page", { side: "built" })).toBe(false);
-    expect(hidden("page", { side: "seen" })).toBe(true);
+    expect(hidden("page", { side: "seen" })).toBe(false);
     expect(hidden("page", {})).toBe(true);
   });
 

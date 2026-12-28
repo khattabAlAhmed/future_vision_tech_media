@@ -444,9 +444,26 @@ Links: an internal path (starts with `/`) uses `next/link`; anything else a plai
 - **The fields and the connections**: one table, then a plain list.
 - **The answers**, with the six stages on a brass dial whose needle follows the step being read.
 
+**BrandIdentityPage** (server, `src/components/services/brand-identity/`, [spec 0023.6](docs/specs/0023-main-service-pages/0006-brand-identity.md)). Built around a qamariya, the coloured half moon window of a Yemeni house. In order:
+
+- **The room**: the window's light falls on the sign, the card and the box of an invented sweets shop. The visitor changes a piece of glass, on the window or in the list, and the light and the three prints change with it. The light is real: each colour was drawn alone and is added in the browser, and a print is lit, never covered by a tint. A sentence gives the contrast between the name and the sign.
+- **The two names**: Arabic and Latin drawn from one set of measures. One range changes the thickness of both.
+- **Our logo**: a real case. The site's own logo opens into its parts and closes again, then stands at its four sizes. It is never mirrored.
+- **The files**: six people who ask, and the file each one needs, in the colours the visitor chose.
+- **The answers**, with the six stages under a window of six panes; the pane of the step being read is lit.
+
+**VideoProductionPage** (server, `src/components/services/video-production/`, [spec 0023.7](docs/specs/0023-main-service-pages/0007-video-production.md)). Built around one frame of film that the visitor directs. In order:
+
+- **The shot**: a glass of tea on a roof at dusk, 2.39 to 1. The visitor moves a lamp round it on a plan seen from above, and changes its warmth, the lens and the look. With the lamp behind the glass the steam appears. Up to three shots are kept and compared. The page says that the scene is drawn by computer and is not our footage.
+- **From script to final**: four shots of an invented advert, each in four stages, under one coral divider that shows two neighbouring stages at once.
+- **Types of films and one shoot day**: two tables. Each hour of the day has the colour of its sky.
+- **The answers**, with the six stages as the strip in a film gate.
+
+Both are Seen pages, so the one strong colour is coral and the quote stands on it.
+
 Its rules of layout:
 
-- **Grounds**: `surface` and `surface-raised` take turns. The assistant and what the client receives stand on deep teal, and the quote alone on amber. The numbers and "Why us" share one ground on purpose. Among the answers two neighbours never do: when one is empty, the ones after it change turns.
+- **Grounds**: `surface` and `surface-raised` take turns. The assistant and what the client receives stand on deep teal, and the quote alone on amber, or on coral on a Seen page. The numbers and "Why us" share one ground on purpose. Among the answers two neighbours never do: when one is empty, the ones after it change turns.
 - **Columns**: a heading and its paragraph, a pair of lists and the steps all share the same two columns, 1.12 to 1, so their edges line up down the page. Under 56.25rem there is one column.
 - **Rules, not cards**: rows are separated by a 1px line. A box is only for something the visitor can press or point at.
 

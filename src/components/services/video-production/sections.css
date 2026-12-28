@@ -1,0 +1,1197 @@
+/*
+ * The rest of the Photography and video production page (spec 0023.7): the
+ * strip of film, one shot in four stages, the types of films, the shoot day
+ * and the film gate. See stage.css, which also names what is set in the
+ * display face.
+ */
+@layer components {
+  /* ------------------------------------------ three frames of one strip */
+
+  .vp-how {
+    /* One hole of the strip. It is really open: the ground shows through. */
+    --hole: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23081314' fill-rule='evenodd' d='M0 0H40V40H0ZM15 9Q12 9 12 12V28Q12 31 15 31H25Q28 31 28 28V12Q28 9 25 9Z'/%3E%3C/svg%3E");
+    --pitch: clamp(26px, 2.6vw, 38px);
+
+    padding-block: clamp(2.5rem, 4.5vw, 4.25rem);
+    overflow: clip;
+    background: var(--color-teal-700);
+    color: var(--color-paper-50);
+  }
+
+  .vp-how ol {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding-block: var(--pitch);
+    background:
+      var(--hole) 50% 0 / var(--pitch) var(--pitch) repeat-x,
+      var(--hole) 50% 100% / var(--pitch) var(--pitch) repeat-x;
+  }
+
+  .vp-how li {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-block-size: clamp(11rem, 17vw, 17rem);
+    padding: 1.75rem clamp(1.25rem, 2.6vw, 3rem);
+    border: solid var(--vp-night);
+    border-width: 0 clamp(7px, 0.8vw, 12px);
+    font-size: clamp(1.25rem, 1.95vw, 1.8rem);
+    line-height: 1.55;
+  }
+
+  /* The round corners of a frame. */
+  .vp-how li::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--vp-night);
+    border-radius: 10px;
+    box-shadow: 0 0 0 6px var(--vp-night);
+    pointer-events: none;
+  }
+
+  .vp-how li:first-child {
+    padding-inline-start: var(--vp-side);
+    border-inline-start-width: 0;
+  }
+
+  .vp-how li:last-child {
+    padding-inline-end: var(--vp-side);
+    border-inline-end-width: 0;
+  }
+
+  .vp-how li:first-child::after {
+    inset-inline-start: -20px;
+  }
+
+  .vp-how li:last-child::after {
+    inset-inline-end: -20px;
+  }
+
+  /* ------------------------------ one shot, from its script to its last version */
+
+  #vp-road .web-head {
+    margin-block-end: clamp(1.75rem, 3vw, 2.75rem);
+  }
+
+  .vp-table {
+    display: grid;
+    grid-template:
+      "film shots" auto
+      "track ." auto
+      "tell ." auto
+      "tools ." auto / minmax(0, 1fr) clamp(150px, 17vw, 236px);
+    column-gap: clamp(1rem, 2vw, 2rem);
+    max-inline-size: 80.625rem;
+    margin-inline: auto;
+  }
+
+  .vp-film {
+    grid-area: film;
+    position: relative;
+    container-type: inline-size;
+    aspect-ratio: 16 / 9;
+    overflow: clip;
+    background: #000;
+    cursor: ew-resize;
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  /* The 16 to 9 picture, wherever the shape of the frame leaves it. */
+  .vp-picture {
+    position: absolute;
+    top: 0;
+    left: 0;
+    block-size: 100%;
+    min-inline-size: 100%;
+    aspect-ratio: 16 / 9;
+    transform: translateX(var(--vp-picture, 0));
+  }
+
+  /*
+   * A stage slides in over the one before it and its picture stands still, so
+   * the line between them is where --vp-at is (road-engine.ts).
+   */
+  .vp-state {
+    --in: clamp(0, var(--vp-at) - var(--vp-k, 0) + 1, 1);
+    --away: calc((var(--in) - 1) * 100% * var(--motion-dir));
+
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    transform: translateX(var(--away));
+  }
+
+  .vp-state > div {
+    position: absolute;
+    inset: 0;
+    transform: translateX(calc(var(--away) * -1));
+  }
+
+  .vp-state :is(.vp-move, .vp-lit, img, canvas) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    object-fit: cover;
+    pointer-events: none;
+  }
+
+  .vp-split {
+    --x: calc((var(--motion-dir) * (var(--vp-share) - 0.5) + 0.5) * 100cqw);
+
+    position: absolute;
+    inset: 0 auto 0 -2px;
+    z-index: 3;
+    inline-size: 4px;
+    background: var(--color-paper-50);
+    transform: translateX(var(--x));
+    pointer-events: none;
+  }
+
+  /* The grip stays inside the frame when the line is at its edge. */
+  .vp-split b {
+    position: absolute;
+    inset: calc(50% - 36px) auto auto -10px;
+    inline-size: 24px;
+    block-size: 72px;
+    background:
+      repeating-linear-gradient(var(--color-ink-950) 0 2px, #0000 2px 8px) 50%
+        50% / 12px 18px no-repeat,
+      var(--color-paper-50);
+    transform: translateX(
+      calc(clamp(26px, var(--x), 100cqw - 26px) - var(--x))
+    );
+  }
+
+  .vp-film:is([data-frame="1"], [data-frame="2"], [data-playing]) .vp-split {
+    display: none;
+  }
+
+  /* Two boards cut the shot to its shape from the sides. */
+  .vp-edge {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: var(--wa-ground);
+    transform: translateX(calc(var(--vp-left, 0px) - 100%));
+    transition: transform 0.7s cubic-bezier(0.5, 0, 0.15, 1);
+  }
+
+  .vp-edge[data-end] {
+    transform: translateX(calc(100% - var(--vp-right, 0px)));
+  }
+
+  .vp-film[data-quick] .vp-edge {
+    transition: none;
+  }
+
+  /* A page of the script. */
+  .vp-script {
+    background: #cfc6b4;
+    color: #16201f;
+  }
+
+  .vp-script > div {
+    inset: 3.4cqw 7% -4%;
+    padding: 4.4cqw 7cqw 0;
+    background: #fbf7ec;
+    box-shadow: 0 0 0 1px #0002;
+    font-size: max(13px, 2.45cqw);
+    line-height: 1.7;
+  }
+
+  .vp-script p {
+    max-inline-size: 62cqw;
+  }
+
+  .vp-script :is(.vp-number, .vp-length, .vp-scene) {
+    font-weight: 600;
+  }
+
+  .vp-script .vp-length {
+    position: absolute;
+    inset-block-start: 4.4cqw;
+    inset-inline-end: 7cqw;
+  }
+
+  .vp-script h3 {
+    margin-block-end: 1.2cqw;
+    font-size: max(20px, 6cqw);
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .vp-script .vp-scene {
+    max-inline-size: none;
+    margin-block-end: 1.8cqw;
+    padding-block: 0.5cqw;
+    border-block: 1px solid #16201f;
+  }
+
+  .vp-script .vp-read {
+    max-inline-size: 56cqw;
+    margin: 3cqw auto 0;
+    font-size: max(15px, 3.2cqw);
+    line-height: 1.55;
+    text-align: center;
+  }
+
+  /* What is read stands inside the shape the frame is cut to. */
+  .vp-sub {
+    position: absolute;
+    bottom: 6.5%;
+    left: calc(var(--vp-left, 0px) - var(--vp-picture, 0px));
+    inline-size: var(--vp-width, 100%);
+    padding-inline: 4%;
+    color: #fff;
+    font-size: clamp(15px, 2.5cqw, 27px);
+    line-height: 1.6;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .vp-sub span {
+    padding: 0.18em 0.6em 0.26em;
+    background: #000000d9;
+    box-decoration-break: clone;
+  }
+
+  .vp-title {
+    position: absolute;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    color: var(--color-ink-950);
+    text-align: center;
+  }
+
+  .vp-title b {
+    font-size: max(24px, 6cqw);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  /* The English name is longer: on one line it leaves room for the hours. */
+  [dir="ltr"] .vp-film[data-frame="0"] .vp-title b {
+    font-size: 5.2cqw;
+    white-space: nowrap;
+  }
+
+  .vp-title span {
+    font-size: max(14px, 2.2cqw);
+    line-height: 1.6;
+  }
+
+  /* Its place in the wide shot is an inline style. */
+  .vp-film:not([data-frame="0"]) .vp-title {
+    left: calc(var(--vp-left, 0px) - var(--vp-picture, 0px)) !important;
+    inline-size: var(--vp-width, 100%) !important;
+    padding-inline: 1rem;
+  }
+
+  .vp-film:not([data-frame="0"]) .vp-title b {
+    font-size: min(6cqw, calc(var(--vp-width, 100cqw) / 7));
+  }
+
+  .vp-clock {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 4;
+    block-size: 4px;
+    background: #0009;
+    opacity: 0;
+  }
+
+  .vp-film[data-playing] .vp-clock {
+    opacity: 1;
+  }
+
+  .vp-clock i {
+    position: absolute;
+    inset: 0;
+    background: var(--color-coral-400);
+    transform: scaleX(0);
+    transform-origin: calc(50% - var(--motion-dir) * 50%) 50%;
+  }
+
+  /* The four shots as a strip beside it. */
+  .vp-shots {
+    grid-area: shots;
+    display: grid;
+    grid-template-rows: repeat(4, 1fr);
+    gap: 0.6rem;
+    min-block-size: 0;
+  }
+
+  .vp-shots span {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 0.5rem;
+    overflow: clip;
+    background: #000;
+    color: #fff;
+  }
+
+  .vp-shots :is(i, img) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    object-fit: cover;
+  }
+
+  .vp-shots :is(b, small) {
+    position: relative;
+    padding: 0.15rem 0.6rem 0.2rem;
+    background: var(--color-ink-950);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .vp-shots span::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 4px solid var(--highlight);
+    opacity: 0;
+  }
+
+  .vp-shots :checked + span::after {
+    opacity: 1;
+  }
+
+  .vp-shots :is(:checked + span, label:hover span) b {
+    background: var(--color-paper-50);
+    color: var(--color-ink-950);
+  }
+
+  .vp-track {
+    grid-area: track;
+    padding-block-start: 1rem;
+  }
+
+  .vp-track input {
+    --done: linear-gradient(var(--highlight), var(--highlight))
+      calc(50% - var(--motion-dir) * 50%) 0 / calc(var(--vp-at) / 3 * 100%) 100%
+      no-repeat;
+
+    display: block;
+    inline-size: 100%;
+    block-size: 44px;
+  }
+
+  .vp-track input::-webkit-slider-runnable-track {
+    block-size: 6px;
+    background: var(--done), var(--web-line);
+  }
+
+  .vp-track input::-moz-range-track {
+    block-size: 6px;
+    background: var(--done), var(--web-line);
+  }
+
+  .vp-track input::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: 20px;
+    block-size: 34px;
+    margin-block-start: -14px;
+    background: var(--ink);
+  }
+
+  .vp-track input::-moz-range-thumb {
+    inline-size: 20px;
+    block-size: 34px;
+    border: 0;
+    border-radius: 0;
+    background: var(--ink);
+  }
+
+  .vp-track ol {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .vp-track li {
+    flex: 0 1 25%;
+    text-align: center;
+  }
+
+  .vp-track li:first-child {
+    text-align: start;
+  }
+
+  .vp-track li:last-child {
+    text-align: end;
+  }
+
+  .vp-track button {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding-block: 0.3rem;
+    border-block-end: 3px solid transparent;
+    color: var(--web-soft);
+    font-size: clamp(1rem, 1.5vw, 1.25rem);
+    line-height: 1.4;
+    cursor: pointer;
+  }
+
+  .vp-track button:is(:hover, [data-on]) {
+    color: var(--ink);
+  }
+
+  .vp-track button[data-on] {
+    border-color: var(--highlight);
+  }
+
+  .vp-tell {
+    grid-area: tell;
+    max-inline-size: 46rem;
+    min-block-size: 3.4em;
+    padding-block-start: 0.8rem;
+    font-size: 1.1875rem;
+    line-height: 1.7;
+  }
+
+  .vp-tools {
+    grid-area: tools;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding-block-start: 0.5rem;
+  }
+
+  .vp-tools > div {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--web-soft);
+    font-size: 0.9375rem;
+  }
+
+  .vp-play {
+    --web-cut: 14px;
+
+    min-inline-size: 11rem;
+    padding: 0.95rem 1.75rem;
+    background: var(--ink);
+    color: var(--surface);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.3;
+    cursor: pointer;
+  }
+
+  .vp-play:hover {
+    background: var(--color-coral-400);
+    color: var(--color-ink-950);
+  }
+
+  :root[data-theme="light"] .vp-play:hover {
+    background: var(--color-teal-700);
+    color: #fff;
+  }
+
+  /* The cut corner would cut a ring outside it. */
+  .vp-play:focus-visible {
+    outline: 3px solid var(--surface);
+    outline-offset: -6px;
+  }
+
+  .vp-shape {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .vp-shape legend {
+    float: inline-start;
+    margin-inline-end: 1rem;
+    font-weight: 600;
+  }
+
+  .vp-shape span {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-block-size: 48px;
+    padding-inline: 0.8rem;
+    color: var(--web-soft);
+    font-weight: 600;
+  }
+
+  .vp-shape i {
+    display: block;
+    block-size: 14px;
+    background: currentColor;
+  }
+
+  .vp-shape label:nth-of-type(2) i {
+    block-size: 26px;
+  }
+
+  .vp-shape label:nth-of-type(3) i {
+    block-size: 18px;
+  }
+
+  .vp-shape label:hover span {
+    color: var(--ink);
+  }
+
+  .vp-shape :checked + span,
+  .vp-shape label:hover :checked + span {
+    background: var(--ink);
+    color: var(--surface);
+  }
+
+  #vp-road .vp-plain li {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: center;
+    padding-block: 1.5rem;
+    border-block-start: 1px solid var(--web-line);
+  }
+
+  /* ------------------------------------------------------ the types of films */
+
+  .vp-kinds table {
+    inline-size: calc(100% + 3rem);
+    margin-inline: -1.5rem;
+  }
+
+  .vp-kinds :is(th, td) {
+    padding: 1.9rem 1.5rem;
+    border-block-start: 1px solid var(--web-line);
+    font-size: 1.125rem;
+    line-height: 1.6;
+    text-align: start;
+  }
+
+  .vp-kinds thead th {
+    padding-block: 0 0.9rem;
+    border: 0;
+    color: var(--web-soft);
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  .vp-kinds tbody th {
+    inline-size: 26%;
+    font-size: clamp(1.35rem, 2.1vw, 1.9rem);
+    line-height: 1.4;
+  }
+
+  .vp-kinds td {
+    inline-size: 27%;
+  }
+
+  .vp-kinds td:nth-of-type(2) {
+    inline-size: 20%;
+  }
+
+  .vp-kinds tbody tr:last-child > * {
+    border-block-end: 1px solid var(--web-line);
+  }
+
+  .vp-kinds tbody tr {
+    --lit: var(--color-coral-400);
+  }
+
+  .vp-kinds tbody tr:nth-child(3n + 2) {
+    --lit: var(--color-turquoise-400);
+  }
+
+  .vp-kinds tbody tr:nth-child(3n) {
+    --lit: var(--color-amber-400);
+  }
+
+  @media (hover: hover) {
+    .vp-page .vp-kinds tbody tr:hover :is(th, td, td::before) {
+      background: var(--lit);
+      color: var(--color-ink-950);
+    }
+  }
+
+  .vp-reel .web-h2 {
+    margin-block-end: clamp(1.75rem, 3vw, 2.75rem);
+  }
+
+  /* ---------------------------------------------------------- one shoot day */
+
+  .vp-day {
+    /* The text stands on the site's column, the sky reaches the edges. */
+    --edge: max(
+      var(--spacing-gutter),
+      (100cqw - var(--container-site)) / 2 + var(--spacing-gutter)
+    );
+
+    background: #0a1730;
+    color: var(--color-paper-50);
+  }
+
+  .vp-day .web-head {
+    margin: 0;
+    padding-block: clamp(4.5rem, 8vw, 7.5rem) clamp(2rem, 3.5vw, 3.25rem);
+  }
+
+  .vp-sheet {
+    position: relative;
+    overflow: clip;
+  }
+
+  .vp-day table {
+    inline-size: 100%;
+    table-layout: fixed;
+  }
+
+  .vp-day :is(th, td) {
+    padding: 0 0.75rem;
+    font-size: 1.1875rem;
+    line-height: 1.5;
+    text-align: start;
+  }
+
+  .vp-day thead {
+    color: #cfd8e8;
+  }
+
+  .vp-day thead th {
+    padding-block-end: 0.8rem;
+    font-size: 1rem;
+    font-weight: 400;
+  }
+
+  .vp-day tr > :first-child {
+    inline-size: 34%;
+    padding-inline-start: var(--edge);
+  }
+
+  .vp-day tr > :last-child {
+    inline-size: 31%;
+    padding-inline-end: var(--edge);
+  }
+
+  /* The sky at each hour, and its light for the line that marks the hour. */
+  .vp-day [data-hour="5.25"] {
+    --vp-sky: #17305a;
+    --vp-sun: #6f9be0;
+  }
+
+  .vp-day [data-hour="6"] {
+    --vp-sky: #e39a9b;
+    --vp-sun: #fff0dc;
+  }
+
+  .vp-day [data-hour="8"] {
+    --vp-sky: #cfe4ea;
+    --vp-sun: #ffffff;
+  }
+
+  .vp-day [data-hour="10"] {
+    --vp-sky: #7cc4e4;
+    --vp-sun: #fffbe6;
+  }
+
+  .vp-day [data-hour="12"] {
+    --vp-sky: #fbf7ea;
+    --vp-sun: #f2a541;
+  }
+
+  .vp-day [data-hour="14"] {
+    --vp-sky: #f7cf86;
+    --vp-sun: #fff6d8;
+  }
+
+  .vp-day [data-hour="17"] {
+    --vp-sky: #f0803f;
+    --vp-sun: #ffe08a;
+  }
+
+  .vp-day [data-hour="18.5"] {
+    --vp-sky: #101f42;
+    --vp-sun: #ff9a5a;
+  }
+
+  .vp-day tbody tr {
+    block-size: var(--vp-tall);
+    background: var(--vp-sky);
+    color: var(--color-ink-950);
+  }
+
+  .vp-day tbody tr[data-night="true"] {
+    color: var(--color-paper-50);
+  }
+
+  /* No hair of the night between two cells of one sky. */
+  .vp-day tbody tr > * {
+    box-shadow:
+      1px 0 var(--vp-sky),
+      -1px 0 var(--vp-sky);
+  }
+
+  .vp-day tbody th {
+    font-size: clamp(2.4rem, 4.4vw, 4rem);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .vp-day td:nth-child(2) {
+    font-size: clamp(1.1875rem, 1.6vw, 1.5rem);
+    line-height: 1.45;
+  }
+
+  .vp-now {
+    position: absolute;
+    inset: -2px 0 auto;
+    z-index: 1;
+    block-size: 4px;
+    background: var(--vp-sun, #fff);
+    transition:
+      transform 0.5s cubic-bezier(0.3, 0.8, 0.3, 1),
+      background 0.5s;
+  }
+
+  /* ------------------------------------- the stages, beside the film gate */
+
+  .vp-stages-title {
+    margin-block-end: clamp(1.5rem, 3vw, 3rem);
+  }
+
+  .vp-stages {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    column-gap: clamp(2.5rem, 6vw, 7rem);
+  }
+
+  .vp-hold {
+    position: sticky;
+    inset-block-start: calc(50svh - 246px);
+    align-self: start;
+  }
+
+  .vp-gate {
+    position: relative;
+    container-type: inline-size;
+    inline-size: min(100%, 26.25rem);
+    margin-inline: auto;
+  }
+
+  .vp-gate img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+  }
+
+  /* The film between the wheels. It ends behind them. */
+  .vp-gate > div {
+    position: absolute;
+    inset-block: 0;
+    clip-path: inset(6% 0);
+  }
+
+  .vp-gate ol {
+    position: absolute;
+    inset-inline: 0;
+    transform: translateY(calc(var(--vp-shown, 0) * -1 * var(--vp-pitch)));
+  }
+
+  .vp-gate li {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: calc(var(--vp-n) * var(--vp-pitch));
+    display: grid;
+    place-items: center;
+    block-size: var(--vp-pitch);
+    background: var(--vp-strip) 0 0 / 100% 100%;
+  }
+
+  .vp-gate b {
+    color: var(--color-ink-950);
+    font-size: 27cqw;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .vp-list li {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    align-items: start;
+    padding-block: 2.1rem;
+    border-block-start: 1px solid var(--web-line);
+    color: var(--web-soft);
+    cursor: pointer;
+  }
+
+  .vp-list li > * {
+    transition: color 0.25s;
+  }
+
+  .vp-list li > b {
+    font-size: clamp(3.4rem, 5vw, 5rem);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .vp-list h3 {
+    position: relative;
+    font-size: clamp(1.35rem, 2vw, 1.75rem);
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+
+  .vp-list button {
+    text-align: start;
+    cursor: pointer;
+  }
+
+  /* 44 pixels for a finger, whatever the size of the words. */
+  .vp-list button::after {
+    content: "";
+    position: absolute;
+    inset: -9px 0;
+  }
+
+  .vp-list p {
+    margin-block-start: 0.3rem;
+    font-size: 1.125rem;
+  }
+
+  .vp-list li[data-on] {
+    color: var(--ink);
+  }
+
+  .vp-list li[data-on] > b {
+    color: var(--highlight);
+  }
+
+  @media (scripting: none) {
+    .vp-list li {
+      color: var(--ink);
+      cursor: auto;
+    }
+  }
+
+  html:not([data-motion="full"])
+    :is(.vp-edge, .vp-now, .vp-lens > div::before) {
+    transition: none;
+  }
+
+  /* --------------------------------------------------------- smaller windows */
+
+  @media (width < 56.25rem) {
+    .vp-table {
+      grid-template:
+        "film" auto
+        "shots" auto
+        "track" auto
+        "tell" auto
+        "tools" auto / minmax(0, 1fr);
+    }
+
+    .vp-shots {
+      grid-template: auto / repeat(4, 1fr);
+      margin-block-start: 0.6rem;
+    }
+
+    .vp-shots label {
+      aspect-ratio: 16 / 9;
+    }
+  }
+
+  @media (width < 47.5rem) {
+    /* The strip stands up, with its holes at both sides. */
+    .vp-how {
+      padding-block: 1.75rem;
+    }
+
+    .vp-how ol {
+      display: block;
+      margin-inline: var(--spacing-gutter);
+      padding: 0 var(--pitch);
+      overflow: clip;
+      border-block: 8px solid var(--vp-night);
+      background:
+        var(--hole) 0 50% / var(--pitch) var(--pitch) repeat-y,
+        var(--hole) 100% 50% / var(--pitch) var(--pitch) repeat-y;
+    }
+
+    .vp-how li:nth-child(n) {
+      min-block-size: 0;
+      padding: 1.7rem 1.1rem;
+      border-width: 5px 0;
+      font-size: 1.1875rem;
+    }
+
+    .vp-how li:first-child {
+      border-block-start-width: 0;
+    }
+
+    .vp-how li:last-child {
+      border-block-end-width: 0;
+    }
+
+    .vp-how li:nth-child(n)::after {
+      inset-inline: 0;
+    }
+
+    /* The film reaches both edges of the screen. */
+    .vp-film {
+      margin-inline: calc(var(--spacing-gutter) * -1);
+    }
+
+    .vp-film[data-frame="1"] {
+      aspect-ratio: 39 / 46;
+    }
+
+    .vp-film[data-frame="2"] {
+      aspect-ratio: 1;
+    }
+
+    .vp-film[data-frame="0"] .vp-title b {
+      font-size: 5.3cqw;
+    }
+
+    .vp-split b {
+      inset-block: auto 14px;
+      block-size: 52px;
+      transition: bottom 0.3s;
+    }
+
+    .vp-film[data-up] .vp-split b {
+      bottom: calc(100% - 66px);
+    }
+
+    .vp-script > div {
+      inset-inline: 4%;
+      padding: 1rem 1.1rem 0;
+      line-height: 1.5;
+    }
+
+    .vp-script .vp-length {
+      inset-block-start: 1rem;
+      inset-inline-end: 1.1rem;
+    }
+
+    .vp-script :is(p, .vp-read) {
+      max-inline-size: none;
+    }
+
+    .vp-script .vp-read {
+      margin-block-start: 0.4rem;
+    }
+
+    .vp-script h3 {
+      margin: 0;
+    }
+
+    .vp-shots {
+      gap: 0.35rem;
+    }
+
+    .vp-shots label {
+      aspect-ratio: auto;
+    }
+
+    .vp-shots span {
+      position: static;
+      display: block;
+      overflow: visible;
+      background: none;
+      color: var(--ink);
+    }
+
+    .vp-shots i {
+      position: relative;
+      display: block;
+      block-size: auto;
+      aspect-ratio: 16 / 10;
+    }
+
+    .vp-shots :is(:checked + span, label:hover span, span) :is(b, small) {
+      display: block;
+      padding: 0;
+      background: none;
+      color: var(--ink);
+      line-height: 1.4;
+    }
+
+    .vp-shots span b {
+      padding-block-start: 0.35rem;
+    }
+
+    .vp-shots :is(:checked + span, label:hover span, span) small {
+      color: var(--web-soft);
+      font-size: 0.875rem;
+      font-weight: 400;
+    }
+
+    .vp-shots span::after {
+      inset: 0 0 auto;
+      aspect-ratio: 16 / 10;
+      border-width: 3px;
+    }
+
+    .vp-tell {
+      min-block-size: 5.2em;
+      font-size: 1.0625rem;
+    }
+
+    .vp-track button {
+      font-size: 0.9375rem;
+    }
+
+    .vp-tools {
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .vp-play {
+      flex: none;
+    }
+
+    .vp-shape {
+      flex-wrap: wrap;
+    }
+
+    .vp-shape legend {
+      float: none;
+      margin-block-end: 0.3rem;
+    }
+
+    .vp-shape span {
+      padding-inline: 0.85rem;
+    }
+
+    #vp-road .vp-plain li {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    /* A type of film is a small list, each line with its own name. */
+    .vp-kinds :is(table, tbody, tr, th, td) {
+      display: block;
+    }
+
+    .vp-kinds table {
+      inline-size: 100%;
+      margin: 0;
+    }
+
+    .vp-kinds thead,
+    .vp-day thead {
+      display: none;
+    }
+
+    .vp-kinds tbody tr {
+      padding-block: 1.3rem;
+      border-block-start: 1px solid var(--web-line);
+    }
+
+    .vp-kinds tbody tr:last-child {
+      border-block-end: 1px solid var(--web-line);
+    }
+
+    .vp-kinds tbody tr:nth-child(n) > :is(th, td) {
+      inline-size: auto;
+      padding: 0;
+      border: 0;
+      font-size: 1rem;
+    }
+
+    .vp-kinds tbody tr:nth-child(n) > th {
+      padding-block-end: 0.4rem;
+      font-size: 1.375rem;
+    }
+
+    .vp-kinds tbody tr:nth-child(n) > td {
+      position: relative;
+      padding-block: 0.2rem;
+      padding-inline-start: 8.2rem;
+    }
+
+    .vp-kinds td::before {
+      content: attr(data-name);
+      position: absolute;
+      inset-inline-start: 0;
+      color: var(--web-soft);
+      font-size: 0.9375rem;
+    }
+
+    .vp-day :is(table, tbody, th, td) {
+      display: block;
+    }
+
+    .vp-day tbody tr {
+      display: grid;
+      align-content: center;
+      block-size: auto;
+      min-block-size: var(--vp-tall);
+      padding: 1.2rem var(--spacing-gutter);
+    }
+
+    .vp-day tbody tr:nth-child(n) > :is(th, td) {
+      inline-size: auto;
+      padding: 0;
+    }
+
+    .vp-day tbody th {
+      margin-block-end: 0.45rem;
+      font-size: 2.4rem;
+      white-space: nowrap;
+    }
+
+    .vp-day td:last-child {
+      font-size: 1rem;
+    }
+
+    .vp-stages {
+      display: block;
+    }
+
+    /* The gate stays at the top while the stages pass under it. */
+    .vp-hold {
+      inset-block-start: var(--header-h);
+      z-index: 3;
+      margin-inline: calc(var(--spacing-gutter) * -1);
+      padding-block: 0.5rem;
+      border-block-end: 1px solid var(--web-line);
+      background: var(--wa-ground);
+      box-shadow: 0 calc(var(--header-h) * -1) var(--wa-ground);
+    }
+
+    .vp-stages-title {
+      position: relative;
+      z-index: 4;
+    }
+
+    .vp-gate {
+      inline-size: 8.125rem;
+    }
+
+    .vp-list li {
+      grid-template-columns: 3.6rem 1fr;
+      padding-block: 1.7rem;
+    }
+
+    .vp-list li:first-child {
+      border: 0;
+    }
+
+    .vp-list p {
+      font-size: 1rem;
+    }
+  }
+}

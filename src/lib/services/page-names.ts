@@ -11,6 +11,8 @@ export const servicePages = [
   { value: "mobile-apps", title: "Mobile apps", side: "built" },
   { value: "ai-agents", title: "AI agents", side: "built" },
   { value: "custom-systems", title: "Custom systems", side: "built" },
+  { value: "brand-identity", title: "Brand identity", side: "seen" },
+  { value: "video-production", title: "Video production", side: "seen" },
 ] as const satisfies readonly { value: string; title: string; side: Side }[];
 
 export type ServicePageName = (typeof servicePages)[number]["value"];

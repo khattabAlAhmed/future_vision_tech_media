@@ -98,6 +98,7 @@ export function Answers({
           service.slug,
           service.layer,
         )}
+        side={service.side}
         edition={edition}
         ground={ground}
         words={words.others}

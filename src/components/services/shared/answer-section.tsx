@@ -8,6 +8,7 @@ import type { SectionGround } from "./answers-order";
 const tones: Partial<Record<SectionGround, "dark" | "light">> = {
   teal: "dark",
   amber: "light",
+  coral: "light",
 };
 
 /** One answer's section on its ground, named by its heading or headings. */

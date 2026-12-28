@@ -23,18 +23,24 @@
     --web-line: #4b8885;
   }
 
+  /* Amber closes a Built page, coral a Seen one. */
   .wa-amber {
     --wa-ground: var(--color-amber-400);
   }
 
-  .wa-amber :focus-visible {
+  .wa-coral {
+    --wa-ground: var(--color-coral-400);
+  }
+
+  :is(.wa-amber, .wa-coral) :focus-visible {
     outline-color: var(--ink);
   }
 
   .wa-base,
   .wa-raised,
   .wa-teal,
-  .wa-amber {
+  .wa-amber,
+  .wa-coral {
     background-color: var(--wa-ground);
     color: var(--ink);
     line-height: 1.75;
@@ -224,7 +230,7 @@
     margin-block-start: 1.75rem;
   }
 
-  /* On amber the two buttons are ink and paper. */
+  /* On amber and coral the two buttons are ink and paper. */
   .wa-ways .wa-way {
     --facet: 14px;
     --facet-fill: var(--color-paper-50);

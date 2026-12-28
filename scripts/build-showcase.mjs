@@ -12,9 +12,11 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import aiAgents from "./showcase/ai-agents.mjs";
+import brandIdentity from "./showcase/brand-identity.mjs";
 import customSystems from "./showcase/custom-systems.mjs";
 import mobileApps from "./showcase/mobile-apps.mjs";
 import onlineStores from "./showcase/online-stores.mjs";
+import videoProduction from "./showcase/video-production.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -347,10 +349,10 @@ const services = [
     slug: "brand-identity",
     side: "seen",
     art: "identity",
-    title: ["الهوية البصرية والبراندنج", "Brand identity"],
+    title: ["تصميم الهوية البصرية", "Brand identity design"],
     summary: [
-      "هوية بصرية تعبّر عنك وتبقى متسقة في كل مكان: الشعار، الألوان، الخطوط، ودليل الاستخدام.",
-      "A visual identity that says who you are and stays consistent everywhere: logo, colors, type and a usage guide.",
+      "نصمم الشعار والألوان والخطوط والتطبيقات للشركات والمؤسسات في اليمن والخليج، بالعربية والإنجليزية معًا. تستلمون الملفات المصدرية ودليلًا يشرح طريقة الاستخدام.",
+      "We design the logo, colors, type and applications for companies and organizations in Yemen and the Gulf, in Arabic and English together. You receive the source files and a guide that explains how to use them.",
     ],
     lead: [
       "نبدأ بفهم من أنت ومن تخاطب، ثم نبني هوية تعمل على الشاشة والمطبوعات واللافتات، بالعربية والإنجليزية.",
@@ -382,8 +384,8 @@ const services = [
     art: "video",
     title: ["التصوير وإنتاج الفيديو", "Photography and video production"],
     summary: [
-      "أفلام تعريفية وإعلانية وتصوير منتجات وفعاليات، من الفكرة والسيناريو إلى المونتاج النهائي.",
-      "Brand films, ads, product and event photography, from the idea and script to the final edit.",
+      "ننتج الأفلام التعريفية والإعلانات وصور المنتجات للشركات والمؤسسات في اليمن والخليج، من الفكرة والنص إلى النسخة النهائية. تستلمون نسخًا جاهزة لكل منصة، بالعربية والإنجليزية.",
+      "We produce company films, adverts and product photography for companies and organizations in Yemen and the Gulf, from the idea and script to the final version. You receive versions ready for each platform, in Arabic and English.",
     ],
     lead: [
       "نكتب ونصوّر ونخرج أفلاماً تحكي قصتك في دقائق، ونصوّر منتجاتك وفريقك ومكانك بصور تليق بك.",
@@ -926,6 +928,8 @@ const mainPages = {
   "mobile-apps": mobileApps,
   "ai-agents": aiAgents,
   "custom-systems": customSystems,
+  "brand-identity": brandIdentity,
+  "video-production": videoProduction,
 };
 
 const keyed = (name, list, toItem) =>

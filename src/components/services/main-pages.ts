@@ -6,10 +6,12 @@ import {
 } from "@/lib/services/page-names";
 
 import { AiAgentsPage } from "./ai-agents/ai-agents-page";
+import { BrandIdentityPage } from "./brand-identity/brand-identity-page";
 import { CustomSystemsPage } from "./custom-systems/custom-systems-page";
 import { MobileAppsPage } from "./mobile-apps/mobile-apps-page";
 import { OnlineStoresPage } from "./online-stores/online-stores-page";
 import type { ServicePageProps } from "./types";
+import { VideoProductionPage } from "./video-production/video-production-page";
 import { WebDevelopmentPage } from "./web-development/web-development-page";
 
 // The main service pages by name (spec 0023). Every service shares one route,
@@ -30,6 +32,8 @@ const mainPages: Readonly<Record<ServicePageName, MainPage>> = {
   "mobile-apps": MobileAppsPage,
   "ai-agents": AiAgentsPage,
   "custom-systems": CustomSystemsPage,
+  "brand-identity": BrandIdentityPage,
+  "video-production": VideoProductionPage,
 };
 
 /**

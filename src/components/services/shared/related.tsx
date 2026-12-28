@@ -11,6 +11,7 @@ import {
 import { isServiceGlyph } from "@/lib/brand/glyph-names";
 import type { Edition } from "@/lib/i18n/editions";
 import { editionPath } from "@/lib/i18n/paths";
+import type { Side } from "@/lib/nav/nav";
 
 import { AnswerSection } from "./answer-section";
 import type { SectionGround } from "./answers-order";
@@ -83,11 +84,13 @@ export function RelatedWork({
 /** Other services of this side, each with the picture the site draws for it. */
 export function OtherServices({
   services,
+  side,
   edition,
   ground,
   words,
 }: {
   services: readonly WorldService[];
+  side: Side;
   edition: Edition;
   ground: SectionGround;
   words: OthersWords;
@@ -104,7 +107,7 @@ export function OtherServices({
             href={editionPath(edition, `/services/${slug}`)}
             picture={
               <RenderedArt
-                piece={isServiceGlyph(glyph) ? glyph : "built-emblem"}
+                piece={isServiceGlyph(glyph) ? glyph : `${side}-emblem`}
                 sizes={cardSizes}
               />
             }

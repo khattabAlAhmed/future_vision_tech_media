@@ -1,0 +1,922 @@
+/*
+ * The first screen of the Brand identity page (spec 0023.6): the room with its
+ * stained glass, and the bench at its foot where the visitor changes it. The
+ * room is a place of its own, so its colours stay in both themes. screen.ts
+ * changes to the phone's picture at the same width as here.
+ */
+
+/*
+ * The glass the visitor chose. As real colours they pass from one to the next,
+ * in every drawing at once.
+ */
+@property --bi-a {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #b3223a;
+}
+
+@property --bi-b {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f2a541;
+}
+
+@property --bi-c {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1fa7b5;
+}
+
+@property --bi-on {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f4e7cf;
+}
+
+/* From the edge of the screen to the first screen's own column. */
+@property --bi-gut {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@layer components {
+  /* ----------------------------------------------- what the parts share */
+
+  .bi-page {
+    --bi-coral: var(--color-coral-400);
+    /* What marks a choice. Coral is never text on a light ground. */
+    --bi-mark: var(--bi-coral);
+    --bi-ground: var(--surface);
+    --highlight: var(--bi-mark);
+
+    container-type: inline-size;
+    font-size: 1.0625rem;
+    line-height: 1.75;
+  }
+
+  :root[data-theme="light"] .bi-page {
+    --bi-mark: var(--color-ink-950);
+  }
+
+  .bi-stage,
+  .bi-files {
+    --bi-mark: var(--bi-coral);
+    --bi-ground: #0c181a;
+
+    background: var(--bi-ground);
+    color: var(--ink);
+  }
+
+  /*
+   * Only the drawings pass from one colour to the next. On the whole stage
+   * the browser would style everything in it again for each frame.
+   */
+  .bi-window,
+  .bi-sample,
+  .bi-band {
+    transition-duration: 0.5s;
+    transition-property: --bi-a, --bi-b, --bi-c, --bi-on;
+  }
+
+  [data-motion="light"] :is(.bi-window, .bi-sample, .bi-band) {
+    transition-duration: 0.2s;
+  }
+
+  [data-motion="still"] :is(.bi-window, .bi-sample, .bi-band) {
+    transition: none;
+  }
+
+  .bi-invite,
+  .bi-press,
+  .bi-how li,
+  .bi-facts button,
+  .bi-parts h3,
+  .bi-ruler > span:first-child,
+  .bi-use :is(b, h3),
+  .bi-bar b,
+  .bi-who span,
+  .bi-steps li :is(b, h3) {
+    font-family: var(--font-display-stack);
+    font-weight: 600;
+  }
+
+  :where(.bi-page) p {
+    text-wrap: pretty;
+  }
+
+  /* A pane takes its colour here, or one flat colour from above it. */
+  .bi-pane-a,
+  .bi-fill-a {
+    fill: var(--bi-flat, var(--bi-a));
+  }
+
+  .bi-pane-b {
+    fill: var(--bi-flat, var(--bi-b));
+  }
+
+  .bi-pane-c {
+    fill: var(--bi-flat, var(--bi-c));
+  }
+
+  .bi-pane-milk {
+    fill: var(--bi-flat, #f3e7d0);
+  }
+
+  .bi-stroke {
+    fill: none;
+    stroke: currentColor;
+    stroke-miterlimit: 8;
+  }
+
+  .bi-dots {
+    fill: currentColor;
+  }
+
+  .bi-on-a {
+    color: var(--bi-on);
+  }
+
+  .bi-page label {
+    cursor: pointer;
+  }
+
+  .bi-page label:has(> input[type="radio"]) {
+    position: relative;
+  }
+
+  .bi-page input[type="radio"] {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .bi-page label:has(> input[type="radio"]:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  .bi-press {
+    min-block-size: 44px;
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--web-soft);
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+
+  .bi-press:hover {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--bi-ground);
+  }
+
+  .bi-turns {
+    display: inline-grid;
+    place-content: center;
+  }
+
+  .bi-turns > span {
+    grid-area: 1 / 1;
+  }
+
+  .bi-turns > [aria-hidden] {
+    visibility: hidden;
+  }
+
+  /* What a change just did, in one sentence. */
+  .bi-say {
+    padding-inline-start: 0.9rem;
+    border-inline-start: 6px solid var(--bi-coral);
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .bi-piece {
+    display: block;
+    flex: none;
+    inline-size: 1.35rem;
+    aspect-ratio: 1 / 2;
+    background: var(--bi-pieces) var(--at) 0 / 800% 100%;
+  }
+
+  /* ---------------------------------------------------------- the room */
+
+  /* The header's scrim would lie over the dark room as a light haze. */
+  body:has(> main > .web-page > .bi-stage) .site-header-bar::before {
+    opacity: 0;
+  }
+
+  .bi-stage {
+    --bi-gut: max(
+      min(
+        var(--spacing-gutter) + max(0px, (100cqi - var(--container-site)) / 2),
+        4.5rem
+      ),
+      (100cqi - 1720px) / 2
+    );
+
+    position: relative;
+    display: grid;
+    grid-template: minmax(min-content, 1fr) auto / minmax(0, 1fr);
+    min-block-size: max(680px, min(100svh - var(--header-h), 1040px, 59vw));
+    overflow: clip;
+  }
+
+  .bi-scene {
+    grid-area: 1 / 1;
+    position: relative;
+    container-type: size;
+  }
+
+  /*
+   * The picture is as large as it can be with the foot of its things just
+   * above the bench. It is held at the side where lines end.
+   */
+  .bi-room {
+    --low: calc(100cqh - 6px);
+    --tall: clamp(
+      var(--low) / var(--foot),
+      100cqw / var(--shape),
+      var(--low) / (var(--foot) - max(var(--head), 0.015))
+    );
+
+    position: absolute;
+    inset-block-start: calc(var(--low) - var(--tall) * var(--foot));
+    inset-inline-end: 0;
+    inline-size: calc(var(--tall) * var(--shape));
+    block-size: var(--tall);
+  }
+
+  .bi-room :is(img, canvas) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+  }
+
+  .bi-room canvas {
+    /* The card's print is set in this face too (use-live-room.ts). */
+    font-family: var(--font-display-stack);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .bi-room[data-live] canvas {
+    opacity: 1;
+  }
+
+  [data-motion="still"] .bi-room canvas {
+    transition: none;
+  }
+
+  /* The edge of the picture goes over into the wall. */
+  .bi-room::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset-block: 0;
+    inset-inline: -1px 72%;
+    background: linear-gradient(
+      calc(90deg * var(--motion-dir)),
+      var(--bi-ground),
+      transparent
+    );
+  }
+
+  .bi-words {
+    grid-area: 1 / 1;
+    position: relative;
+    z-index: 2;
+    align-self: center;
+    inline-size: min(31.5rem, 36vw);
+    margin-inline-start: var(--bi-gut);
+    padding-block: 1.75rem;
+  }
+
+  .bi-path ol {
+    display: flex;
+    flex-wrap: wrap;
+    color: #d3dcda;
+    font-size: 0.9375rem;
+  }
+
+  .bi-path li + li::before {
+    content: "/";
+    margin-inline: 0.6rem;
+    color: var(--bi-mark);
+  }
+
+  .bi-path a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  .bi-words h1 {
+    margin-block: 0.6rem 0.9rem;
+    font-family: var(--font-display-stack);
+    font-size: clamp(2.6rem, 4.05vw, 4rem);
+    font-weight: 700;
+    line-height: 1.14;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .bi-words h1[data-long] {
+    font-size: clamp(2rem, 2.9vw, 2.9rem);
+  }
+
+  [dir="ltr"] .bi-words h1 {
+    letter-spacing: -0.022em;
+    line-height: 1.06;
+  }
+
+  .bi-lead {
+    line-height: 1.7;
+  }
+
+  .bi-words > .btn {
+    margin-block-start: 1.5rem;
+  }
+
+  /* --------------------------------------------------------- the bench */
+
+  .bi-bench {
+    grid-area: 2 / 1;
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template:
+      "ask ask ask ask ask" auto
+      "frame shapes groups groups suggest" auto
+      "frame shapes tray tray check" 1fr
+      "say say say say say" auto
+      / 15.5rem 9rem minmax(0, 1fr) 7.5rem 13rem;
+    gap: 0.5rem 1.75rem;
+    padding-block: 0.85rem 0.95rem;
+    padding-inline: var(--bi-gut);
+    background: var(--bi-ground);
+  }
+
+  .bi-ask {
+    grid-area: ask;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem 2rem;
+  }
+
+  .bi-invite {
+    font-size: clamp(1rem, 1.24vw, 1.1875rem);
+    line-height: 1.45;
+  }
+
+  .bi-note {
+    flex: 0 1 27rem;
+    min-inline-size: 17rem;
+    color: var(--web-soft);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .bi-frame {
+    grid-area: frame;
+    align-self: end;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .bi-window {
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+
+  .bi-window :is(.bi-plaster, .bi-sill) {
+    fill: #cfc5b5;
+  }
+
+  .bi-window-large .bi-plaster {
+    fill: #e4dccf;
+  }
+
+  .bi-deep {
+    fill: #7d7466;
+  }
+
+  .bi-edge {
+    fill: none;
+    stroke: #fffaf0;
+    stroke-width: 0.014;
+  }
+
+  .bi-edge-in {
+    stroke: #b3a897;
+    stroke-width: 0.01;
+  }
+
+  .bi-lip {
+    fill: #f6f0e4;
+  }
+
+  .bi-shade {
+    --bi-flat: #6f6658;
+
+    transform: translate(-0.011px, -0.013px) scale(1.012);
+  }
+
+  .bi-shine {
+    --bi-flat: #fffaf0;
+
+    transform: translate(0.01px, 0.012px) scale(1.012);
+  }
+
+  .bi-glass path {
+    transition: opacity 0.2s;
+  }
+
+  [data-motion="still"] .bi-glass path {
+    transition: none;
+  }
+
+  /* The colour that the next piece goes to has a bright edge... */
+  .bi-frame[data-on="a"] .bi-glass .bi-pane-a,
+  .bi-frame[data-on="b"] .bi-glass .bi-pane-b,
+  .bi-frame[data-on="c"] .bi-glass .bi-pane-c {
+    stroke: #fff;
+    stroke-width: 0.013;
+  }
+
+  /* ...and the one that is pointed at stands out of the others. */
+  .bi-frame[data-lit="a"] .bi-glass path:not(.bi-pane-a),
+  .bi-frame[data-lit="b"] .bi-glass path:not(.bi-pane-b),
+  .bi-frame[data-lit="c"] .bi-glass path:not(.bi-pane-c) {
+    opacity: 0.28;
+  }
+
+  .bi-shapes {
+    grid-area: shapes;
+    display: grid;
+    align-content: space-between;
+  }
+
+  .bi-shapes label {
+    display: grid;
+    grid-template-columns: 3.6rem 1fr;
+    align-items: center;
+    gap: 0.7rem;
+    min-block-size: 44px;
+    color: var(--web-soft);
+    font-size: 0.9375rem;
+    line-height: 1.2;
+  }
+
+  .bi-shapes .bi-window {
+    opacity: 0.62;
+  }
+
+  .bi-shapes label:is(:hover, :has(:checked)) {
+    color: var(--ink);
+  }
+
+  .bi-shapes label:is(:hover, :has(:checked)) .bi-window {
+    opacity: 1;
+  }
+
+  .bi-shapes label:has(:checked) {
+    font-weight: 600;
+  }
+
+  .bi-shapes label > span {
+    inline-size: fit-content;
+  }
+
+  .bi-shapes label:has(:checked) > span,
+  .bi-groups label:has(:checked) b {
+    padding-block-end: 0.1rem;
+    box-shadow: 0 2px 0 var(--bi-mark);
+  }
+
+  .bi-groups {
+    grid-area: groups;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+
+  .bi-groups label {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-block-size: 44px;
+    line-height: 1.25;
+  }
+
+  .bi-groups b {
+    display: block;
+    inline-size: fit-content;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .bi-groups small {
+    color: var(--web-soft);
+    font-size: 0.875rem;
+  }
+
+  /*
+   * The eight pieces lie in a tray of plaster. The light that passes through
+   * a piece falls beside it.
+   */
+  .bi-tray {
+    grid-area: tray;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    background: #ddd4c5;
+    box-shadow:
+      inset 0 7px 9px -5px rgb(60 48 30 / 0.65),
+      inset 0 -2px 0 #f6f0e4;
+    color: #1d2b2b;
+  }
+
+  .bi-tray button {
+    position: relative;
+    display: grid;
+    align-content: end;
+    justify-items: center;
+    gap: 0.1rem;
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 6.4rem;
+    padding: 0.55rem 0.1rem 0.3rem;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .bi-tray button::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 1rem;
+    inset-inline-start: 50%;
+    inline-size: 2.7rem;
+    block-size: 4.2rem;
+    margin-inline-start: -1.25rem;
+    background: radial-gradient(closest-side, var(--glow), transparent);
+    opacity: 0.6;
+    translate: 0.55rem 0.1rem;
+  }
+
+  .bi-tray button:focus-visible {
+    outline: 3px solid var(--color-ink-950);
+    outline-offset: -4px;
+  }
+
+  .bi-tray .bi-piece {
+    position: relative;
+    inline-size: 2.3rem;
+    transition: transform 0.22s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+
+  [data-motion="still"] .bi-tray .bi-piece {
+    transition: none;
+  }
+
+  .bi-tray button:hover .bi-piece {
+    transform: translateY(-4px);
+  }
+
+  .bi-tray [data-on] .bi-piece {
+    transform: translateY(-5px) scale(1.1);
+  }
+
+  .bi-tray button > span {
+    position: relative;
+    white-space: nowrap;
+  }
+
+  .bi-tray [data-on] > span {
+    box-shadow: 0 2px 0 var(--color-ink-950);
+    font-weight: 600;
+  }
+
+  .bi-tray [data-away] .bi-piece {
+    opacity: 0;
+  }
+
+  /* A piece in the visitor's hand. It stands outside the page. */
+  .bi-held {
+    position: fixed;
+    inset-block-start: 0;
+    left: 0;
+    z-index: 40;
+    inline-size: 3rem;
+    margin: -3rem 0 0 -1.5rem;
+    pointer-events: none;
+  }
+
+  .bi-held .bi-piece {
+    inline-size: 100%;
+  }
+
+  .bi-suggest {
+    grid-area: suggest;
+    align-self: center;
+    border-color: #6d8a87;
+  }
+
+  .bi-check {
+    grid-area: check;
+    display: grid;
+    grid-template-columns: 6.2rem 1fr;
+    align-content: end;
+    align-items: center;
+    gap: 0.35rem 0.8rem;
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+
+  .bi-check > p:first-child {
+    grid-column: 1 / -1;
+    color: var(--web-soft);
+  }
+
+  .bi-sample {
+    display: grid;
+    place-items: center;
+    block-size: 2.7rem;
+    background: var(--bi-a);
+    color: var(--bi-on);
+  }
+
+  .bi-sample svg {
+    inline-size: 5.2rem;
+    block-size: 1.7rem;
+  }
+
+  .bi-ratio b {
+    display: block;
+    font-size: 1.0625rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bi-ratio span {
+    font-weight: 600;
+  }
+
+  .bi-check[data-weak] .bi-ratio span {
+    color: var(--bi-mark);
+  }
+
+  .bi-bench > .bi-say {
+    grid-area: say;
+    align-self: start;
+    margin-block-start: 0.35rem;
+    font-size: 1rem;
+  }
+
+  /* A small desk: the check goes down beside the sentence. */
+  @media (64rem <= width < 86.25rem) {
+    .bi-bench {
+      grid-template:
+        "ask ask ask ask" auto
+        "frame shapes groups suggest" auto
+        "frame shapes tray tray" 1fr
+        "say say say check" auto
+        / 13rem 8rem minmax(0, 1fr) 13rem;
+      column-gap: 1.25rem;
+    }
+
+    .bi-shapes label {
+      grid-template-columns: 3rem 1fr;
+    }
+
+    .bi-groups,
+    .bi-groups label {
+      gap: 0.5rem;
+    }
+  }
+
+  @media (width >= 64rem) and (height <= 760px) {
+    .bi-words {
+      padding-block: 1rem;
+    }
+
+    .bi-words > .btn {
+      margin-block-start: 1rem;
+    }
+
+    .bi-tray button {
+      min-block-size: 5.8rem;
+    }
+  }
+
+  /* Between a phone and a desk: the words, then the room, then the bench. */
+  @media (width < 64rem) {
+    .bi-stage {
+      grid-template: auto auto auto / minmax(0, 1fr);
+      min-block-size: 0;
+    }
+
+    .bi-words {
+      inline-size: auto;
+      max-inline-size: 40rem;
+      margin-inline: var(--bi-gut);
+      padding-block: 2.5rem 2rem;
+    }
+
+    .bi-scene {
+      grid-area: 2 / 1;
+      block-size: 60vw;
+    }
+
+    .bi-room {
+      --low: 100cqh;
+      --tall: 100cqh;
+
+      inset-block-start: 0;
+    }
+
+    .bi-room::before {
+      inset-inline-end: 86%;
+    }
+
+    .bi-bench {
+      grid-area: 3 / 1;
+      grid-template:
+        "ask ask ask" auto
+        "frame shapes check" auto
+        "groups groups suggest" auto
+        "tray tray tray" auto
+        "say say say" auto
+        / 15.5rem 1fr 13rem;
+      gap: 1rem 1.75rem;
+      padding-block: 1.4rem;
+    }
+
+    .bi-ask {
+      display: block;
+    }
+
+    .bi-note {
+      margin-block-start: 0.35rem;
+    }
+
+    .bi-bench > .bi-say {
+      min-block-size: 3rem;
+    }
+  }
+
+  /* A phone: the picture and the glass are in view together (AC-B11). */
+  @media (width < 47.5rem) {
+    .bi-page {
+      font-size: 1rem;
+    }
+
+    .bi-stage {
+      grid-template:
+        "words words" auto
+        "ask ask" auto
+        "scene scene" auto
+        "frame shapes" auto
+        "groups groups" auto
+        "tray tray" auto
+        "suggest check" auto
+        "say say" auto
+        / minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 0.5rem 0.9rem;
+      padding-block-end: 1.5rem;
+    }
+
+    .bi-bench {
+      display: contents;
+    }
+
+    .bi-bench > * {
+      margin-inline: var(--bi-gut);
+    }
+
+    .bi-words {
+      grid-area: words;
+      padding-block: 1.6rem 0.6rem;
+    }
+
+    .bi-ask {
+      padding-block-end: 0.5rem;
+    }
+
+    .bi-invite {
+      font-size: 1.0625rem;
+    }
+
+    .bi-scene {
+      grid-area: scene;
+      block-size: auto;
+      aspect-ratio: 1;
+      container-type: normal;
+    }
+
+    .bi-room {
+      inline-size: 100%;
+      block-size: 100%;
+    }
+
+    .bi-room::before {
+      display: none;
+    }
+
+    .bi-frame {
+      margin-inline-end: 0;
+      padding-block-start: 0.35rem;
+    }
+
+    .bi-shapes {
+      margin-inline-start: 0;
+    }
+
+    .bi-shapes label {
+      grid-template-columns: 2.6rem 1fr;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+    }
+
+    .bi-groups {
+      gap: 0.5rem;
+      margin-inline: 0.9rem;
+    }
+
+    .bi-groups label {
+      gap: 0.45rem;
+    }
+
+    .bi-groups :is(b, small) {
+      font-size: 0.8125rem;
+    }
+
+    .bi-groups .bi-piece {
+      inline-size: 1.15rem;
+    }
+
+    .bi-tray {
+      grid-template-columns: repeat(4, 1fr);
+      margin-inline: 0;
+    }
+
+    .bi-tray button {
+      min-block-size: 4.5rem;
+      padding-block: 0.35rem 0.25rem;
+    }
+
+    .bi-tray button::before {
+      inset-block-start: 0.75rem;
+      block-size: 2.9rem;
+    }
+
+    .bi-tray .bi-piece {
+      inline-size: 1.55rem;
+    }
+
+    .bi-suggest {
+      margin-inline-end: 0;
+      padding-inline: 0.5rem;
+    }
+
+    .bi-check {
+      grid-template-columns: 1fr;
+      margin-inline-start: 0;
+    }
+
+    .bi-sample {
+      display: none;
+    }
+
+    .bi-ratio b {
+      display: inline;
+    }
+
+    .bi-bench > .bi-say {
+      align-content: center;
+      min-block-size: 5rem;
+      margin-block-start: 0.6rem;
+    }
+  }
+
+  /* Without scripts a control could do nothing, so none of them is shown. */
+  @media (scripting: none) {
+    .bi-shapes,
+    .bi-suggest,
+    .bi-check {
+      display: none;
+    }
+
+    .bi-groups,
+    .bi-tray,
+    .bi-frame {
+      pointer-events: none;
+    }
+  }
+}

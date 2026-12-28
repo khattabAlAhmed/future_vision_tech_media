@@ -1,0 +1,1033 @@
+/*
+ * The first screen of the Photography and video production page (spec
+ * 0023.7): the title, one frame of film, the plan of the set from above and
+ * the controls. A set at night is dark in both themes. Under 47.5rem the
+ * frame stays at the top while the visitor's thumb is on the controls;
+ * screen.ts asks for the same width.
+ */
+@layer components {
+  .vp-page {
+    --vp-night: #081314;
+    --vp-desk: #12282a;
+    /* The ring round what has the focus. */
+    --vp-ring: var(--highlight);
+    /* The first screen and the day are wider than the site's column. */
+    --vp-side: max(var(--spacing-gutter), (100cqw - 107.5rem) / 2);
+
+    container-type: inline-size;
+    text-wrap: pretty;
+  }
+
+  /* What is set in the display face, whatever its size. */
+  .vp-stage :is(h1, h2, h3, legend, label[for]),
+  .vp-say,
+  .vp-hint,
+  .vp-where b,
+  .vp-lens b,
+  .vp-how li,
+  .vp-table :is(h3, .vp-read, .vp-words),
+  .vp-track button,
+  .vp-play,
+  .vp-kinds tbody th,
+  .vp-day :is(tbody th, td:nth-child(2)),
+  .vp-gate b,
+  .vp-list :is(h3, li > b),
+  .vp-plain h3 {
+    font-family: var(--font-display-stack);
+    font-weight: 600;
+  }
+
+  :is(.vp-stage, .vp-table, .vp-list) :focus-visible {
+    outline: 3px solid var(--vp-ring);
+    outline-offset: 3px;
+  }
+
+  .vp-page input[type="range"] {
+    appearance: none;
+    background: none;
+    cursor: pointer;
+  }
+
+  /* A choice is its whole tile: the real input lies over it, unseen. */
+  .vp-page label:has(> [type="radio"]) {
+    position: relative;
+    display: block;
+    cursor: pointer;
+  }
+
+  .vp-page [type="radio"] {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .vp-page [type="radio"]:focus-visible + span {
+    outline: 3px solid var(--vp-ring);
+    outline-offset: 2px;
+  }
+
+  /* --------------------------------------------------------- the whole set */
+
+  .vp-stage {
+    /* A light coral, 9:1 on the dark set. */
+    --vp-ring: #ffb39e;
+    --rig: clamp(18.125rem, 23.5vw, 28.125rem);
+    --gap: clamp(1.5rem, 2.6vw, 3rem);
+    /* As high as the window, inside what the parts can fill. */
+    --full: clamp(43.5rem, 100svh - var(--header-h), 65rem);
+    /* The frame takes what the title, the line and the desk leave over. */
+    --frame: min(
+      100cqw - 2 * var(--vp-side) - var(--rig) - var(--gap),
+      (var(--full) - 26.8rem) * 2.39
+    );
+
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template:
+      "band band" auto
+      "show rig" auto
+      "desk keep" 1fr / var(--frame) minmax(var(--rig), 1fr);
+    column-gap: var(--gap);
+    min-block-size: var(--full);
+    padding-inline: var(--vp-side);
+    background: var(--vp-night);
+    color: var(--color-paper-50);
+    font-size: 1.0625rem;
+    line-height: 1.75;
+  }
+
+  /* The desk's own ground, from one edge of the screen to the other. */
+  .vp-stage::before {
+    content: "";
+    grid-column: 1 / -1;
+    grid-row: 3;
+    z-index: -1;
+    margin-block-start: 0.5rem;
+    margin-inline: calc(var(--vp-side) * -1);
+    background: var(--vp-desk);
+  }
+
+  .vp-stage :is(h1, h2, h3) {
+    text-wrap: balance;
+  }
+
+  /* ----------------------------------------------------------------- title */
+
+  .vp-band {
+    grid-area: band;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(22rem, 30rem);
+    column-gap: 3rem;
+    align-items: end;
+    padding-block: 1.5rem 1.35rem;
+  }
+
+  .vp-path {
+    margin-block: -0.45rem -0.5rem;
+    color: var(--web-soft);
+    font-size: 0.9375rem;
+  }
+
+  .vp-path ol {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.6rem;
+  }
+
+  .vp-path li + li::before {
+    content: "/";
+    margin-inline-end: 0.6rem;
+    color: var(--color-coral-400);
+  }
+
+  .vp-path a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    /* A short word is still wide enough for a finger. */
+    padding-inline: 0.5rem;
+    margin-inline: -0.5rem;
+    text-underline-offset: 0.25em;
+  }
+
+  .vp-path a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+
+  .vp-stage h1 {
+    margin-block-start: 0.35rem;
+    font-size: clamp(2.6rem, 4.6vw, 5rem);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  [dir="ltr"] .vp-stage h1 {
+    font-size: clamp(2.3rem, 3.45vw, 3.9rem);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+  }
+
+  .vp-stage h1[data-long],
+  [dir="ltr"] .vp-stage h1[data-long] {
+    font-size: clamp(1.9rem, 2.6vw, 2.8rem);
+    line-height: 1.24;
+    overflow-wrap: anywhere;
+  }
+
+  .vp-lead {
+    display: grid;
+    justify-items: start;
+    gap: 0.8rem;
+  }
+
+  .vp-lead p {
+    color: #dbe4e2;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  /* ----------------------- the frame, and the line that speaks as its subtitle */
+
+  .vp-show {
+    grid-area: show;
+    align-self: start;
+    background: #000;
+  }
+
+  .vp-monitor {
+    position: relative;
+    aspect-ratio: 2.39;
+    overflow: clip;
+    background: #000;
+  }
+
+  .vp-monitor :is(img, canvas, .vp-flash) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    object-fit: cover;
+  }
+
+  .vp-monitor canvas {
+    opacity: 0;
+  }
+
+  .vp-monitor canvas[data-on] {
+    opacity: 1;
+    transition: opacity 0.4s;
+  }
+
+  .vp-bar,
+  .vp-flash {
+    background: #000;
+    pointer-events: none;
+  }
+
+  .vp-flash {
+    opacity: 0;
+  }
+
+  /* Two black bars that open the frame one time. */
+  .vp-bar {
+    position: absolute;
+    inset: -1px -1px auto;
+    block-size: 50.6%;
+    transform: scaleY(0);
+    transform-origin: 50% 0;
+  }
+
+  .vp-bar[data-low] {
+    inset: auto -1px -1px;
+    transform-origin: 50% 100%;
+  }
+
+  html[data-motion="full"] .vp-bar {
+    animation: vp-open 0.9s cubic-bezier(0.7, 0, 0.2, 1) 0.1s backwards;
+  }
+
+  @keyframes vp-open {
+    from {
+      transform: scaleY(1);
+    }
+  }
+
+  .vp-say {
+    display: grid;
+    place-items: center;
+    min-block-size: 3.6rem;
+    padding: 0.5rem 1.25rem;
+    font-size: clamp(1.0625rem, 1.45vw, 1.4375rem);
+    line-height: 1.5;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  /* ----------------------------------------------------- the plan of the set */
+
+  .vp-rig {
+    grid-area: rig;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .vp-rig h2 {
+    font-size: clamp(1.25rem, 1.65vw, 1.6rem);
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .vp-plan {
+    position: relative;
+    isolation: isolate;
+    container-type: inline-size;
+    inline-size: min(100%, var(--rig));
+    aspect-ratio: 1;
+    margin: auto;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .vp-plan[data-held] {
+    cursor: grabbing;
+  }
+
+  .vp-plan > :is(picture, canvas) {
+    pointer-events: none;
+  }
+
+  .vp-plan > picture > img,
+  .vp-plan > canvas {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .vp-plan > canvas {
+    border-radius: 50%;
+    mix-blend-mode: hard-light;
+  }
+
+  /* It has no size and stands in the middle, so it turns round the glass. */
+  .vp-arm {
+    position: absolute;
+    top: var(--vp-y);
+    left: var(--vp-x);
+    inline-size: 0;
+    block-size: 0;
+    transform: rotate(var(--vp-deg));
+    pointer-events: none;
+  }
+
+  .vp-arm b {
+    position: absolute;
+  }
+
+  .vp-arm img {
+    inline-size: 100%;
+    transition: scale 0.2s;
+  }
+
+  .vp-plan:hover .vp-arm img {
+    scale: 1.05;
+  }
+
+  .vp-plan[data-held] .vp-arm img {
+    scale: 1.1;
+  }
+
+  .vp-plan[data-held] [data-kind="shadow"] img {
+    scale: 1.16;
+  }
+
+  .vp-page .vp-plan input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .vp-plan:has(:focus-visible) .vp-arm b {
+    border-radius: 50%;
+    outline: 3px solid var(--vp-ring);
+    outline-offset: 2px;
+  }
+
+  /* The hint stands where the lamp's place comes. */
+  .vp-place {
+    display: grid;
+    place-items: center;
+    min-block-size: 2.6rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .vp-place > * {
+    grid-area: 1 / 1;
+    transition: opacity 0.3s;
+  }
+
+  .vp-place b {
+    margin-inline-start: 0.35rem;
+  }
+
+  .vp-place :is(b, .vp-hint) {
+    font-size: 1.0625rem;
+    line-height: 1.4;
+  }
+
+  .vp-stage:not([data-touched]) .vp-where,
+  .vp-stage[data-touched] .vp-hint {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  /* --------------------------------------------------------------- the desk */
+
+  .vp-desk {
+    grid-area: desk;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 1.75fr);
+    column-gap: clamp(1.5rem, 2.6vw, 2.75rem);
+    align-items: start;
+  }
+
+  /* With no graphics only the lamp and its warmth are offered. */
+  .vp-stage[data-still] .vp-desk {
+    grid-template-columns: minmax(0, 24rem);
+  }
+
+  .vp-desk,
+  .vp-keep {
+    padding-block: 1.85rem 1.1rem;
+  }
+
+  .vp-desk :is(legend, label[for]) {
+    display: block;
+    margin-block-end: 0.75rem;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .vp-heat input {
+    display: block;
+    inline-size: 100%;
+    block-size: 44px;
+    margin-block: -0.35rem -0.2rem;
+  }
+
+  .vp-heat {
+    --way: right;
+  }
+
+  [dir="rtl"] .vp-heat {
+    --way: left;
+  }
+
+  .vp-heat input::-webkit-slider-runnable-track {
+    block-size: 16px;
+    background: linear-gradient(to var(--way), var(--vp-track));
+  }
+
+  .vp-heat input::-moz-range-track {
+    block-size: 16px;
+    background: linear-gradient(to var(--way), var(--vp-track));
+  }
+
+  .vp-heat input::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: 34px;
+    block-size: 34px;
+    margin-block-start: -9px;
+    border: 5px solid var(--color-ink-950);
+    border-radius: 50%;
+    background: var(--vp-light);
+    box-shadow: 0 0 0 3px var(--color-paper-50);
+  }
+
+  .vp-heat input::-moz-range-thumb {
+    inline-size: 24px;
+    block-size: 24px;
+    border: 5px solid var(--color-ink-950);
+    border-radius: 50%;
+    background: var(--vp-light);
+    box-shadow: 0 0 0 3px var(--color-paper-50);
+  }
+
+  .vp-heat input:focus-visible {
+    outline-offset: -5px;
+  }
+
+  .vp-heat p {
+    display: flex;
+    justify-content: space-between;
+    color: #dbe4e2;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  /* The ring of a lens: its numbers stand still, the mark and the grip turn. */
+  .vp-lens > div {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding-block-end: 12px;
+    overflow: clip;
+    background: linear-gradient(
+      #030808,
+      #1d3032 22%,
+      #22383a 40%,
+      #0c1718 78%,
+      #020606
+    );
+  }
+
+  .vp-lens > div::before {
+    content: "";
+    position: absolute;
+    inset: auto -40px 0;
+    block-size: 12px;
+    background: repeating-linear-gradient(
+      90deg,
+      #000 0 3px,
+      #3d5557 3px 6px,
+      #16282a 6px 8px
+    );
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .vp-lens[data-turn="0"] > div::before {
+    transform: translateX(-32px);
+  }
+
+  .vp-lens[data-turn="2"] > div::before {
+    transform: translateX(32px);
+  }
+
+  .vp-lens span {
+    display: grid;
+    justify-items: center;
+    padding: 0.55rem 0.2rem 0.5rem;
+    color: var(--web-soft);
+    line-height: 1.3;
+    transition: color 0.2s;
+  }
+
+  .vp-lens b {
+    font-size: clamp(1.25rem, 1.6vw, 1.6rem);
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .vp-lens small {
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .vp-lens em {
+    font-size: 0.9375rem;
+    font-style: normal;
+  }
+
+  .vp-lens label::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: calc(50% - 13px);
+    inline-size: 26px;
+    block-size: 5px;
+    background: var(--color-paper-50);
+    transform: scaleX(0);
+    transition: transform 0.25s;
+  }
+
+  .vp-lens label:has(:checked)::before {
+    transform: none;
+  }
+
+  .vp-lens label[data-wait]::before {
+    transform: scaleX(0.35);
+  }
+
+  .vp-lens label[data-wait] span {
+    opacity: 0.55;
+  }
+
+  .vp-desk label:hover span,
+  .vp-desk :checked + span {
+    color: #fff;
+  }
+
+  .vp-page .vp-desk [type="radio"]:focus-visible + span {
+    outline-offset: -3px;
+  }
+
+  .vp-look > div {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.6rem;
+  }
+
+  .vp-look span {
+    display: block;
+    color: #cfdad8;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+
+  .vp-look i {
+    position: relative;
+    display: block;
+    aspect-ratio: 184 / 104;
+    margin-block-end: 0.4rem;
+    overflow: clip;
+    background: #000 var(--vp-looks) calc(var(--vp-n) * 100% / 3) 0 / 400% 100%;
+  }
+
+  .vp-look canvas {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    opacity: 0;
+  }
+
+  .vp-look canvas[data-on] {
+    opacity: 1;
+  }
+
+  .vp-look i::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 3px solid var(--color-paper-50);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .vp-look :checked + span {
+    font-weight: 600;
+  }
+
+  .vp-look :checked + span i::after {
+    opacity: 1;
+  }
+
+  /* --------------------------------------------------- the shots that are kept */
+
+  .vp-keep {
+    grid-area: keep;
+  }
+
+  .vp-take {
+    inline-size: 100%;
+  }
+
+  .vp-takes {
+    position: relative;
+    margin-block-start: 0.75rem;
+  }
+
+  .vp-takes ol {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+  }
+
+  .vp-takes li {
+    position: relative;
+    aspect-ratio: 2.39;
+  }
+
+  .vp-takes[data-some] li {
+    background: #0a1a1b;
+  }
+
+  .vp-takes p {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: #dbe4e2;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  .vp-takes[data-some] p {
+    display: none;
+  }
+
+  .vp-again {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+  }
+
+  .vp-again canvas {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .vp-again:hover {
+    outline: 3px solid var(--color-paper-50);
+  }
+
+  .vp-drop {
+    position: absolute;
+    inset-block-start: -12px;
+    inset-inline-end: -10px;
+    z-index: 1;
+    inline-size: 44px;
+    block-size: 44px;
+    cursor: pointer;
+  }
+
+  .vp-drop::before {
+    content: "";
+    position: absolute;
+    inset: 11px;
+    background: var(--color-paper-50)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6.5 6.5l9 9m0-9l-9 9' stroke='%230e1f21' stroke-width='2.6'/%3E%3C/svg%3E");
+  }
+
+  .vp-drop:hover::before {
+    background-color: #ff9a80;
+  }
+
+  .vp-note {
+    grid-column: 1 / -1;
+    margin-inline: calc(var(--vp-side) * -1);
+    padding-block-end: 0.8rem;
+    padding-inline: var(--vp-side);
+    background: var(--vp-desk);
+    color: var(--web-soft);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  /* ------------------------------------------------------------ without code */
+
+  .vp-stage .vp-plain {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem 3rem;
+    padding-block: 1.5rem 2.5rem;
+  }
+
+  .vp-stage .vp-plain h3 {
+    margin-block-end: 0.4rem;
+    font-size: 1.1875rem;
+  }
+
+  @media (scripting: enabled) {
+    .vp-page .vp-plain {
+      display: none;
+    }
+  }
+
+  @media (scripting: none) {
+    .vp-page
+      :is(.vp-rig, .vp-desk, .vp-keep, .vp-say, .vp-table, .vp-code, .vp-now) {
+      display: none;
+    }
+
+    .vp-stage::before {
+      content: none;
+    }
+
+    .vp-page .vp-show {
+      grid-column: 1 / -1;
+      position: static;
+    }
+
+    .vp-page .vp-note {
+      padding-block-start: 0.8rem;
+      background: none;
+    }
+  }
+
+  /* ------------------ a low laptop window: the controls stay above its edge */
+
+  @media (width >= 70rem) and (height < 50rem) {
+    .vp-stage {
+      --rig: 16rem;
+      --full: max(40.5rem, 100svh - var(--header-h));
+      --frame: min(
+        100cqw - 2 * var(--vp-side) - var(--rig) - var(--gap),
+        (var(--full) - 21.5rem) * 2.39
+      );
+    }
+
+    .vp-band {
+      grid-template-columns: auto minmax(0, 44rem);
+      padding-block: 0.8rem 1rem;
+    }
+
+    .vp-stage h1:not([data-long]),
+    [dir="ltr"] .vp-stage h1:not([data-long]) {
+      font-size: clamp(1.8rem, 2.75vw, 2.6rem);
+    }
+
+    .vp-lead {
+      grid-template-columns: 1fr auto;
+      gap: 1.5rem;
+      align-items: end;
+    }
+
+    .vp-lead p {
+      font-size: 0.9375rem;
+      line-height: 1.55;
+    }
+
+    .vp-say {
+      min-block-size: 3rem;
+      font-size: 1.125rem;
+    }
+
+    .vp-rig h2 {
+      font-size: 1.25rem;
+    }
+
+    .vp-place {
+      min-block-size: 2rem;
+    }
+
+    .vp-desk,
+    .vp-keep {
+      padding-block: 1.35rem 0.5rem;
+    }
+
+    .vp-desk :is(legend, label[for]) {
+      margin-block-end: 0.5rem;
+    }
+  }
+
+  /* --------------------------------------------------------- smaller windows */
+
+  @media (width < 70rem) {
+    .vp-stage {
+      --rig: clamp(15.625rem, 28vw, 18.75rem);
+
+      grid-template:
+        "band band" auto
+        "show rig" auto
+        "desk desk" auto
+        "keep keep" auto / minmax(0, 1fr) var(--rig);
+    }
+
+    .vp-stage::before {
+      grid-row: 3 / 5;
+    }
+
+    .vp-monitor {
+      aspect-ratio: 16 / 9;
+    }
+
+    .vp-band {
+      grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem);
+    }
+
+    .vp-keep {
+      display: grid;
+      grid-template-columns: 13rem 1fr;
+      gap: 1.5rem;
+      align-items: center;
+      padding-block-start: 0;
+    }
+
+    .vp-takes {
+      margin: 0;
+    }
+
+    .vp-takes:not([data-some]) {
+      min-block-size: 3.5rem;
+    }
+
+    .vp-takes li {
+      max-inline-size: 10rem;
+    }
+
+    .vp-takes p {
+      place-items: center start;
+      text-align: start;
+    }
+  }
+
+  @media (width < 56.25rem) {
+    .vp-band {
+      grid-template-columns: 1fr;
+      row-gap: 0.8rem;
+    }
+
+    .vp-stage h1:not([data-long]),
+    [dir="ltr"] .vp-stage h1:not([data-long]) {
+      font-size: clamp(2.3rem, 6.4vw, 3.6rem);
+    }
+
+    .vp-desk {
+      grid-template-columns: 1fr 1fr;
+      row-gap: 1.5rem;
+    }
+
+    .vp-look {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (width < 47.5rem) {
+    .vp-page {
+      --vp-side: var(--spacing-gutter);
+    }
+
+    .vp-stage {
+      grid-template:
+        "band band" auto
+        "show show" auto
+        "try try" auto
+        "rig heat" auto
+        "rig lens" 1fr
+        "look look" auto
+        "keep keep" auto
+        "note note" auto / minmax(0, 11.875rem) minmax(0, 1fr);
+      column-gap: 1rem;
+      min-block-size: 0;
+    }
+
+    .vp-stage::before,
+    .vp-place {
+      display: none;
+    }
+
+    .vp-band {
+      position: relative;
+      z-index: 4;
+      padding-block: 1.1rem 1.4rem;
+    }
+
+    .vp-show {
+      position: sticky;
+      inset-block-start: var(--header-h);
+      z-index: 3;
+      margin-inline: calc(var(--vp-side) * -1);
+      /* The header leaves when you scroll down. Nothing passes in its place. */
+      box-shadow: 0 calc(var(--header-h) * -1) var(--vp-night);
+    }
+
+    .vp-monitor {
+      aspect-ratio: 4 / 3;
+    }
+
+    .vp-say {
+      min-block-size: 3.5rem;
+      padding: 0.35rem var(--vp-side) 0.45rem;
+      font-size: 1rem;
+      line-height: 1.45;
+    }
+
+    /* The plan and the controls beside it share one grid. */
+    .vp-rig,
+    .vp-desk {
+      display: contents;
+    }
+
+    .vp-rig h2 {
+      grid-area: try;
+      padding-block-start: 0.8rem;
+      font-size: 1.1875rem;
+    }
+
+    .vp-plan {
+      grid-area: rig;
+      align-self: center;
+      inline-size: 100%;
+      margin: 0.5rem 0 0;
+    }
+
+    .vp-heat {
+      grid-area: heat;
+      padding-block-start: 0.7rem;
+    }
+
+    .vp-heat p,
+    .vp-lens em,
+    .vp-look span {
+      font-size: 0.875rem;
+    }
+
+    .vp-desk :is(legend, label[for]) {
+      margin-block-end: 0.45rem;
+      font-size: 0.9375rem;
+    }
+
+    .vp-lens {
+      grid-area: lens;
+      margin-block-start: 0.7rem;
+    }
+
+    .vp-lens span {
+      padding: 0.5rem 0 0.35rem;
+    }
+
+    .vp-lens b {
+      display: grid;
+      justify-items: center;
+      font-size: 1.25rem;
+    }
+
+    .vp-look {
+      grid-area: look;
+      margin-block-start: 1rem;
+    }
+
+    .vp-look > div {
+      gap: 0.4rem;
+    }
+
+    .vp-keep {
+      grid-area: keep;
+      display: block;
+      padding-block: 1.1rem 0.8rem;
+    }
+
+    .vp-takes {
+      margin-block-start: 0.75rem;
+    }
+
+    .vp-takes p {
+      place-items: center;
+      text-align: center;
+    }
+
+    .vp-takes li {
+      max-inline-size: none;
+    }
+
+    .vp-note {
+      grid-area: note;
+      margin-inline: 0;
+      padding: 0 0 1.75rem;
+      background: none;
+    }
+
+    .vp-stage .vp-plain {
+      grid-template-columns: 1fr;
+    }
+  }
+}

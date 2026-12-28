@@ -7,13 +7,14 @@ A page made for one service, built around one small working example. A service w
 - `web-development/`: the first page, and the one to copy from. Its spec is [0023.1](../../../docs/specs/0023-main-service-pages/0001-web-development.md).
 - `online-stores/` ([0023.2](../../../docs/specs/0023-main-service-pages/0002-online-stores.md)) and `mobile-apps/` ([0023.3](../../../docs/specs/0023-main-service-pages/0003-mobile-apps.md)): each has one reducer for its example, tested without a browser.
 - `ai-agents/` ([0023.4](../../../docs/specs/0023-main-service-pages/0004-ai-agents.md)): no message leaves the page and no AI service is called. `custom-systems/` ([0023.5](../../../docs/specs/0023-main-service-pages/0005-custom-systems.md)): its sheet makes a real WhatsApp or email link from the visitor's choices (`request.ts`).
-- `<page>/pictures.ts`: the page's pictures, their sizes and weights. `npm run art:web`, `art:store`, `art:apps`, `art:agents` and `art:systems` make the files from it. Node runs these lists, so they import each other with `.ts`.
+- `brand-identity/` ([0023.6](../../../docs/specs/0023-main-service-pages/0006-brand-identity.md)) and `video-production/` ([0023.7](../../../docs/specs/0023-main-service-pages/0007-video-production.md)): Seen pages, so `grounds` asks for a coral quote. Each first screen is a finished picture, and a small WebGL program of its own adds the light layers over it once the page is awake. Without WebGL the picture stays and everything else works.
+- `<page>/pictures.ts`: the page's pictures, their sizes and weights. `npm run art:web`, `art:store`, `art:apps`, `art:agents`, `art:systems`, `art:identity` and `art:film` make the files from it. Node runs these lists, so they import each other with `.ts`.
 
 ## The one door
 
 - **`gate.tsx` is the only way to a page's styles and client code.** It is a client file that holds nothing but `dynamic(() => import(...))`. A static import of CSS, or of a `"use client"` file, from a server file would send it to every service page. `main-pages.test.ts` follows the imports and fails; fix the import, not the test.
 - `import()` in a server file splits nothing. Never use `ssr: false`: the text must be in the HTML.
-- `page-shell.tsx` imports all the page's CSS, `../shared/base.css` and `../shared/answers.css` first, and everything else stands inside it, in a `.web-page`. Rules live in `@layer components`, with a prefix for each part (`ws-`, `ww-`, `wa-`). The site's `[data-tone]` tokens are outside every layer, so they win over yours.
+- `page-shell.tsx` imports all the page's CSS, `../shared/base.css` and `../shared/answers.css` first, and everything else stands inside it, in a `.web-page`. Rules live in `@layer components`, with a prefix for each part (`ws-`, `ww-`, `wa-`, and one of its own for each page). The site's `[data-tone]` tokens are outside every layer, so they win over yours.
 
 ## Words and content
 

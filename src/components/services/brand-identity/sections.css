@@ -1,0 +1,1014 @@
+/*
+ * What comes after the first screen of the Brand identity page (spec 0023.6):
+ * the band of pattern, the two names, our own logo, the files and the steps.
+ */
+@layer components {
+  /* ---------------------------------------- the pattern and three rules */
+
+  .bi-how {
+    background: var(--color-teal-700);
+    color: var(--ink);
+  }
+
+  .bi-band {
+    inline-size: 100%;
+    block-size: 84px;
+    background: #fbf1dd;
+  }
+
+  .bi-how ol {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem clamp(2rem, 5vw, 6rem);
+    padding-block: clamp(2.6rem, 4.6vw, 4.2rem);
+    font-size: clamp(1.25rem, 1.75vw, 1.6rem);
+    line-height: 1.5;
+  }
+
+  .bi-how p {
+    text-wrap: balance;
+  }
+
+  /* ------------------------------------------ two alphabets on one board */
+
+  .bi-letters,
+  .bi-steps,
+  .bi-stay {
+    background: var(--surface-raised);
+  }
+
+  .bi-board {
+    container-type: inline-size;
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem clamp(0.4rem, 2.2vw, 2.25rem);
+    overflow: clip;
+    background: var(--surface);
+    /* English on the left and Arabic on the right, on every page. */
+    direction: ltr;
+    touch-action: pan-y;
+  }
+
+  .bi-word {
+    --unit: 8.5cqw;
+
+    position: relative;
+    inline-size: calc(var(--unit) * 4.42);
+  }
+
+  .bi-word[data-word="en"] {
+    z-index: 1;
+    inline-size: calc(var(--unit) * 6.62);
+  }
+
+  .bi-word svg {
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+
+  .bi-word .bi-guides {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* One word's lines already go through both. */
+  .bi-word[data-word="ar"] .bi-guides {
+    visibility: hidden;
+  }
+
+  .bi-ink {
+    position: relative;
+  }
+
+  .bi-font {
+    fill: currentColor;
+    font-family: var(--font-plex-latin), sans-serif;
+    font-size: 2.36px;
+    font-weight: 400;
+  }
+
+  .bi-guide {
+    fill: none;
+    stroke: var(--web-line);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .bi-shared,
+  .bi-miss {
+    fill: none;
+    stroke: var(--bi-coral);
+  }
+
+  .bi-shared {
+    opacity: 0;
+    transition: opacity 0.18s;
+  }
+
+  .bi-shared[data-fact="dots"] {
+    fill: var(--bi-coral);
+    stroke: none;
+  }
+
+  .bi-miss {
+    opacity: 0.72;
+  }
+
+  .bi-board[data-fact="circle"] .bi-shared[data-fact="circle"],
+  .bi-board[data-fact="height"] .bi-shared[data-fact="height"],
+  .bi-board[data-fact="dots"] .bi-shared[data-fact="dots"] {
+    opacity: 1;
+  }
+
+  .bi-board[data-fact="height"] .bi-guide[data-fact="height"],
+  .bi-board[data-fact="baseline"] .bi-guide[data-fact="baseline"] {
+    stroke: var(--bi-coral);
+    stroke-width: 3px;
+  }
+
+  .bi-word[data-word="en"] .bi-ink {
+    cursor: grab;
+    transition:
+      color 0.25s,
+      opacity 0.25s;
+  }
+
+  .bi-word .bi-ink[data-over] {
+    color: var(--bi-coral);
+    opacity: 0.78;
+  }
+
+  .bi-word .bi-ink[data-held] {
+    cursor: grabbing;
+  }
+
+  [data-motion="still"] :is(.bi-shared, .bi-ink) {
+    transition: none;
+  }
+
+  .bi-tools {
+    display: grid;
+    grid-template-columns: 1.2fr auto auto;
+    align-items: end;
+    gap: 1.5rem clamp(2rem, 4vw, 4rem);
+    margin-block-start: 2rem;
+  }
+
+  .bi-thick {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.35rem 1rem;
+  }
+
+  .bi-thick > span {
+    grid-column: 1 / -1;
+    font-weight: 600;
+  }
+
+  .bi-thick i {
+    color: var(--web-soft);
+    font-style: normal;
+  }
+
+  /* The handle of a range is an almond too. */
+  .bi-range {
+    --bi-handle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 44'%3E%3Cpath d='M11 0A27 27 0 0 1 11 44A27 27 0 0 1 11 0Z' fill='%23ff7a59' stroke='%230e1f21'/%3E%3C/svg%3E")
+      50% / contain no-repeat;
+
+    inline-size: 100%;
+    block-size: 44px;
+    margin: 0;
+    appearance: none;
+    background: linear-gradient(currentColor, currentColor) 50% / 100% 2px
+      no-repeat;
+    cursor: pointer;
+  }
+
+  .bi-range::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: 22px;
+    block-size: 44px;
+    background: var(--bi-handle);
+  }
+
+  .bi-range::-moz-range-thumb {
+    inline-size: 22px;
+    block-size: 44px;
+    border: 0;
+    border-radius: 0;
+    background: var(--bi-handle);
+  }
+
+  .bi-modes {
+    display: flex;
+  }
+
+  .bi-modes legend {
+    margin-block-end: 0.35rem;
+    font-weight: 600;
+  }
+
+  .bi-modes label {
+    display: grid;
+    place-items: center;
+    min-block-size: 44px;
+    padding: 0.4rem 1.1rem;
+    border: 1px solid var(--web-soft);
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+
+  .bi-modes label + label {
+    border-inline-start: 0;
+  }
+
+  .bi-modes label:has(:checked) {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--surface);
+  }
+
+  .bi-lay {
+    display: grid;
+    justify-items: start;
+    gap: 0.3rem;
+  }
+
+  .bi-lay small {
+    color: var(--web-soft);
+    font-size: 0.875rem;
+  }
+
+  .bi-reading {
+    min-block-size: 1.6rem;
+    margin-block-start: 1.5rem;
+  }
+
+  .bi-facts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    column-gap: clamp(1.25rem, 2.4vw, 2.5rem);
+    margin-block-start: 2.5rem;
+  }
+
+  .bi-facts button {
+    display: grid;
+    align-content: start;
+    inline-size: 100%;
+    block-size: 100%;
+    padding-block: 1rem 1.1rem;
+    border-block-start: 1px solid var(--web-soft);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    text-align: start;
+    text-wrap: balance;
+  }
+
+  .bi-facts button:is(:hover, [aria-pressed="true"]),
+  .bi-parts li:is(:hover, :focus-visible) {
+    box-shadow: inset 0 4px 0 var(--bi-coral);
+  }
+
+  /* ------------------------------------------------------- our own logo */
+
+  .bi-taken {
+    display: grid;
+    grid-template-columns: 1.12fr 1fr;
+    align-items: center;
+    gap: 3rem clamp(2rem, 4vw, 5rem);
+  }
+
+  .bi-show {
+    display: grid;
+    justify-items: start;
+    gap: 2.2rem;
+  }
+
+  .bi-logo {
+    inline-size: min(100% - 5rem, 33rem);
+    block-size: auto;
+    margin: 1.5rem auto 0;
+    overflow: visible;
+  }
+
+  .bi-logo :is(.bi-eye, .bi-wing) {
+    transition:
+      transform 0.7s cubic-bezier(0.3, 1.2, 0.4, 1),
+      opacity 0.2s;
+  }
+
+  [data-motion="light"] .bi-logo :is(.bi-eye, .bi-wing) {
+    transition: 0.2s ease-out;
+  }
+
+  [data-motion="still"] .bi-logo :is(.bi-eye, .bi-wing) {
+    transition: none;
+  }
+
+  .bi-turquoise {
+    fill: var(--color-turquoise-400);
+  }
+
+  .bi-teal {
+    fill: var(--color-teal-700);
+  }
+
+  .bi-ring {
+    fill: none;
+    stroke: var(--color-turquoise-400);
+  }
+
+  .bi-show[data-open] :is(.bi-eye, .bi-wing) {
+    transform: translate(var(--move-x), var(--move-y));
+  }
+
+  .bi-show[data-part="wings"] .bi-eye,
+  .bi-show[data-part="eye"] .bi-wing {
+    opacity: 0.18;
+  }
+
+  .bi-parts li {
+    padding-block: 1.35rem;
+    border-block-start: 1px solid var(--web-line);
+  }
+
+  .bi-parts li:last-child {
+    border-block-end: 1px solid var(--web-line);
+  }
+
+  .bi-parts h3 {
+    margin-block-end: 0.2rem;
+    font-size: 1.375rem;
+    line-height: 1.45;
+  }
+
+  .bi-sizes {
+    margin-block-start: clamp(4rem, 7vw, 6.5rem);
+  }
+
+  .bi-ruler {
+    display: grid;
+    max-inline-size: 46rem;
+    font-weight: 600;
+  }
+
+  .bi-ruler > span:first-child {
+    margin-block-end: 0.8rem;
+    font-size: clamp(1.35rem, 2.1vw, 1.9rem);
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .bi-stops {
+    position: relative;
+    block-size: 1.8rem;
+    margin-inline: 11px;
+  }
+
+  .bi-stops b {
+    position: absolute;
+    inset-inline-start: calc(var(--stop) * 100% / 3);
+    font-variant-numeric: tabular-nums;
+    translate: calc(-50% * var(--motion-dir)) 0;
+  }
+
+  .bi-uses {
+    display: grid;
+    gap: 3rem;
+    margin-block-start: 2.5rem;
+  }
+
+  .bi-uses li {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    align-items: center;
+    gap: 1.5rem clamp(2rem, 4vw, 5rem);
+  }
+
+  .bi-use b {
+    font-size: clamp(3.2rem, 6vw, 5.5rem);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .bi-use h3 {
+    margin-block: 0.5rem 0.3rem;
+    font-size: 1.5rem;
+    line-height: 1.45;
+  }
+
+  .bi-place {
+    display: grid;
+    align-items: center;
+    min-block-size: 28.2rem;
+  }
+
+  .bi-place > * {
+    inline-size: 100%;
+    max-inline-size: 40rem;
+  }
+
+  .bi-front {
+    block-size: auto;
+  }
+
+  /* Only the picture for the visitor's theme downloads. */
+  .bi-front[data-for="dark"] {
+    display: var(--art-show-dark);
+  }
+
+  .bi-front[data-for="light"] {
+    display: var(--art-show-light);
+  }
+
+  .bi-browser,
+  .bi-site {
+    block-size: 25rem;
+    overflow: hidden;
+  }
+
+  :is(.bi-browser, .bi-site) > .bi-front {
+    block-size: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+
+  .bi-tabs {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 10px 14px 0;
+    background: #c3cbc9;
+  }
+
+  .bi-tabs span {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-inline-size: 210px;
+    block-size: 36px;
+    padding-inline: 13px;
+    border-radius: 8px 8px 0 0;
+    background: #fff;
+    color: #14292b;
+    font-size: 13px;
+  }
+
+  .bi-tabs i {
+    inline-size: 6.2rem;
+    block-size: 7px;
+    background: #98a5a2;
+  }
+
+  .bi-address {
+    padding: 9px 14px;
+    background: #fff;
+  }
+
+  .bi-address i {
+    display: block;
+    block-size: 26px;
+    border-radius: 13px;
+    background: #e4e8e7;
+  }
+
+  .bi-bar {
+    display: flex;
+    align-items: center;
+    gap: 1.6rem;
+    block-size: 76px;
+    padding-inline: 1.5rem;
+    border-block-end: 1px solid var(--web-line);
+    background: var(--color-ink-950);
+    color: var(--ink);
+  }
+
+  .bi-bar span {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-inline-end: auto;
+    white-space: nowrap;
+  }
+
+  .bi-bar b {
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .bi-bar svg {
+    inline-size: 36px;
+  }
+
+  .bi-bar i {
+    inline-size: 3.2rem;
+    block-size: 5px;
+    background: #4b6a67;
+  }
+
+  .bi-home {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    justify-self: center;
+    gap: 0.8rem;
+    max-inline-size: 21.5rem;
+    block-size: 26rem;
+    border: 11px solid #071011;
+    border-block-end: 0;
+    border-radius: 46px 46px 0 0;
+    outline: 1px solid #4b6a67;
+    background: var(--color-teal-700);
+    color: var(--color-paper-50);
+  }
+
+  .bi-home span {
+    display: grid;
+    place-items: center;
+    inline-size: 180px;
+    block-size: 180px;
+    border-radius: 40px;
+    background: var(--color-ink-950);
+  }
+
+  .bi-home svg {
+    inline-size: 133px;
+  }
+
+  /* ---------------------------------------------------------- the files */
+
+  .bi-desk {
+    display: grid;
+    grid-template-columns: 1.12fr 1fr;
+    align-items: start;
+    gap: 2.5rem clamp(2rem, 4vw, 5rem);
+  }
+
+  .bi-who {
+    display: grid;
+  }
+
+  .bi-who legend {
+    margin-block-end: 0.8rem;
+    color: var(--web-soft);
+    font-weight: 600;
+  }
+
+  .bi-who label {
+    padding-block: 0.85rem;
+    border-block-start: 1px solid var(--web-line);
+  }
+
+  .bi-who label:last-child {
+    border-block-end: 1px solid var(--web-line);
+  }
+
+  .bi-who span {
+    display: block;
+    color: #8fa5a2;
+    font-size: clamp(1.5rem, 2.7vw, 2.35rem);
+    font-weight: 700;
+    line-height: 1.3;
+    transition:
+      transform 0.25s,
+      color 0.2s;
+  }
+
+  .bi-who label:hover span {
+    color: var(--ink);
+  }
+
+  .bi-who label:has(:checked) span {
+    color: var(--bi-mark);
+    transform: translateX(calc(var(--bi-in, 1rem) * var(--motion-dir)));
+  }
+
+  [data-motion="still"] .bi-who span {
+    transition: none;
+  }
+
+  .bi-sheet {
+    display: grid;
+    align-items: center;
+    inline-size: min(100%, 28.75rem);
+    min-block-size: 26.3rem;
+  }
+
+  .bi-sheet svg {
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+
+  .bi-desk dl {
+    inline-size: min(100%, 28.75rem);
+    margin-block-start: 1.75rem;
+  }
+
+  .bi-desk dl > div {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: 1rem;
+    padding-block: 0.7rem;
+    border-block-start: 1px solid var(--web-line);
+  }
+
+  .bi-desk dt {
+    color: var(--web-soft);
+  }
+
+  .bi-desk dd {
+    font-weight: 600;
+  }
+
+  .bi-paper {
+    fill: #fbf7ef;
+  }
+
+  .bi-paper-shaded {
+    fill: #f1eadd;
+  }
+
+  .bi-cover {
+    fill: #6f6a5f;
+  }
+
+  .bi-fold {
+    stroke: #cfc7b7;
+    stroke-width: 2;
+  }
+
+  .bi-lines {
+    fill: #b9b4a8;
+  }
+
+  .bi-hair {
+    fill: none;
+    stroke: #161616;
+  }
+
+  .bi-box-paper {
+    fill: #fbf1dd;
+  }
+
+  /* The four inks of a print shop. */
+  .bi-ink-cyan {
+    fill: #0098d8;
+  }
+
+  .bi-ink-magenta {
+    fill: #d8127d;
+  }
+
+  .bi-ink-yellow {
+    fill: #ffe200;
+  }
+
+  .bi-ink-black {
+    fill: #161616;
+  }
+
+  /* The squares that mean there is nothing behind a drawing. */
+  .bi-empty-light {
+    fill: #fff;
+  }
+
+  .bi-empty-gray {
+    fill: #d3d6d4;
+  }
+
+  .bi-on-paper {
+    color: var(--color-ink-950);
+  }
+
+  .bi-wrong-ink {
+    color: var(--bi-b);
+  }
+
+  /* On its own first colour the mark is drawn in the other two. */
+  .bi-on-ground :is(.bi-pane-a, .bi-pane-c) {
+    fill: var(--bi-b);
+  }
+
+  .bi-on-ground .bi-pane-b {
+    fill: var(--bi-c);
+  }
+
+  .bi-outline {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .bi-arms {
+    stroke: var(--bi-coral);
+  }
+
+  .bi-knobs {
+    fill: var(--bi-coral);
+  }
+
+  .bi-points {
+    fill: var(--bi-ground);
+    stroke: var(--bi-coral);
+    stroke-width: 1.5;
+  }
+
+  .bi-right,
+  .bi-wrong {
+    fill: none;
+    stroke: #1f7a5c;
+    stroke-width: 7;
+  }
+
+  .bi-wrong {
+    stroke: #c8321f;
+  }
+
+  /* ---------------------------------- the window that lights pane by pane */
+
+  .bi-steps h2 {
+    margin-block-end: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .bi-stages {
+    display: grid;
+    grid-template-columns: 1.12fr 1fr;
+    column-gap: clamp(2rem, 4vw, 5rem);
+  }
+
+  .bi-stay {
+    position: sticky;
+    inset-block-start: calc(50svh + var(--header-h) / 2 - 8.5rem);
+    z-index: 1;
+    align-self: start;
+  }
+
+  .bi-fan {
+    position: relative;
+    inline-size: min(100%, 28.75rem);
+    background: inherit;
+  }
+
+  .bi-fan img {
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .bi-lamp {
+    position: absolute;
+    inset: 0;
+    /* A half covered pixel at its edge would show as a line. */
+    clip-path: inset(2px);
+    mix-blend-mode: screen;
+    opacity: 0;
+    transition: opacity 0.6s;
+  }
+
+  .bi-lamp[data-lit] {
+    opacity: 1;
+  }
+
+  [data-motion="still"] .bi-lamp {
+    transition: none;
+  }
+
+  .bi-fan button {
+    position: absolute;
+    left: var(--x);
+    inset-block-start: var(--y);
+    inline-size: 15%;
+    block-size: 34%;
+    translate: -50% -50%;
+  }
+
+  .bi-stages li {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    align-items: baseline;
+    padding-block: clamp(1.8rem, 4.4vw, 3.6rem);
+    border-block-start: 1px solid var(--web-line);
+  }
+
+  .bi-stages li > b {
+    font-size: clamp(3rem, 4.6vw, 4.4rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .bi-stages h3 {
+    margin-block-end: 0.3rem;
+    font-size: clamp(1.35rem, 2vw, 1.75rem);
+    line-height: 1.45;
+  }
+
+  .bi-stages[data-live] li {
+    color: var(--web-soft);
+    cursor: pointer;
+    transition: color 0.3s;
+  }
+
+  .bi-stages[data-live] li[aria-current] {
+    color: var(--ink);
+  }
+
+  .bi-stages[data-live] li[aria-current] > b {
+    color: var(--bi-mark);
+  }
+
+  /* ------------------------------------------------------- small screens */
+
+  @media (width < 64rem) {
+    .bi-tools,
+    .bi-taken,
+    .bi-desk,
+    .bi-uses li {
+      grid-template-columns: 1fr;
+    }
+
+    .bi-facts {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .bi-place {
+      min-block-size: 0;
+    }
+  }
+
+  @media (width < 47.5rem) {
+    .bi-how ol,
+    .bi-facts,
+    .bi-stages {
+      grid-template-columns: 1fr;
+    }
+
+    .bi-band {
+      block-size: 63px;
+    }
+
+    /* One word under the other, the page's own language first. */
+    .bi-board {
+      flex-direction: column;
+    }
+
+    .bi-word {
+      --unit: 12.2cqw;
+    }
+
+    .bi-word[data-word="ar"] .bi-guides {
+      visibility: visible;
+    }
+
+    [dir="rtl"] .bi-word[data-word="ar"] {
+      order: -1;
+      align-self: flex-end;
+    }
+
+    .bi-modes label {
+      flex: 1;
+    }
+
+    .bi-uses li {
+      align-content: start;
+      align-items: start;
+    }
+
+    .bi-home {
+      block-size: 24rem;
+    }
+
+    .bi-desk {
+      gap: 1.75rem;
+    }
+
+    .bi-who {
+      --bi-in: 0.35rem;
+
+      grid-template-columns: 1fr 1fr;
+      column-gap: 1.25rem;
+    }
+
+    .bi-who legend {
+      grid-column: 1 / -1;
+    }
+
+    .bi-who label {
+      display: grid;
+      align-items: center;
+      min-block-size: 3.7rem;
+      padding-block: 0.5rem;
+    }
+
+    .bi-who label:nth-last-child(2) {
+      border-block-end: 1px solid var(--web-line);
+    }
+
+    .bi-who span {
+      font-size: 1.1875rem;
+    }
+
+    .bi-sheet {
+      min-block-size: 0;
+      aspect-ratio: 460 / 421;
+    }
+
+    .bi-stay {
+      inset-block-start: var(--header-h);
+      padding-block: 0.8rem;
+    }
+
+    .bi-fan {
+      inline-size: 296px;
+      margin-inline: auto;
+    }
+
+    .bi-stages li {
+      grid-template-columns: 3.6rem 1fr;
+    }
+  }
+
+  /* ----------------------------------------------- with and without code */
+
+  /* The four uses stand in one place, and the ruler shows one of them. */
+  @media (scripting: enabled) {
+    .bi-uses li {
+      grid-area: 1 / 1;
+      visibility: hidden;
+      opacity: 0;
+    }
+
+    .bi-uses li[data-on] {
+      visibility: visible;
+      opacity: 1;
+      transition: opacity 0.3s;
+    }
+
+    [data-motion="still"] .bi-uses li {
+      transition: none;
+    }
+
+    .bi-plain {
+      display: none;
+    }
+  }
+
+  @media (scripting: none) {
+    .bi-tools,
+    .bi-reading,
+    .bi-show button,
+    .bi-ruler,
+    .bi-desk,
+    .bi-fan button {
+      display: none;
+    }
+
+    .bi-facts {
+      pointer-events: none;
+    }
+  }
+
+  /* Who gets which file, as a plain table. */
+  .bi-plain {
+    inline-size: 100%;
+    border-collapse: collapse;
+  }
+
+  .bi-plain :is(th, td) {
+    padding-block: 1.2rem;
+    padding-inline-end: 1.5rem;
+    border-block-start: 1px solid var(--web-line);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .bi-plain th {
+    font-weight: 600;
+  }
+
+  @media (width < 47.5rem) {
+    .bi-plain thead {
+      display: none;
+    }
+
+    .bi-plain :is(tr, th, td) {
+      display: block;
+    }
+
+    .bi-plain td {
+      padding-block: 0.4rem;
+      border: 0;
+    }
+
+    .bi-plain td::before {
+      content: attr(data-label);
+      display: block;
+      color: var(--web-soft);
+      font-size: 0.875rem;
+    }
+  }
+}

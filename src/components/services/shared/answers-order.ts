@@ -55,8 +55,8 @@ export function answersOf(
   return answerNames.filter((name) => has[name]);
 }
 
-/** The page's own ground, the raised one, or one of the two full colours. */
-export type SectionGround = "base" | "raised" | "teal" | "amber";
+/** The page's own ground, the raised one, or a full colour. */
+export type SectionGround = "base" | "raised" | "teal" | "amber" | "coral";
 
 const ownGround: Readonly<Record<AnswerName, SectionGround>> = {
   compare: "base",

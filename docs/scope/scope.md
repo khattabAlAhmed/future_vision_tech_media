@@ -239,7 +239,7 @@ The eight main services each get a page of their own, built around a small worki
   - [x] Web development, with the "Why us" section (AC-1 to AC-9, AC-W1 to AC-W16)
   - [x] Online stores ([0023.2](../specs/0023-main-service-pages/0002-online-stores.md)) and mobile apps ([0023.3](../specs/0023-main-service-pages/0003-mobile-apps.md)); both prototypes approved by the owner (2026-12-26)
   - [x] AI agents ([0023.4](../specs/0023-main-service-pages/0004-ai-agents.md)) and custom systems ([0023.5](../specs/0023-main-service-pages/0005-custom-systems.md)); both prototypes approved by the owner (2026-12-26)
-  - [ ] Brand identity and video production
+  - [x] Brand identity ([0023.6](../specs/0023-main-service-pages/0006-brand-identity.md)) and video production ([0023.7](../specs/0023-main-service-pages/0007-video-production.md)); both prototypes approved by the owner (2026-12-27)
   - [ ] Social media, and the stronger shared page for the other services
 - [ ] Verify it: `/check verify main service pages`
 - [ ] Test it: `/test main service pages`
