@@ -16,6 +16,7 @@ import brandIdentity from "./showcase/brand-identity.mjs";
 import customSystems from "./showcase/custom-systems.mjs";
 import mobileApps from "./showcase/mobile-apps.mjs";
 import onlineStores from "./showcase/online-stores.mjs";
+import socialMedia from "./showcase/social-media.mjs";
 import videoProduction from "./showcase/video-production.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -432,8 +433,8 @@ const services = [
     art: "social",
     title: ["إدارة حسابات التواصل", "Social media management"],
     summary: [
-      "خطة محتوى شهرية، تصميم ونشر وردود، وتقرير يوضح ما نجح وما سنغيّره.",
-      "A monthly content plan, design, posting and replies, and a report on what worked and what we will change.",
+      "ندير حسابات التواصل للشركات والمؤسسات في اليمن والخليج، من خطة الشهر والتصميم إلى النشر والردود. تعتمدون كل منشور قبل نشره، وتستلمون تقريرًا في نهاية كل شهر.",
+      "We manage social media accounts for companies and organizations in Yemen and the Gulf, from the monthly plan and design to publishing and replies. You approve every post before it goes out, and you receive a report at the end of each month.",
     ],
     lead: [
       "نتولى حساباتك بالكامل أو بجانب فريقك: نخطط، ننتج، ننشر، ونتابع التفاعل بنبرة تشبهك.",
@@ -930,6 +931,7 @@ const mainPages = {
   "custom-systems": customSystems,
   "brand-identity": brandIdentity,
   "video-production": videoProduction,
+  "social-media-management": socialMedia,
 };
 
 const keyed = (name, list, toItem) =>

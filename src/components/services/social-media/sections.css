@@ -1,0 +1,1057 @@
+/*
+ * What follows the stage on the Social media management page (spec 0023.8):
+ * the three sentences, one post until it is approved, the letter boxes, the
+ * report and the stair. stage.css comes first and holds the page's values.
+ */
+@layer components {
+  /* The plaster band of the house. */
+  .sm-frieze {
+    display: block;
+    block-size: clamp(38px, 4.6vw, 66px);
+    background: var(--sm-frieze) 50% 0 / auto 100% repeat-x;
+  }
+
+  /* --------------------------------------------------------- three sentences */
+
+  .sm-how {
+    background: var(--color-teal-700);
+    color: var(--color-paper-50);
+  }
+
+  .sm-how ol {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(2rem, 5vw, 6rem);
+    padding: clamp(3rem, 6vw, 5.5rem) var(--sm-column);
+  }
+
+  .sm-how li {
+    font-size: clamp(1.35rem, 2.15vw, 2rem);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  /* ---------------------------------------------- the months, in words only */
+
+  .sm-months {
+    display: grid;
+    gap: 2.5rem;
+    padding: 2.5rem var(--sm-column);
+    background: var(--surface-raised);
+    color: var(--ink);
+  }
+
+  .sm-months h3 {
+    margin-block-end: 1.25rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .sm-months ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: 2rem 3rem;
+  }
+
+  .sm-months .sm-day {
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .sm-months :is(.sm-what span, .sm-when) {
+    color: var(--web-soft);
+  }
+
+  .sm-months .sm-shop {
+    display: none;
+  }
+
+  .sm-months .sm-line {
+    margin-block: 0.5rem 0.2rem;
+    line-height: 1.6;
+  }
+
+  .sm-months .sm-when b {
+    color: var(--ink);
+  }
+
+  /* ------------------------------------------ one post until it is approved */
+
+  .sm-approve {
+    overflow-x: clip;
+    font-size: 1.0625rem;
+  }
+
+  .sm-desk {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    column-gap: clamp(2rem, 5vw, 6rem);
+    align-items: center;
+  }
+
+  .sm-under {
+    max-inline-size: 34rem;
+    margin-block: 0.9rem 2rem;
+    font-size: 1.125rem;
+  }
+
+  .sm-row {
+    padding-block: 0.55rem 0.6rem;
+    border-block-start: 1px solid var(--web-line);
+  }
+
+  .sm-row legend {
+    float: inline-start;
+    inline-size: 9.5rem;
+    padding-block: 0.75rem;
+    font-family: inherit;
+    line-height: 1.4;
+  }
+
+  .sm-row > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.35rem;
+  }
+
+  .sm-row span {
+    display: grid;
+    place-items: center;
+    min-block-size: 46px;
+    padding-inline: 1rem;
+    color: var(--web-soft);
+    line-height: 1.3;
+  }
+
+  .sm-row label:hover span {
+    color: var(--ink);
+  }
+
+  .sm-row :checked + span {
+    background: var(--ink);
+    color: var(--surface);
+  }
+
+  .sm-row :focus-visible + span {
+    outline: 3px solid var(--highlight);
+    outline-offset: 2px;
+  }
+
+  .sm-approve .sm-about {
+    min-block-size: 3rem;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--web-line);
+    font-size: 1.125rem;
+  }
+
+  .sm-state {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem 1.5rem;
+    min-block-size: 60px;
+    margin-block-start: 1.4rem;
+  }
+
+  .sm-state p {
+    flex: 1 1 14rem;
+    max-inline-size: 25rem;
+    font-size: 1.1875rem;
+    line-height: 1.55;
+  }
+
+  .sm-state p b {
+    font-weight: 700;
+  }
+
+  .sm-state .btn {
+    order: -1;
+  }
+
+  .sm-state button:not(.btn) {
+    min-block-size: 46px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.4em;
+    cursor: pointer;
+  }
+
+  .sm-state button:not(.btn):hover {
+    text-decoration-thickness: 4px;
+  }
+
+  .sm-desk dt {
+    margin-block-start: 1.25rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+
+  /*
+   * The print. print-engine.ts sets where the picture is cut (--sm-side,
+   * --sm-lift), where the text stands (--sm-ty) and where the paper ends
+   * (--sm-up). Nothing here changes its size, so nothing around it moves.
+   */
+  .sm-print {
+    --sm-edge-in: clamp(16px, 1.9vw, 28px);
+    --sm-paper: #fbf7ee;
+
+    position: relative;
+    justify-self: center;
+    inline-size: min(100%, 29rem);
+    color: #14211f;
+    transform: translateY(calc(var(--sm-up, 0px) * -0.5));
+  }
+
+  .sm-cut {
+    clip-path: inset(0 -60px -90px);
+  }
+
+  .sm-paper {
+    overflow: clip;
+    background: var(--sm-paper);
+    box-shadow:
+      0 1px 0 #cfc5b2,
+      0 3px 0 #e6dccb,
+      0 34px 30px -22px #0008;
+    transform: translateY(var(--sm-up, 0px));
+  }
+
+  .sm-on {
+    padding: calc(var(--sm-edge-in) * 0.55) var(--sm-edge-in) var(--sm-edge-in);
+    transform: translateY(calc(var(--sm-up, 0px) * -1));
+  }
+
+  .sm-print .sm-shop {
+    padding-block-end: calc(var(--sm-edge-in) * 0.4);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  html[data-motion="full"]
+    :is(.sm-print, .sm-paper, .sm-on, .sm-mat, .sm-shot, .sm-text) {
+    transition: transform 500ms cubic-bezier(0.5, 0, 0.12, 1);
+  }
+
+  .sm-pic {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: clip;
+  }
+
+  .sm-shot {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+
+  html[data-motion="full"] .sm-shot {
+    transition:
+      transform 500ms cubic-bezier(0.5, 0, 0.12, 1),
+      opacity 300ms;
+  }
+
+  .sm-shot[data-on] {
+    opacity: 1;
+  }
+
+  .sm-shot img {
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 100%;
+  }
+
+  .sm-mat {
+    position: absolute;
+    inset: -1px;
+    z-index: 2;
+    background: var(--sm-paper);
+    transform: translateX(calc(var(--sm-side, 0px) - 100%));
+  }
+
+  .sm-mat + .sm-mat {
+    transform: translateX(calc(100% - var(--sm-side, 0px)));
+  }
+
+  .sm-mat:last-child {
+    transform: translateY(calc(100% + var(--sm-lift, 0px)));
+  }
+
+  /* The shade under the words of a story. */
+  .sm-dusk {
+    --sm-half: var(--sm-hf, 12%);
+
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(
+      transparent calc(var(--sm-cy, 50%) - var(--sm-half) - 22%),
+      #140704b8 calc(var(--sm-cy, 50%) - var(--sm-half) - 3%),
+      #140704b8 calc(var(--sm-cy, 50%) + var(--sm-half) + 3%),
+      transparent calc(var(--sm-cy, 50%) + var(--sm-half) + 22%)
+    );
+    opacity: 0;
+    transition: opacity var(--sm-soon);
+  }
+
+  [data-place="story"] .sm-dusk {
+    opacity: 1;
+  }
+
+  .sm-text {
+    position: relative;
+    z-index: 3;
+    min-block-size: calc(1.7em * 5);
+    margin-block-start: 0.9rem;
+    line-height: 1.7;
+    text-wrap: wrap;
+    transform: translateY(var(--sm-ty, 0px));
+  }
+
+  .sm-text span {
+    display: inline-block;
+  }
+
+  .sm-text .sm-ghost {
+    position: absolute;
+  }
+
+  .sm-print[data-place="story"] .sm-text {
+    padding-inline: calc(var(--sm-side, 0px) + 0.9rem);
+    color: #ffffff;
+    font-weight: 600;
+    text-align: center;
+    transition: none;
+  }
+
+  .sm-seal {
+    position: absolute;
+    inset-block-start: -2rem;
+    inset-inline-end: -1.9rem;
+    z-index: 3;
+    inline-size: 8.2rem;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-26px) rotate(-7deg) scale(1.12);
+    transition:
+      opacity var(--sm-quick),
+      transform var(--sm-quick);
+  }
+
+  [data-sealed] .sm-seal {
+    opacity: 1;
+    transform: rotate(-7deg);
+    transition: none;
+  }
+
+  /* --------------------------------------------------- comments and messages */
+
+  .sm-mail {
+    position: relative;
+    background: #081213;
+  }
+
+  .sm-mail .web-head {
+    padding-block-start: clamp(3.25rem, 5vw, 5rem);
+    margin-block-end: clamp(1.5rem, 2.4vw, 2.25rem);
+  }
+
+  .sm-room {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    column-gap: clamp(2rem, 4vw, 5rem);
+    padding-inline: var(--sm-column);
+  }
+
+  .sm-hall {
+    display: contents;
+  }
+
+  .sm-slips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.3rem 1.5rem;
+    place-content: flex-start;
+    align-items: flex-start;
+  }
+
+  .sm-slip {
+    --sm-lean: -1.4deg;
+
+    position: relative;
+    min-block-size: 58px;
+    padding: 1rem 1.35rem 1.1rem;
+    background: #f5efe2;
+    box-shadow:
+      0 1px 0 #c9bfab,
+      0 9px 12px -7px #000000;
+    color: #14211f;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: start;
+    transform: rotate(var(--sm-lean));
+    cursor: pointer;
+    transition: translate var(--sm-quick);
+    user-select: none;
+  }
+
+  li:nth-child(2) > .sm-slip {
+    --sm-lean: 1.6deg;
+
+    background: #ece3d2;
+  }
+
+  li:nth-child(3) > .sm-slip {
+    --sm-lean: 0.7deg;
+  }
+
+  li:nth-child(4) > .sm-slip {
+    --sm-lean: -2.1deg;
+
+    background: #e9e4da;
+  }
+
+  li:nth-child(5) > .sm-slip {
+    --sm-lean: 1.2deg;
+  }
+
+  li:nth-child(6) > .sm-slip {
+    --sm-lean: -0.8deg;
+
+    background: #ede5d5;
+  }
+
+  .sm-slip:not([data-gone], [data-held]):hover {
+    translate: 0 -5px;
+  }
+
+  .sm-slip[data-held] {
+    z-index: 6;
+    cursor: grabbing;
+  }
+
+  /* Its place stays, as an empty frame that still says what it was. */
+  .sm-slips .sm-slip[data-gone] {
+    background: none;
+    box-shadow: inset 0 0 0 1.5px #5b7476;
+    color: #c3d0d1;
+  }
+
+  .sm-slips .sm-slip[data-gone]:hover {
+    color: #ffffff;
+  }
+
+  .sm-slips .sm-slip[data-now] {
+    box-shadow: inset 0 0 0 2.5px var(--color-coral-400);
+    color: #ffffff;
+  }
+
+  /* What flies is cut off at the slot, so it goes in. */
+  .sm-mouth {
+    position: absolute;
+    inset-block: 0 auto;
+    inset-inline: 0;
+    z-index: 5;
+    block-size: 100%;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .sm-mouth[data-open] {
+    overflow: visible;
+  }
+
+  .sm-slip[data-flies] {
+    position: absolute;
+    inset-block-start: 0;
+    left: 0;
+  }
+
+  .sm-told {
+    grid-column: 2;
+    min-block-size: 14rem;
+  }
+
+  .sm-told h3 {
+    margin-block-end: 0.2rem;
+    color: var(--sm-warm);
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .sm-told p {
+    max-inline-size: 32rem;
+    color: #dbe4e2;
+    font-size: 1.125rem;
+    line-height: 1.65;
+  }
+
+  .sm-told .sm-says {
+    max-inline-size: none;
+    margin-block-end: 1rem;
+    color: var(--color-paper-50);
+    font-size: clamp(1.3rem, 1.85vw, 1.75rem);
+    line-height: 1.55;
+  }
+
+  /* The wall is a picture, so its left is the same in both languages. */
+  .sm-wall {
+    position: relative;
+    grid-column: 1 / -1;
+    aspect-ratio: 1600 / 520;
+    min-inline-size: 0;
+    margin-inline: calc(var(--sm-column) * -1);
+    overflow: clip;
+  }
+
+  .sm-wall picture {
+    position: absolute;
+    inset: 0;
+  }
+
+  .sm-wall img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: fill;
+  }
+
+  .sm-wall .sm-lit {
+    opacity: 0;
+    mix-blend-mode: screen;
+    transition: opacity var(--sm-slow);
+  }
+
+  .sm-wall .sm-lit[data-on] {
+    opacity: 1;
+  }
+
+  .sm-letter {
+    position: absolute;
+    inset-block-start: 0;
+    left: var(--sm-l);
+    inline-size: var(--sm-w);
+    block-size: var(--sm-b);
+    pointer-events: none;
+  }
+
+  .sm-letter p {
+    position: absolute;
+    inset-block-start: 100%;
+    left: 50%;
+    inline-size: max-content;
+    max-inline-size: 135%;
+    padding: 0.4rem 1rem 0.5rem;
+    background: var(--sm-plaster);
+    box-shadow:
+      0 2px 0 #9f947f,
+      0 7px 10px -3px #000b;
+    color: #1b1f1e;
+    font-size: clamp(1rem, 1.35vw, 1.3rem);
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: center;
+    transform: translate(-50%, -52%);
+  }
+
+  .sm-letter[data-on] p,
+  .sm-report [data-hot] b {
+    background: var(--color-coral-400);
+    box-shadow:
+      0 2px 0 #a8431f,
+      0 7px 10px -3px #000b;
+  }
+
+  .sm-flap {
+    position: absolute;
+    inset-block-start: var(--sm-ft);
+    left: var(--sm-fl);
+    inline-size: var(--sm-fw);
+    block-size: var(--sm-fh);
+    background: #0b0906;
+    perspective: 420px;
+  }
+
+  .sm-flap i {
+    position: absolute;
+    inset: 0;
+    background: var(--sm-boxes) var(--sm-fp) / var(--sm-fz);
+    transform-origin: 50% 0;
+  }
+
+  .sm-mail > .sm-frieze {
+    position: relative;
+    margin-block-start: -1px;
+  }
+
+  .sm-mail table {
+    table-layout: fixed;
+  }
+
+  /* Four columns of the same kind: none of them is ours. */
+  .sm-mail .wa-table :is(th, td):last-child {
+    padding-inline: 0 1.5rem;
+    border-color: var(--web-line);
+    background: none;
+  }
+
+  .sm-mail .wa-table thead th:last-child {
+    padding-block: 1.2rem;
+  }
+
+  /* --------------------------------------------------- the end of the month */
+
+  .sm-report {
+    --sm-night: #060d18;
+  }
+
+  .sm-report .sm-intro {
+    padding-block-start: clamp(2rem, 6svh, 4.5rem);
+  }
+
+  .sm-measure {
+    padding-block-start: clamp(1.25rem, 3.4svh, 2.5rem);
+  }
+
+  .sm-measure .sm-about {
+    min-block-size: 1.75em;
+    margin-block-start: 0.55rem;
+    color: #d3dddd;
+  }
+
+  .sm-found {
+    display: grid;
+    padding-block-start: clamp(1rem, 3svh, 2.2rem);
+  }
+
+  .sm-found > * {
+    grid-area: 1 / 1;
+    transition: opacity var(--sm-soon);
+  }
+
+  .sm-facts {
+    display: grid;
+    gap: clamp(0.9rem, 2.2svh, 1.5rem);
+    align-content: start;
+  }
+
+  .sm-facts dt {
+    color: var(--sm-warm);
+    font-family: inherit;
+    line-height: 1.4;
+  }
+
+  .sm-facts dd {
+    font-size: clamp(1.25rem, 1.75vw, 1.65rem);
+    line-height: 1.5;
+  }
+
+  .sm-facts dd:has(.sm-num) {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+  }
+
+  .sm-num {
+    flex: none;
+  }
+
+  .sm-report .sm-house b,
+  .sm-num {
+    font-size: 1.0625rem;
+  }
+
+  .sm-facts [tabindex] {
+    inline-size: fit-content;
+  }
+
+  .sm-facts [tabindex]:focus-visible {
+    outline-color: #ffd9cb;
+    outline-offset: 6px;
+  }
+
+  .sm-then {
+    visibility: hidden;
+    font-size: clamp(1.4rem, 2vw, 1.9rem);
+    line-height: 1.55;
+    opacity: 0;
+  }
+
+  [data-next] .sm-then {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  [data-next] .sm-facts {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  .sm-turn {
+    align-self: end;
+    padding-block: 0.5rem 2rem;
+  }
+
+  .sm-turn .btn {
+    --facet-fill: var(--color-paper-50);
+    --facet-border: transparent;
+
+    color: var(--color-ink-950);
+  }
+
+  .sm-turn .btn:hover {
+    --facet-fill: #ffffff;
+  }
+
+  .sm-report .sm-plain {
+    padding-block-end: 2rem;
+  }
+
+  .sm-report .sm-plain h3 {
+    margin-block-start: 1.5rem;
+    font-size: 1.1875rem;
+  }
+
+  /* --------------------------------------------------------------- the stair */
+
+  .sm-steps-title {
+    margin-block-end: clamp(1.5rem, 3vw, 3rem);
+  }
+
+  .sm-steps {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    column-gap: clamp(2.5rem, 6vw, 7rem);
+  }
+
+  .sm-hold {
+    --sm-climb: min(850px, 100svh - 100px);
+
+    position: sticky;
+    inset-block-start: calc(
+      var(--header-h) + (100svh - var(--header-h) - var(--sm-climb)) / 2
+    );
+    align-self: start;
+  }
+
+  /* A cut open house has the same left and right in both languages. */
+  .sm-stair {
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 520 / 1300;
+    max-inline-size: 100%;
+    block-size: var(--sm-climb);
+    margin-inline: auto;
+    background: var(--wa-ground);
+  }
+
+  .sm-stair img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  /* Its edge is black. Cut off, it leaves no line at a scale like 125%. */
+  .sm-stair picture + picture img {
+    clip-path: inset(2px);
+    mix-blend-mode: screen;
+    transition: opacity var(--sm-slow);
+  }
+
+  .sm-stair i {
+    position: absolute;
+    cursor: pointer;
+  }
+
+  .sm-list li {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    align-items: start;
+    align-content: center;
+    min-block-size: 14rem;
+    padding-block: 2rem;
+    border-block-start: 1px solid var(--web-line);
+    color: var(--web-soft);
+    cursor: pointer;
+    transition: color var(--sm-soon);
+  }
+
+  .sm-list li > b {
+    font-size: clamp(3.4rem, 5vw, 5rem);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .sm-list li[data-on] {
+    color: var(--ink);
+  }
+
+  .sm-list li[data-on] > b {
+    color: var(--highlight);
+  }
+
+  .sm-list h3 {
+    position: relative;
+    font-size: clamp(1.35rem, 2vw, 1.75rem);
+    line-height: 1.45;
+  }
+
+  .sm-list h3 button {
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .sm-list h3 button::after {
+    content: "";
+    position: absolute;
+    inset: -9px 0;
+  }
+
+  .sm-list p {
+    margin-block-start: 0.3rem;
+    font-size: 1.125rem;
+  }
+
+  /* ----------------------------------------------------- one column of words */
+
+  @media (width < 68.75rem) {
+    .sm-how ol {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .sm-desk {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* The print stands between the heading and what changes it. */
+    .sm-desk > div:first-child,
+    .sm-desk .sm-live {
+      display: contents;
+    }
+
+    .sm-approve h2 {
+      order: -3;
+    }
+
+    .sm-under {
+      order: -2;
+      margin-block-end: 0;
+    }
+
+    .sm-print {
+      order: -1;
+      margin-block: 2.5rem 1rem;
+    }
+
+    .sm-room {
+      grid-template-columns: 1fr;
+    }
+
+    .sm-told {
+      grid-column: 1;
+      padding-block-start: 2rem;
+    }
+
+    .sm-report > .sm-intro {
+      grid-row: 1;
+    }
+
+    .sm-report > .sm-measure {
+      grid-row: 2;
+    }
+
+    .sm-report > .sm-scene {
+      grid-row: 3;
+      margin-block-start: 1.25rem;
+    }
+
+    .sm-report > .sm-found {
+      grid-row: 4;
+    }
+
+    .sm-report > .sm-turn {
+      grid-row: 5;
+      padding-block: 1.5rem 2.5rem;
+    }
+
+    .sm-report > .sm-plain {
+      grid-row: 6;
+    }
+  }
+
+  /* ---------------------------------------------------------------- a phone */
+
+  @media (width < 47.5rem) {
+    .sm-row > div {
+      clear: both;
+    }
+
+    .sm-row legend {
+      inline-size: 100%;
+      padding-block: 0.5rem 0.1rem;
+    }
+
+    .sm-row span {
+      padding-inline: 0.8rem;
+      font-size: 1rem;
+    }
+
+    .sm-seal {
+      inset-block-start: -1.6rem;
+      inset-inline-end: -0.7rem;
+      inline-size: 6.4rem;
+    }
+
+    .sm-slips {
+      display: grid;
+      gap: 0.8rem;
+    }
+
+    .sm-slip {
+      inline-size: fit-content;
+      max-inline-size: 100%;
+      font-size: 1.0625rem;
+    }
+
+    /* The boxes stay under the thumb, with the answer over them. */
+    .sm-hall {
+      position: sticky;
+      inset-block-end: 0;
+      z-index: 4;
+      display: block;
+      margin-block-start: 1.5rem;
+      margin-inline: calc(var(--sm-gutter) * -1);
+      border-block-start: 2px solid var(--color-teal-700);
+      background: #081213;
+    }
+
+    .sm-told {
+      min-block-size: 0;
+      padding: 0.9rem var(--sm-gutter) 0.6rem;
+    }
+
+    .sm-told:empty {
+      display: none;
+    }
+
+    .sm-told h3 {
+      font-size: 0.875rem;
+    }
+
+    .sm-told p {
+      font-size: 0.9375rem;
+      line-height: 1.55;
+    }
+
+    .sm-told .sm-says {
+      margin-block-end: 0.5rem;
+      font-size: 1.125rem;
+    }
+
+    .sm-wall {
+      aspect-ratio: 780 / 300;
+      margin: 0;
+    }
+
+    .sm-letter {
+      left: var(--sm-pl);
+      inline-size: var(--sm-pw);
+      block-size: var(--sm-pb);
+    }
+
+    .sm-letter p {
+      inline-size: 110%;
+      max-inline-size: 110%;
+      padding: 0.25rem 0.5rem 0.3rem;
+      font-size: 0.8125rem;
+      line-height: 1.35;
+    }
+
+    .sm-flap {
+      inset-block-start: var(--sm-pft);
+      left: var(--sm-pfl);
+      inline-size: var(--sm-pfw);
+      block-size: var(--sm-pfh);
+    }
+
+    .sm-flap i {
+      background: var(--sm-boxes-phone) var(--sm-pfp) / var(--sm-pfz);
+    }
+
+    .sm-steps {
+      grid-template-columns: 132px minmax(0, 1fr);
+      column-gap: 1.1rem;
+    }
+
+    .sm-hold {
+      --sm-climb: 330px;
+    }
+
+    .sm-list li {
+      grid-template-columns: 1fr;
+      padding-block: 1.5rem;
+    }
+
+    .sm-list li:first-child {
+      border: 0;
+    }
+
+    .sm-list li > b {
+      font-size: 2.6rem;
+    }
+
+    .sm-list p {
+      font-size: 1rem;
+    }
+  }
+
+  /* ----------------------------------------------------------- without code */
+
+  @media (scripting: enabled) {
+    .sm-page .sm-plain {
+      display: none;
+    }
+  }
+
+  @media (scripting: none) {
+    .sm-page
+      :is(
+        .sm-live,
+        .sm-pick,
+        .sm-kinds,
+        .sm-say,
+        .sm-night .sr-only,
+        .sm-house
+      ) {
+      display: none;
+    }
+
+    .sm-list li {
+      color: var(--ink);
+      cursor: auto;
+    }
+
+    /* All three measures stand here, so the words go on below the picture. */
+    .sm-report .sm-still {
+      mask-image: linear-gradient(#000 70%, #0000);
+    }
+
+    .sm-mail > .sm-frieze {
+      margin-block-start: 3rem;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .sm-row :checked + span,
+    .sm-num,
+    .sm-frieze,
+    .sm-flap i {
+      forced-color-adjust: none;
+    }
+  }
+}

@@ -1,0 +1,1167 @@
+/*
+ * The house of the Social media management page (spec 0023.8), on the stage
+ * and in the report, and everything that happens on the stage. An evening is
+ * dark in both themes. The pictures and the shape of the house come from
+ * page-shell.tsx, and the place of each window from house-windows.tsx, for a
+ * wide screen and, with a `p`, for a phone. screen.ts asks for the same widths.
+ */
+@layer components {
+  .sm-page {
+    --sm-night: #081314;
+    /* Light coral, 9:1 on the evening: focus rings and small headings. */
+    --sm-warm: #ffb39e;
+    /* Plaster in the light, and what is written on it. */
+    --sm-plaster: #efe9dd;
+    --sm-gutter: var(--spacing-gutter);
+    --sm-dark: var(--sm-dark-wide);
+    /* The site's column, for what is not inside a .web-wrap. */
+    --sm-column: max(
+      var(--sm-gutter),
+      (100cqw - var(--container-site)) / 2 + var(--sm-gutter)
+    );
+
+    container-type: inline-size;
+    text-wrap: pretty;
+  }
+
+  /* What is set in the display face, whatever its size. */
+  .sm-page :is(h1, h2, h3, legend, dt),
+  .sm-house b,
+  .sm-num,
+  .sm-goals span,
+  .sm-kinds b,
+  .sm-say,
+  .sm-day,
+  .sm-shop,
+  .sm-line,
+  .sm-go,
+  .sm-how li,
+  .sm-row span,
+  .sm-state p,
+  .sm-says,
+  .sm-letter p,
+  .sm-facts dd,
+  .sm-then,
+  .sm-list b {
+    font-family: var(--font-display-stack);
+    font-weight: 600;
+  }
+
+  .sm-page :is(h1, h2, h3) {
+    text-wrap: balance;
+  }
+
+  .sm-page [type="radio"] {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .sm-page label {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .sm-night,
+  .sm-mail {
+    background: var(--sm-night);
+    color: var(--color-paper-50);
+  }
+
+  :is(.sm-night, .sm-mail) :focus-visible {
+    outline: 3px solid var(--sm-warm);
+    outline-offset: 3px;
+  }
+
+  .sm-night,
+  .sm-mail,
+  .sm-months {
+    font-size: 1.0625rem;
+    line-height: 1.75;
+  }
+
+  /* ------------------------------------------------------------- the house */
+
+  .sm-night {
+    /* Wider than the site's column, as the first screens of the other pages. */
+    --sm-gutter: max(var(--spacing-gutter), (100cqw - 107.5rem) / 2);
+    /* As high as the window, inside what the picture can fill. */
+    --sm-full: clamp(47.5rem, 100svh - var(--header-h), 65rem);
+    --sm-height: var(--sm-full);
+    --sm-width: calc(var(--sm-height) * var(--sm-shape-wide));
+    /* On a very wide screen the house comes away from the edge. */
+    --sm-off: clamp(0px, (100cqw - 131.25rem) / 2, var(--sm-width) * 0.055);
+    /* What the house leaves for the words. */
+    --sm-room: min(
+      36rem,
+      100cqw - var(--sm-gutter) - var(--sm-off) - var(--sm-width) *
+        (1 - var(--sm-edge))
+    );
+
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template: auto auto auto 1fr / var(--sm-room);
+    align-content: start;
+    min-block-size: var(--sm-full);
+    padding-inline-start: var(--sm-gutter);
+    overflow: clip;
+  }
+
+  .sm-night > :not(.sm-scene) {
+    grid-column: 1;
+  }
+
+  .sm-scene {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: clip;
+    scroll-margin-block-start: var(--header-h);
+  }
+
+  /* The engine measures from the left in both languages. */
+  .sm-cam {
+    position: absolute;
+    inset: 0;
+    transform-origin: 0 0;
+  }
+
+  .sm-stage .sm-cam {
+    will-change: transform;
+  }
+
+  .sm-sheet {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: var(--sm-off);
+    inline-size: var(--sm-width);
+    block-size: var(--sm-height);
+  }
+
+  .sm-still picture {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: calc(var(--sm-past) * -1);
+    inline-size: var(--sm-reach);
+    block-size: 100%;
+  }
+
+  [dir="rtl"] .sm-still picture {
+    transform: scaleX(-1);
+  }
+
+  .sm-still img {
+    position: relative;
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 100%;
+  }
+
+  .sm-cam > canvas {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    opacity: 0;
+  }
+
+  .sm-cam > canvas[data-on] {
+    opacity: 1;
+    transition: opacity var(--sm-soon);
+  }
+
+  /*
+   * The evening begins dark, and the month comes on when its light is ready
+   * (stage-engine.ts). If that takes too long the lit picture just appears.
+   */
+  html[data-motion="full"] .sm-stage .sm-still picture::before,
+  .sm-scene[data-plain] .sm-still picture::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--sm-dark) 0 0 / 100% 100%;
+  }
+
+  html[data-motion="full"] .sm-stage:not([data-lit]) .sm-still img {
+    opacity: 0;
+    animation: sm-appear 500ms 4.5s forwards;
+  }
+
+  /* It comes back once the canvas has covered it. */
+  html[data-motion="full"] .sm-stage[data-lit] .sm-still img {
+    transition: opacity 0s 400ms;
+  }
+
+  @keyframes sm-appear {
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Without graphics: the dark house, with the lights as plain shapes. */
+  .sm-page .sm-scene[data-plain] .sm-still img {
+    opacity: 0;
+    animation: none;
+  }
+
+  .sm-report .sm-scene[data-plain] .sm-still picture::before {
+    background:
+      linear-gradient(#0a1730a8, #0a1730a8),
+      var(--sm-dark) 0 0 / 100% 100%;
+  }
+
+  /* ----------------------------------------------------------- its windows */
+
+  .sm-house > * {
+    position: absolute;
+    inset-block-start: var(--sm-t);
+    inset-inline-start: var(--sm-l);
+    inline-size: var(--sm-w);
+    block-size: var(--sm-h);
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .sm-house button {
+    cursor: pointer;
+  }
+
+  /* Never smaller than a finger. */
+  .sm-house button::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    inline-size: max(100%, 46px);
+    block-size: max(100%, 46px);
+    translate: calc(var(--motion-dir) * -50%) -50%;
+  }
+
+  .sm-house [data-lit] {
+    touch-action: pan-y;
+  }
+
+  /* The number of the day stands on the sill, a small thing cut from plaster. */
+  .sm-house b,
+  .sm-num {
+    min-inline-size: 1.75em;
+    padding-inline: 0.3em;
+    background: var(--sm-plaster);
+    box-shadow:
+      0 2px 0 #a59b8a,
+      0 4px 7px #0008;
+    color: #26201b;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.45;
+    text-align: center;
+  }
+
+  .sm-house b {
+    position: absolute;
+    inset-block-start: var(--sm-s);
+    inset-inline-start: 50%;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(calc(var(--motion-dir) * -50%));
+    transition: opacity var(--sm-quick);
+  }
+
+  .sm-house
+    :is(button:hover, button:focus-visible, [data-over], [data-mark])
+    b {
+    opacity: 1;
+  }
+
+  .sm-house button:focus-visible {
+    outline-color: #ffd9cb;
+    outline-offset: 2px;
+  }
+
+  .sm-house [data-over] {
+    outline: 2px solid #f5f3efcc;
+    outline-offset: 3px;
+  }
+
+  .sm-glow {
+    display: none;
+  }
+
+  [data-plain] .sm-glow {
+    position: absolute;
+    inset: 0;
+    display: block;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--sm-soon);
+  }
+
+  .sm-glow::before {
+    content: "";
+    position: absolute;
+    inset: -40% -60%;
+    background: radial-gradient(closest-side, var(--sm-c), transparent);
+    opacity: 0.5;
+  }
+
+  .sm-glow::after,
+  .sm-pane {
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    background: var(--sm-panes) calc(var(--sm-n) * 100% / 3) 0 / 400% 100%;
+  }
+
+  .sm-glow::after {
+    content: "";
+    position: absolute;
+    inset: 7% 19% 62%;
+  }
+
+  .sm-glow i {
+    position: absolute;
+    inset: 49% 21% 5%;
+    background:
+      var(--sm-thumbs) calc(var(--sm-thumb) * 100% / 11) 0 / 1200% 100%,
+      var(--sm-c);
+    background-blend-mode: hard-light;
+  }
+
+  /* A post in the hand: its picture in its own light. */
+  html[data-sm-carrying],
+  html[data-sm-carrying] * {
+    cursor: grabbing !important;
+  }
+
+  .sm-carry {
+    position: absolute;
+    inset-block-start: 0;
+    left: 0;
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  .sm-carry::before {
+    content: "";
+    position: absolute;
+    inset: -85px;
+    background: radial-gradient(closest-side, var(--sm-c), transparent);
+    opacity: 0.55;
+  }
+
+  .sm-carry i {
+    position: absolute;
+    inset: -24px -20px;
+    background: var(--sm-thumbs) calc(var(--sm-thumb) * -48px - 4px) 0 / auto
+      100%;
+  }
+
+  .sm-carry i::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--sm-c);
+    opacity: 0.38;
+  }
+
+  /* ----------------------------------------------- the words of the stage */
+
+  .sm-intro {
+    padding-block-start: clamp(0.65rem, 2.6svh, 1.9rem);
+  }
+
+  .sm-path {
+    margin-block-end: -0.45rem;
+    color: #cbd6d6;
+    font-size: 0.9375rem;
+  }
+
+  .sm-path ol {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.6rem;
+  }
+
+  .sm-path li + li::before {
+    content: "/";
+    margin-inline-end: 0.6rem;
+    color: var(--color-coral-400);
+  }
+
+  .sm-path a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    /* A short word is still wide enough for a finger. */
+    padding-inline: 0.5rem;
+    margin-inline: -0.5rem;
+    text-underline-offset: 0.25em;
+  }
+
+  .sm-path a:hover {
+    text-decoration: underline;
+  }
+
+  .sm-stage h1 {
+    font-size: clamp(2.5rem, 3.9vw, 4.3rem);
+    font-weight: 700;
+    line-height: 1.22;
+  }
+
+  [dir="ltr"] .sm-stage h1 {
+    font-size: clamp(2.2rem, 3.25vw, 3.7rem);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+  }
+
+  .sm-stage h1[data-long],
+  [dir="ltr"] .sm-stage h1[data-long] {
+    font-size: clamp(1.9rem, 2.6vw, 2.8rem);
+    line-height: 1.24;
+    overflow-wrap: anywhere;
+  }
+
+  .sm-lead {
+    max-inline-size: 33rem;
+    margin-block-start: 0.7rem;
+    color: #e6ecec;
+    line-height: 1.7;
+  }
+
+  .sm-stage .sm-intro > .btn {
+    margin-block-start: 1.1rem;
+  }
+
+  .sm-pick {
+    padding-block-start: clamp(1.4rem, 3.6svh, 2.6rem);
+  }
+
+  .sm-pick h2 {
+    font-size: clamp(1.25rem, 1.65vw, 1.6rem);
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .sm-pick p {
+    color: #d3dddd;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  /* A choice of a few large words, on the stage and in the report. */
+  .sm-goals {
+    margin-block-start: 0.5rem;
+  }
+
+  .sm-goals legend {
+    margin-block-end: 0.3rem;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .sm-goals > div {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: clamp(1.1rem, 1.8vw, 1.9rem);
+  }
+
+  .sm-goals span {
+    position: relative;
+    display: block;
+    padding-block: 0.55rem 0.5rem;
+    color: #c3d0d1;
+    font-size: clamp(1.3rem, 1.75vw, 1.75rem);
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .sm-goals span::after {
+    content: "";
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 0;
+    block-size: 4px;
+    background: var(--color-coral-400);
+    transform: scaleX(0);
+    transform-origin: calc(50% - var(--motion-dir) * 50%) 50%;
+    transition: transform var(--sm-soon) cubic-bezier(0.4, 0, 0.1, 1);
+  }
+
+  .sm-goals label:hover span,
+  .sm-goals :checked + span {
+    color: #ffffff;
+  }
+
+  .sm-goals :checked + span::after {
+    transform: none;
+  }
+
+  .sm-goals :focus-visible + span {
+    outline: 3px solid var(--sm-warm);
+    outline-offset: 3px;
+  }
+
+  .sm-kinds {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, max-content));
+    column-gap: clamp(1.25rem, 2.4vw, 2.5rem);
+    padding-block-start: 0.9rem;
+  }
+
+  .sm-kinds button {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-block-size: 48px;
+    line-height: 1.35;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .sm-kinds b {
+    margin-inline-start: 0.1rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .sm-kinds:has([aria-pressed="true"]) [aria-pressed="false"] {
+    color: #b4c3c4;
+  }
+
+  .sm-kinds:has([aria-pressed="true"]) [aria-pressed="false"] .sm-pane {
+    opacity: 0.35;
+  }
+
+  .sm-kinds :is(button:hover, [aria-pressed="true"]) span,
+  .sm-shift button,
+  .sm-steer button:not(.sm-go) {
+    text-decoration: underline;
+    text-decoration-color: var(--color-coral-400);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.42em;
+  }
+
+  .sm-pane {
+    display: inline-block;
+    flex: none;
+    inline-size: 52px;
+    block-size: 29px;
+    transition: opacity var(--sm-quick);
+  }
+
+  .sm-foot {
+    align-self: end;
+    padding-block: 1rem 1.1rem;
+  }
+
+  .sm-say {
+    min-block-size: 3.2em;
+    font-size: clamp(1.125rem, 1.4vw, 1.375rem);
+    line-height: 1.6;
+    text-wrap: balance;
+  }
+
+  .sm-say + p {
+    margin-block-start: 0.5rem;
+    color: #cbd6d6;
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+
+  /* They leave at once, and come back when the window is shut. */
+  .sm-stage > :is(.sm-intro, .sm-pick, .sm-kinds) {
+    transition:
+      opacity var(--sm-soon) var(--sm-late),
+      visibility 0s var(--sm-late);
+  }
+
+  .sm-stage[data-open] > :is(.sm-intro, .sm-pick, .sm-kinds) {
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity var(--sm-quick),
+      visibility 0s var(--sm-quick);
+  }
+
+  /* ------------------------------------------------------- the open window */
+
+  .sm-veil {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      calc(var(--motion-dir) * 90deg),
+      #081314e0,
+      #081314cc 34%,
+      #08131459 60%,
+      #0813144d
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--sm-slow);
+  }
+
+  [data-open] .sm-veil {
+    opacity: 1;
+  }
+
+  .sm-big {
+    --sm-tall: calc(var(--sm-full) * 0.86);
+    --sm-across: calc(var(--sm-tall) * var(--sm-shape));
+
+    position: absolute;
+    inset-block-start: calc((var(--sm-full) - var(--sm-tall)) / 2);
+    inset-inline-start: calc(
+      (100% + var(--sm-gutter) + var(--sm-room) - var(--sm-across)) / 2
+    );
+    inline-size: var(--sm-across);
+    block-size: var(--sm-tall);
+    visibility: hidden;
+    opacity: 0;
+    will-change: transform;
+  }
+
+  /* Drawn once out of sight, so the first press does not wait for it. */
+  .sm-big[data-warm] {
+    visibility: visible;
+    opacity: 0.001;
+    pointer-events: none;
+  }
+
+  .sm-big[data-on] {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sm-big > picture img,
+  .sm-tint {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 100%;
+    pointer-events: none;
+  }
+
+  .sm-deep,
+  .sm-leaves {
+    position: absolute;
+    inset-block-start: var(--sm-oy);
+    left: var(--sm-ox);
+    inline-size: var(--sm-ow);
+    block-size: var(--sm-oh);
+  }
+
+  .sm-deep {
+    overflow: clip;
+    outline: 1px solid #0b0a09;
+    background: #000000;
+  }
+
+  .sm-seen {
+    position: absolute;
+    inset: -3% -3.5%;
+    transform: translate(
+      calc(var(--sm-mx, 0) * -2.6%),
+      calc(var(--sm-my, 0) * -2%)
+    );
+    transition: transform var(--sm-soon) ease-out;
+  }
+
+  .sm-seen img {
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .sm-shade,
+  .sm-unlit {
+    position: absolute;
+    inset: 0;
+  }
+
+  .sm-shade {
+    background:
+      linear-gradient(#0009, #0000 13%),
+      linear-gradient(90deg, #0008, #0000 9%, #0000 95%, #0004);
+  }
+
+  .sm-unlit {
+    background: #0a0705;
+    opacity: 0.8;
+  }
+
+  .sm-leaves {
+    perspective: calc(var(--sm-across) * 2.1);
+    perspective-origin: 50% 42%;
+    pointer-events: none;
+  }
+
+  /* A window has the same left and right in both languages. */
+  .sm-leaf {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    inline-size: 50%;
+    transform-origin: 0 50%;
+  }
+
+  .sm-leaf + .sm-leaf {
+    left: 50%;
+    transform-origin: 100% 50%;
+  }
+
+  .sm-leaf img {
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 100%;
+  }
+
+  .sm-leaf::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #000000;
+    opacity: calc(var(--sm-in, 0) * 0.42);
+    transition: opacity var(--sm-slow);
+  }
+
+  /* Its post in words. */
+  .sm-post {
+    position: absolute;
+    inset-block-start: 47%;
+    inset-inline-start: 0;
+    inline-size: min(100%, 31rem);
+    outline: none;
+    translate: 0 -50%;
+  }
+
+  .sm-post .sm-day {
+    font-size: clamp(2.3rem, 3.6vw, 3.6rem);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .sm-what {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .sm-what b {
+    font-weight: 700;
+  }
+
+  .sm-post .sm-what {
+    margin-block-start: 0.25rem;
+    font-size: 1.125rem;
+  }
+
+  .sm-post :is(.sm-what span, .sm-when) {
+    color: #d3dddd;
+  }
+
+  .sm-post .sm-shop {
+    margin-block-start: 1.7rem;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  .sm-post .sm-line {
+    font-size: clamp(1.4rem, 1.9vw, 1.8rem);
+    font-weight: 500;
+    line-height: 1.6;
+    text-wrap: balance;
+  }
+
+  .sm-post .sm-when {
+    margin-block-start: 0.8rem;
+  }
+
+  .sm-when b {
+    margin-inline-start: 0.35rem;
+    font-weight: 700;
+  }
+
+  .sm-post .sm-when b {
+    color: #ffffff;
+  }
+
+  .sm-shift,
+  .sm-steer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .sm-shift {
+    column-gap: 1.75rem;
+    margin-block-start: 1.5rem;
+  }
+
+  .sm-steer {
+    gap: 0.6rem;
+    margin-block-start: 0.9rem;
+  }
+
+  .sm-post button {
+    min-block-size: 48px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .sm-post button:not(.sm-go, :disabled):hover {
+    color: var(--sm-warm);
+  }
+
+  .sm-post button:disabled {
+    color: #93a5a6;
+    text-decoration-color: #51696b;
+    cursor: default;
+  }
+
+  .sm-post .sm-go {
+    padding: 0.85rem 1.4rem;
+    background: var(--color-paper-50);
+    color: var(--color-ink-950);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .sm-post .sm-go:hover {
+    background: var(--color-coral-400);
+  }
+
+  .sm-steer button:last-child {
+    margin-inline-start: 1rem;
+  }
+
+  /*
+   * How long things take: short at `light` and before a level is known, the
+   * full movement at `full`, nothing at `still`.
+   */
+  .sm-page {
+    --sm-quick: 160ms;
+    --sm-soon: 200ms;
+    --sm-slow: 200ms;
+    --sm-late: 0s;
+  }
+
+  html[data-motion="full"] .sm-page {
+    --sm-quick: 220ms;
+    --sm-soon: 300ms;
+    --sm-slow: 500ms;
+    --sm-late: 500ms;
+  }
+
+  html[data-motion="still"] .sm-page {
+    --sm-quick: 0s;
+    --sm-soon: 0s;
+    --sm-slow: 0s;
+  }
+
+  /* ---------------------------------------------------- one column of words */
+
+  @media (width >= 77.5rem) {
+    .sm-stage .sm-goals > div {
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+  }
+
+  @media (width < 68.75rem) {
+    .sm-night {
+      --sm-full: min(95cqw, 50rem, max(35rem, 100svh - 5rem));
+      --sm-off: calc(50cqw - (1 - var(--sm-middle)) * var(--sm-width));
+      --sm-room: 1fr;
+
+      grid-template: none / minmax(0, 1fr);
+      min-block-size: 0;
+      padding-inline: var(--sm-gutter);
+    }
+
+    .sm-scene {
+      position: relative;
+      inset: auto;
+      z-index: 0;
+      block-size: var(--sm-full);
+      margin-inline: calc(var(--sm-gutter) * -1);
+    }
+
+    .sm-stage > .sm-scene {
+      grid-area: 3 / 1;
+      margin-block-start: 1rem;
+    }
+
+    .sm-stage > .sm-kinds {
+      grid-row: 4;
+      grid-template-columns: repeat(4, 1fr);
+      column-gap: 0.5rem;
+    }
+
+    .sm-stage > .sm-post {
+      position: static;
+      grid-row: 4;
+      align-self: start;
+      inline-size: auto;
+      padding-block-start: 1rem;
+      translate: none;
+    }
+
+    .sm-stage > .sm-foot {
+      grid-row: 5;
+    }
+
+    .sm-stage h1,
+    [dir="ltr"] .sm-stage h1 {
+      font-size: clamp(2.05rem, 6.2vw, 3.6rem);
+    }
+
+    .sm-lead {
+      max-inline-size: 40rem;
+    }
+
+    .sm-pick {
+      padding-block-start: 1.4rem;
+    }
+
+    .sm-big {
+      --sm-tall: calc(var(--sm-full) * 0.9);
+
+      inset-inline-start: calc(50% - var(--sm-across) / 2);
+    }
+
+    .sm-veil {
+      background: #081314b8;
+    }
+
+    /*
+     * While a post is open the sentence of the month is only heard. What
+     * happens to the post itself is said over the foot of its picture.
+     */
+    .sm-stage[data-open] .sm-foot {
+      display: contents;
+    }
+
+    .sm-stage[data-open] .sm-foot > * {
+      grid-column: 1;
+    }
+
+    .sm-stage[data-open] .sm-say + p {
+      grid-row: 5;
+      margin-block: 1rem;
+    }
+
+    .sm-stage[data-open][data-told] .sm-say {
+      grid-row: 3;
+      align-self: end;
+      z-index: 3;
+      min-block-size: 0;
+      padding: 0.7rem var(--sm-gutter);
+      margin-inline: calc(var(--sm-gutter) * -1);
+      border-block-start: 2px solid var(--color-coral-400);
+      background: #081213f0;
+    }
+
+    .sm-stage[data-open]:not([data-told]) .sm-say {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      min-block-size: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  /* --------------------------------------------------------------- a phone */
+
+  @media (width < 47.5rem) {
+    .sm-page {
+      --sm-dark: var(--sm-dark-phone);
+    }
+
+    .sm-night,
+    .sm-mail,
+    .sm-months {
+      font-size: 1rem;
+    }
+
+    .sm-night {
+      --sm-full: calc(100cqw / var(--sm-shape-phone));
+      --sm-off: 0px;
+      --sm-width: 100cqw;
+    }
+
+    .sm-still picture {
+      inset-inline-end: 0;
+      inline-size: 100%;
+    }
+
+    .sm-house > * {
+      inset-block-start: var(--sm-pt);
+      inset-inline-start: var(--sm-pl);
+      inline-size: var(--sm-pw);
+      block-size: var(--sm-ph);
+    }
+
+    .sm-house b {
+      inset-block-start: var(--sm-ps);
+    }
+
+    /* The lowest sills lie on the edge, so these stand beside the window. */
+    .sm-house :nth-child(n + 26) b {
+      inset-inline-start: 145%;
+      transform: translate(calc(var(--motion-dir) * -50%), -85%);
+    }
+
+    .sm-intro {
+      padding-block-start: 0.45rem;
+    }
+
+    .sm-lead {
+      line-height: 1.65;
+    }
+
+    .sm-goals > div {
+      column-gap: clamp(0.75rem, 4.2vw, 1.2rem);
+    }
+
+    .sm-goals span {
+      padding-block: 0.75rem 0.6rem;
+      font-size: clamp(1rem, 4.5vw, 1.25rem);
+    }
+
+    [dir="ltr"] .sm-goals span {
+      padding-block: 0.8rem 0.65rem;
+      font-size: clamp(0.9375rem, 4.1vw, 1.25rem);
+    }
+
+    .sm-pick h2 {
+      font-size: 1.1875rem;
+    }
+
+    .sm-pick p {
+      font-size: 0.9375rem;
+    }
+
+    .sm-kinds {
+      padding-block-start: 0.8rem;
+    }
+
+    .sm-kinds button {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.25rem 0.4rem;
+      align-content: start;
+    }
+
+    .sm-kinds .sm-pane {
+      inline-size: 46px;
+      block-size: 26px;
+    }
+
+    .sm-kinds span {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      font-size: 0.875rem;
+    }
+
+    .sm-kinds b {
+      font-size: 1rem;
+    }
+
+    .sm-say {
+      font-size: 1.0625rem;
+    }
+
+    .sm-stage[data-open] .sm-say {
+      font-size: 1rem;
+    }
+
+    .sm-stage > .sm-post:not([hidden]) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem 1.4rem;
+    }
+
+    .sm-words {
+      display: grid;
+      flex: 0 0 100%;
+      grid-template-columns: auto 1fr;
+      column-gap: 1rem;
+      align-items: center;
+    }
+
+    .sm-words > :nth-child(n + 3) {
+      grid-column: 1 / -1;
+    }
+
+    .sm-post .sm-day {
+      font-size: 1.75rem;
+    }
+
+    .sm-post .sm-what {
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .sm-post .sm-shop {
+      margin-block-start: 0.5rem;
+    }
+
+    .sm-post .sm-line {
+      font-size: 1.1875rem;
+      line-height: 1.55;
+    }
+
+    .sm-post .sm-when {
+      margin-block-start: 0.35rem;
+    }
+
+    .sm-shift,
+    .sm-steer {
+      display: contents;
+    }
+
+    .sm-post .sm-go {
+      flex: 1 1 40%;
+      order: 1;
+      padding: 0.8rem 0.5rem;
+    }
+
+    .sm-post button:not(.sm-go) {
+      order: 2;
+    }
+
+    .sm-steer button:last-child {
+      margin-inline-start: auto;
+    }
+
+    [dir="ltr"] .sm-stage > .sm-post:not([hidden]) {
+      column-gap: 0.8rem;
+    }
+
+    [dir="ltr"] .sm-post button:not(.sm-go) {
+      font-size: clamp(0.84rem, 3.85vw, 0.9375rem);
+    }
+  }
+
+  /* Windows, panes and marks are pictures, whatever colours are forced. */
+  @media (forced-colors: active) {
+    .sm-goals span::after,
+    .sm-house b,
+    .sm-pane,
+    .sm-glow i {
+      forced-color-adjust: none;
+    }
+  }
+}

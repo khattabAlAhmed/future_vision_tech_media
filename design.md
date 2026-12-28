@@ -459,7 +459,15 @@ Links: an internal path (starts with `/`) uses `next/link`; anything else a plai
 - **Types of films and one shoot day**: two tables. Each hour of the day has the colour of its sky.
 - **The answers**, with the six stages as the strip in a film gate.
 
-Both are Seen pages, so the one strong colour is coral and the quote stands on it.
+**SocialMediaPage** (server, `src/components/services/social-media/`, [spec 0023.8](docs/specs/0023-main-service-pages/0008-social-media.md)). Built around a tower house of old Sana'a with thirty windows, one for each day of the month. In order:
+
+- **The month**: a lit window is a post, and its colour is the kind of post. The visitor chooses the goal of the month, opens a window to read its post, and moves a post to another day. The light is real, added in the browser from four pictures. The page says that the scene is drawn by computer and that the shop and its posts are invented.
+- **One post**: its tone, length, picture and place change until it is approved with a wax seal. A later change removes the seal.
+- **Comments and messages**: six messages and three letter boxes. The box that takes the message lights up, with the answer and the reason beside it.
+- **The report**: the same house after the month. The brighter the window, the better its post did. There are no figures.
+- **The answers**, with the six stages as the floors of a house cut open; the floor of the step being read is lit.
+
+All three are Seen pages, so the one strong colour is coral and the quote stands on it.
 
 Its rules of layout:
 
