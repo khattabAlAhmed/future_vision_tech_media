@@ -3,7 +3,13 @@
 // page, and write files that fit their budget. Used by the scripts beside it,
 // one for each page.
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { basename } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -14,11 +20,12 @@ import { sourceHash } from "../../art/source.mjs";
 import { holdLock } from "./lock.mjs";
 
 const root = (path) => fileURLToPath(new URL(`../../${path}`, import.meta.url));
-const MASTERS = root("art/masters/");
-const PUBLIC = root("public");
+export const MASTERS = root("art/masters/");
+/** `ART_OUT` names another folder, to compare new files with the ones in use. */
+const PUBLIC = process.env.ART_OUT ?? root("public");
 
 /** A reason to stop that the person at the keyboard can act on. */
-class Stop extends Error {}
+export class Stop extends Error {}
 
 const encoders = {
   avif: (image, quality) => image.avif({ quality, effort: 6 }),
@@ -27,11 +34,15 @@ const encoders = {
 };
 const range = { avif: [66, 46], webp: [90, 70] };
 
-/** Writes one file in the best quality that fits the budget. */
-export async function write(target, pixels, channels, budget, start) {
+/**
+ * Writes one file in the best quality that fits the budget, trying from
+ * `start` down to `floor`.
+ */
+export async function write(target, pixels, channels, budget, start, floor) {
   const { src, width, height } = target;
   const format = src.endsWith(".avif") ? "avif" : "webp";
-  const [best, least] = range[format];
+  const [best, usual] = range[format];
+  const least = floor ?? usual;
   let bytes = 0;
   for (let quality = start ?? best; quality >= least; quality -= 2) {
     const image = sharp(pixels, { raw: { width, height, channels } });
@@ -49,19 +60,63 @@ export async function write(target, pixels, channels, budget, start) {
   );
 }
 
-/** Both files of one picture. */
-export async function writePicture(picture, pixels, channels, budget) {
-  await write(picture.avif, pixels, channels, budget);
-  await write(picture.webp, pixels, channels, budget);
+/**
+ * One light layer (art/README.md, Light layers). The page reads it as numbers,
+ * so the script for the page says its quality. `smartSubsample` keeps colours
+ * true along sharp edges. Returns its size in bytes.
+ */
+export async function writeLayer(
+  { src, width, height },
+  pixels,
+  channels,
+  quality,
+  smartSubsample = false,
+) {
+  const file = await sharp(pixels, { raw: { width, height, channels } })
+    .webp({ quality, effort: 6, smartSubsample })
+    .toBuffer();
+  writeFileSync(`${PUBLIC}${src}`, file);
+  return file.length;
 }
 
-/** A master's pixels, once it is known to be the scene as it is now. */
-export async function readMaster(name, theme = "dark") {
+/** What a visitor loads together must fit one budget. */
+export function checkWeight(name, files, budget) {
+  const bytes = files
+    .map(({ src }) => statSync(`${PUBLIC}${src}`).size)
+    .reduce((sum, size) => sum + size, 0);
+  const said = `${name}: ${(bytes / 1024).toFixed(1)} of ${budget / 1024} KB together`;
+  if (bytes > budget) throw new Stop(said);
+  console.log(`  ${said}`);
+}
+
+/** Both files of one picture. `start` is the first quality to try for each. */
+export async function writePicture(
+  picture,
+  pixels,
+  channels,
+  budget,
+  start = {},
+) {
+  await write(picture.avif, pixels, channels, budget, start.avif);
+  await write(picture.webp, pixels, channels, budget, start.webp);
+}
+
+/** Stops when a picture was drawn from an older scene than the one here now. */
+export function checkSource(name, source) {
   const piece = pieces.find((each) => each.name === name);
-  const file = `${MASTERS}${name}-${theme}`;
-  const { source } = JSON.parse(readFileSync(`${file}.json`, "utf8"));
-  if (source !== sourceHash(piece))
+  if (!piece || source !== sourceHash(piece))
     throw new Stop(`${name} was drawn from an older scene. Render it again`);
+  return piece;
+}
+
+/**
+ * A master's pixels, once it is known to be the scene as it is now. `part` is
+ * the second picture of a light layer, such as "milk".
+ */
+export async function readMaster(name, theme = "dark", part = "") {
+  const file = `${MASTERS}${name}-${theme}${part && `-${part}`}`;
+  const { source } = JSON.parse(readFileSync(`${file}.json`, "utf8"));
+  const piece = checkSource(name, source);
   const { data, info } = await sharp(`${file}.png`)
     .removeAlpha()
     .raw()
@@ -167,7 +222,7 @@ export async function runJobs(folder, jobs) {
     process.exit(1);
   }
   await holdLock("export");
-  mkdirSync(root(`public/art/${folder}/`), { recursive: true });
+  mkdirSync(`${PUBLIC}/art/${folder}/`, { recursive: true });
   try {
     for (const { name, masters, make } of chosen) {
       const missing = masters.filter(

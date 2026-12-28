@@ -12,13 +12,12 @@ import { layers, look, themes } from "./pieces.mjs";
 const read = (/** @type {string} */ path) =>
   readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
 
-const libFiles = (/** @type {Piece["world"]} */ world) => [
+/** A piece with its own tracer brings its own lamps, ground and camera. */
+const libFiles = (/** @type {Piece} */ { world, tracer }) => [
   "core",
   "shapes",
   "materials",
-  "world",
-  `world-${world}`,
-  "scene",
+  ...(tracer ? [] : ["world", `world-${world}`, "scene"]),
 ];
 
 /** The code alone: a new comment or a new line break changes no picture. */
@@ -31,22 +30,26 @@ export const codeOnly = (/** @type {string} */ glsl) =>
     .filter(Boolean)
     .join("\n");
 
-/**
- * The scene file: a set of pictures drawn from one scene shares it. A line
- * `#include "x.glsl"` brings in another file of the same folder.
- */
-const sceneOf = (/** @type {Piece} */ piece) =>
-  read(`./scenes/${piece.scene ?? piece.name}.glsl`).replace(
+/** A line `#include "x.glsl"` brings in another file of the same folder. */
+const withIncludes = (/** @type {string} */ glsl) =>
+  glsl.replace(
     /^#include "([\w-]+\.glsl)"$/gm,
-    (_, name) => read(`./scenes/${name}`),
+    (_, /** @type {string} */ name) => sceneFile(name),
   );
+const sceneFile = (/** @type {string} */ name) =>
+  /** @type {string} */ (withIncludes(read(`./scenes/${name}`)));
+
+/** The scene file: a set of pictures drawn from one scene shares it. */
+const sceneOf = (/** @type {Piece} */ piece) =>
+  sceneFile(`${piece.scene ?? piece.name}.glsl`);
 
 const sha = (/** @type {string} */ text) =>
   createHash("sha256").update(text).digest("hex").slice(0, 16);
 
 /**
  * What a picture was made from: the scene file, its size and exposure, the
- * two `look` numbers, which one of a set it is, and the sizes it was given. Not
+ * two `look` numbers, which one of a set it is, the sizes it was given, and what
+ * else makes it (its own tracer, the data it reads, how its light is kept). Not
  * the lib's text (see `look` in pieces.mjs), and not the sample count, which
  * changes the grain but not the picture.
  */
@@ -60,6 +63,7 @@ export function sourceHash(/** @type {Piece} */ piece) {
       look[piece.world],
       ...(piece.variant ? [piece.variant] : []),
       ...(piece.defines ? [piece.defines] : []),
+      ...(piece.tracer ? [piece.tracer, piece.textures, piece.light] : []),
     ]),
   );
 }
@@ -84,8 +88,8 @@ export function shaderFor(
     ...Object.entries(piece.defines ?? {}).map(
       ([name, value]) => `#define ${name} ${value}`,
     ),
-    ...libFiles(piece.world).map(lib),
+    ...libFiles(piece).map(lib),
     sceneOf(piece),
-    lib("trace"),
+    lib(piece.tracer ?? "trace"),
   ].join("\n");
 }

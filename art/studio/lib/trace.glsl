@@ -66,6 +66,12 @@ layout(location = 2) out vec4 outNormal;  // surface direction, and depth
 // BEND: write `vec3 bend(int id, vec3 p, vec3 n)`, the surface direction to
 //   use: a crown, a wave, brush lines.
 // ORTHO: the height of the picture in units; no perspective at all.
+// NO_FLOOR: a ray that a metal or a glass turns downward finds no floor
+//   there. For things seen from straight above.
+// THROUGH: write `vec3 through(vec3 d)` and name it here: what is seen through
+//   a clear thing that hangs free, such as a table of light under coloured glass.
+// PANE_ONLY_SEEN: a lit pane does not light the things round it by luck, which
+//   leaves specks. The scene lights them with a lamp of its own.
 // MOVING, set by the studio, draws only the light that moves (AC-R12).
 #ifndef HIT_GROW
 #define HIT_GROW .00005
@@ -215,7 +221,9 @@ vec3 radiance(vec3 ro, vec3 rd, inout vec4 albedo, inout vec4 normal) {
   for (int i = 0; i < STEPS; i++) {
     if (state == START) {
       tPlane = 1e5; plane = -1;
-#ifdef FLOATS
+#if defined(THROUGH) || defined(NO_FLOOR)
+      if (false) {
+#elif defined(FLOATS)
       if (direct && side > 0. && rd.y < 0. && ro.y > 0.) {
 #else
       if (side > 0. && rd.y < 0. && ro.y > 0.) {
@@ -405,6 +413,9 @@ vec3 radiance(vec3 ro, vec3 rd, inout vec4 albedo, inout vec4 normal) {
 #endif
     if (id == -1) {
       if (direct) {
+#ifdef THROUGH
+        if (turns > 0) sum += left * THROUGH(rd); else
+#endif
         sum += left * GROUND / exposure;
         if (!noted) albedo += vec4(1);
       } else {
@@ -490,6 +501,9 @@ vec3 radiance(vec3 ro, vec3 rd, inout vec4 albedo, inout vec4 normal) {
           if (side < 0.) sum += left * m.glow;
         }
       } else {
+#ifdef PANE_ONLY_SEEN
+        if (m.kind != KIND_PANE || direct)
+#endif
         sum += left * m.glow;
         if (!noted && direct) {
           albedo += vec4(max(m.color, vec3(.02)), 1);

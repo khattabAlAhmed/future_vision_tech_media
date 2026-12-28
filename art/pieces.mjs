@@ -13,6 +13,7 @@ import {
   tall,
   wide,
 } from "./machine-layout.mjs";
+import { roomDefines } from "./room-layout.mjs";
 
 /** A layer as tall as the thing it shows. */
 const layerOf = (
@@ -60,6 +61,19 @@ export const layers = {
   roller: layerOf(1920, parts.roller),
   dial: layerOf(1200, parts.dial),
   needle: layerOf(480, parts.needle),
+  // The Brand identity page: its room, its window of six panes and its glass.
+  roomWide: { width: 1600, height: 900 },
+  roomPhone: { width: 1000, height: 1000 },
+  fanWindow: { width: 1350, height: 795 },
+  glassRow: { width: 1920, height: 480 },
+  // The Photography and video page: its rooftop, the shots of its advert, the
+  // city behind both, and the plan, the lamp and the gate beside its steps.
+  rooftop: { width: 1200, height: 675 },
+  shot: { width: 1280, height: 720 },
+  city: { width: 2100, height: 950 },
+  lightPlan: { width: 1350, height: 1350 },
+  filmLamp: { width: 660, height: 660 },
+  filmGate: { width: 1050, height: 1400 },
 };
 
 const KB = 1024;
@@ -88,6 +102,7 @@ export const themes = /** @type {const} */ (["dark", "light"]);
  */
 export const look = { shared: 1, built: 1, seen: 1, bench: 1 };
 
+/** @typedef {"colors" | "milk" | "base" | "tint"} LightPart */
 /**
  * @typedef {object} Piece
  * @property {string} name The scene file, art/scenes/<name>.glsl, unless `scene` names another.
@@ -101,6 +116,14 @@ export const look = { shared: 1, built: 1, seen: 1, bench: 1 };
  * @property {{ dark: number, light: number }} exposure
  * @property {boolean} [moving] An emblem: it has a second picture holding only its moving
  *   light (AC-R12), and a copy for the share images (AC-R14).
+ * @property {string} [tracer] A tracer of its own, art/studio/lib/<tracer>.glsl, for a
+ *   scene that fills its whole frame. It brings its own lamps, so `world` changes nothing.
+ * @property {Record<string, string>} [textures] Pictures of numbers the scene reads: the
+ *   name of its `sampler2D`, and which data (art/data.mjs).
+ * @property {{ gain: number, parts: readonly LightPart[] }} [light] Saves light layers and
+ *   no finished picture (art/README.md, Light layers). The first part has the piece's name.
+ * @property {"light" | "all"} [floats] Also saves the light as numbers, for art/film/.
+ *   "all" adds the colour, the direction and the depth of every surface.
  * @property {boolean} [draft] Draws in the studio, but is not exported or tested yet.
  */
 
@@ -424,6 +447,183 @@ const systemsPage = (() => {
   ];
 })();
 
+/**
+ * The Brand identity page. Its room is drawn light by light: the room without
+ * the sun, then the sun through each window, so the page can colour the glass.
+ */
+const roomPieces = /** @type {const} */ ([
+  { view: "wide", layer: "roomWide" },
+  { view: "phone", layer: "roomPhone" },
+]).flatMap(({ view, layer }) =>
+  /** @type {const} */ (["base", "flower", "branch", "lattice"]).map((part) => {
+    const base = part === "base";
+    return {
+      name: `room-${view}-${part}`,
+      scene: "room",
+      layer,
+      world: /** @type {const} */ ("seen"),
+      tracer: "trace-room",
+      // Without the sun the glass is only a pale grey: any window will do.
+      textures: { panes: `window-${base ? "branch" : part}` },
+      light: base
+        ? /** @type {const} */ ({ gain: 0.5, parts: ["base", "tint"] })
+        : /** @type {const} */ ({ gain: 5, parts: ["colors", "milk"] }),
+      defines: { ...roomDefines(view), ...(base ? { BASE: "1" } : {}) },
+      samples: { dark: 160, light: 160 },
+      exposure: { dark: 1, light: 1 },
+      draft: true,
+    };
+  }),
+);
+const cutOutPiece = (
+  /** @type {string} */ name,
+  /** @type {keyof typeof layers} */ layer,
+) => {
+  const piece = benchPiece(name, name, 1, layer, {});
+  return [piece, benchBlack(piece)];
+};
+/** @type {readonly Piece[]} */
+const identityPage = [
+  ...roomPieces,
+  ...cutOutPiece("glass-row", "glassRow"),
+  ...cutOutPiece("fan-window", "fanWindow"),
+  // Only the light of one pane, from the left.
+  ...[1, 2, 3, 4, 5, 6].map((n) =>
+    benchPiece(`fan-window-${n}`, "fan-window", n + 1, "fanWindow", {}),
+  ),
+];
+
+/** The nine places of the film lamp on its rail, in degrees. 0 is behind the glass. */
+const lampStops = [-145, -105, -70, -35, 0, 35, 70, 105, 145];
+const rooftopPiece = (
+  /** @type {string} */ name,
+  /** @type {Partial<Piece> & Pick<Piece, "scene" | "layer" | "defines">} */ rest,
+) =>
+  /** @type {Piece} */ ({
+    name,
+    world: "seen",
+    tracer: "trace-rooftop",
+    floats: "light",
+    samples: { dark: 160, light: 160 },
+    exposure: { dark: 1, light: 1 },
+    draft: true,
+    ...rest,
+  });
+const ledgeData = { stone: "stone", curves: "curves" };
+
+/** The rooftop through one lens: the dusk alone, then the lamp at every place. */
+const lensPieces = /** @type {const} */ ([
+  { lens: "24", opening: ".045" },
+  { lens: "50", opening: ".125" },
+  { lens: "100", opening: ".250" },
+]).flatMap(({ lens, opening }) => {
+  const defines = { LENS: lens, APERTURE: opening };
+  return [
+    rooftopPiece(`rooftop-${lens}-base`, {
+      scene: "rooftop",
+      layer: "rooftop",
+      defines: { ...defines, FILM_LAMP: "0" },
+      textures: { ...ledgeData, city: `city-${lens}` },
+    }),
+    ...lampStops.map((degrees, i) =>
+      rooftopPiece(`rooftop-${lens}-lamp-${i + 1}`, {
+        scene: "rooftop",
+        layer: "rooftop",
+        defines: { ...defines, FILM_LAMP: "1", LAMP_DEG: `(${degrees})` },
+        textures: ledgeData,
+      }),
+    ),
+  ];
+});
+
+/** The shots of the ledge: the dusk alone, then each lamp (degrees, distance, height). */
+const shotPieces = [
+  {
+    shot: "2",
+    opening: ".20",
+    shift: "vec2(-.30, .0)",
+    city: "city-50",
+    lamps: [
+      [14, 15, 5],
+      [-78, 14, 5],
+    ],
+  },
+  {
+    shot: "3",
+    opening: ".22",
+    shift: "vec2(.20, .0)",
+    city: "city-100",
+    lamps: [
+      [24, 15, 6],
+      [-60, 15, 6],
+    ],
+  },
+  {
+    shot: "4",
+    opening: ".10",
+    shift: "vec2(0.)",
+    city: "city-100",
+    lamps: [[52, 15, 6.2]],
+  },
+].flatMap(({ shot, opening, shift, city, lamps }) => {
+  const defines = { SHOT: shot, APERTURE: opening, PLATE_SHIFT: shift };
+  return [
+    rooftopPiece(`shot-${shot}-dusk`, {
+      scene: "rooftop-shots",
+      layer: "shot",
+      defines: { ...defines, FILM_LAMP: "0" },
+      textures: { ...ledgeData, city },
+      floats: "all",
+    }),
+    ...lamps.map(([degrees, far, up], i) =>
+      rooftopPiece(`shot-${shot}-lamp-${i + 1}`, {
+        scene: "rooftop-shots",
+        layer: "shot",
+        defines: {
+          ...defines,
+          FILM_LAMP: "1",
+          LAMP_DEG: `(${degrees})`,
+          LAMP_FAR: `float(${far})`,
+          LAMP_UP: `float(${up})`,
+        },
+        textures: ledgeData,
+      }),
+    ),
+  ];
+});
+
+const cityPiece = (
+  /** @type {string} */ name,
+  /** @type {number} */ variant,
+  /** @type {string} */ lit,
+  /** @type {Partial<Piece>} */ rest = {},
+) =>
+  rooftopPiece(name, {
+    scene: "city",
+    variant,
+    layer: "shot",
+    tracer: "trace-city",
+    defines: { LIT: lit },
+    samples: { dark: 192, light: 192 },
+    ...rest,
+  });
+
+/** @type {readonly Piece[]} */
+const filmPage = [
+  // `LIT` is how many of the windows are lit. The first shot is drawn twice.
+  cityPiece("city", 1, ".34", {
+    layer: "city",
+    samples: { dark: 128, light: 128 },
+  }),
+  cityPiece("shot-1", 2, ".30", { floats: "all" }),
+  cityPiece("shot-1b", 3, ".72"),
+  ...lensPieces,
+  ...shotPieces,
+  ...cutOutPiece("light-plan", "lightPlan"),
+  ...cutOutPiece("film-lamp", "filmLamp"),
+  ...cutOutPiece("film-gate", "filmGate"),
+];
+
 /** @type {readonly Piece[]} */
 export const pieces = [
   {
@@ -577,6 +777,8 @@ export const pieces = [
   ...appsPage,
   ...agentsPage,
   ...systemsPage,
+  ...identityPage,
+  ...filmPage,
 ];
 
 /** The pieces the site ships: everything but the drafts. */

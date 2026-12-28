@@ -7,10 +7,14 @@ Every picture here is a small 3D scene written in code, lit by real light, drawn
 | `art/pieces.mjs` | The list of pieces, their samples and exposure, the weight budgets, the `look` numbers |
 | `art/scenes/<piece>.glsl` | One scene: its shapes, materials and camera |
 | `art/machine-layout.mjs` | The sizes of the Custom systems machine, read by its scenes and its page's test |
+| `art/room-layout.mjs` | Where everything stands in the Brand identity room, read by its scene and by `art:identity` |
+| `art/room-window.mjs`, `art/data.mjs` | The numbers a scene reads as textures: the room's windows are worked out here, the rest is made by `art/film/` |
 | `art/studio/lib/` | Shared helpers: samples and colours, shapes, materials, the two worlds, the renderer |
+| `art/studio/webgl.js`, `renderer.js`, `light.js` | What draws in the browser: the parts both share, finished pictures, light layers |
+| `art/film/` | The Python step of the Photography and video page (below, The film) |
 | `art/source.mjs` | Builds the shader, and the hash that says a picture is out of date |
-| `art/masters/` | Finished renders, 1920 by 1440, and `drafts/`. Not in git |
-| `public/art/r/` | The shipped files. In git |
+| `art/masters/` | Finished renders, 1920 by 1440 for the glyphs, and `drafts/`. `data/` is what scenes read, `film/` what `art/film/` made. Not in git |
+| `public/art/r/` | The shipped files. In git. The service pages have folders of their own beside it |
 | `src/assets/art/` | The emblems' copies for the share images. In git |
 
 ## The loop
@@ -22,9 +26,9 @@ npm run art:export -- web                                     # the shipped file
 npx vitest run src/lib/brand src/components/brand/art
 ```
 
-The main service pages take their pictures from scripts of their own: `npm run art:web`, `art:store`, `art:apps`, `art:agents` and `art:systems` (`scripts/art/web-page.mjs` and the others beside it; what they share is in `page-art.mjs`). Each one reads the page's own `pictures.ts` for names, sizes and weights. Their pieces stay `draft: true` for good, so the normal export leaves them alone.
+The main service pages take their pictures from scripts of their own: `npm run art:web`, `art:store`, `art:apps`, `art:agents`, `art:systems`, `art:identity` and `art:film` (`scripts/art/web-page.mjs` and the others beside it; what they share is in `page-art.mjs`). Each one reads the page's own `pictures.ts` for names, sizes and weights. Their pieces stay `draft: true` for good, so the normal export leaves them alone. To compare new files with the ones in use, name another folder in `ART_OUT` and they land there.
 
-`art:render` starts the studio if it is not running and draws in a hidden Chrome or Edge already on the machine. A draft lands in `art/masters/drafts/<piece>-<theme>.png`; look at it, change the scene, run it again.
+The start of a name draws a whole set: `rooftop` is every `rooftop-…` piece. `art:render` starts the studio if it is not running and draws in a hidden Chrome or Edge already on the machine. A draft lands in `art/masters/drafts/<piece>-<theme>.png`; look at it, change the scene, run it again.
 
 To watch a picture form instead, run `npm run art:studio` and open `http://localhost:8123`. It lists the pieces. `/?piece=web&theme=dark&scale=0.5&spp=32` draws one, and `/batch?only=web,mobile` draws and saves. Options for all of these: `scale`, `spp`, `theme`, `raw=1` (skip the grain cleaning), `show=albedo` (flat colours only, good for checking materials). Restart the studio after editing `art/pieces.mjs`.
 
@@ -41,6 +45,12 @@ To watch a picture form instead, run `npm run art:studio` and open `http://local
 **A set drawn from one scene** (the six process stages, the number blocks): give each piece the same `scene` and its own `variant`. The scene reads it as `VARIANT`, from 1, and leaves parts out with `#if`. The variant is in the hash; a change to the shared scene marks the whole set out of date.
 
 **Several scenes with one room or one set of materials** (`desk`, `board`, `pendant`): write the shared part in a file of its own and bring it in with a line `#include "desk-room.glsl"`. **Sizes that the page needs too** (the machine): keep them in one `.mjs` file and pass them to the piece as `defines`; the scene reads them by name. Both are in the hash.
+
+**A scene that fills its whole frame**, with its own lamps and no page ground (the room, the rooftop, the city): give the piece a `tracer`, the name of a file in `studio/lib/`. It replaces the shared renderer, the world and `camera()` for that piece.
+
+**Numbers too many for `defines`** (the skin of a stone, a window's hundreds of almonds): give the piece `textures`, the name of a `sampler2D` in the scene and the name of the data (`art/data.mjs`). What is inside the data is not in the hash, so draw the piece again when it changes.
+
+**A picture that more work follows**: `floats` also saves its light as numbers, in a `.f32` file beside the master.
 
 Nothing else changes: `ServiceScene` shows the rendered picture as soon as the manifest has it.
 
@@ -139,6 +149,7 @@ A few parts of the renderer are off unless a scene asks for them. Each is descri
 - `LAMP`: a lamp that stands in the scene, such as the one in `garage.glsl`.
 - `ORTHO`: no perspective at all, for a thing seen from exactly in front (`machine.glsl`).
 - `BEND`: turns the surface a little without a new shape: a crown, a wave, brush lines (`machine.glsl`).
+- `NO_FLOOR`, `THROUGH`, `PANE_ONLY_SEEN`: for light that comes through stained glass from the other side, such as `fan-window.glsl`.
 - `HIT_GROW`: a smaller number for a scene seen from far off with thin glass in it (`desk.glsl`).
 
 ## The ground
@@ -147,9 +158,38 @@ You do not draw it. The floor and the background are exactly the page colour, pl
 
 `fills` in the log is how much of the board the object takes on its longer side: 70 to 88%. Change the lens to move it.
 
+## Light layers
+
+Some pictures on the Brand identity and the Photography and video pages are not finished pictures. Each holds one light of a scene: the dusk, the sun through one group of glass, the film lamp at one place. The page adds them up in the browser, so a visitor can colour the glass or move the lamp and the light stays true.
+
+- **No tone curve.** Light adds up, but a finished picture does not: its tone curve has already bent the bright parts. So a layer is plain light, saved as `pow(light / gain, 1 / 2.2)`, and the page puts the curve on the sum.
+- **`gain`** is the light that white stands for. It is chosen so each layer uses the whole range of 8 bits and dark parts do not band. The page multiplies by it to get the real light back, so the number in the page's `pictures.ts` must be the one the layer was made with. `art:film` stops when they differ.
+- **WebP only.** The page reads these files as numbers. AVIF smooths away small steps in the dark, and they show once several layers are added.
+- **How to make one**: `light: { gain, parts }` on a piece draws it with `studio/light.js`. `parts` are the pictures it saves: `colors` holds the light of three groups of glass in red, green and blue, `milk` the fourth, `base` the room without the sun and `tint` the plain colour of every surface. The rooftop's layers are made from its numbers by `art/film/layers.py`.
+- **The first pictures come last.** `npm run art:stills` draws the finished first frame of both pages from these layers, with the page's own code. Run it after a layer, a shader or a page's first state changes, or the picture jumps when it goes live.
+
+## The film
+
+The rooftop and the four shots need work after drawing that is far simpler in Python: blurring a city as a real lens would, adding lamps up, colouring, and sketching a storyboard in pencil. These tools run on our own machine only, never in a build. They need Python 3 with `numpy`, `scipy`, `Pillow` and `numba`. A pencil line comes from numpy's random numbers, so another language would draw other lines. A sketch also changes its strokes a little after a new render of its shot, so look at it again before you ship it.
+
+In this order, and each step only when something before it changed:
+
+```bash
+python art/film/surfaces.py        # the stone and the pot's curves
+npm run art:render -- city --theme=dark
+python art/film/city.py            # the city as each lens softens it
+npm run art:render -- rooftop shot --theme=dark
+python art/film/layers.py          # the rooftop's light layers, and their gains
+python art/film/shots.py           # each shot finished, and before its colour
+python art/film/pencil.py          # each shot as a sketch
+npm run art:film
+```
+
+`layers.py`, `shots.py` and `pencil.py` write to `art/masters/film/`, with the hash of every scene they read, so `art:film` stops when one is out of date.
+
 ## When a picture is out of date
 
-The manifest keeps a hash of what each picture was drawn from, and a test compares it. In the hash: the scene file without comments and spacing, the picture's size, its exposure, and two numbers from `look` in `art/pieces.mjs` (the shared one and its world's).
+The manifest keeps a hash of what each picture was drawn from, and a test compares it. In the hash: the scene file without comments and spacing, the picture's size, its exposure, and two numbers from `look` in `art/pieces.mjs` (the shared one and its world's). For a set also its `variant` and `defines`, and for a piece with its own tracer the names of its tracer and textures and its `light`.
 
 The text of `art/studio/lib/` is **not** in it, on purpose: a new helper for one scene must not send sixteen others back to be drawn. The price is that you decide. If your change to the lib is meant to change how finished pieces look (a lamp, a ready made material, the tone curve), raise the number in `look`, and render every piece it marks. If not, leave it. When you are unsure, draft one finished piece before and after and compare. The sample count is not in the hash either: it changes the grain, not the picture.
 

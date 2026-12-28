@@ -17,6 +17,7 @@ import {
 import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
 
+import { dataFor } from "../data.mjs";
 import { layers, pieces, themes } from "../pieces.mjs";
 import { shaderFor, sourceHash } from "../source.mjs";
 
@@ -34,6 +35,8 @@ const files = {
   "/batch": ["./index.html", "text/html; charset=utf-8"],
   "/studio.js": ["./studio.js", "text/javascript; charset=utf-8"],
   "/renderer.js": ["./renderer.js", "text/javascript; charset=utf-8"],
+  "/light.js": ["./light.js", "text/javascript; charset=utf-8"],
+  "/webgl.js": ["./webgl.js", "text/javascript; charset=utf-8"],
 };
 
 // The list is read once, at the start. Scenes and the lib are read every time.
@@ -77,9 +80,41 @@ function writeWhole(path, data) {
   renameSync(`${path}.tmp`, path);
 }
 
+/** Where a picture of this size belongs: finished masters, or drafts. */
+function folderFor(piece, width, height) {
+  const size = layers[piece.layer];
+  const master = width === size.width && height === size.height;
+  const folder = here(master ? "../masters/" : "../masters/drafts/");
+  mkdirSync(folder, { recursive: true });
+  return { master, folder };
+}
+
+/** The end of a file's name for the second picture or the numbers of a piece. */
+function endOf(params, key, allowed) {
+  const wanted = params.get(key);
+  const found = allowed.find((item) => item === wanted);
+  if (wanted !== null && !found) throw new Refused(404, `No such ${key}`);
+  return !found || found === allowed[0] ? "" : `-${found}`;
+}
+
+/** Light as numbers, for a piece with `floats`: beside its picture, as .f32. */
+async function saveNumbers(request, params) {
+  const { piece, theme } = pick(params);
+  if (!piece.floats) throw new Refused(404, "This piece keeps no numbers");
+  const kind = endOf(params, "kind", ["light", "color", "normal"]);
+  const body = await bodyOf(request);
+  const [width, height] = [body.readInt32LE(0), body.readInt32LE(4)];
+  if (body.length !== 16 + width * height * 16)
+    throw new Refused(400, "Not a picture of numbers");
+  const { folder } = folderFor(piece, width, height);
+  writeWhole(`${folder}${piece.name}-${theme}${kind}.f32`, body);
+  return "kept";
+}
+
 /** The body is one line of JSON (what was drawn, and how), then the PNG. */
 async function save(request, params) {
   const { piece, theme, moving } = pick(params);
+  const part = endOf(params, "part", piece.light?.parts ?? []);
   const body = await bodyOf(request);
   const split = body.indexOf(10);
   const image = body.subarray(split + 1);
@@ -93,12 +128,9 @@ async function save(request, params) {
   }
   const width = image.readUInt32BE(16);
   const height = image.readUInt32BE(20);
-  const size = layers[piece.layer];
-  const master = width === size.width && height === size.height;
   const number = (value) => (Number.isFinite(value) ? value : null);
-  const folder = here(master ? "../masters/" : "../masters/drafts/");
-  mkdirSync(folder, { recursive: true });
-  const name = `${piece.name}-${theme}${moving ? "-moving" : ""}`;
+  const { master, folder } = folderFor(piece, width, height);
+  const name = `${piece.name}-${theme}${part}${moving ? "-moving" : ""}`;
   writeWhole(`${folder}${name}.png`, image);
   writeWhole(
     `${folder}${name}.json`,
@@ -127,10 +159,14 @@ async function answer(request) {
     throw new Refused(409, "art/pieces.mjs changed. Restart the studio");
   const url = new URL(request.url ?? "/", origins[0]);
 
-  if (request.method === "PUT" && url.pathname === "/save") {
+  const saving = { "/save": save, "/numbers": saveNumbers }[url.pathname];
+  if (request.method === "PUT" && saving) {
     if (!origins.includes(request.headers.origin ?? ""))
       throw new Refused(403, "Saves come from the studio page only");
-    return { type: "text/plain", body: await save(request, url.searchParams) };
+    return {
+      type: "text/plain",
+      body: await saving(request, url.searchParams),
+    };
   }
   if (request.method !== "GET") throw new Refused(405, "Not allowed");
 
@@ -139,6 +175,14 @@ async function answer(request) {
       type: "application/json",
       body: JSON.stringify({ pieces, layers, themes }),
     };
+  if (url.pathname === "/data") {
+    const names = pieces.flatMap((piece) =>
+      Object.values(piece.textures ?? {}),
+    );
+    const name = names.find((item) => item === url.searchParams.get("name"));
+    if (!name) throw new Refused(404, "No such data");
+    return { type: "application/octet-stream", body: dataFor(name) };
+  }
   if (url.pathname === "/shader") {
     const { piece, theme, moving } = pick(url.searchParams);
     return {

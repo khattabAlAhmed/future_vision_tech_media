@@ -3,7 +3,8 @@
 // It starts the render studio if it is not running, opens its /batch page in
 // a hidden Chrome or Edge that is already on this machine, with a throwaway
 // profile, prints the progress, and closes what it opened. Nothing is
-// downloaded. Options after the names: --scale=0.5 --spp=16 --theme=dark.
+// downloaded. The start of a name draws the whole set: `rooftop`. Options
+// after the names: --scale=0.5 --spp=16 --theme=dark.
 //
 // Why not a normal browser tab: a scene that is too heavy makes the browser
 // reset the graphics chip, and after a few resets the whole browser runs
@@ -26,8 +27,16 @@ const answers = () =>
   );
 
 const args = process.argv.slice(2);
-const names = args.filter((arg) => !arg.startsWith("--"));
-const unknown = names.filter((name) => !pieces.some((p) => p.name === name));
+/** One piece, or a set by the start of its names: `rooftop` is every `rooftop-…`. */
+const namesFor = (word) => {
+  const all = pieces.map((piece) => piece.name);
+  return all.includes(word)
+    ? [word]
+    : all.filter((name) => name.startsWith(`${word}-`));
+};
+const words = args.filter((arg) => !arg.startsWith("--"));
+const names = [...new Set(words.flatMap(namesFor))];
+const unknown = words.filter((word) => !namesFor(word).length);
 if (!names.length || unknown.length) {
   console.error(
     unknown.length

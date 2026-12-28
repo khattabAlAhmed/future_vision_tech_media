@@ -7,6 +7,7 @@
 // first address saves too. layer=still or layer=moving draws only that picture
 // of a piece that has moving light. A smaller size saves to art/masters/drafts/.
 
+import { renderLight } from "./light.js";
 import { render } from "./renderer.js";
 
 const params = new URLSearchParams(location.search);
@@ -47,6 +48,29 @@ const jobs = wanted.flatMap((piece) =>
   ),
 );
 
+/** The pictures of numbers a scene reads: four integers, then the floats. */
+async function texturesOf(piece) {
+  const textures = {};
+  for (const [name, file] of Object.entries(piece.textures ?? {})) {
+    const answer = await fetch(`/data?name=${file}`);
+    if (!answer.ok) throw new Error(`${file}: ${await answer.text()}`);
+    const whole = await answer.arrayBuffer();
+    const [width, height, repeat] = new Int32Array(whole, 0, 4);
+    const data = new Float32Array(whole, 16);
+    textures[name] = { width, height, repeat: repeat === 1, data };
+  }
+  return textures;
+}
+
+async function put(address, parts) {
+  const response = await fetch(address, {
+    method: "PUT",
+    body: new Blob(parts),
+  });
+  if (!response.ok) throw new Error(await response.text());
+  return response.text();
+}
+
 async function run({ piece, theme, moving }, log) {
   const name = `${piece.name} ${theme}${moving ? " moving" : ""}`;
   const query = `piece=${piece.name}&theme=${theme}${moving ? "&moving=1" : ""}`;
@@ -61,36 +85,48 @@ async function run({ piece, theme, moving }, log) {
   say([...log, `${name}: building`].join("\n"));
   const answer = await fetch(`/shader?${query}`);
   const { glsl, source } = await answer.json();
-  const result = await render({
+  const saves = batch || params.has("save");
+  let saved = "";
+  const save = async (address, { samples, seconds, fill }) => {
+    if (!saves) return;
+    const image = await new Promise((resolve) =>
+      canvas.toBlob(resolve, "image/png"),
+    );
+    const info = JSON.stringify({ source, samples, seconds, fill });
+    const answer = await put(address, [info, "\n", image]);
+    saved = `, saved as a ${answer.split(" ")[0]}`;
+  };
+  const common = {
     canvas,
     glsl,
     width: Math.round(size.width * scale),
     height: Math.round(size.height * scale),
     samples: Number(params.get("spp") ?? piece.samples[theme]),
-    exposure: piece.exposure[theme],
-    light: theme === "light",
     raw: params.has("raw"),
-    show: params.get("show") ?? "picture",
+    textures: await texturesOf(piece),
     onProgress: (done, total, note) =>
       say([...log, `${name} ${done}/${total}, ${note}`].join("\n")),
-  });
-  let saved = "";
-  if (batch || params.has("save")) {
-    const image = await new Promise((resolve) =>
-      canvas.toBlob(resolve, "image/png"),
-    );
-    const info = {
-      source,
-      samples: result.samples,
-      seconds: result.seconds,
-      fill: result.fill,
-    };
-    const response = await fetch(`/save?${query}`, {
-      method: "PUT",
-      body: new Blob([JSON.stringify(info), "\n", image]),
+  };
+  let result;
+  if (piece.light)
+    result = await renderLight({
+      ...common,
+      ...piece.light,
+      save: (part, info) => save(`/save?${query}&part=${part}`, info),
     });
-    if (!response.ok) throw new Error(await response.text());
-    saved = `, saved as a ${(await response.text()).split(" ")[0]}`;
+  else {
+    result = await render({
+      ...common,
+      exposure: piece.exposure[theme],
+      light: theme === "light",
+      show: params.get("show") ?? "picture",
+      whole: Boolean(piece.tracer),
+      floats: piece.floats,
+    });
+    await save(`/save?${query}`, result);
+    const size = new Int32Array([canvas.width, canvas.height, 0, 0]);
+    for (const [kind, data] of Object.entries(result.numbers))
+      if (saves) await put(`/numbers?${query}&kind=${kind}`, [size, data]);
   }
   return `${name}: ${result.seconds} s (and ${result.buildSeconds} s to build), fills ${Math.round(result.fill * 100)}%${saved}`;
 }

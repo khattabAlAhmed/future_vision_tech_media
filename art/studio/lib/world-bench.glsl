@@ -1,4 +1,4 @@
-// Bench: a photographer's table for the Custom systems page. Everything is
+// Bench: a photographer's table for things that will be cut out. Everything is
 // drawn free in the air, from exactly in front, under one light from the upper
 // left. +100 on VARIANT draws the shapes black on white (how solid each pixel
 // is); +200 also puts a white board behind them (the shadow they throw).
