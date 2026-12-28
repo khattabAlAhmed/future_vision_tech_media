@@ -18,7 +18,7 @@ This file holds the rules every main page shares. Each page has a part of its ow
 - [0023.5 Custom systems](0005-custom-systems.md): a machine the visitor assembles. Approved by the owner on 2026-12-26.
 - [0023.6 Brand identity](0006-brand-identity.md): a coloured window lights a whole identity. Approved by the owner on 2026-12-27.
 - [0023.7 Photography and video production](0007-video-production.md): the visitor directs one shot. Approved by the owner on 2026-12-27.
-- Later: social media. It starts from a prototype the owner approves.
+- [0023.8 Social media management](0008-social-media.md): a month in one building. Approved by the owner on 2026-12-28.
 
 ## Rationale
 

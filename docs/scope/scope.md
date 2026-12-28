@@ -240,7 +240,8 @@ The eight main services each get a page of their own, built around a small worki
   - [x] Online stores ([0023.2](../specs/0023-main-service-pages/0002-online-stores.md)) and mobile apps ([0023.3](../specs/0023-main-service-pages/0003-mobile-apps.md)); both prototypes approved by the owner (2026-12-26)
   - [x] AI agents ([0023.4](../specs/0023-main-service-pages/0004-ai-agents.md)) and custom systems ([0023.5](../specs/0023-main-service-pages/0005-custom-systems.md)); both prototypes approved by the owner (2026-12-26)
   - [x] Brand identity ([0023.6](../specs/0023-main-service-pages/0006-brand-identity.md)) and video production ([0023.7](../specs/0023-main-service-pages/0007-video-production.md)); both prototypes approved by the owner (2026-12-27)
-  - [ ] Social media, and the stronger shared page for the other services
+  - [x] Social media ([0023.8](../specs/0023-main-service-pages/0008-social-media.md)); prototype approved by the owner (2026-12-28)
+  - [ ] The stronger shared page for the other services
 - [ ] Verify it: `/check verify main service pages`
 - [ ] Test it: `/test main service pages`
 spec [0023](../specs/0023-main-service-pages/index.md) · code in `src/components/services/`, `src/lib/services/`
