@@ -9,7 +9,7 @@ import { windowDistances } from "./room-window.mjs";
 
 const windowName = /^window-(\w+)$/;
 
-/** The bytes of one of them. The windows are worked out here, the rest by art/film/. */
+/** The bytes of one of them. The windows are worked out here, the rest by art/film/ and art/piles/. */
 export function dataFor(name) {
   const [, window] = windowName.exec(name) ?? [];
   if (window) {
@@ -21,6 +21,8 @@ export function dataFor(name) {
     new URL(`./masters/data/${name}.f32`, import.meta.url),
   );
   if (!existsSync(path))
-    throw new Error(`${name}.f32 is not made yet. See art/README.md, The film`);
+    throw new Error(
+      `${name}.f32 is not made yet. See art/README.md, The film and The shop`,
+    );
   return readFileSync(path);
 }

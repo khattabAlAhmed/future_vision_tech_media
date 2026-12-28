@@ -8,7 +8,9 @@ Every picture here is a small 3D scene written in code, lit by real light, drawn
 | `art/scenes/<piece>.glsl` | One scene: its shapes, materials and camera |
 | `art/machine-layout.mjs` | The sizes of the Custom systems machine, read by its scenes and its page's test |
 | `art/room-layout.mjs` | Where everything stands in the Brand identity room, read by its scene and by `art:identity` |
-| `art/room-window.mjs`, `art/data.mjs` | The numbers a scene reads as textures: the room's windows are worked out here, the rest is made by `art/film/` |
+| `art/house-layout.mjs` | Where the thirty windows of the Social media page's house stand, and its two cameras, read by its scene, by `art:social` and by its page's test |
+| `art/room-window.mjs`, `art/data.mjs` | The numbers a scene reads as textures: the room's windows are worked out here, the rest is made by `art/film/` and `art/piles/` |
+| `art/piles/` | Lets almonds, dates and pastries fall and come to rest (below, The shop) |
 | `art/studio/lib/` | Shared helpers: samples and colours, shapes, materials, the two worlds, the renderer |
 | `art/studio/webgl.js`, `renderer.js`, `light.js` | What draws in the browser: the parts both share, finished pictures, light layers |
 | `art/film/` | The Python step of the Photography and video page (below, The film) |
@@ -26,7 +28,7 @@ npm run art:export -- web                                     # the shipped file
 npx vitest run src/lib/brand src/components/brand/art
 ```
 
-The main service pages take their pictures from scripts of their own: `npm run art:web`, `art:store`, `art:apps`, `art:agents`, `art:systems`, `art:identity` and `art:film` (`scripts/art/web-page.mjs` and the others beside it; what they share is in `page-art.mjs`). Each one reads the page's own `pictures.ts` for names, sizes and weights. Their pieces stay `draft: true` for good, so the normal export leaves them alone. To compare new files with the ones in use, name another folder in `ART_OUT` and they land there.
+The main service pages take their pictures from scripts of their own: `npm run art:web`, `art:store`, `art:apps`, `art:agents`, `art:systems`, `art:identity`, `art:film` and `art:social` (`scripts/art/web-page.mjs` and the others beside it; what they share is in `page-art.mjs`). Each one reads the page's own `pictures.ts` for names, sizes and weights. Their pieces stay `draft: true` for good, so the normal export leaves them alone. To compare new files with the ones in use, name another folder in `ART_OUT` and they land there.
 
 The start of a name draws a whole set: `rooftop` is every `rooftop-…` piece. `art:render` starts the studio if it is not running and draws in a hidden Chrome or Edge already on the machine. A draft lands in `art/masters/drafts/<piece>-<theme>.png`; look at it, change the scene, run it again.
 
@@ -160,13 +162,13 @@ You do not draw it. The floor and the background are exactly the page colour, pl
 
 ## Light layers
 
-Some pictures on the Brand identity and the Photography and video pages are not finished pictures. Each holds one light of a scene: the dusk, the sun through one group of glass, the film lamp at one place. The page adds them up in the browser, so a visitor can colour the glass or move the lamp and the light stays true.
+Some pictures on the Brand identity, the Photography and video and the Social media pages are not finished pictures. Each holds one light of a scene: the dusk, the sun through one group of glass, the film lamp at one place. The page adds them up in the browser, so a visitor can colour the glass or move the lamp and the light stays true.
 
 - **No tone curve.** Light adds up, but a finished picture does not: its tone curve has already bent the bright parts. So a layer is plain light, saved as `pow(light / gain, 1 / 2.2)`, and the page puts the curve on the sum.
 - **`gain`** is the light that white stands for. It is chosen so each layer uses the whole range of 8 bits and dark parts do not band. The page multiplies by it to get the real light back, so the number in the page's `pictures.ts` must be the one the layer was made with. `art:film` stops when they differ.
 - **WebP only.** The page reads these files as numbers. AVIF smooths away small steps in the dark, and they show once several layers are added.
-- **How to make one**: `light: { gain, parts }` on a piece draws it with `studio/light.js`. `parts` are the pictures it saves: `colors` holds the light of three groups of glass in red, green and blue, `milk` the fourth, `base` the room without the sun and `tint` the plain colour of every surface. The rooftop's layers are made from its numbers by `art/film/layers.py`.
-- **The first pictures come last.** `npm run art:stills` draws the finished first frame of both pages from these layers, with the page's own code. Run it after a layer, a shader or a page's first state changes, or the picture jumps when it goes live.
+- **How to make one**: `light: { gain, parts }` on a piece draws it with `studio/light.js`. `parts` are the pictures it saves: `colors` holds the light of three groups of glass in red, green and blue, `milk` the fourth, `base` the room without the sun and `tint` the plain colour of every surface. The rooftop's layers are made from its numbers by `art/film/layers.py`. For lamps that a page colours itself, `three` holds the white light of three groups of them on grey surfaces and `fourth` that of the fourth; `cover` says how solid each pixel is.
+- **The first pictures come last.** `npm run art:stills` draws the finished first frame of the brand identity, film and social media pages from these layers, with the page's own code. Run it after a layer, a shader or a page's first state changes, or the picture jumps when it goes live.
 
 ## The film
 
@@ -186,6 +188,20 @@ npm run art:film
 ```
 
 `layers.py`, `shots.py` and `pencil.py` write to `art/masters/film/`, with the hash of every scene they read, so `art:film` stops when one is out of date.
+
+## The shop
+
+The Social media page shows a tower house at dusk (`house`), one of its windows from near (`close`), and the posts of an invented sweets shop with its letter boxes, a cut open house and a wax seal. Everything but the first two uses `trace-table`, a tracer for a table with soft lamps, and `shop.glsl`, which holds the lamps, the camera and the sweets.
+
+```bash
+npm run art:render -- house close --theme=dark
+npm run art:render -- shop letterboxes-wide letterboxes-phone stair seal --theme=dark
+npm run art:social
+```
+
+Four posts hold a pile, made once by letting things fall: almonds out of a scoop, almonds in a pan, dates in a bowl and pastries in a jar. `node art/piles/make.mjs` writes them to `art/masters/data/` and always gives the same piles; add a name (`almonds`, `pan`, `dates`, `jar`) for one of them. All four take a few minutes. After a change there, draw the post again: the hash does not know about it.
+
+`art:social` does more than make files smaller. `social-house.mjs` lets each lit window bloom as in a lens and fades the wall round the near window; `social-things.mjs` finishes the colours of each post and makes the lights of the letter boxes and the floors. The numbers for each picture stand at the top of its part. The still frames and the panes of the page come from these layers, so draw them again after a change to the house or the near window (`scripts/art/social-stills.mjs`).
 
 ## When a picture is out of date
 

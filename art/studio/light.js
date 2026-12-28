@@ -69,8 +69,9 @@ void main() {
 }`;
 
 /** What a saved picture may hold (`light.parts` in pieces.mjs). */
-const PARTS = ["colors", "milk", "base", "tint"];
+const PARTS = ["colors", "milk", "base", "tint", "three", "fourth", "cover"];
 const develop = `${head}uniform float gain;
+uniform float samples;
 uniform int part;
 out vec4 o;
 float grain(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
@@ -82,6 +83,10 @@ void main() {
   if (part == 0) s = c.rgb / gain;     // colors: the light of three groups of glass
   if (part == 1) s = c.aaa / gain;     // milk: the light of the fourth
   if (part == 2) s = c.rgb * body / gain; // base: light and colour together
+  float grey = dot(body, vec3(.2126, .7152, .0722));
+  if (part == 4) s = c.rgb * grey / gain; // three: white light of three groups of lamps
+  if (part == 5) s = c.aaa * grey / gain; // fourth: the light of the fourth group
+  if (part == 6) { o = vec4(vec3(a.w / samples), 1); return; } // cover: how solid it is
   // Under one step of 8 bit colour of noise, so soft gradients never band.
   o = vec4(pow(max(s, vec3(0)), vec3(1. / 2.2)) + (grain(gl_FragCoord.xy) - .5) / 255., 1);
 }`;
@@ -151,6 +156,7 @@ export async function renderLight({
       light: ["texture", flat[from].textures[0]],
       albedo: ["texture", albedo],
       gain: ["1f", gain],
+      samples: ["1f", samples],
       part: ["1i", PARTS.indexOf(part)],
     });
     await save(part, { samples, seconds, fill: 1 });

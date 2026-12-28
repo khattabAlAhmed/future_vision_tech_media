@@ -1,6 +1,7 @@
 // The list of rendered pieces (spec 0021). The studio, the export and the
 // tests all read this one list. How to add a piece: art/README.md.
 
+import { houseDefines } from "./house-layout.mjs";
 import {
   boxes,
   buttonParts,
@@ -74,6 +75,18 @@ export const layers = {
   lightPlan: { width: 1350, height: 1350 },
   filmLamp: { width: 660, height: 660 },
   filmGate: { width: 1050, height: 1400 },
+  // The Social media page: its house for two cameras, one window from near, the
+  // posts of its shop, its letter boxes, the cut open house and the seal.
+  houseWide: { width: 1920, height: 1080 },
+  housePhone: { width: 1000, height: 1240 },
+  nearWindow: { width: 1080, height: 1500 },
+  nearShutter: { width: 420, height: 1050 },
+  frieze: { width: 2400, height: 180 },
+  shopPost: { width: 960, height: 1200 },
+  letterboxesWide: { width: 1600, height: 520 },
+  letterboxesPhone: { width: 780, height: 300 },
+  stair: { width: 520, height: 1300 },
+  seal: { width: 720, height: 720 },
 };
 
 const KB = 1024;
@@ -102,7 +115,7 @@ export const themes = /** @type {const} */ (["dark", "light"]);
  */
 export const look = { shared: 1, built: 1, seen: 1, bench: 1 };
 
-/** @typedef {"colors" | "milk" | "base" | "tint"} LightPart */
+/** @typedef {"colors" | "milk" | "base" | "tint" | "three" | "fourth" | "cover"} LightPart */
 /**
  * @typedef {object} Piece
  * @property {string} name The scene file, art/scenes/<name>.glsl, unless `scene` names another.
@@ -624,6 +637,166 @@ const filmPage = [
   ...cutOutPiece("film-gate", "filmGate"),
 ];
 
+/**
+ * The Social media page: scenes with tracers of their own. Its house and the
+ * near window are light layers (art/README.md), drawn at dusk and then again
+ * with only the lamps behind the windows.
+ */
+const socialPiece = (
+  /** @type {string} */ name,
+  /** @type {Partial<Piece> & Pick<Piece, "layer" | "tracer">} */ rest,
+) =>
+  /** @type {Piece} */ ({
+    name,
+    world: "seen",
+    samples: { dark: 128, light: 128 },
+    exposure: { dark: 1, light: 1 },
+    draft: true,
+    ...rest,
+  });
+
+const housePieces = /** @type {const} */ ([
+  { view: "wide", layer: "houseWide" },
+  { view: "phone", layer: "housePhone" },
+]).flatMap(({ view, layer }) => {
+  const house = /** @type {const} */ ({
+    scene: "house",
+    layer,
+    tracer: "trace-house",
+  });
+  return [
+    socialPiece(`house-${view}-base`, {
+      ...house,
+      light: { gain: 0.25, parts: ["base"] },
+      defines: houseDefines(view),
+    }),
+    // The windows in four groups, so two that touch are never in one.
+    socialPiece(`house-${view}-lamps`, {
+      ...house,
+      light: { gain: 3.2, parts: ["three", "fourth"] },
+      defines: { ...houseDefines(view), LAMPS: "1" },
+    }),
+  ];
+});
+
+const windowFrame = "vec4(-1.8, -2.5, 3.6, 5.)";
+const shutterFrame = "vec4(-.42, -1.05, .84, 2.1)";
+/** One window from near, its two shutters, and the plaster band. */
+const closePieces = /** @type {const} */ ([
+  { name: "close-window", kind: 1, layer: "nearWindow", frame: windowFrame },
+  {
+    name: "close-lamps",
+    kind: 1,
+    layer: "nearWindow",
+    frame: windowFrame,
+    lamps: true,
+  },
+  { name: "close-start", kind: 2, layer: "nearShutter", frame: shutterFrame },
+  { name: "close-end", kind: 3, layer: "nearShutter", frame: shutterFrame },
+  {
+    name: "close-frieze",
+    kind: 4,
+    layer: "frieze",
+    frame: "vec4(-3.3333, -.25, 6.6667, .5)",
+  },
+]).map(({ name, kind, layer, frame, ...rest }) => {
+  const lamps = "lamps" in rest;
+  return socialPiece(name, {
+    scene: "close",
+    layer,
+    tracer: "trace-close",
+    light: { gain: 1.2, parts: [lamps ? "three" : "base", "cover"] },
+    defines: {
+      KIND: String(kind),
+      FRAME: frame,
+      LEAF_AT: "vec2(.42, 1.05)",
+      ...(lamps ? { LAMPS: "1" } : {}),
+    },
+    samples: { dark: 192, light: 192 },
+  });
+});
+
+const tablePiece = (
+  /** @type {string} */ name,
+  /** @type {Partial<Piece> & Pick<Piece, "layer">} */ rest,
+) => socialPiece(name, { tracer: "trace-table", ...rest });
+const stone = { stone: "stone" };
+
+/** The pictures of the shop's posts. Some hold a pile that art/piles/ let fall. */
+const postPieces = [
+  { name: "box" },
+  { name: "almonds", pile: "almonds" },
+  { name: "tray" },
+  { name: "tea" },
+  { name: "pot" },
+  { name: "coffee", pile: "dates" },
+  { name: "lantern" },
+  { name: "gifts" },
+  { name: "cut" },
+  { name: "scale", pile: "pan" },
+  { name: "jar", pile: "jar" },
+  { name: "table" },
+].map(({ name, pile }) =>
+  tablePiece(`shop-${name}`, {
+    layer: "shopPost",
+    textures: { ...stone, ...(pile ? { pile } : {}) },
+  }),
+);
+
+/** The letter boxes under their one lamp, then only the light in the middle one. */
+const letterboxPieces = /** @type {const} */ ([
+  {
+    view: "wide",
+    layer: "letterboxesWide",
+    size: { WIDE_: "9.6", ASPECT: "(1600./520.)", PITCH: "2.75" },
+  },
+  {
+    view: "phone",
+    layer: "letterboxesPhone",
+    size: { WIDE_: "6.3", ASPECT: "(780./300.)", PITCH: "2.06" },
+  },
+]).flatMap(({ view, layer, size }) =>
+  ["", "-lit"].map((end, i) =>
+    tablePiece(`letterboxes-${view}${end}`, {
+      scene: "letterboxes",
+      variant: i + 1,
+      layer,
+      textures: stone,
+      defines: { ...size, MID_Y: "(-.10)" },
+    }),
+  ),
+);
+
+/** The cut open house: all lamps out, one lamp at a time, and its outline. */
+const stairPieces = [
+  { name: "stair", variant: 1 },
+  ...[1, 2, 3, 4, 5, 6].map((n) => ({ name: `stair-${n}`, variant: 10 + n })),
+  { name: "stair-outline", variant: 101 },
+].map(({ name, variant }) =>
+  tablePiece(name, {
+    scene: "stair",
+    variant,
+    layer: "stair",
+    textures: stone,
+  }),
+);
+const sealPieces = [
+  { name: "seal", variant: 1 },
+  { name: "seal-outline", variant: 101 },
+].map(({ name, variant }) =>
+  tablePiece(name, { scene: "seal", variant, layer: "seal" }),
+);
+
+/** @type {readonly Piece[]} */
+const socialPage = [
+  ...housePieces,
+  ...closePieces,
+  ...postPieces,
+  ...letterboxPieces,
+  ...stairPieces,
+  ...sealPieces,
+];
+
 /** @type {readonly Piece[]} */
 export const pieces = [
   {
@@ -779,6 +952,7 @@ export const pieces = [
   ...systemsPage,
   ...identityPage,
   ...filmPage,
+  ...socialPage,
 ];
 
 /** The pieces the site ships: everything but the drafts. */
