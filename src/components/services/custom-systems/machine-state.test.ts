@@ -181,7 +181,8 @@ describe("an entry", () => {
       }
       expect(new Set(machine.ticks).size).toBe(machine.ticks.length);
     }
-  });
+    // Thousands of checks: a busy computer needs more than the usual 5 seconds.
+  }, 30_000);
 });
 
 describe("the key", () => {

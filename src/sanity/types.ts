@@ -283,7 +283,15 @@ export type Service = {
   title?: LocaleString;
   slug?: Slug;
   side?: "built" | "seen";
-  page?: "web-development";
+  page?:
+    | "web-development"
+    | "online-stores"
+    | "mobile-apps"
+    | "ai-agents"
+    | "custom-systems"
+    | "brand-identity"
+    | "video-production"
+    | "social-media";
   summary?: LocaleText;
   body?: LocaleBlockContent;
   coverImage?: AccessibleImage;
@@ -899,7 +907,16 @@ export type ServicePageQueryResult = {
   _id: string;
   slug: string | null;
   side: "built" | "seen" | null;
-  page: "web-development" | null;
+  page:
+    | "ai-agents"
+    | "brand-identity"
+    | "custom-systems"
+    | "mobile-apps"
+    | "online-stores"
+    | "social-media"
+    | "video-production"
+    | "web-development"
+    | null;
   market: "all" | "sa" | "ye" | null;
   _updatedAt: string;
   title: string | null;
@@ -1499,11 +1516,9 @@ export type SeoRoutesQueryResult = {
 
 // Source: src/sanity/lib/queries.ts
 // Variable: llmsServicesQuery
-// Query: *[  _type == "service" && visible == true && defined(slug.current) && defined(page)]{  "slug": slug.current,  side,  page,  "receives": deliverables[]{    "text": select($locale == "ar" => title.ar, title.en)  }.text,  "costFactors": costFactors[]{    "text": select($locale == "ar" => ar, en)  }.text}
+// Query: *[  _type == "service" && visible == true && defined(slug.current)]{  "slug": slug.current,  "receives": deliverables[]{    "text": select($locale == "ar" => title.ar, title.en)  }.text,  "costFactors": costFactors[]{    "text": select($locale == "ar" => ar, en)  }.text}
 export type LlmsServicesQueryResult = Array<{
   slug: string | null;
-  side: "built" | "seen" | null;
-  page: "web-development" | null;
   receives: Array<string | null> | null;
   costFactors: Array<string | null> | null;
 }>;
@@ -1537,7 +1552,7 @@ declare global {
     '*[\n  _type == "testimonial" && ($includeHidden == true || visible == true) && market in ["all", $market]\n] | order(select($market == "sa" && market == "sa" => 0, 1) asc, orderRank asc) {\n  _id,\n  "quote": select($locale == "ar" => quote.ar, quote.en),\n  "isTranslated": originalLanguage != $locale,\n  "personName": select($locale == "ar" => personName.ar, personName.en),\n  "personRole": select($locale == "ar" => personRole.ar, personRole.en),\n  "photo": photo{ "image": image{asset, hotspot, crop}, "alt": select($locale == "ar" => alt.ar, alt.en), decorative, "lqip": image.asset->metadata.lqip },\n  "video": video{ url, "title": select($locale == "ar" => title.ar, title.en), duration, "poster": poster{ "image": image{asset, hotspot, crop}, "alt": select($locale == "ar" => alt.ar, alt.en), decorative, "lqip": image.asset->metadata.lqip } },\n  showOnHome,\n  "client": client->{\n  "name": select($locale == "ar" => name.ar, name.en),\n  country,\n  "logo": select(logoApproved == true => logo.asset, null),\n  "logoAlt": select($locale == "ar" => name.ar, name.en)\n}\n}': TestimonialsListQueryResult;
     '{\n  "gulf": *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    "ready": (defined(gulf.intro.ar) && defined(gulf.intro.en) && count(gulf.topics[defined(topic) && defined(title.ar) && defined(title.en) && defined(text.ar) && defined(text.en)]) > 0),\n    "intro": select($locale == "ar" => gulf.intro.ar, gulf.intro.en)\n  },\n  "services": *[\n    _type == "service" && ($includeHidden == true || visible == true) && market in ["all", $market] && showOnHome == true && defined(slug.current)\n  ] | order(select($market == "sa" && market == "sa" => 0, 1) asc, orderRank asc) {\n    _id,\n    "slug": slug.current,\n    side,\n    "title": select($locale == "ar" => title.ar, title.en)\n  },\n  "work": *[\n    _type == "work" && ($includeHidden == true || visible == true) && showOnHome == true && defined(slug.current)\n  ] | order(select($market == "sa" && market == "sa" => 0, 1) asc, orderRank asc) [0...4] {\n    _id,\n    "slug": slug.current,\n    "title": select($locale == "ar" => title.ar, title.en),\n    "summary": select($locale == "ar" => summary.ar, summary.en),\n    year,\n    "coverImage": coverImage{ "image": image{asset, hotspot, crop}, "alt": select($locale == "ar" => alt.ar, alt.en), decorative, "lqip": image.asset->metadata.lqip },\n    "sides": array::unique((services[]->)[($includeHidden == true || visible == true) && defined(side)].side),\n    "sectors": (sectors[]->)[($includeHidden == true || visible == true)]{\n  "slug": slug.current,\n  "title": select($locale == "ar" => title.ar, title.en)\n},\n    "client": client->{\n  "name": select($locale == "ar" => name.ar, name.en),\n  country,\n  "logo": select(logoApproved == true => logo.asset, null),\n  "logoAlt": select($locale == "ar" => name.ar, name.en)\n}\n  },\n  "testimonials": *[\n    _type == "testimonial" && ($includeHidden == true || visible == true) && market in ["all", $market] && showOnHome == true\n  ] | order(select($market == "sa" && market == "sa" => 0, 1) asc, orderRank asc) [0...3] {\n    _id,\n    "quote": select($locale == "ar" => quote.ar, quote.en),\n    "isTranslated": originalLanguage != $locale,\n    "personName": select($locale == "ar" => personName.ar, personName.en),\n    "personRole": select($locale == "ar" => personRole.ar, personRole.en),\n    "photo": photo{ "image": image{asset, hotspot, crop}, "alt": select($locale == "ar" => alt.ar, alt.en), decorative, "lqip": image.asset->metadata.lqip },\n    "client": client->{\n  "name": select($locale == "ar" => name.ar, name.en),\n  country,\n  "logo": select(logoApproved == true => logo.asset, null),\n  "logoAlt": select($locale == "ar" => name.ar, name.en)\n}\n  }\n}': HomePageQueryResult;
     '{\n  "fixed": *[_id in $ids]{ _id, _updatedAt },\n  "listings": *[_type in $types && visible == true] | order(_updatedAt desc)[0]._updatedAt,\n  "items": {\n    "service": *[_type == "service" && visible == true && defined(slug.current)] | order(orderRank asc){\n      "slug": slug.current,\n      market,\n      _updatedAt,\n      "title": select($locale == "ar" => title.ar, title.en),\n      "summary": select($locale == "ar" => summary.ar, summary.en)\n    },\n    "work": *[_type == "work" && visible == true && defined(slug.current)] | order(orderRank asc){\n      "slug": slug.current,\n      market,\n      _updatedAt,\n      "title": select($locale == "ar" => title.ar, title.en),\n      "summary": select($locale == "ar" => summary.ar, summary.en)\n    }\n  },\n  "present": {\n    "about": count(*[_id == "siteSettings" && count(about.story.ar) > 0 && count(about.story.en) > 0]) > 0,\n    "gulf": count(*[_id == "siteSettings" && (defined(gulf.intro.ar) && defined(gulf.intro.en) && count(gulf.topics[defined(topic) && defined(title.ar) && defined(title.en) && defined(text.ar) && defined(text.en)]) > 0)]) > 0\n  }\n}': SeoRoutesQueryResult;
-    '*[\n  _type == "service" && visible == true && defined(slug.current) && defined(page)\n]{\n  "slug": slug.current,\n  side,\n  page,\n  "receives": deliverables[]{\n    "text": select($locale == "ar" => title.ar, title.en)\n  }.text,\n  "costFactors": costFactors[]{\n    "text": select($locale == "ar" => ar, en)\n  }.text\n}': LlmsServicesQueryResult;
+    '*[\n  _type == "service" && visible == true && defined(slug.current)\n]{\n  "slug": slug.current,\n  "receives": deliverables[]{\n    "text": select($locale == "ar" => title.ar, title.en)\n  }.text,\n  "costFactors": costFactors[]{\n    "text": select($locale == "ar" => ar, en)\n  }.text\n}': LlmsServicesQueryResult;
     '*[_type == "redirect"]{\n  from,\n  exact,\n  to,\n  permanent\n}': RedirectsQueryResult;
   }
 }

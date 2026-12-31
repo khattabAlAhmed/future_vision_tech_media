@@ -247,11 +247,9 @@ describe("buildLlmsTxt", () => {
 });
 
 // Spec 0023, AC-6.
-describe("the lines under a service with a main page", () => {
+describe("the lines under a service", () => {
   const web = {
     slug: "web",
-    side: "built",
-    page: "web-development",
     receives: ["The dashboard", " ", null, "Team training"],
     costFactors: ["How many pages, and which types", "One language or two"],
   };
@@ -290,10 +288,8 @@ describe("the lines under a service with a main page", () => {
     );
   });
 
-  it("are left out for the shared page, whatever the document still holds", () => {
+  it("are left out for a service that says neither", () => {
     const plain = buildLlmsTxt(input);
-    expect(build([{ ...web, page: "a-page-we-removed" }])).toBe(plain);
-    expect(build([{ ...web, side: "seen" }])).toBe(plain);
     expect(build([{ ...web, receives: null, costFactors: null }])).toBe(plain);
     // The work item with the same slug is not a service.
     expect(build([{ ...web, slug: "portal" }])).toBe(plain);

@@ -19,6 +19,8 @@ export function RenderedArt({
   /** Accessible name, only when the art says what the text does not. */
   label?: string;
   className?: string;
+  /** The largest thing of the first screen: the browser asks for it first. */
+  lcp?: boolean;
   /** Laid over the picture: an emblem's moving light. */
   children?: ReactNode;
 }) {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { requestLinks } from "../shared/request-links";
 import {
   fieldNames,
   machineReducer,
@@ -7,7 +8,7 @@ import {
   partNames,
   type MachineAction,
 } from "./machine-state";
-import { messageOf, paperLines, requestLinks } from "./request";
+import { messageOf, paperLines } from "./request";
 import { sentenceOf } from "./sentence";
 import { systemWords } from "./words";
 

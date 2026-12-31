@@ -780,21 +780,18 @@ describe("llmsServicesQuery", () => {
     run<LlmsServicesQueryResult>(llmsServicesQuery, { locale: "en" }, dataset);
 
   // covers: AC-6 (spec 0023)
-  it("lists only visible services that name a page, with titles alone", async () => {
-    expect(await read()).toEqual([]);
-    expect(await read(edit("seed-service-web", mainPageFields))).toEqual([
-      {
-        slug: "test-web-development",
-        side: "built",
-        page: "web-development",
-        receives: ["Dashboard"],
-        costFactors: ["Number of pages"],
-      },
-    ]);
-    expect(
-      await read(
-        edit("seed-service-web", { ...mainPageFields, visible: false }),
-      ),
-    ).toEqual([]);
+  it("lists every visible service, with a page of its own or not, with titles alone", async () => {
+    const web = async (fields: Record<string, unknown>) =>
+      (await read(edit("seed-service-web", fields))).find(
+        ({ slug }) => slug === "test-web-development",
+      );
+    const facts = {
+      slug: "test-web-development",
+      receives: ["Dashboard"],
+      costFactors: ["Number of pages"],
+    };
+    expect(await web(mainPageFields)).toEqual(facts);
+    expect(await web({ ...mainPageFields, page: null })).toEqual(facts);
+    expect(await web({ ...mainPageFields, visible: false })).toBeUndefined();
   });
 });

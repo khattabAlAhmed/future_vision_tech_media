@@ -69,17 +69,21 @@ const ownGround: Readonly<Record<AnswerName, SectionGround>> = {
   others: "base",
 };
 
+const groundOf = (name: string): SectionGround | undefined =>
+  (ownGround as Readonly<Record<string, SectionGround>>)[name];
+
 /**
  * Each answer with its ground. A section whose own ground is the one just
- * before it, because the section between them is missing, takes the other.
+ * before it, because the section between them is missing, takes the other. A
+ * page may have sections of its own among them; they stand on the page's.
  */
-export const groundsFor = (
-  names: readonly AnswerName[],
+export const groundsFor = <Name extends string = AnswerName>(
+  names: readonly Name[],
   before: SectionGround,
-  wanted: Partial<Record<AnswerName, SectionGround>> = {},
-): { name: AnswerName; ground: SectionGround }[] =>
-  names.reduce<{ name: AnswerName; ground: SectionGround }[]>((done, name) => {
-    const own = wanted[name] ?? ownGround[name];
+  wanted: Partial<Record<NoInfer<Name>, SectionGround>> = {},
+): { name: Name; ground: SectionGround }[] =>
+  names.reduce<{ name: Name; ground: SectionGround }[]>((done, name) => {
+    const own = wanted[name] ?? groundOf(name) ?? "base";
     const other = own === "base" ? "raised" : "base";
     const last = done.at(-1)?.ground ?? before;
     return [...done, { name, ground: own === last ? other : own }];

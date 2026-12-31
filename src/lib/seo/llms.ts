@@ -7,17 +7,14 @@ import {
   type Locale,
 } from "@/lib/i18n/editions";
 import { editionPath } from "@/lib/i18n/paths";
-import { servicePageFor } from "@/lib/services/page-names";
 
 import type { OrganizationFacts } from "./json-ld";
 import { fixedRouteLive, type SeoRoute } from "./routes";
 import type { SeoRouteItem, SeoRoutesData } from "./sitemap";
 
-/** One service that names a main page, as `llmsServicesQuery` returns it. */
+/** One service, as `llmsServicesQuery` returns it. */
 export interface LlmsService {
   slug: string | null;
-  side: string | null;
-  page: string | null;
   /** Titles of the deliverables. */
   receives: readonly (string | null)[] | null;
   costFactors: readonly (string | null)[] | null;
@@ -51,7 +48,7 @@ function link(label: string, url: string, summary?: string | null): string {
 
 /**
  * What the client receives and what affects the cost, under the link of a
- * service that shows a main page (spec 0023, AC-6). Nothing for the others.
+ * service (spec 0023, AC-6). Nothing for a service that says neither.
  */
 function serviceLines(
   input: LlmsInput,
@@ -63,7 +60,7 @@ function serviceLines(
     type === "service"
       ? input.services[locale].find((entry) => entry.slug === slug)
       : undefined;
-  if (!service || !servicePageFor(service.page, service.side)) return [];
+  if (!service) return [];
   const { llms } = input.dictionaries[locale].seo;
   const line = (
     write: (items: readonly string[]) => string,

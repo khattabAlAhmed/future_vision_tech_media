@@ -3,8 +3,7 @@ import { stegaClean } from "next-sanity";
 
 import { JsonLd } from "@/components/seo/json-ld";
 import { mainPageFor, type MainPage } from "@/components/services/main-pages";
-import { BuiltService } from "@/components/worlds/built/built-service";
-import { SeenService } from "@/components/worlds/seen/seen-service";
+import { SharedServicePage } from "@/components/services/shared-service/shared-service-page";
 import { toWorldServicePage } from "@/components/worlds/world-data";
 import { getEdition } from "@/lib/i18n/current";
 import { dictionaryFor } from "@/lib/i18n/dictionary";
@@ -167,50 +166,28 @@ type ServiceView =
 type Contact = { whatsapp?: string | null; email?: string | null };
 
 // Pure body (spec 0010, R-3): takes its data, does no draft aware reads, so
-// the published and the draft branch render the same markup. The template
-// is picked only by the published side and page (spec 0019.1, AC-D16, and
-// spec 0023, AC-2).
+// the published and the draft branch render the same markup. The page is
+// picked only by the published side and page name (spec 0023, AC-2).
 function ServiceBody({
   service,
-  side,
-  MainPage,
+  Page,
   contact,
   brandShort,
   edition,
   locale,
 }: {
   service: ServiceView;
-  side: "built" | "seen";
-  /** Null for the shared page of the side. */
-  MainPage: MainPage | null;
+  Page: MainPage;
   contact: Contact;
   brandShort: string | null;
   edition: Edition;
   locale: Locale;
 }) {
-  const page = toWorldServicePage(service);
-  if (MainPage) {
-    return (
-      <MainPage
-        service={page}
-        contact={contact}
-        brandShort={brandShort}
-        edition={edition}
-        locale={locale}
-      />
-    );
-  }
-  return side === "seen" ? (
-    <SeenService
-      service={page}
+  return (
+    <Page
+      service={toWorldServicePage(service)}
       contact={contact}
-      edition={edition}
-      locale={locale}
-    />
-  ) : (
-    <BuiltService
-      service={page}
-      contact={contact}
+      brandShort={brandShort}
       edition={edition}
       locale={locale}
     />
@@ -222,15 +199,13 @@ function ServiceBody({
 // perspective resolves to published it reuses the published read.
 async function DraftServiceBody({
   slug,
-  side,
-  MainPage,
+  Page,
   published,
   contact,
   brandShort,
 }: {
   slug: string;
-  side: "built" | "seen";
-  MainPage: MainPage | null;
+  Page: MainPage;
   published: Service;
   contact: Contact;
   brandShort: string | null;
@@ -244,8 +219,7 @@ async function DraftServiceBody({
   return (
     <ServiceBody
       service={draft ?? published}
-      side={side}
-      MainPage={MainPage}
+      Page={Page}
       contact={contact}
       brandShort={brandShort}
       edition={edition}
@@ -257,7 +231,7 @@ async function DraftServiceBody({
 // The gate runs here, before DraftSwap and with no <Suspense>, so a missing, hidden or out of
 // market service is a real 404, or a 307/308 when a redirect matches (spec
 // 0008, AC-2). The header and footer come from the edition layout.
-export default async function Page({
+export default async function ServicePage({
   params,
 }: PageProps<"/[edition]/services/[slug]">) {
   const { slug } = await params;
@@ -273,7 +247,7 @@ export default async function Page({
   // The world and the page come from the published side and page, outside
   // DraftSwap (specs 0019 and 0023).
   const side = service.side === "seen" ? "seen" : "built";
-  const MainPage = mainPageFor(service.page, side);
+  const Page = mainPageFor(service.page, side) ?? SharedServicePage;
 
   return (
     <>
@@ -288,8 +262,7 @@ export default async function Page({
           published={
             <ServiceBody
               service={service}
-              side={side}
-              MainPage={MainPage}
+              Page={Page}
               contact={contact}
               brandShort={brandShort}
               edition={edition}
@@ -299,8 +272,7 @@ export default async function Page({
           draft={
             <DraftServiceBody
               slug={slug}
-              side={side}
-              MainPage={MainPage}
+              Page={Page}
               published={service}
               contact={contact}
               brandShort={brandShort}

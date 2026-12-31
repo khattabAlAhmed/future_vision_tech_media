@@ -181,7 +181,7 @@ IBM Plex Mono 500, Latin only, is the Built label face. It loads only where it i
 
 ### Indexes
 
-S-01 (a Built service), Chapter 01 (a Seen service) and D-01 (a deliverable) come from the order of the edition's own list (`src/components/worlds/indexes.ts`). Never store them in content.
+S-01 (a Built service) and Chapter 01 (a Seen service) come from the order of the edition's own list (`src/components/worlds/indexes.ts`). Never store them in content.
 
 ### Components (`src/components/worlds/`)
 
@@ -193,12 +193,12 @@ S-01 (a Built service), Chapter 01 (a Seen service) and D-01 (a deliverable) com
 | `LayerGrid`, `BuiltSteps`, `AsideIndex`, `TitleBlock` | Built | Services by layer (interfaces, logic, ground) with S indexes, numbered steps, the section index at the inline start, the drawing's title block in the closing |
 | `Iris`, `Letterbox` | Seen | The iris over the Seen still (or the Seen emblem when there is none), the letterbox bars around a frame |
 | `ChapterReel`, `ReelButtons` | Seen | A horizontal reel with scroll snap; the buttons show only when it overflows and follow the reading direction. A reel without links takes focus itself |
-| `Credits` | Seen | Steps or deliverables as film credits, centered |
-| `WorldClosing`, `ServiceFaq`, `DoorPanelWorld` | both | The closing band with the quote and WhatsApp buttons, the FAQ block, the small world on a home door panel |
+| `Credits` | Seen | Steps as film credits, centered |
+| `WorldClosing`, `DoorPanelWorld` | both | The closing band with the quote and WhatsApp buttons, the small world on a home door panel |
 
-**BuiltOverview**: a measured hero (ruler, sheet row, the door name, the measured rule, the motto, the quote button, the Built emblem), the system as layer rows, the steps, two work plates, then the closing with the title block. **BuiltService**: a sheet of the same drawing: hero with the sheet index and a crop plate, then overview, spec sheet, deliverables, steps, related work, FAQ, quote block, other services, each left out when empty. Never the Seen only fields.
+**BuiltOverview**: a measured hero (ruler, sheet row, the door name, the measured rule, the motto, the quote button, the Built emblem), the system as layer rows, the steps, two work plates, then the closing with the title block.
 
-**SeenOverview**: a dark letterboxed hero with the iris and the showreel in the dialog player, the chapters reel, now showing (the first film wide at 2.39/1), the steps as dark credits, then the closing. **SeenService**: a chapter: a dark letterboxed cover at 2.39/1 with the chapter index and the reel button, then overview, stills reel, credits, related films, steps as credits, FAQ, quote block, other chapters, each left out when empty. The hero, the stills and the steps are pinned dark; text sits only on the scrim.
+**SeenOverview**: a dark letterboxed hero with the iris and the showreel in the dialog player, the chapters reel, now showing (the first film wide at 2.39/1), the steps as dark credits, then the closing. The hero and the steps are pinned dark; text sits only on the scrim. The service pages are not part of the worlds; see `SharedServicePage` under Content.
 
 ### Motion
 
@@ -406,7 +406,14 @@ Links: an internal path (starts with `/`) uses `next/link`; anything else a plai
 
 **FacetDivider** (server). The rule that steps up over a small facet; decoration, hidden from screen readers.
 
-**BuiltOverview, SeenOverview, BuiltService, SeenService** (server, `src/components/worlds/`). The door pages and the service pages are two worlds, not one template; see The worlds below.
+**BuiltOverview, SeenOverview** (server, `src/components/worlds/`). The two door pages are two worlds, not one template; see The worlds.
+
+**SharedServicePage** (server, `src/components/services/shared-service/`, [spec 0023.9](docs/specs/0023-main-service-pages/0009-shared-service.md)). Every service without a page of its own, on both sides, from the dashboard alone. In order:
+
+- **The object in the making**: the service's own piece from the Art system, large, beside its title. Under it stands a track with one part for each stage of the work, three to eight. Pulling the handle, pressing a stage or the play button builds the piece from its empty base to the finished thing, and the list says the same in words. Built has a brass rail with enamel cells and a knurled wheel; Seen has a dark room in both themes, a row of coloured glass that lights up, and a brass runner. On a phone the piece stays under the header while the stages pass. A piece without a film (`films.ts`) shows finished, over a plain line and the same list.
+- **What the client receives, the comparison, the details, the video and stills, related work, questions**: each only when the dashboard has it.
+- **The request**: the points that affect the cost are lines to write on and the things we need are boxes to tick, on a full amber ground (coral for Seen). The answers land on a sheet of paper, and the same words go out by WhatsApp or email from the visitor's own app. Without JavaScript the points stand as a list.
+- **Other services** of the same side.
 
 **WebDevelopmentPage** (server, `src/components/services/web-development/`, [spec 0023.1](docs/specs/0023-main-service-pages/0001-web-development.md)). The first main service page: the shared service page gives way to one built around the thing it sells. How to build the next one is in [src/components/services/AGENTS.md](src/components/services/AGENTS.md). In order:
 

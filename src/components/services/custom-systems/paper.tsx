@@ -3,9 +3,10 @@ import Link from "next/link";
 import { VisuallyHidden } from "@/components/ui/visually-hidden";
 import type { Locale } from "@/lib/i18n/editions";
 
+import { requestLinks, type Ways } from "../shared/request-links";
 import type { Machine } from "./machine-state";
 import { Iso } from "./parts";
-import { messageOf, paperLines, requestLinks, type Ways } from "./request";
+import { messageOf, paperLines } from "./request";
 import type { MachineWords } from "./words";
 
 /** Where the sheet can go, from the published site settings. */

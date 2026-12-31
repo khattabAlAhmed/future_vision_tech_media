@@ -8,10 +8,6 @@ import { builtLayers, type BuiltLayer } from "@/lib/brand/glyph-names";
 export const twoDigits = (position: number): string =>
   String(position).padStart(2, "0");
 
-export const isBuiltLayer = (value: unknown): value is BuiltLayer =>
-  typeof value === "string" &&
-  (builtLayers as readonly string[]).includes(value);
-
 export interface Indexed<T> {
   item: T;
   /** "S-01", counted across the layers in layer order. */
@@ -46,27 +42,6 @@ export function builtSystem<T extends { layer?: string | null }>(
       },
     ];
   });
-}
-
-/** The "S-0n" of one service among its door's services, or null. */
-export function builtIndexOf<T extends { slug: string; layer?: string | null }>(
-  services: readonly T[],
-  slug: string,
-): string | null {
-  for (const row of builtSystem(services)) {
-    const found = row.services.find((entry) => entry.item.slug === slug);
-    if (found) return found.index;
-  }
-  return null;
-}
-
-/** The two digit chapter number of a Seen service (edition order), or null. */
-export function chapterOf<T extends { slug: string }>(
-  services: readonly T[],
-  slug: string,
-): string | null {
-  const position = services.findIndex((service) => service.slug === slug);
-  return position === -1 ? null : twoDigits(position + 1);
 }
 
 /**

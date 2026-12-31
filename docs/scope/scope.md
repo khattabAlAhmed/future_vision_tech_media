@@ -232,7 +232,7 @@ The thinnest real thread through the whole stack: one service, entered in the da
 spec [0008](../specs/0008-service-page/index.md) · code in `src/app/(site)/[edition]/(pages)/services/[slug]/`, `src/components/service/`, `src/components/content/rich-text.tsx`, `src/lib/contact.ts`, `src/lib/static-params.ts`, `e2e/service-page.spec.ts`
 
 ### 39. Main service pages · in-progress
-The eight main services each get a page of their own, built around a small working example the visitor can use, instead of the shared service page. The other eight services, and any added later, keep the shared page. The address of a service never changes.
+The eight main services each get a page of their own, built around a small working example the visitor can use, instead of the shared service page. The other eight services, and any added later, share one page that fills itself from the dashboard. The address of a service never changes.
 **Done when:** each main service has its page in all four versions of the site, in both themes, on a phone and a computer; every word can be read without JavaScript and comes from the dashboard or a typed words file; the answer to "what is this service" is the first thing on the page; an editor chooses the page from the dashboard; no page promises a ranking, a place in an AI answer, a price or a figure that is not real; and you have looked through each page and approved it. Checked without Playwright.
 - [x] Design it (spec): `/architect main service pages`, umbrella spec [0023](../specs/0023-main-service-pages/index.md) with its first page [0023.1 Web development](../specs/0023-main-service-pages/0001-web-development.md); the prototype and its "Why us" section approved by the owner (2026-12-25)
 - [ ] Build it: `/develop main service pages`
@@ -241,7 +241,8 @@ The eight main services each get a page of their own, built around a small worki
   - [x] AI agents ([0023.4](../specs/0023-main-service-pages/0004-ai-agents.md)) and custom systems ([0023.5](../specs/0023-main-service-pages/0005-custom-systems.md)); both prototypes approved by the owner (2026-12-26)
   - [x] Brand identity ([0023.6](../specs/0023-main-service-pages/0006-brand-identity.md)) and video production ([0023.7](../specs/0023-main-service-pages/0007-video-production.md)); both prototypes approved by the owner (2026-12-27)
   - [x] Social media ([0023.8](../specs/0023-main-service-pages/0008-social-media.md)); prototype approved by the owner (2026-12-28)
-  - [ ] The stronger shared page for the other services
+  - [x] The stronger shared page ([0023.9](../specs/0023-main-service-pages/0009-shared-service.md)) for the other eight services and any added later; prototype approved by the owner (2026-12-31)
+  - [ ] Its films for the other six services: integrations, technical SEO, hosting, support, paid ads and content writing
 - [ ] Verify it: `/check verify main service pages`
 - [ ] Test it: `/test main service pages`
 spec [0023](../specs/0023-main-service-pages/index.md) · code in `src/components/services/`, `src/lib/services/`

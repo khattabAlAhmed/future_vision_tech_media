@@ -145,8 +145,8 @@ export const serviceSlugsQuery = defineQuery(`*[
 
 // Params: $locale, $market, $includeHidden, $slug. One service page (spec
 // 0008): null when the slug has no service, it is hidden, or its market does
-// not fit the edition. `page` names its main page, and the lists from `steps`
-// to `kinds` hold what that page shows (spec 0023). `bothLanguages` ignores
+// not fit the edition. `page` names its main page, if it has one (spec
+// 0023); `kinds` is for that of web development alone. `bothLanguages` ignores
 // $locale on purpose: a main page may show its Arabic and English side by side.
 // Tags: service, siteSettings.
 export const servicePageQuery = defineQuery(`*[
@@ -505,16 +505,14 @@ export const seoRoutesQuery = defineQuery(`{
   }
 }`);
 
-// Params: $locale. What llms.txt adds under a service that has a main page
+// Params: $locale. What llms.txt adds under a service
 // (spec 0023, AC-6): what the client receives and what affects the cost. Its
 // own query, so the sitemap never reads these words.
 // Tags: service.
 export const llmsServicesQuery = defineQuery(`*[
-  _type == "service" && visible == true && defined(slug.current) && defined(page)
+  _type == "service" && visible == true && defined(slug.current)
 ]{
   "slug": slug.current,
-  side,
-  page,
   "receives": deliverables[]{
     "text": select($locale == "ar" => title.ar, title.en)
   }.text,

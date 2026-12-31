@@ -1,13 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  builtIndexOf,
-  builtSystem,
-  chapterOf,
-  otherServices,
-  stepColumns,
-  twoDigits,
-} from "./indexes";
+import { builtSystem, otherServices, stepColumns, twoDigits } from "./indexes";
 
 const s = (slug: string, layer: string | null) => ({ slug, layer });
 
@@ -38,18 +31,10 @@ describe("builtSystem", () => {
       "interfaces",
     ]);
   });
-
-  it("finds one service's index, or null", () => {
-    const list = [s("hosting", "ground"), s("web", "interfaces")];
-    expect(builtIndexOf(list, "hosting")).toBe("S-02");
-    expect(builtIndexOf(list, "missing")).toBeNull();
-  });
 });
 
-describe("chapters, others and steps", () => {
-  it("numbers chapters by edition order", () => {
-    expect(chapterOf([s("a", null), s("b", null)], "b")).toBe("02");
-    expect(chapterOf([], "b")).toBeNull();
+describe("numbers, others and steps", () => {
+  it("writes a number with two digits", () => {
     expect(twoDigits(9)).toBe("09");
   });
 

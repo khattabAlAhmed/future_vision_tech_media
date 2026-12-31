@@ -39,7 +39,7 @@ const mainPages: Readonly<Record<ServicePageName, MainPage>> = {
 };
 
 /**
- * The main page of a service, or null for the shared page of its side: an
+ * The main page of a service, or null for the shared page (spec 0023.9): an
  * empty or unknown name, or a page of the other side (AC-2). Pass published
  * values only.
  */

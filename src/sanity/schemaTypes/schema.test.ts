@@ -335,17 +335,24 @@ describe("work", () => {
 
 describe("service", () => {
   // covers: AC-17 (spec 0008)
-  it("needs a cover image", () => {
-    const [rule] = rulesOf(field(service, "coverImage")).customs;
-    expect(rule?.({ image: {} })).toBe("Image is required.");
-    expect(
-      rule?.({ image: { asset: { _ref: "image-a-2400x1350-jpg" } } }),
-    ).toBe(true);
+  it("may have no cover image, and warns when one is too narrow", () => {
+    const rules = rulesOf(field(service, "coverImage"));
+    const image = (width: number) => ({
+      image: { asset: { _ref: `image-a-${width}x1350-jpg` } },
+    });
+    expect(called(rules, "warning")).toBe(true);
+    expect(rules.customs).toHaveLength(1);
+    const [rule] = rules.customs;
+    expect(rule?.(undefined)).toBe(true);
+    expect(rule?.({ image: {} })).toBe(true);
+    expect(rule?.(image(2400))).toBe(true);
+    expect(rule?.(image(1200))).toMatch(/1200 pixels wide/);
   });
 });
 
-// Spec 0023, AC-2. `document` is what the Studio passes to every rule.
-describe("service with a main page", () => {
+// Spec 0023, AC-2, and 0023.9, AC-I2. `document` is what the Studio passes to
+// every rule.
+describe("the fields of a service page", () => {
   const shared = { side: "built" };
   const web = { side: "built", page: "web-development" };
   const moved = { side: "seen", page: "web-development" };
@@ -365,26 +372,28 @@ describe("service with a main page", () => {
   const problems = (name: string, value: unknown, document: object) =>
     errors(field(service, name), value, { document });
 
-  it("shows its own fields only when a page is picked", () => {
+  it("shows the steps, cost, needs and comparison for every service", () => {
     for (const name of ["steps", "costFactors", "needs", "comparison"]) {
-      expect(hidden(name, shared), name).toBe(true);
-      expect(hidden(name, web), name).toBe(false);
+      expect(field(service, name).hidden, name).toBeUndefined();
     }
+    expect(hidden("kinds", shared)).toBe(true);
     expect(hidden("kinds", web)).toBe(false);
     expect(hidden("kinds", { side: "built", page: "other" })).toBe(true);
   });
 
-  it("puts away the body, the cover and the spec sheet, and stops asking for them", () => {
+  it("puts away the body, the cover and the spec sheet, and never asks for them", () => {
     for (const name of ["body", "coverImage", "specs"]) {
       expect(hidden(name, shared), name).toBe(false);
       expect(hidden(name, web), name).toBe(true);
     }
-    expect(problems("body", undefined, shared)).toHaveLength(1);
-    expect(problems("body", undefined, web)).toEqual([]);
-    expect(problems("coverImage", undefined, shared)).toEqual([
-      "Image is required.",
-    ]);
-    expect(problems("coverImage", undefined, web)).toEqual([]);
+    for (const name of ["body", "coverImage", "specs"]) {
+      expect(problems(name, undefined, shared), name).toEqual([]);
+      expect(problems(name, undefined, web), name).toEqual([]);
+    }
+    // One language alone is a gap, but only where the editor can see it.
+    const half = { ar: block };
+    expect(problems("body", half, shared)).toHaveLength(1);
+    expect(problems("body", half, web)).toEqual([]);
   });
 
   it("offers the page choice only on a side that has pages", () => {
@@ -405,16 +414,23 @@ describe("service with a main page", () => {
   // Sanity checks hidden fields too, so an unseen error would block publishing.
   it("never blocks publishing with an error on a hidden field", () => {
     const half = { ar: "نص" };
-    for (const name of ["steps", "costFactors", "needs", "specs"]) {
-      const open = name === "specs" ? shared : web;
-      const closed = name === "specs" ? web : shared;
+    const targets = (name: string) => {
       const [item] = field(service, name).of ?? [];
-      const targets = item?.fields ?? [item!];
-      for (const target of targets) {
-        expect(errors(target, half, { document: open }), name).toEqual([
-          "English is required.",
-        ]);
-        expect(errors(target, half, { document: closed }), name).toEqual([]);
+      return item?.fields ?? [item!];
+    };
+    for (const target of targets("specs")) {
+      expect(errors(target, half, { document: shared })).toEqual([
+        "English is required.",
+      ]);
+      expect(errors(target, half, { document: web })).toEqual([]);
+    }
+    for (const name of ["steps", "costFactors", "needs"]) {
+      for (const target of targets(name)) {
+        for (const document of [shared, web]) {
+          expect(errors(target, half, { document }), name).toEqual([
+            "English is required.",
+          ]);
+        }
       }
     }
     expect(problems("kinds", times(1, {}), web)).toHaveLength(1);
@@ -423,8 +439,12 @@ describe("service with a main page", () => {
 
   it("keeps each list within its limit", () => {
     for (const name of ["steps", "costFactors", "needs"]) {
-      expect(problems(name, times(8, {}), web)).toEqual([]);
-      expect(problems(name, times(9, {}), web)).toEqual(["Use at most 8."]);
+      for (const document of [shared, web]) {
+        expect(problems(name, times(8, {}), document)).toEqual([]);
+        expect(problems(name, times(9, {}), document)).toEqual([
+          "Use at most 8.",
+        ]);
+      }
     }
     const [factor] = field(service, "costFactors").of ?? [];
     const long = { ar: "نص", en: "a".repeat(101) };
@@ -436,7 +456,10 @@ describe("service with a main page", () => {
   describe("comparison", () => {
     const comparison = field(service, "comparison");
     const check = (name: string, parent: Record<string, unknown>) =>
-      errors(field(comparison, name), parent[name], { document: web, parent });
+      errors(field(comparison, name), parent[name], {
+        document: shared,
+        parent,
+      });
 
     it("may be left empty", () => {
       for (const name of ["intro", "other", "ours", "rows"]) {
@@ -485,15 +508,26 @@ describe("service with a main page", () => {
   });
 
   // The local content follows the same rules as an editor.
-  it("accepts the showcase web development service as it is", () => {
-    const document = readFileSync("seed/showcase.ndjson", "utf8")
+  it("accepts the showcase content of web development and the shared page", () => {
+    const documents = readFileSync("seed/showcase.ndjson", "utf8")
       .split("\n")
       .filter((row) => row.trim() !== "")
       .map((row) => JSON.parse(row) as Record<string, unknown>)
-      .find((doc) => doc._id === "showcase-service-web-development")!;
+      .filter(
+        ({ _type, page }) =>
+          _type === "service" && (!page || page === "web-development"),
+      );
+    // Web development, and the eight on the shared page (spec 0023.9, AC-I3).
+    expect(documents).toHaveLength(9);
+    for (const document of documents) accept(document);
+  });
+
+  const accept = (document: Record<string, unknown>) => {
     const own = [
-      ...["page", "summary", "deliverables", "steps", "costFactors"],
-      ...["needs", "comparison", "kinds"],
+      ...["title", "summary", "deliverables", "steps", "costFactors"],
+      ...["needs", "comparison"],
+      ...(document.page ? ["page"] : []),
+      ...(document.page === "web-development" ? ["kinds"] : []),
     ];
     const walk = (
       target: Field,
@@ -511,10 +545,14 @@ describe("service with a main page", () => {
       ),
     ];
     for (const name of own) {
-      expect(document[name], name).toBeDefined();
-      expect(walk(field(service, name), document[name], document)).toEqual([]);
+      const where = `${String(document._id)} ${name}`;
+      expect(document[name], where).toBeDefined();
+      expect(
+        walk(field(service, name), document[name], document),
+        where,
+      ).toEqual([]);
     }
-  });
+  };
 });
 
 describe("testimonial", () => {

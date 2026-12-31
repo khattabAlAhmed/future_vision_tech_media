@@ -1,0 +1,748 @@
+/*
+ * The first screen of the shared service page (spec 0023.9): the words, the
+ * object being made, the track and the stages of the work. stage-engine.ts
+ * writes --p, where the handle stands from 0 to 1, and --f, which picture of
+ * the turning wheel shows. It changes at 760 and 900 pixels too.
+ */
+@layer components {
+  .sv-page {
+    /* The lit number, and the ring round what the keyboard reached. */
+    --sv-mark: var(--color-amber-400);
+
+    container-type: inline-size;
+  }
+
+  :root[data-theme="light"] .sv-page {
+    --sv-mark: var(--ink);
+  }
+
+  .sv-stage {
+    /* The stage stands on the edges of the header, its ground goes past them. */
+    --edge: max(
+      var(--spacing-gutter),
+      (100cqw - var(--container-site)) / 2 + var(--spacing-gutter)
+    );
+    /* The height of the picture at most, and how far in it stands. */
+    --big: 47cqw;
+    --in: 0px;
+
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template: minmax(400px, 1fr) auto auto auto / 100%;
+    min-block-size: clamp(700px, 100svh - var(--header-h), 1060px);
+    padding-inline: var(--edge);
+    padding-block-end: 1.6rem;
+    overflow: clip;
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  /* A dark room in both themes, with the object nearer the middle. */
+  .sv-page[data-door="seen"] .sv-stage {
+    --sv-mark: var(--color-coral-400);
+    --big: 52cqw;
+    --in: 5cqw;
+  }
+
+  /* The header's scrim would lie over the dark room as a light haze. */
+  body:has(> main > .web-page > .sv-stage[data-tone="dark"])
+    .site-header-bar::before {
+    opacity: 0;
+  }
+
+  /* A piece without a film may be as wide as its picture: it keeps the edge. */
+  .sv-page[data-door="seen"] .sv-stage:not([data-moves]) {
+    --big: 47cqw;
+    --in: 0px;
+  }
+
+  .sv-stage :is(h1, h2, h3) {
+    font-family: var(--font-display-stack);
+  }
+
+  /* ------------------------------------------------------------- the words */
+
+  .sv-words {
+    z-index: 2;
+    grid-area: 1 / 1;
+    align-self: center;
+    justify-self: start;
+    inline-size: min(38cqw, 40rem);
+    padding-block: 1.25rem;
+    pointer-events: none;
+  }
+
+  .sv-words > * {
+    pointer-events: auto;
+  }
+
+  [data-door="seen"] .sv-words {
+    align-self: end;
+    inline-size: min(36cqw, 40rem);
+    padding-block-end: 2.2rem;
+  }
+
+  .sv-path {
+    inline-size: fit-content;
+    color: var(--web-soft);
+    font-size: 0.9375rem;
+  }
+
+  .sv-path ol {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.6rem;
+  }
+
+  .sv-path li + li::before {
+    content: "/";
+    margin-inline-end: 0.6rem;
+    color: var(--sv-mark);
+  }
+
+  .sv-path a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    /* A short word is still wide enough for a finger. */
+    padding-inline: 0.5rem;
+    margin-inline: -0.5rem;
+    text-underline-offset: 0.25em;
+  }
+
+  .sv-path a:hover {
+    text-decoration: underline;
+  }
+
+  .sv-stage h1 {
+    margin-block-end: 1.5rem;
+    font-size: clamp(2.5rem, 4.35vw, 4.7rem);
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  [dir="ltr"] .sv-stage h1 {
+    margin-block-end: 0.9rem;
+    font-size: clamp(2.5rem, 4.5vw, 5rem);
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+  }
+
+  .sv-stage h1[data-long],
+  [dir="ltr"] .sv-stage h1[data-long] {
+    font-size: clamp(2rem, 3.2vw, 3.4rem);
+    line-height: 1.22;
+  }
+
+  .sv-lead {
+    max-inline-size: 32em;
+    margin-block-end: 1.4rem;
+    font-size: clamp(1.0625rem, 1.12vw, 1.3rem);
+    line-height: 1.75;
+    text-wrap: pretty;
+  }
+
+  /* ------------------------------------------------------------ the object */
+
+  .sv-rig {
+    display: contents;
+  }
+
+  .sv-film {
+    position: relative;
+    grid-area: 1 / 1;
+    margin-inline: calc(var(--edge) * -1);
+    container-type: size;
+    touch-action: pan-y;
+  }
+
+  [data-moves] .sv-film {
+    cursor: grab;
+  }
+
+  .sv-stage[data-held],
+  .sv-stage[data-held] * {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  /*
+   * The object fills the height, not its picture: the picture's ground is the
+   * page's own colour, so it runs on under the words. A drawing has no reading
+   * direction, so the sides here are the real ones.
+   */
+  .sv-shot {
+    --tall: min((100cqh - 26px) / var(--bh), var(--big));
+
+    position: absolute;
+    aspect-ratio: 4 / 3;
+    block-size: var(--tall);
+    bottom: calc(8px - (1 - var(--by) - var(--bh)) * var(--tall));
+  }
+
+  [dir="ltr"] .sv-shot {
+    right: calc(
+      var(--edge) + var(--in) - (1 - var(--bx) - var(--bw)) * var(--tall) * 4 /
+        3
+    );
+  }
+
+  [dir="rtl"] .sv-shot {
+    left: calc(var(--edge) + var(--in) - var(--bx) * var(--tall) * 4 / 3);
+  }
+
+  .sv-shot > *,
+  .sv-shot > picture > img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 100%;
+    user-select: none;
+  }
+
+  /* Shown at once, with no entrance of its own. */
+  .sv-stage .sv-shot .rendered-art[data-art-state] {
+    position: absolute;
+    opacity: 1;
+  }
+
+  .sv-shot > .sv-photo {
+    inset: 2%;
+    inline-size: 96%;
+    block-size: 96%;
+  }
+
+  .sv-photo img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  /* The film shows over the finished picture, which takes its place at rest. */
+  .sv-canvas {
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .sv-canvas[data-on] {
+    opacity: 1;
+    transition: none;
+  }
+
+  /* ----------------------------------------------- the name and the button */
+
+  .sv-bar {
+    z-index: 2;
+    grid-row: 2;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem 1.5rem;
+    min-block-size: 46px;
+  }
+
+  .sv-bar h2 {
+    font-size: clamp(1.25rem, 1.75vw, 1.6rem);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .sv-hint {
+    color: var(--web-soft);
+  }
+
+  .sv-play {
+    --web-cut: 10px;
+
+    min-inline-size: 9.5rem;
+    min-block-size: 44px;
+    padding: 0.6rem 1.35rem;
+    margin-inline-start: auto;
+    background: var(--ink);
+    color: var(--surface);
+    font-family: var(--font-display-stack);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.3;
+    cursor: pointer;
+  }
+
+  .sv-play:hover,
+  .sv-play[data-on] {
+    background: var(--accent);
+    color: var(--color-ink-950);
+  }
+
+  /* The cut would cut a ring outside the button. */
+  .sv-play:focus-visible {
+    outline: 3px solid var(--surface);
+    outline-offset: -5px;
+  }
+
+  .sv-play:is(:hover, [data-on]):focus-visible {
+    outline-color: var(--color-ink-950);
+  }
+
+  /* ------------------------------------------------------------- the track */
+
+  /*
+   * Its pictures are drawn by scripts/art/stage-parts.mjs: brass, enamel and
+   * glass, all under one window at the upper left.
+   */
+  .sv-track {
+    --p: 1;
+
+    position: relative;
+    z-index: 2;
+    grid-row: 3;
+    block-size: 62px;
+    cursor: pointer;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .sv-track input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .sv-made,
+  .sv-made i {
+    position: absolute;
+  }
+
+  .sv-made {
+    inset: 0;
+  }
+
+  .sv-rail {
+    inset-block-start: 10px;
+    inset-inline: -14px;
+    block-size: 44px;
+    border: solid transparent;
+    border-width: 0 24px;
+    border-image: url("/art/stages/parts/rail.webp") 0 48 fill / 0 24px stretch;
+  }
+
+  .sv-cell,
+  .sv-glass {
+    inset-inline-start: calc(100% * var(--k) / var(--n));
+    inline-size: calc(100% / var(--n));
+    border: solid transparent;
+  }
+
+  .sv-cell {
+    inset-block-start: 23px;
+    inline-size: calc(100% / var(--n) - 2px);
+    block-size: 16px;
+    margin-inline-start: 1px;
+    border-width: 0 12px;
+    border-image: url("/art/stages/parts/cell-off.webp") 0 24 fill / 0 12px
+      stretch;
+  }
+
+  .sv-cell .sv-lit {
+    inset: 0 -12px;
+    border: solid transparent;
+    border-width: 0 12px;
+    border-image: url("/art/stages/parts/cell-on.webp") 0 24 fill / 0 12px
+      stretch;
+  }
+
+  .sv-pin {
+    inset-block-start: -3px;
+    inset-inline-start: calc(50% - 11px);
+    inline-size: 22px;
+    block-size: 22px;
+    background: url("/art/stages/parts/pin.webp") 0 0 / 100% 100%;
+  }
+
+  /* As wide as the track, so a share of its own width is a place on it. */
+  .sv-made .sv-carry {
+    inset: 0;
+    pointer-events: none;
+    transform: translateX(calc(100% * var(--p) * var(--motion-dir)));
+  }
+
+  .sv-grip {
+    inset-block-start: -15px;
+    inset-inline-start: -46px;
+    inline-size: 92px;
+    block-size: 92px;
+    background: url("/art/stages/parts/knob.webp") calc(var(--f, 0) * 20%) 0 /
+      600% 100%;
+    transition: scale 0.15s;
+  }
+
+  [data-held] .sv-grip {
+    scale: 1.06;
+  }
+
+  .sv-track:has(:focus-visible):not([data-hand]) .sv-grip::after {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    border: 3px solid var(--sv-mark);
+    border-radius: 50%;
+  }
+
+  /* Seen: a row of glass that lights up, and a brass runner over it. */
+  [data-door="seen"] .sv-track {
+    block-size: 66px;
+    margin-block-start: 0.6rem;
+  }
+
+  .sv-glass {
+    inset-block-start: 3px;
+    block-size: 60px;
+    border-width: 0 14px;
+    border-image: url("/art/stages/parts/glass-off.webp") 0 28 fill / 0 14px
+      stretch;
+  }
+
+  .sv-glass .sv-lit {
+    inset: 0 -14px;
+    border: solid transparent;
+    border-width: 0 14px;
+    border-image: var(--pane) 0 28 fill / 0 14px stretch;
+  }
+
+  /* The light it throws on the floor. */
+  .sv-glass .sv-lit::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 24px -34px -46px;
+    background: radial-gradient(closest-side, var(--light), transparent);
+  }
+
+  .sv-lit[data-glass="coral"] {
+    --pane: url("/art/stages/parts/glass-coral.webp");
+    --light: rgb(255 106 69 / 0.42);
+  }
+
+  .sv-lit[data-glass="amber"] {
+    --pane: url("/art/stages/parts/glass-amber.webp");
+    --light: rgb(255 171 61 / 0.36);
+  }
+
+  .sv-lit[data-glass="turquoise"] {
+    --pane: url("/art/stages/parts/glass-turq.webp");
+    --light: rgb(79 208 220 / 0.36);
+  }
+
+  .sv-lit[data-glass="teal"] {
+    --pane: url("/art/stages/parts/glass-teal.webp");
+    --light: rgb(47 154 144 / 0.42);
+  }
+
+  [data-door="seen"] .sv-grip {
+    inset-block-start: -8px;
+    inset-inline-start: -22px;
+    inline-size: 44px;
+    block-size: 76px;
+    background: url("/art/stages/parts/runner.webp") 0 0 / 100% 100%;
+  }
+
+  [data-door="seen"]
+    .sv-track:has(:focus-visible):not([data-hand])
+    .sv-grip::after {
+    inset: 0 5px 8px;
+    border-radius: 8px;
+  }
+
+  /* ------------------------------------------------------------ the stages */
+
+  .sv-list {
+    z-index: 2;
+    grid-row: 4;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    padding-block-start: 0.55rem;
+  }
+
+  .sv-list li {
+    position: relative;
+    display: grid;
+    grid-template: "number name" auto "text text" 1fr / auto 1fr;
+    column-gap: 0.7rem;
+    align-items: baseline;
+    padding-inline-end: clamp(0.8rem, 1.7vw, 1.75rem);
+    color: var(--web-soft);
+    transition: color 0.2s;
+  }
+
+  .sv-list b {
+    grid-area: number;
+    font-family: var(--font-display-stack);
+    font-size: clamp(1.6rem, 2.2vw, 2.1rem);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .sv-list h3 {
+    grid-area: name;
+    font-size: clamp(1rem, 1.25vw, 1.1875rem);
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .sv-list p {
+    grid-area: text;
+    margin-block-start: 0.25rem;
+    font-size: clamp(0.9375rem, 0.92vw, 1.1rem);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .sv-list button {
+    display: block;
+    inline-size: 100%;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  /* The whole stage is the button. */
+  .sv-list button::after {
+    content: "";
+    position: absolute;
+    inset: -0.4rem 0;
+  }
+
+  .sv-list button:focus-visible {
+    outline: 0;
+  }
+
+  .sv-list li:has(:focus-visible) {
+    outline: 3px solid var(--sv-mark);
+    outline-offset: -1px;
+  }
+
+  .sv-list li[aria-current],
+  .sv-list li:has(button):hover {
+    color: var(--ink);
+  }
+
+  .sv-list [aria-current] b {
+    color: var(--sv-mark);
+  }
+
+  /* Without a film, or without code, the stages stand on a plain line. */
+  .sv-stage:not([data-moves]) .sv-list,
+  html:not([data-motion]) .sv-list {
+    padding-block-start: 1rem;
+    margin-block-start: 0.4rem;
+    border-block-start: 2px solid var(--ink);
+  }
+
+  .sv-stage:not([data-moves]) .sv-list :is(b, h3),
+  html:not([data-motion]) .sv-list :is(b, h3) {
+    color: var(--ink);
+  }
+
+  /* No stage is the chosen one when nothing can be chosen. */
+  html:not([data-motion]) .sv-list li {
+    color: var(--web-soft);
+  }
+
+  html:not([data-motion])
+    :is(.sv-track, .sv-play, .sv-hint, .sv-canvas, .sv-live) {
+    display: none;
+  }
+
+  html[data-motion="still"] .sv-stage * {
+    transition: none;
+  }
+
+  /* More than six stages stand in two rows until the window is very wide. */
+  @media (901px <= width < 1700px) {
+    [data-many] .sv-list {
+      grid-template-columns: repeat(var(--half), minmax(0, 1fr));
+      row-gap: 1.3rem;
+    }
+  }
+
+  @media (width < 1200px) {
+    .sv-stage {
+      --big: 45cqw;
+    }
+  }
+
+  @media (width <= 1024px) {
+    .sv-words {
+      inline-size: 44cqw;
+    }
+
+    .sv-page[data-door="seen"] .sv-stage {
+      --big: 47cqw;
+      --in: 0px;
+    }
+
+    .sv-hint {
+      font-size: 0.9375rem;
+    }
+
+    .sv-list li {
+      padding-inline-end: 0.9rem;
+    }
+  }
+
+  /* The object stays under the header while the stages pass below it. */
+  @media (width <= 900px) {
+    .sv-stage {
+      display: block;
+      min-block-size: 0;
+      padding: 0;
+    }
+
+    .sv-words,
+    [data-door="seen"] .sv-words {
+      position: relative;
+      /* Over the cover of the object's gap, which reaches up to the button. */
+      z-index: 6;
+      justify-self: stretch;
+      inline-size: auto;
+      padding: 1.4rem var(--spacing-gutter) 1.6rem;
+    }
+
+    .sv-rig {
+      position: sticky;
+      z-index: 5;
+      top: var(--header-h);
+      display: block;
+      padding-block-end: 4px;
+      border-block-end: 1px solid var(--web-line);
+      background: var(--surface);
+      /* The light of the glass stops here; the cover above it does not. */
+      clip-path: inset(calc(var(--header-h) * -1) 0 0);
+    }
+
+    /* The site's header leaves a gap over it, where the stages would show. */
+    .sv-rig::before {
+      content: "";
+      position: absolute;
+      inset: calc(var(--header-h) * -1) 0 100%;
+      background: inherit;
+    }
+
+    .sv-bar {
+      position: absolute;
+      inset: 0.35rem 0 auto;
+      padding-inline: var(--spacing-gutter);
+    }
+
+    .sv-bar h2 {
+      max-inline-size: 48%;
+    }
+
+    .sv-hint {
+      display: none;
+    }
+
+    .sv-play {
+      min-inline-size: 0;
+      padding-inline: 1rem;
+    }
+
+    .sv-film {
+      --wide: min(108cqw, 58svh);
+
+      block-size: calc(var(--bh) * var(--wide) * 0.75 + 48px);
+      margin: 0;
+      overflow: clip;
+      container-type: normal;
+    }
+
+    .sv-stage .sv-shot {
+      --tall: calc(var(--wide) * 0.75);
+
+      right: auto;
+      bottom: calc(4px - (1 - var(--by) - var(--bh)) * var(--tall));
+      left: calc(50cqw - (var(--bx) + var(--bw) / 2) * var(--wide));
+    }
+
+    .sv-track {
+      margin-inline: calc(var(--spacing-gutter) + 10px);
+    }
+
+    .sv-glass .sv-lit::after {
+      inset: 26px -16px -30px;
+    }
+
+    .sv-list {
+      display: block;
+      padding: 0 var(--spacing-gutter) 1.5rem;
+    }
+
+    .sv-list li {
+      align-content: start;
+      min-block-size: 9.5rem;
+      padding-block: 1.35rem;
+    }
+
+    .sv-list li + li {
+      border-block-start: 1px solid var(--web-line);
+    }
+
+    .sv-list b {
+      font-size: 2.1rem;
+    }
+
+    .sv-list h3 {
+      font-size: 1.25rem;
+    }
+
+    .sv-list p {
+      font-size: 1.0625rem;
+    }
+
+    .sv-list button {
+      /* One reached with the keyboard comes out from under the object. */
+      scroll-margin-block-start: 26rem;
+    }
+
+    .sv-list button::after {
+      inset: 0;
+    }
+
+    .sv-stage:not([data-moves]) .sv-rig,
+    html:not([data-motion]) .sv-rig {
+      position: static;
+      border: 0;
+    }
+
+    .sv-stage:not([data-moves]) .sv-bar,
+    html:not([data-motion]) .sv-bar {
+      position: static;
+    }
+
+    .sv-stage:not([data-moves]) .sv-list,
+    html:not([data-motion]) .sv-list {
+      padding: 0 0 1rem;
+      margin-inline: var(--spacing-gutter);
+    }
+  }
+
+  @media (width <= 760px) {
+    .sv-stage h1,
+    [dir="ltr"] .sv-stage h1 {
+      font-size: clamp(2.35rem, 11vw, 3.2rem);
+    }
+
+    .sv-stage h1[data-long],
+    [dir="ltr"] .sv-stage h1[data-long] {
+      font-size: clamp(2rem, 8.6vw, 2.6rem);
+    }
+  }
+}

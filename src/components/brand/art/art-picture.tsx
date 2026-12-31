@@ -22,6 +22,7 @@ export function ArtPicture({
   sizes,
   label,
   className,
+  lcp = false,
   children,
 }: {
   /** The piece's name, for the CSS and the trigger. */
@@ -32,6 +33,8 @@ export function ArtPicture({
   /** Accessible name, only when the art says what the text does not. */
   label?: string;
   className?: string;
+  /** The largest thing of the first screen: the browser asks for it first. */
+  lcp?: boolean;
   /** Laid over the picture: an emblem's moving light. */
   children?: ReactNode;
 }) {
@@ -58,6 +61,7 @@ export function ArtPicture({
             height={height}
             alt={label ?? ""}
             loading="lazy"
+            fetchPriority={lcp ? "high" : undefined}
             decoding="async"
           />
         </picture>

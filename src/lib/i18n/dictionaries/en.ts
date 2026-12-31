@@ -358,20 +358,10 @@ export const en = {
           basedIn: "Based in",
           scale: "Scale",
         },
-        serviceSheet: (index, layer) => `Sheet ${index} · ${layer}`,
-        sections: {
-          overview: "Overview",
-          specs: "Spec sheet",
-          deliverables: "Deliverables",
-          relatedWork: "Related work",
-          faq: "Common questions",
-          other: "Other services",
-        },
       },
       seen: {
         reel: "Reel 02 · Seen",
         playShowreel: "Play the showreel",
-        playReel: "Play the reel",
         chapters: {
           heading: "Chapters",
           lead: "Every media service, one chapter at a time.",
@@ -384,14 +374,6 @@ export const en = {
         closing: {
           heading: "Have something to be seen?",
           text: "Tell us who it is for, and we will reply with a quote made for your project.",
-        },
-        sections: {
-          overview: "Overview",
-          stills: "Stills",
-          credits: "Credits",
-          relatedFilms: "Related films",
-          faq: "Common questions",
-          other: "Other chapters",
         },
       },
     },

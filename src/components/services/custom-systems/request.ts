@@ -1,4 +1,3 @@
-import { mailtoHref, whatsappHref } from "@/lib/contact";
 import type { Locale } from "@/lib/i18n/editions";
 
 import { partNames, type FieldName, type PartName } from "./machine-state";
@@ -42,32 +41,3 @@ export const messageOf = (
     title,
     ...lines.map(({ name, values }) => `${name}: ${listed(values, locale)}`),
   ].join("\n");
-
-/** Site settings may hold both ways, one or none. */
-export interface Ways {
-  whatsapp: string | null;
-  email: string | null;
-}
-
-/** The addresses that open the visitor's app with the message in it. */
-export function requestLinks(
-  { whatsapp, email }: Ways,
-  title: string,
-  message: string,
-): { way: keyof Ways; href: string }[] {
-  // Mail wants both signs at the end of a line (RFC 6068).
-  const body = encodeURIComponent(message.replaceAll("\n", "\r\n"));
-  return [
-    ...(whatsapp
-      ? [{ way: "whatsapp" as const, href: whatsappHref(whatsapp, message) }]
-      : []),
-    ...(email
-      ? [
-          {
-            way: "email" as const,
-            href: `${mailtoHref(email, title)}&body=${body}`,
-          },
-        ]
-      : []),
-  ];
-}

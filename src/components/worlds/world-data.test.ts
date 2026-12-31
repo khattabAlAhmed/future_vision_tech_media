@@ -141,7 +141,7 @@ describe("toWorldServicePage", () => {
     });
   });
 
-  it("uses the service's own steps on a main page, else the side's", () => {
+  it("uses the service's own steps, else the side's", () => {
     const steps = [
       step("one", "Own step", "Of this service."),
       step("half", "No text", " "),
@@ -151,8 +151,8 @@ describe("toWorldServicePage", () => {
     expect(keys({ steps })).toEqual(["one"]);
     expect(keys({ steps: [step("half", "No text", null)] })).toEqual(["door"]);
     expect(keys({ steps: [] })).toEqual(["door"]);
-    // Steps left in the document after the page was cleared.
-    expect(keys({ steps, page: null })).toEqual(["door"]);
+    // The shared page shows them too (spec 0023.9).
+    expect(keys({ steps, page: null })).toEqual(["one"]);
   });
 
   it("drops blank lines and half filled comparison rows", () => {

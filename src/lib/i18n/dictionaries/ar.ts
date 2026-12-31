@@ -365,20 +365,10 @@ export const ar = {
           basedIn: "المقر",
           scale: "المقياس",
         },
-        serviceSheet: (index, layer) => `اللوحة ${index} · ${layer}`,
-        sections: {
-          overview: "نظرة عامة",
-          specs: "المواصفات",
-          deliverables: "ما تستلمه",
-          relatedWork: "أعمال مرتبطة",
-          faq: "أسئلة شائعة",
-          other: "خدمات أخرى",
-        },
       },
       seen: {
         reel: "البكرة 02 · ما يُرى",
         playShowreel: "شغّل العرض",
-        playReel: "شغّل البكرة",
         chapters: {
           heading: "الفصول",
           lead: "كل خدمة إعلامية، فصلًا بعد فصل.",
@@ -391,14 +381,6 @@ export const ar = {
         closing: {
           heading: "عندك شيء تريد أن يُرى؟",
           text: "أخبرنا لمن هو، وسنرد عليك بعرض سعر مصمم لمشروعك.",
-        },
-        sections: {
-          overview: "نظرة عامة",
-          stills: "لقطات",
-          credits: "الشارة",
-          relatedFilms: "أفلام مرتبطة",
-          faq: "أسئلة شائعة",
-          other: "فصول أخرى",
         },
       },
     },

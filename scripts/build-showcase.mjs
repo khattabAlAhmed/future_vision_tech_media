@@ -2,7 +2,7 @@
 // work with the offline content server. Services, door intros and the message
 // come from prd.md. It holds no clients, testimonials, work or numbers, since
 // those must be real (the honesty rules), and its contact details are
-// placeholders. The main service pages use the words of their approved
+// placeholders. The service pages use the words of their approved
 // prototypes (spec 0023). The test seed (seed/seed.ndjson) stays as it is.
 //
 //   node scripts/build-showcase.mjs
@@ -13,10 +13,18 @@ import { fileURLToPath } from "node:url";
 
 import aiAgents from "./showcase/ai-agents.mjs";
 import brandIdentity from "./showcase/brand-identity.mjs";
+import contentWriting from "./showcase/content-writing.mjs";
 import customSystems from "./showcase/custom-systems.mjs";
+import hostingAndDomains from "./showcase/hosting-and-domains.mjs";
+import integrations from "./showcase/integrations.mjs";
 import mobileApps from "./showcase/mobile-apps.mjs";
+import motionGraphics from "./showcase/motion-graphics.mjs";
 import onlineStores from "./showcase/online-stores.mjs";
+import paidAds from "./showcase/paid-ads.mjs";
 import socialMedia from "./showcase/social-media.mjs";
+import supportAndMaintenance from "./showcase/support-and-maintenance.mjs";
+import technicalSeo from "./showcase/technical-seo.mjs";
+import uiUxDesign from "./showcase/ui-ux-design.mjs";
 import videoProduction from "./showcase/video-production.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -215,136 +223,26 @@ const services = [
     slug: "integrations",
     side: "built",
     art: "integrations",
-    title: ["التكاملات وربط الأنظمة", "Integrations"],
-    summary: [
-      "ربط موقعك وأنظمتك ببوابات الدفع وواتساب API والأنظمة الخارجية، لتعمل كلها كنظام واحد.",
-      "Connecting your site and systems to payment gateways, the WhatsApp API and outside platforms, so they work as one.",
-    ],
-    lead: [
-      "البيانات المكررة والنسخ اليدوي بين الأنظمة تضيّع وقت فريقك. نربط أدواتك ببعضها لتنتقل المعلومة تلقائياً وبأمان.",
-      "Duplicate data and copying by hand between systems waste your team's time. We connect your tools so information moves on its own, safely.",
-    ],
-    why: [
-      "نوثّق كل تكامل ونراقبه، فتعرف متى يتعطل شيء قبل أن يلاحظه عميلك.",
-      "We document and monitor every integration, so you know when something breaks before a client notices.",
-    ],
-    gets: [
-      ["ربط بوابات الدفع", "Payment gateway integration"],
-      [
-        "واتساب API للإشعارات والمحادثات",
-        "The WhatsApp API for notifications and chats",
-      ],
-      [
-        "ربط بالأنظمة المحاسبية والخارجية",
-        "Links to accounting and outside systems",
-      ],
-      ["مراقبة وتنبيهات", "Monitoring and alerts"],
-    ],
   },
   {
     slug: "ui-ux-design",
     side: "built",
     art: "ux",
-    title: ["تصميم UI/UX", "UI and UX design"],
-    summary: [
-      "تجارب استخدام واضحة ومقنعة، تُختبر مع مستخدمين حقيقيين قبل سطر برمجة واحد.",
-      "Clear, persuasive product experiences, tested with real users before a single line of code.",
-    ],
-    lead: [
-      "نصمم واجهات المواقع والتطبيقات والأنظمة من رحلة المستخدم إلى آخر تفصيلة بصرية، بنظام تصميم يحافظ على اتساق منتجك.",
-      "We design the interfaces of sites, apps and systems, from the user journey down to the last visual detail, with a design system that keeps your product consistent.",
-    ],
-    why: [
-      "نصمم للعربية أولاً لا كترجمة، لأن القراءة من اليمين تغيّر كل شيء في الواجهة.",
-      "We design for Arabic first, not as a translation, because reading right to left changes everything in an interface.",
-    ],
-    gets: [
-      ["بحث ورحلات مستخدم", "Research and user journeys"],
-      ["نماذج تفاعلية قابلة للاختبار", "Clickable prototypes you can test"],
-      ["نظام تصميم ومكتبة مكونات", "A design system and component library"],
-      ["ملفات تسليم جاهزة للمطورين", "Developer ready handoff files"],
-    ],
   },
   {
     slug: "technical-seo",
     side: "built",
     art: "seo",
-    title: ["SEO تقني", "Technical SEO"],
-    summary: [
-      "نجهّز موقعك تقنياً ليفهمه جوجل ومحركات الذكاء الاصطناعي، ويظهر لمن يبحث عنك.",
-      "We set your site up so Google and AI search can understand it, and it shows up for the people looking for you.",
-    ],
-    lead: [
-      "نراجع سرعة موقعك وبنيته وبياناته المنظمة وروابطه بين اللغات، ثم نصلح ما يمنعه من الظهور.",
-      "We review your site's speed, structure, structured data and links between languages, then fix what keeps it from showing up.",
-    ],
-    why: [
-      "نقيس قبل وبعد بأرقام من أدوات جوجل نفسها، لا بوعود.",
-      "We measure before and after with numbers from Google's own tools, not promises.",
-    ],
-    gets: [
-      ["تدقيق تقني شامل", "A full technical audit"],
-      ["تحسين سرعة الصفحات على الجوال", "Faster pages on mobile"],
-      [
-        "بيانات منظمة وروابط بين اللغات",
-        "Structured data and links between languages",
-      ],
-      ["تقرير متابعة شهري", "A monthly follow up report"],
-    ],
   },
   {
     slug: "hosting-and-domains",
     side: "built",
     art: "hosting",
-    title: ["الاستضافة وإدارة النطاقات", "Hosting and domains"],
-    summary: [
-      "استضافة سريعة وآمنة، ونطاقات وبريد مُدار، بدون أن تحمل همّ التفاصيل التقنية.",
-      "Fast, secure hosting, plus managed domains and email, without you carrying the technical details.",
-    ],
-    lead: [
-      "نتولى استضافة موقعك ونطاقك وشهادات الأمان والنسخ الاحتياطي، ونراقب الموقع على مدار الساعة.",
-      "We look after your site's hosting, domain, security certificates and backups, and watch the site around the clock.",
-    ],
-    why: [
-      "تملك نطاقك وحساباتك باسمك دائماً، ونحن نديرها نيابة عنك.",
-      "Your domain and accounts are always in your name; we manage them for you.",
-    ],
-    gets: [
-      ["استضافة على بنية سريعة عالمياً", "Hosting on a fast global network"],
-      ["إدارة النطاق والبريد", "Domain and email management"],
-      ["نسخ احتياطي ومراقبة", "Backups and monitoring"],
-      [
-        "شهادات أمان وتجديد تلقائي",
-        "Security certificates with automatic renewal",
-      ],
-    ],
   },
   {
     slug: "support-and-maintenance",
     side: "built",
     art: "support",
-    title: ["عقود الدعم والصيانة", "Support and maintenance"],
-    summary: [
-      "عقد شهري يبقي موقعك وأنظمتك محدّثة وآمنة، مع وقت رد مكتوب.",
-      "A monthly contract that keeps your site and systems updated and secure, with a written reply time.",
-    ],
-    lead: [
-      "بعد الإطلاق يبدأ العمل الحقيقي: تحديثات، إصلاحات، وتحسينات صغيرة مستمرة. عقد الصيانة يجعل ذلك منتظماً ومتوقعاً.",
-      "After launch the real work starts: updates, fixes, and steady small improvements. A maintenance contract makes that regular and predictable.",
-    ],
-    why: [
-      "وقت الرد مكتوب في العقد، وتعرف دائماً من تكلّم.",
-      "The reply time is written into the contract, and you always know who to call.",
-    ],
-    gets: [
-      ["تحديثات أمان دورية", "Regular security updates"],
-      [
-        "ساعات تطوير شهرية للتحسينات",
-        "Monthly development hours for improvements",
-      ],
-      ["وقت رد محدد في العقد", "A reply time set in the contract"],
-      ["تقرير شهري بما تم", "A monthly report of what was done"],
-    ],
   },
   {
     slug: "brand-identity",
@@ -407,25 +305,6 @@ const services = [
     slug: "motion-graphics",
     side: "seen",
     art: "motion",
-    title: ["الموشن جرافيك", "Motion graphics"],
-    summary: [
-      "فيديوهات موشن تشرح خدمتك أو منتجك ببساطة، وتلفت الانتباه في أول ثلاث ثوانٍ.",
-      "Motion videos that explain your service or product simply, and catch attention in the first three seconds.",
-    ],
-    lead: [
-      "الأفكار المعقدة تصل أسرع بالحركة. نصمم فيديوهات موشن قصيرة للشرح والإعلان والمنصات الاجتماعية.",
-      "Complex ideas land faster in motion. We make short motion videos for explainers, ads and social platforms.",
-    ],
-    why: [
-      "نبني الحركة على هويتك البصرية، فتبدو كل قطعة جزءاً من علامتك.",
-      "We build the motion on your visual identity, so every piece feels like part of your brand.",
-    ],
-    gets: [
-      ["سيناريو وتعليق صوتي", "Script and voice over"],
-      ["رسوم وتحريك على هويتك", "Illustration and animation in your identity"],
-      ["نسخ عربية وإنجليزية", "Arabic and English versions"],
-      ["مقاسات لكل منصة", "Sizes for every platform"],
-    ],
   },
   {
     slug: "social-media-management",
@@ -455,49 +334,11 @@ const services = [
     slug: "paid-ads",
     side: "seen",
     art: "ads",
-    title: ["الإعلانات الممولة", "Paid ads"],
-    summary: [
-      "حملات ممولة على المنصات الاجتماعية وجوجل، تستهدف عملاءك الفعليين وتقيس كل ريال.",
-      "Paid campaigns on social platforms and Google that reach your real clients and measure every riyal.",
-    ],
-    lead: [
-      "نخطط الحملة من الهدف إلى الجمهور إلى الإعلان نفسه، ونجرب ونحسّن أسبوعياً بناءً على النتائج.",
-      "We plan each campaign from the goal to the audience to the ad itself, and test and improve it weekly based on results.",
-    ],
-    why: [
-      "نربط الإعلان بما يحدث بعده في موقعك، فتعرف ما الذي جاء بالعملاء فعلاً.",
-      "We connect each ad to what happens next on your site, so you know what really brought clients in.",
-    ],
-    gets: [
-      ["استراتيجية واستهداف", "Strategy and targeting"],
-      ["تصميم وكتابة الإعلانات", "Ad design and copy"],
-      ["تجارب وتحسين مستمر", "Ongoing tests and improvements"],
-      ["تقارير واضحة بالنتائج", "Clear reports on results"],
-    ],
   },
   {
     slug: "content-writing",
     side: "seen",
     art: "content",
-    title: ["كتابة المحتوى", "Content writing"],
-    summary: [
-      "نصوص مواقع ومقالات ومحتوى تسويقي بعربية سليمة وإنجليزية طبيعية، يقنع ويظهر في البحث.",
-      "Website copy, articles and marketing content in sound Arabic and natural English that persuades and ranks.",
-    ],
-    lead: [
-      "الكلمات تبيع قبل الصور. نكتب نصوص موقعك ومقالاتك ومحتواك التسويقي بلغة واضحة تشبه عملاءك.",
-      "Words sell before pictures do. We write your website copy, articles and marketing content in clear language your clients recognize.",
-    ],
-    why: [
-      "نكتب بالعربية والإنجليزية مباشرة، ولا نترجم نصاً من لغة لأخرى حرفياً.",
-      "We write directly in Arabic and in English, never translating one word for word into the other.",
-    ],
-    gets: [
-      ["نصوص صفحات الموقع", "Website page copy"],
-      ["مقالات تخدم البحث", "Articles written for search"],
-      ["نصوص إعلانية ومنشورات", "Ad copy and posts"],
-      ["دليل نبرة الصوت", "A tone of voice guide"],
-    ],
   },
 ];
 
@@ -934,6 +775,20 @@ const mainPages = {
   "social-media-management": socialMedia,
 };
 
+// The services on the shared page (spec 0023.9): their content alone, with the
+// title and the summary, and no body or spec sheet.
+const sharedPages = {
+  integrations: integrations,
+  "ui-ux-design": uiUxDesign,
+  "technical-seo": technicalSeo,
+  "hosting-and-domains": hostingAndDomains,
+  "support-and-maintenance": supportAndMaintenance,
+  "motion-graphics": motionGraphics,
+  "paid-ads": paidAds,
+  "content-writing": contentWriting,
+};
+const pages = { ...mainPages, ...sharedPages };
+
 const keyed = (name, list, toItem) =>
   list.map((entry, index) => ({
     _key: `${name}-${index + 1}`,
@@ -947,9 +802,19 @@ const titledList = (name, list) =>
   }));
 const lineList = (name, list) => keyed(name, list, (text) => ls(...text));
 
-/** The dashboard fields of a main page; the questions are documents. */
-const mainPageFields = (main) => ({
-  page: main.page,
+/** The kinds of site, on the web development page alone. */
+const kindList = (kinds) =>
+  keyed("kind", kinds, ({ plan, title, text, parts }) => ({
+    _type: "kind",
+    plan,
+    title: ls(...title),
+    text: lt(...text),
+    parts: lineList("part", parts),
+  }));
+
+/** The dashboard fields of a service page; the questions are documents. */
+const pageFields = (main) => ({
+  ...(main.page ? { page: main.page } : {}),
   deliverables: titledList("deliverable", main.deliverables),
   steps: titledList("step", main.steps),
   costFactors: lineList("cost", main.costFactors),
@@ -965,17 +830,26 @@ const mainPageFields = (main) => ({
       ours: ls(...ours),
     })),
   },
-  kinds: keyed("kind", main.kinds ?? [], ({ plan, title, text, parts }) => ({
-    _type: "kind",
-    plan,
-    title: ls(...title),
-    text: lt(...text),
-    parts: lineList("part", parts),
-  })),
+  ...(main.kinds ? { kinds: kindList(main.kinds) } : {}),
+});
+
+const bodyOf = (service) => ({
+  _type: "localeBlockContent",
+  ar: body("ar", {
+    lead: service.lead[0],
+    why: service.why[0],
+    gets: service.gets.map((g) => g[0]),
+  }),
+  en: body("en", {
+    lead: service.lead[1],
+    why: service.why[1],
+    gets: service.gets.map((g) => g[1]),
+  }),
 });
 
 services.forEach((service, index) => {
-  const [arTitle, enTitle] = service.title;
+  const { title, summary } = { ...service, ...sharedPages[service.slug] };
+  const [arTitle, enTitle] = title;
   docs.push({
     _id: `showcase-service-${service.slug}`,
     _type: "service",
@@ -983,21 +857,9 @@ services.forEach((service, index) => {
     slug: { _type: "slug", current: service.slug },
     side: service.side,
     ...doorFields[service.slug],
-    ...(mainPages[service.slug] ? mainPageFields(mainPages[service.slug]) : {}),
-    summary: lt(...service.summary),
-    body: {
-      _type: "localeBlockContent",
-      ar: body("ar", {
-        lead: service.lead[0],
-        why: service.why[0],
-        gets: service.gets.map((g) => g[0]),
-      }),
-      en: body("en", {
-        lead: service.lead[1],
-        why: service.why[1],
-        gets: service.gets.map((g) => g[1]),
-      }),
-    },
+    ...pageFields(pages[service.slug]),
+    summary: lt(...summary),
+    ...(service.lead ? { body: bodyOf(service) } : {}),
     coverImage: {
       _type: "accessibleImage",
       image: image(`showcase/${service.art}.jpg`),
@@ -1014,8 +876,8 @@ services.forEach((service, index) => {
   });
 });
 
-// The questions of each main page.
-for (const [slug, { questions }] of Object.entries(mainPages)) {
+// The questions of each service.
+for (const [slug, { questions }] of Object.entries(pages)) {
   questions.forEach(({ market, question, answer }, index) => {
     docs.push({
       _id: `showcase-faq-${slug}-${index + 1}`,

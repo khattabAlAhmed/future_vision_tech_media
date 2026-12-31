@@ -105,9 +105,12 @@ const readSource = (path: string) => {
 
 describe("what a main page adds to the other service pages", () => {
   // covers: AC-8
-  it("is no style and no client code, only the lazy gates", () => {
-    expect(leaks(`${servicesDir}main-pages.ts`, readSource)).toEqual([]);
-  });
+  it.each(["main-pages.ts", "shared-service/shared-service-page.tsx"])(
+    "is no style and no client code in %s, only the lazy gates",
+    (entry) => {
+      expect(leaks(`${servicesDir}${entry}`, readSource)).toEqual([]);
+    },
+  );
 
   // covers: AC-8 (the guard itself)
   it("would be caught when a page imports them straight", () => {

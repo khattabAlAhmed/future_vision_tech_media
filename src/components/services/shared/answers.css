@@ -109,6 +109,16 @@
     color: var(--color-paper-50);
   }
 
+  /*
+   * The name of our way may start small in the dashboard, because the shared
+   * page also sets it inside a heading: "Boosting a post or managed campaign".
+   */
+  .wa-table thead th::first-letter,
+  .wa-table thead th span::first-letter,
+  .wa-table tbody td::first-letter {
+    text-transform: uppercase;
+  }
+
   /* The cut corner belongs to the cell's own ground, not to the cell. */
   .wa-table thead th:last-child {
     padding: 0;
@@ -271,6 +281,7 @@
   }
 
   .wa-card-picture {
+    position: relative;
     display: block;
     overflow: hidden;
     aspect-ratio: 4 / 3;

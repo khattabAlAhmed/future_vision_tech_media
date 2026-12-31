@@ -266,7 +266,7 @@ export function toWorldServicePage(service: ServiceInput): WorldServicePage {
   const side = stegaClean(service.side) === "seen" ? "seen" : "built";
   const page = servicePageFor(stegaClean(service.page), side);
   const offeredIn = stegaClean(service.market);
-  const ownSteps = page ? cleanSteps(service.steps) : [];
+  const ownSteps = cleanSteps(service.steps);
   return {
     slug: stegaClean(service.slug) ?? "",
     side,

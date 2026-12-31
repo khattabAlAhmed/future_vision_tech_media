@@ -24,7 +24,6 @@ import {
   bothOrNeither,
   maxLocaleLength,
   minWidthWarning,
-  requireImage,
   requireLocales,
 } from "../shared/validation";
 
@@ -38,11 +37,10 @@ const notSeen = ({ document }: { document?: unknown }) =>
 
 const countOf = (value: unknown) => (Array.isArray(value) ? value.length : 0);
 
-// Which fields a service shows (spec 0023). A main page brings fields of its
-// own and leaves out the ones only the shared page shows.
+// Which fields a service shows (spec 0023). A main page leaves out the ones
+// only the shared page shows.
 type Shown = (document: unknown) => boolean;
 const always: Shown = () => true;
-const onMainPage: Shown = (document) => Boolean(pageOf(document));
 const onSharedPage: Shown = (document) => !pageOf(document);
 const onSpecSheet: Shown = (document) =>
   sideOf(document) === "built" && onSharedPage(document);
@@ -73,7 +71,7 @@ const requiredText = (
   name: string,
   title: string,
   max: number,
-  shown: Shown,
+  shown: Shown = always,
   type: "localeString" | "localeText" = "localeString",
 ) =>
   defineField({
@@ -87,7 +85,7 @@ const requiredText = (
   });
 
 // A title and a text in both languages, for deliverables (spec 0019, AC-6)
-// and the steps of a main page (spec 0023).
+// and the steps (spec 0023).
 const titledItem = (
   name: string,
   title: string,
@@ -105,8 +103,8 @@ const titledItem = (
     preview: { select: { title: "title.en", subtitle: "text.en" } },
   });
 
-/** One line of text in both languages, for the short lists of a main page. */
-const textLine = (title: string, max: number, shown: Shown) =>
+/** One line of text in both languages, for the short lists. */
+const textLine = (title: string, max: number, shown: Shown = always) =>
   defineArrayMember({
     title,
     type: "localeString",
@@ -125,20 +123,23 @@ const comparisonOf = (context: RuleContext | undefined) =>
 
 // The comparison is all or nothing: rows need both column names, and column
 // names need rows. Each side of the rule shows where the gap is.
-const columnName = (name: "other" | "ours", title: string) =>
+const columnName = (
+  name: "other" | "ours",
+  title: string,
+  description?: string,
+) =>
   defineField({
     name,
     title,
+    description,
     type: "localeString",
     validation: (rule) => [
-      rule.custom(
-        whileShown(onMainPage, (value, context) =>
-          countOf(comparisonOf(context)?.rows) > 0
-            ? requireLocales(value)
-            : bothOrNeither(value),
-        ),
+      rule.custom((value, context) =>
+        countOf(comparisonOf(context as RuleContext)?.rows) > 0
+          ? requireLocales(value)
+          : bothOrNeither(value),
       ),
-      rule.custom(whileShown(onMainPage, maxLocaleLength(40))),
+      rule.custom(maxLocaleLength(40)),
     ],
   });
 
@@ -152,8 +153,8 @@ const planTitles: Readonly<Record<PlanName, string>> = {
 };
 
 // One service under Built (tech) or Seen (media). Work and FAQ point here.
-// The door fields of spec 0019 (AC-6) show only for their own door, and the
-// fields of spec 0023 only when the service has a page of its own.
+// The door fields of spec 0019 (AC-6) show only for their own door. The steps,
+// the cost, the needs and the comparison of spec 0023 are for every service.
 export const service = defineType({
   name: "service",
   title: "Service",
@@ -194,7 +195,7 @@ export const service = defineType({
       type: "string",
       group: "main",
       description:
-        "Leave empty for the shared service page. Pick a page only if it was made for this service: its own fields then open under Page content.",
+        "Leave empty for the shared service page, which shows everything filled under Page content. Pick a page only if it was made for this service.",
       options: {
         list: servicePages.map(({ value, title }) => ({ value, title })),
       },
@@ -217,7 +218,7 @@ export const service = defineType({
       group: "main",
       validation: (rule) => [
         rule.custom(requireLocales),
-        rule.custom(maxLocaleLength(200)),
+        rule.custom(maxLocaleLength(260)),
       ],
     }),
     defineField({
@@ -225,20 +226,22 @@ export const service = defineType({
       title: "Body",
       type: "localeBlockContent",
       group: "content",
+      description:
+        "More about the service, when there is more to say. Optional.",
       hidden: hiddenUnless(onSharedPage),
       validation: (rule) =>
-        rule.custom(whileShown(onSharedPage, requireLocales)),
+        rule.custom(whileShown(onSharedPage, bothOrNeither)),
     }),
     defineField({
       name: "coverImage",
       title: "Cover image",
       type: "accessibleImage",
       group: "media",
+      description:
+        "Shows on the page of its side, and at the top of the service page when the service has no art. Optional.",
       hidden: hiddenUnless(onSharedPage),
-      validation: (rule) => [
-        rule.custom(whileShown(onSharedPage, requireImage)),
+      validation: (rule) =>
         rule.custom(whileShown(onSharedPage, minWidthWarning(1600))).warning(),
-      ],
     }),
     defineField({
       name: "layer",
@@ -327,9 +330,8 @@ export const service = defineType({
       group: "content",
       description:
         "How this service is done, up to 8 steps in order. Leave empty to show the steps of its side from site settings.",
-      hidden: hiddenUnless(onMainPage),
-      of: [titledItem("step", "Step", [60, 160], onMainPage)],
-      validation: (rule) => rule.custom(whileShown(onMainPage, atMost(8))),
+      of: [titledItem("step", "Step", [60, 160])],
+      validation: (rule) => rule.custom(atMost(8)),
     }),
     defineField({
       name: "costFactors",
@@ -338,9 +340,8 @@ export const service = defineType({
       group: "content",
       description:
         "Up to 8 short points, such as the number of pages. Never a price or a number of money.",
-      hidden: hiddenUnless(onMainPage),
-      of: [textLine("Point", 100, onMainPage)],
-      validation: (rule) => rule.custom(whileShown(onMainPage, atMost(8))),
+      of: [textLine("Point", 100)],
+      validation: (rule) => rule.custom(atMost(8)),
     }),
     defineField({
       name: "needs",
@@ -349,9 +350,8 @@ export const service = defineType({
       group: "content",
       description:
         "Up to 8 short points, such as the logo files or one person who approves decisions.",
-      hidden: hiddenUnless(onMainPage),
-      of: [textLine("Point", 100, onMainPage)],
-      validation: (rule) => rule.custom(whileShown(onMainPage, atMost(8))),
+      of: [textLine("Point", 100)],
+      validation: (rule) => rule.custom(atMost(8)),
     }),
     defineField({
       name: "comparison",
@@ -360,7 +360,6 @@ export const service = defineType({
       group: "content",
       description:
         "Our way beside the usual choice, in 3 to 8 rows. Leave everything empty for no comparison.",
-      hidden: hiddenUnless(onMainPage),
       options: { collapsible: true, collapsed: false },
       fields: [
         defineField({
@@ -369,12 +368,16 @@ export const service = defineType({
           type: "localeText",
           description: "One or two sentences above the table. Optional.",
           validation: (rule) => [
-            rule.custom(whileShown(onMainPage, bothOrNeither)),
-            rule.custom(whileShown(onMainPage, maxLocaleLength(200))),
+            rule.custom(bothOrNeither),
+            rule.custom(maxLocaleLength(200)),
           ],
         }),
         columnName("other", "Name of the usual choice"),
-        columnName("ours", "Name of our way"),
+        columnName(
+          "ours",
+          "Name of our way",
+          "In English start with a small letter, because the page also sets it inside a heading: Boosting a post or a managed campaign.",
+        ),
         defineField({
           name: "rows",
           title: "Rows",
@@ -385,27 +388,25 @@ export const service = defineType({
               title: "Row",
               type: "object",
               fields: [
-                requiredText("label", "What is compared", 40, onMainPage),
-                requiredText("other", "The usual choice", 80, onMainPage),
-                requiredText("ours", "Our way", 80, onMainPage),
+                requiredText("label", "What is compared", 40),
+                requiredText("other", "The usual choice", 80),
+                requiredText("ours", "Our way", 80),
               ],
               preview: { select: { title: "label.en", subtitle: "ours.en" } },
             }),
           ],
           validation: (rule) =>
-            rule.custom(
-              whileShown(onMainPage, (value, context) => {
-                const count = countOf(value);
-                const named = [
-                  comparisonOf(context)?.other,
-                  comparisonOf(context)?.ours,
-                ].some((name) => requireLocales(name) === true);
-                if (count === 0 && !named) return true;
-                return count >= 3 && count <= 8
-                  ? true
-                  : "Add 3 to 8 rows, or empty the whole comparison.";
-              }),
-            ),
+            rule.custom((value, context) => {
+              const count = countOf(value);
+              const comparison = comparisonOf(context as RuleContext);
+              const named = [comparison?.other, comparison?.ours].some(
+                (name) => requireLocales(name) === true,
+              );
+              if (count === 0 && !named) return true;
+              return count >= 3 && count <= 8
+                ? true
+                : "Add 3 to 8 rows, or empty the whole comparison.";
+            }),
         }),
       ],
     }),

@@ -48,7 +48,7 @@ export interface Dictionary {
       };
       /** `###` headings, keyed by the registry's `llmsSection`. */
       sections: { services: string; work: string };
-      /** Under a service with a main page, one line each (spec 0023, AC-6). */
+      /** Under a service, one line each (spec 0023, AC-6). */
       receives: (items: readonly string[]) => string;
       costFactors: (items: readonly string[]) => string;
       founded: (facts: { name: string; year: number; city: string }) => string;
@@ -344,21 +344,10 @@ export interface Dictionary {
           basedIn: string;
           scale: string;
         };
-        /** "Sheet S-03 · Interfaces" on a service page. */
-        serviceSheet: (index: string, layer: string) => string;
-        sections: {
-          overview: string;
-          specs: string;
-          deliverables: string;
-          relatedWork: string;
-          faq: string;
-          other: string;
-        };
       };
       seen: {
         reel: string;
         playShowreel: string;
-        playReel: string;
         chapters: { heading: string; lead: string };
         /** "Chapter 03". */
         chapter: (index: string) => string;
@@ -367,14 +356,6 @@ export interface Dictionary {
         nowShowing: string;
         steps: string;
         closing: { heading: string; text: string };
-        sections: {
-          overview: string;
-          stills: string;
-          credits: string;
-          relatedFilms: string;
-          faq: string;
-          other: string;
-        };
       };
     };
     /** Side tags on work cards. */
