@@ -658,7 +658,8 @@
     .sv-film {
       --wide: min(108cqw, 58svh);
 
-      block-size: calc(var(--bh) * var(--wide) * 0.75 + 48px);
+      /* The play button stands over the picture: the piece stays clear of it. */
+      block-size: calc(var(--bh) * var(--wide) * 0.75 + 62px);
       margin: 0;
       overflow: clip;
       container-type: normal;

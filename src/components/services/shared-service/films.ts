@@ -53,6 +53,54 @@ export const stageFilms: Readonly<Partial<Record<ServiceGlyph, StageFilm>>> = {
       en: "A drum of coloured glass panes, each with a drawing in a different position. When it runs, the drawing moves.",
     },
   },
+  integration: {
+    width: 960,
+    height: 720,
+    rests: sixRests,
+    run: 8,
+    themes: ["dark", "light"],
+    box: [0.105, 0.108, 0.752, 0.832],
+    alt: {
+      ar: "جهازان مختلفان، أحدهما معدني والآخر زجاجي، تثبتهما قطعة وصل واحدة ويمر الضوء بينهما.",
+      en: "Two different machines, one metal and one glass, locked together by a single joint, with light passing between them.",
+    },
+  },
+  hosting: {
+    width: 960,
+    height: 720,
+    rests: sixRests,
+    run: 0,
+    themes: ["dark", "light"],
+    box: [0.108, 0.08, 0.777, 0.838],
+    alt: {
+      ar: "مبنى من خوادم متراصة على طراز بيوت صنعاء، ونوافذه مضاءة.",
+      en: "A building of stacked servers in the style of the houses of Sanaa, with its windows lit.",
+    },
+  },
+  ads: {
+    width: 960,
+    height: 720,
+    rests: sixRests,
+    run: 0,
+    themes: ["dark"],
+    box: [0.165, 0.06, 0.675, 0.845],
+    alt: {
+      ar: "لوحة إعلانية مضاءة بثلاثة مصابيح، وبجانبها سلّم.",
+      en: "An advertising billboard lit by three lamps, with a ladder beside it.",
+    },
+  },
+  writing: {
+    width: 960,
+    height: 720,
+    rests: sixRests,
+    run: 0,
+    themes: ["dark"],
+    box: [0.11, 0.09, 0.833, 0.857],
+    alt: {
+      ar: "قلم قصب يكتب بحبر مرجاني على ورقة مسطرة، وبجانبه محبرة زجاجية.",
+      en: "A reed pen writing in coral ink on a ruled sheet, with a glass inkwell beside it.",
+    },
+  },
 };
 
 /** Where the files of a piece lie. */
