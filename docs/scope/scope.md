@@ -242,7 +242,7 @@ The eight main services each get a page of their own, built around a small worki
   - [x] Brand identity ([0023.6](../specs/0023-main-service-pages/0006-brand-identity.md)) and video production ([0023.7](../specs/0023-main-service-pages/0007-video-production.md)); both prototypes approved by the owner (2026-12-27)
   - [x] Social media ([0023.8](../specs/0023-main-service-pages/0008-social-media.md)); prototype approved by the owner (2026-12-28)
   - [x] The stronger shared page ([0023.9](../specs/0023-main-service-pages/0009-shared-service.md)) for the other eight services and any added later; prototype approved by the owner (2026-12-31)
-  - [ ] Its films for the other six services: integrations, technical SEO, hosting, support, paid ads and content writing
+  - [x] Its films for the other six services: integrations, technical SEO, hosting, support, paid ads and content writing
 - [ ] Verify it: `/check verify main service pages`
 - [ ] Test it: `/test main service pages`
 spec [0023](../specs/0023-main-service-pages/index.md) · code in `src/components/services/`, `src/lib/services/`

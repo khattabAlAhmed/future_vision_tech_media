@@ -43,6 +43,10 @@ const sceneFile = (/** @type {string} */ name) =>
 const sceneOf = (/** @type {Piece} */ piece) =>
   sceneFile(`${piece.scene ?? piece.name}.glsl`);
 
+/** The scene of a piece while it is made (`film` in pieces.mjs). */
+const stagesOf = (/** @type {Piece} */ piece) =>
+  sceneFile(`stages/${piece.name}.glsl`);
+
 const sha = (/** @type {string} */ text) =>
   createHash("sha256").update(text).digest("hex").slice(0, 16);
 
@@ -69,13 +73,31 @@ export function sourceHash(/** @type {Piece} */ piece) {
 }
 
 /**
+ * What the frames of a film were made from. It is apart from the hash above:
+ * a change to a film never marks a finished picture as out of date.
+ */
+export function filmHash(/** @type {Piece} */ piece) {
+  return sha(
+    JSON.stringify([
+      codeOnly(stagesOf(piece)),
+      layers[piece.layer],
+      themes.map((theme) => piece.exposure[theme]),
+      look.shared,
+      look[piece.world],
+    ]),
+  );
+}
+
+/**
  * The whole fragment shader for one piece and theme. `moving` asks for the
- * picture that holds only its moving light (spec 0021.1, AC-R12).
+ * picture that holds only its moving light (spec 0021.1, AC-R12), `film` for
+ * the piece while it is made.
  */
 export function shaderFor(
   /** @type {Piece} */ piece,
   /** @type {(typeof themes)[number]} */ theme,
   moving = false,
+  film = false,
 ) {
   const lib = (/** @type {string} */ name) => read(`./studio/lib/${name}.glsl`);
   return [
@@ -88,8 +110,10 @@ export function shaderFor(
     ...Object.entries(piece.defines ?? {}).map(
       ([name, value]) => `#define ${name} ${value}`,
     ),
+    // How far it is made, and the step of its loop, set for each frame.
+    film ? "uniform float T, RUN;" : "",
     ...libFiles(piece).map(lib),
-    sceneOf(piece),
+    film ? stagesOf(piece) : sceneOf(piece),
     lib(piece.tracer ?? "trace"),
   ].join("\n");
 }

@@ -77,6 +77,30 @@ export const stageFilms: Readonly<Partial<Record<ServiceGlyph, StageFilm>>> = {
       en: "A building of stacked servers in the style of the houses of Sanaa, with its windows lit.",
     },
   },
+  seo: {
+    width: 960,
+    height: 720,
+    rests: sixRests,
+    run: 0,
+    themes: ["dark", "light"],
+    box: [0.158, 0.057, 0.702, 0.875],
+    alt: {
+      ar: "عدسة مكبرة على حامل تضيء بطاقة واحدة بين ثلاثة صفوف من بطاقات الصفحات.",
+      en: "A magnifying glass on a stand, lighting one card among three rows of page cards.",
+    },
+  },
+  support: {
+    width: 960,
+    height: 720,
+    rests: sixRests,
+    run: 0,
+    themes: ["dark", "light"],
+    box: [0.162, 0.08, 0.71, 0.826],
+    alt: {
+      ar: "مفتاح ربط يشد صامولة كبيرة، وحولها قطع غيار مرتبة.",
+      en: "A wrench tightening a large nut, with spare parts laid out around it.",
+    },
+  },
   ads: {
     width: 960,
     height: 720,

@@ -6,6 +6,7 @@ Every picture here is a small 3D scene written in code, lit by real light, drawn
 |---|---|
 | `art/pieces.mjs` | The list of pieces, their samples and exposure, the weight budgets, the `look` numbers |
 | `art/scenes/<piece>.glsl` | One scene: its shapes, materials and camera |
+| `art/scenes/stages/<piece>.glsl` | The same thing while it is made, for the shared service page (below, A thing that takes shape) |
 | `art/machine-layout.mjs` | The sizes of the Custom systems machine, read by its scenes and its page's test |
 | `art/room-layout.mjs` | Where everything stands in the Brand identity room, read by its scene and by `art:identity` |
 | `art/house-layout.mjs` | Where the thirty windows of the Social media page's house stand, and its two cameras, read by its scene, by `art:social` and by its page's test |
@@ -15,8 +16,8 @@ Every picture here is a small 3D scene written in code, lit by real light, drawn
 | `art/studio/webgl.js`, `renderer.js`, `light.js` | What draws in the browser: the parts both share, finished pictures, light layers |
 | `art/film/` | The Python step of the Photography and video page (below, The film) |
 | `art/source.mjs` | Builds the shader, and the hash that says a picture is out of date |
-| `art/masters/` | Finished renders, 1920 by 1440 for the glyphs, and `drafts/`. `data/` is what scenes read, `film/` what `art/film/` made. Not in git |
-| `public/art/r/` | The shipped files. In git. The service pages have folders of their own beside it |
+| `art/masters/` | Finished renders, 1920 by 1440 for the glyphs, and `drafts/`. `data/` is what scenes read, `film/` what `art/film/` made, `stages/` the frames of the things that take shape. Not in git |
+| `public/art/r/` | The shipped files. In git. The service pages have folders of their own beside it, and `stages/` holds the films |
 | `src/assets/art/` | The emblems' copies for the share images. In git |
 
 ## The loop
@@ -153,6 +154,27 @@ A few parts of the renderer are off unless a scene asks for them. Each is descri
 - `BEND`: turns the surface a little without a new shape: a crown, a wave, brush lines (`machine.glsl`).
 - `NO_FLOOR`, `THROUGH`, `PANE_ONLY_SEEN`: for light that comes through stained glass from the other side, such as `fan-window.glsl`.
 - `HIT_GROW`: a smaller number for a scene seen from far off with thin glass in it (`desk.glsl`).
+
+## A thing that takes shape
+
+The shared service page shows its object being made, one stage for each step of the work. Such a piece has a `film` in `pieces.mjs` and a second scene, `art/scenes/stages/<piece>.glsl`. That scene reads one number, `T`: 0 is the empty ground, every whole number a stage that rests, the last one the finished thing. The finished picture keeps its own scene, so work on a film never marks it as out of date.
+
+```bash
+npm run art:render -- design --film=1 --theme=dark --scale=0.25 --spp=16   # a draft of all frames, in art/masters/drafts/stages/
+npm run art:stages -- design                                               # the film: draws, shrinks, writes public/art/stages/design/
+```
+
+`art:stages` takes 15 to 60 minutes for one theme. It keeps every frame in `art/masters/stages/`, so a run that stops goes on where it was. When the scene has changed it draws them all again. At the end it prints what the page needs to know: size, `steps`, the frames that rest, `run` and `box`.
+
+- **`film`**: `themes`, `stages`, `steps` (frames from one stage to the next), `run` (frames of a loop after the last stage, which the scene reads as `RUN`; 0 for none) and `box`, where the finished thing stands.
+- **For a look**, add `--frames=f-08,run-2` or `--steps=2` to the draft.
+- **Use the camera and the lamps of the finished picture.** `POOL_OVAL` with `POOL_REACH` and `POOL_FULL` lets the ground end as an oval in the page colour, well inside the frame, so no straight edge shows on the page.
+- **Work out where things are once**, in a function that `camera()` calls, and keep it in plain global variables. It runs once for each ray, and `shapes()` runs hundreds of times.
+- **`BOX_MIN` and `BOX_MAX` may be variables.** Let them hold only what is there at that moment: empty air costs time.
+- **Movement** is in `lib/core.glsl`: `part(T, a, b)` is how far a move has come, `soft` starts and ends gently, `fall` drops with a small knock, `spring` goes a little too far and comes back.
+- **Nothing pops up and nothing is cut by the frame.** A part comes from high up and small, or grows out of something that is there.
+- **Frames are drawn at full size and shrunk.** Drawn small, thin lines break into dashes.
+- Look at a sheet of all frames first, then at neighbours side by side, then at the last frame beside `rest`.
 
 ## The ground
 

@@ -137,6 +137,11 @@ export const look = { shared: 1, built: 1, seen: 1, bench: 1 };
  *   no finished picture (art/README.md, Light layers). The first part has the piece's name.
  * @property {"light" | "all"} [floats] Also saves the light as numbers, for art/film/.
  *   "all" adds the colour, the direction and the depth of every surface.
+ * @property {{ themes: readonly ("dark" | "light")[], stages: number, steps: number, run: number, box: readonly number[] }} [film]
+ *   The piece can also be drawn while it is made, from a scene of its own,
+ *   art/scenes/stages/<name>.glsl (art/README.md, A thing that takes shape). `steps`: frames
+ *   from one stage to the next. `run`: frames of a loop after the last stage, or 0. `box`:
+ *   where the finished thing stands (x, y, width, height), in parts of the picture.
  * @property {boolean} [draft] Draws in the studio, but is not exported or tested yet.
  */
 
@@ -842,6 +847,13 @@ export const pieces = [
     world: "built",
     samples: { dark: 128, light: 128 },
     exposure: { dark: 1, light: 1 },
+    film: {
+      themes,
+      stages: 5,
+      steps: 8,
+      run: 0,
+      box: [0.12, 0.08, 0.71, 0.87],
+    },
   },
   {
     name: "agent",
@@ -863,6 +875,13 @@ export const pieces = [
     world: "built",
     samples: { dark: 128, light: 128 },
     exposure: { dark: 1, light: 1 },
+    film: {
+      themes,
+      stages: 5,
+      steps: 8,
+      run: 8,
+      box: [0.105, 0.108, 0.752, 0.832],
+    },
   },
   {
     name: "seo",
@@ -870,6 +889,13 @@ export const pieces = [
     world: "built",
     samples: { dark: 128, light: 128 },
     exposure: { dark: 1, light: 1 },
+    film: {
+      themes,
+      stages: 5,
+      steps: 8,
+      run: 0,
+      box: [0.158, 0.057, 0.702, 0.875],
+    },
   },
   {
     name: "hosting",
@@ -877,6 +903,13 @@ export const pieces = [
     world: "built",
     samples: { dark: 128, light: 128 },
     exposure: { dark: 1, light: 1 },
+    film: {
+      themes,
+      stages: 5,
+      steps: 8,
+      run: 0,
+      box: [0.108, 0.08, 0.777, 0.838],
+    },
   },
   {
     name: "support",
@@ -884,6 +917,13 @@ export const pieces = [
     world: "built",
     samples: { dark: 128, light: 128 },
     exposure: { dark: 1, light: 1 },
+    film: {
+      themes,
+      stages: 5,
+      steps: 8,
+      run: 0,
+      box: [0.162, 0.08, 0.71, 0.826],
+    },
   },
   {
     name: "identity",
@@ -905,6 +945,13 @@ export const pieces = [
     world: "seen",
     samples: { dark: 256, light: 256 },
     exposure: { dark: 1, light: 1 },
+    film: {
+      themes: ["dark"],
+      stages: 5,
+      steps: 8,
+      run: 8,
+      box: [0.144, 0.143, 0.72, 0.782],
+    },
   },
   {
     name: "social",
@@ -919,6 +966,13 @@ export const pieces = [
     world: "seen",
     samples: { dark: 128, light: 128 },
     exposure: { dark: 1, light: 1 },
+    film: {
+      themes: ["dark"],
+      stages: 5,
+      steps: 8,
+      run: 0,
+      box: [0.165, 0.06, 0.675, 0.845],
+    },
   },
   {
     name: "writing",
@@ -926,6 +980,13 @@ export const pieces = [
     world: "seen",
     samples: { dark: 256, light: 256 },
     exposure: { dark: 1, light: 1 },
+    film: {
+      themes: ["dark"],
+      stages: 5,
+      steps: 8,
+      run: 0,
+      box: [0.11, 0.09, 0.833, 0.857],
+    },
   },
   ...builtProcess,
   ...seenProcess,

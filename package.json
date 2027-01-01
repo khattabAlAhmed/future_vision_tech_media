@@ -31,6 +31,7 @@
     "art:identity": "node scripts/art/identity-page.mjs",
     "art:film": "node scripts/art/film-page.mjs",
     "art:social": "node scripts/art/social-page.mjs",
+    "art:stages": "node scripts/art/stages.mjs",
     "art:stills": "node scripts/art/identity-stills.mjs && node scripts/art/film-stills.mjs && node scripts/art/social-stills.mjs",
     "prepare": "husky",
     "typegen": "sanity schema extract --path=schema.json --force && sanity typegen generate",

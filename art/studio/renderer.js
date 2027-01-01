@@ -114,8 +114,14 @@ void main() {
   o = vec4(texelFetch(light, p, 0).rgb * max(body, vec3(.02)), a.w / samples);
 }`;
 
+/** How far a thing is made (`T`) and the step of its loop, as uniforms. */
+const madeAt = ({ T = 5, RUN = 0 } = {}) => ({
+  T: ["1f", T],
+  RUN: ["1f", RUN],
+});
+
 /** How much of the board the object fills, on its longer side (AC-1). */
-function measureFill({ gl, draw, tracer, width, height, exposure }) {
+function measureFill({ gl, draw, tracer, width, height, exposure, made }) {
   const small = target(gl, 480, Math.round((480 * height) / width), 3);
   const mask = new Float32Array(small.width * small.height * 4);
   for (let y = 0; y < small.height; y += 40) {
@@ -123,6 +129,7 @@ function measureFill({ gl, draw, tracer, width, height, exposure }) {
       tracer,
       small,
       {
+        ...made,
         size: ["2f", small.width, small.height],
         frame: ["1ui", 0],
         mode: ["1i", 1],
@@ -147,6 +154,8 @@ function measureFill({ gl, draw, tracer, width, height, exposure }) {
 }
 
 /**
+ * `moments`: the frames of a film, each `{ name, T, RUN }`. The scene is built
+ * once for all of them, and `onMoment` keeps the canvas after each one.
  * `whole`: the scene fills its frame, so there is no board to measure.
  * `floats`: "light" also returns the light as numbers, "all" adds the sums of
  * the surface colours and of the directions and depths, for drawing by hand.
@@ -164,6 +173,8 @@ export async function render({
   textures = {},
   whole = false,
   floats,
+  moments = [{}],
+  onMoment,
   onProgress,
 }) {
   const { gl, draw } = openCanvas(canvas, width, height);
@@ -180,7 +191,15 @@ export async function render({
 
   const fill = whole
     ? 1
-    : measureFill({ gl, draw, tracer, width, height, exposure });
+    : measureFill({
+        gl,
+        draw,
+        tracer,
+        width,
+        height,
+        exposure,
+        made: madeAt(moments.at(-1)),
+      });
 
   let cleaned = 0;
   const present = (done, final) => {
@@ -237,19 +256,36 @@ export async function render({
       : { light };
   };
 
-  const seconds = await tracePasses({
-    gl,
-    draw,
-    tracer,
-    sums,
-    samples,
-    uniforms: { ...given, mode: ["1i", 0], exposure: ["1f", exposure] },
-    onPass: (done) => {
-      if (done % 8 === 0 || done === 1) present(done, false);
-    },
-    onProgress,
-  });
-  present(samples, true);
+  let seconds = 0;
+  for (const [at, moment] of moments.entries()) {
+    // Every frame starts from nothing with the same rays, so the grain and the
+    // ground stay the same from one to the next.
+    gl.bindFramebuffer(gl.FRAMEBUFFER, sums.frame);
+    gl.scissor(0, 0, width, height);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    const took = await tracePasses({
+      gl,
+      draw,
+      tracer,
+      sums,
+      samples,
+      uniforms: {
+        ...given,
+        ...madeAt(moment),
+        mode: ["1i", 0],
+        exposure: ["1f", exposure],
+      },
+      tile: at ? 64 : 32,
+      onPass: (done) => {
+        if (done % 8 === 0 || done === 1) present(done, false);
+      },
+      onProgress: (done, total, note) =>
+        onProgress(done, total, moment.name ? `${moment.name}, ${note}` : note),
+    });
+    present(samples, true);
+    seconds += took;
+    await onMoment?.(moment, took);
+  }
   return {
     samples,
     seconds,

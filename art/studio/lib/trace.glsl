@@ -15,6 +15,11 @@ layout(location = 2) out vec4 outNormal;  // surface direction, and depth
 #ifndef POOL
 #define POOL vec4(0, 0, 0, 4.)
 #endif
+// POOL_OVAL: for a picture that stands on a page with nothing round it. The
+// ground then fades to the page colour as an oval instead of along the frame,
+// so no straight edge can show: its middle (x, y from the bottom, in parts of
+// the frame), how far it reaches to the sides, up and down (POOL_REACH), and
+// how much of that way it is still whole (POOL_FULL).
 // How bright the pool is, in the dark theme.
 #ifndef POOL_GAIN
 #define POOL_GAIN 1.
@@ -60,6 +65,8 @@ layout(location = 2) out vec4 outNormal;  // surface direction, and depth
 // LAMP: a lamp that stands in the scene. Write `vec3 lampAt(vec3 p, vec2 r, out vec3 to)`:
 //   the light that reaches p from the point `to` of the lamp (r picks the point),
 //   and `vec3 lampOnFloor(vec3 light, vec3 p)`, what it does to the ground there.
+//   Define it with nothing after it. `#define LAMP 4` is only the number of a
+//   part that a scene happens to call so, and switches nothing on.
 // HIT_GROW: how much looser a touch may be for each unit walked. A scene seen
 //   from far off (a very long lens) with thin glass in it wants less, or the
 //   ray stops above the glass and never gets in.
@@ -75,6 +82,11 @@ layout(location = 2) out vec4 outNormal;  // surface direction, and depth
 // MOVING, set by the studio, draws only the light that moves (AC-R12).
 #ifndef HIT_GROW
 #define HIT_GROW .00005
+#endif
+#ifdef LAMP
+#if LAMP + 0 == 0
+#define LAMP_STANDS
+#endif
 #endif
 #ifndef BEAM_SOFT
 #define BEAM_SOFT KEY_SOFT
@@ -103,7 +115,7 @@ layout(location = 2) out vec4 outNormal;  // surface direction, and depth
 
 // The pool also dies away before the picture's border, so the outermost pixels
 // are always the page colour. Set for each pixel in main().
-float frameFade = 1.;
+float frameFade = 1., glowFade = 1.;
 #ifdef SUN_WINDOW
 // The lit part of the wall is a round of its own (WALL_POOL), so no edge shows.
 float wallPoolAt(vec3 p) {
@@ -143,7 +155,7 @@ vec3 groundAt(vec3 p, vec3 light, bool wall) {
 #endif
 #ifdef FLOOR_GLOW
   if (!wall) {
-    vec3 glow = floorGlow(p.xz) * frameFade;
+    vec3 glow = floorGlow(p.xz) * glowFade;
 #ifdef LIGHT
     g *= exp(glow - maxOf(glow));
 #else
@@ -364,7 +376,7 @@ vec3 radiance(vec3 ro, vec3 rd, inout vec4 albedo, inout vec4 normal) {
         t += d;
       }
       if (done) {
-#ifdef LAMP
+#ifdef LAMP_STANDS
         sum += askLight * (askGround ? groundAt(p, onLamp ? vec3(0) : light * 4. / 3., id == WALL_ID) + (onLamp ? floorLamp * light : vec3(0)) : light);
 #else
         sum += askLight * (askGround ? groundAt(p, light, id == WALL_ID) : light);
@@ -466,7 +478,7 @@ vec3 radiance(vec3 ro, vec3 rd, inout vec4 albedo, inout vec4 normal) {
         }
         direct = false; shiny = true;
       }
-#ifdef LAMP
+#ifdef LAMP_STANDS
       if ((frame & 3u) == 1u) {
         vec3 to, l = lampAt(ro, r3, to);
         askFar = length(to - ro);
@@ -531,7 +543,7 @@ vec3 radiance(vec3 ro, vec3 rd, inout vec4 albedo, inout vec4 normal) {
           askDir = rim ? rimDir : keyDir;
           lens = rim ? .35 : KEY_SOFT;
           askLight = left * (rim ? RIM_COLOR * 4. : KEY_COLOR * (bounces == 0 ? 4. / 3. : 1.));
-#ifdef LAMP
+#ifdef LAMP_STANDS
           if (bounces == 0 ? (frame & 3u) == 1u : (frame & 4u) == 4u) {
             vec3 to, l = lampAt(ro, r3, to);
             askFar = length(to - ro);
@@ -598,6 +610,13 @@ void main() {
 #endif
   vec2 border = min(gl_FragCoord.xy, size - gl_FragCoord.xy) / size.y;
   frameFade = smoothstep(.012, .20, border.x) * smoothstep(.012, .15, border.y);
+  glowFade = frameFade;
+#ifdef POOL_OVAL
+  vec2 off = gl_FragCoord.xy / size - POOL_OVAL;
+  float outward = length(off / vec2(POOL_REACH.x, off.y > 0. ? POOL_REACH.y : POOL_REACH.z));
+  frameFade = smoothstep(1., POOL_FULL, outward);
+  glowFade = smoothstep(1., .58, outward);
+#endif
   vec4 albedo = vec4(0), normal = vec4(0);
   vec3 c = radiance(ro, rd, albedo, normal);
   if (any(isnan(c)) || any(isinf(c))) c = vec3(0);

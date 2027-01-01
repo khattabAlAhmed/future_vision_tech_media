@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 
 import { dataFor } from "../data.mjs";
 import { layers, pieces, themes } from "../pieces.mjs";
-import { shaderFor, sourceHash } from "../source.mjs";
+import { filmHash, shaderFor, sourceHash } from "../source.mjs";
 
 const PORT = 8123;
 const hosts = [`127.0.0.1:${PORT}`, `localhost:${PORT}`];
@@ -60,7 +60,9 @@ function pick(params) {
   const moving = params.has("moving");
   if (moving && !piece.moving)
     throw new Refused(404, "This piece has no moving light");
-  return { piece, theme, moving };
+  const film = params.has("film");
+  if (film && !piece.film) throw new Refused(404, "This piece has no film");
+  return { piece, theme, moving, film };
 }
 
 async function bodyOf(request) {
@@ -113,7 +115,7 @@ async function saveNumbers(request, params) {
 
 /** The body is one line of JSON (what was drawn, and how), then the PNG. */
 async function save(request, params) {
-  const { piece, theme, moving } = pick(params);
+  const { piece, theme, moving, film } = pick(params);
   const part = endOf(params, "part", piece.light?.parts ?? []);
   const body = await bodyOf(request);
   const split = body.indexOf(10);
@@ -130,6 +132,15 @@ async function save(request, params) {
   const height = image.readUInt32BE(20);
   const number = (value) => (Number.isFinite(value) ? value : null);
   const { master, folder } = folderFor(piece, width, height);
+  if (film) {
+    const frame = params.get("frame") ?? "";
+    if (!/^(rest|(f|run)-\d{1,3})$/.test(frame))
+      throw new Refused(404, "No such frame");
+    const frames = `${folder}stages/${piece.name}-${theme}/`;
+    mkdirSync(frames, { recursive: true });
+    writeWhole(`${frames}${frame}.png`, image);
+    return `frame ${frame} ${image.length}`;
+  }
   const name = `${piece.name}-${theme}${part}${moving ? "-moving" : ""}`;
   writeWhole(`${folder}${name}.png`, image);
   writeWhole(
@@ -184,12 +195,12 @@ async function answer(request) {
     return { type: "application/octet-stream", body: dataFor(name) };
   }
   if (url.pathname === "/shader") {
-    const { piece, theme, moving } = pick(url.searchParams);
+    const { piece, theme, moving, film } = pick(url.searchParams);
     return {
       type: "application/json",
       body: JSON.stringify({
-        source: sourceHash(piece),
-        glsl: shaderFor(piece, theme, moving),
+        source: film ? filmHash(piece) : sourceHash(piece),
+        glsl: shaderFor(piece, theme, moving, film),
       }),
     };
   }

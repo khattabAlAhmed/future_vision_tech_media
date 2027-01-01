@@ -6,6 +6,10 @@
 // the grain cleaning), theme=dark (batch: one theme only). `save=1` on the
 // first address saves too. layer=still or layer=moving draws only that picture
 // of a piece that has moving light. A smaller size saves to art/masters/drafts/.
+// film=1 draws a piece while it is made, all its frames in one go, to
+// art/masters/stages/<piece>-<theme>/. frames=f-00,run-3 draws only those, and
+// frames=rest the finished thing once more, for the picture at rest. steps=2
+// draws fewer frames for each stage, for a quick look.
 
 import { renderLight } from "./light.js";
 import { render } from "./renderer.js";
@@ -62,6 +66,27 @@ async function texturesOf(piece) {
   return textures;
 }
 
+/** The frames of a film: from one resting stage to the next, then its loop. */
+function momentsOf({ film }) {
+  const steps = Number(params.get("steps") ?? film.steps);
+  const all = [
+    ...Array.from({ length: film.stages * steps + 1 }, (_, i) => ({
+      name: `f-${String(i).padStart(2, "0")}`,
+      T: i / steps,
+      RUN: 0,
+    })),
+    ...Array.from({ length: film.run }, (_, i) => ({
+      name: `run-${i}`,
+      T: film.stages,
+      RUN: i,
+    })),
+  ];
+  const named = params.get("frames")?.split(",");
+  if (!named) return all;
+  const rest = { name: "rest", T: film.stages, RUN: 0 };
+  return [...all, rest].filter(({ name }) => named.includes(name));
+}
+
 async function put(address, parts) {
   const response = await fetch(address, {
     method: "PUT",
@@ -73,7 +98,8 @@ async function put(address, parts) {
 
 async function run({ piece, theme, moving }, log) {
   const name = `${piece.name} ${theme}${moving ? " moving" : ""}`;
-  const query = `piece=${piece.name}&theme=${theme}${moving ? "&moving=1" : ""}`;
+  const film = params.has("film");
+  const query = `piece=${piece.name}&theme=${theme}${moving ? "&moving=1" : ""}${film ? "&film=1" : ""}`;
   document.body.dataset.theme = theme;
   // A new canvas each time: one piece can never leave anything in the next.
   const old = document.getElementById("view");
@@ -84,6 +110,7 @@ async function run({ piece, theme, moving }, log) {
   const size = layers[piece.layer];
   say([...log, `${name}: building`].join("\n"));
   const answer = await fetch(`/shader?${query}`);
+  if (!answer.ok) throw new Error(await answer.text());
   const { glsl, source } = await answer.json();
   const saves = batch || params.has("save");
   let saved = "";
@@ -108,7 +135,20 @@ async function run({ piece, theme, moving }, log) {
       say([...log, `${name} ${done}/${total}, ${note}`].join("\n")),
   };
   let result;
-  if (piece.light)
+  if (film) {
+    result = await render({
+      ...common,
+      exposure: piece.exposure[theme],
+      light: theme === "light",
+      moments: momentsOf(piece),
+      onMoment: (moment, seconds) =>
+        save(`/save?${query}&frame=${moment.name}`, {
+          samples: common.samples,
+          seconds,
+          fill: null,
+        }),
+    });
+  } else if (piece.light)
     result = await renderLight({
       ...common,
       ...piece.light,

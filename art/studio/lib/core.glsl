@@ -68,6 +68,20 @@ float luma(vec3 c) { return dot(c, vec3(.2126, .7152, .0722)); }
 float maxOf(vec3 c) { return max(c.r, max(c.g, c.b)); }
 
 // ---------------------------------------------------------------------------
+// Movement, for a scene that is drawn while it is made (`film` in pieces.mjs).
+
+// How far `x` has come from a to b, 0 to 1.
+float part(float x, float a, float b) { return clamp((x - a) / (b - a), 0., 1.); }
+float soft(float x) { return x * x * (3. - 2. * x); }
+// What is left of a fall: starts softly, arrives with speed, one small knock.
+float fall(float x) {
+  float u = min(x / .84, 1.), v = max(x - .84, 0.) / .16;
+  return 1. - u * u * (1.7 - .7 * u) + .10 * v * (1. - v);
+}
+// Goes a little too far and comes back.
+float spring(float x) { float u = x - 1.; return 1. + u * u * (2.1 * u + 1.1); }
+
+// ---------------------------------------------------------------------------
 // Directions. `r` is a pair of random numbers from rand2().
 
 mat3 basis(vec3 n) {

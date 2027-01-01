@@ -166,12 +166,12 @@ export async function tracePasses({
   uniforms,
   onPass,
   onProgress,
+  tile = 32,
 }) {
   const { width, height } = sums;
   // Small tiles, a short burst at a time, so the screen stays usable and no
   // tile runs long enough for the system to reset the chip (about 2 s). The
   // first pass uses tiny tiles and finds how large the next ones may be.
-  let tile = 32;
   let slowest = 0;
   const started = performance.now();
   const seconds = () => Math.round((performance.now() - started) / 1000);
